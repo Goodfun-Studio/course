@@ -260,3 +260,39 @@ node verify_ch.js chNN                        # 才是最后一步
 
 **真正的门禁只有 `verify_ch.js`。**"静态图冒充动画"这种情形，内容覆盖率会直接掉下来，
 不需要静态检查器也能抓住——ch07 的 boruvka-demo/prim-demo 就是被覆盖率抓住的。
+
+---
+
+## 九、状态属性前缀：全课程最大的一处缺陷（2026-12）
+
+**症状**：`ratio` 与 `coverage` 双指标全绿，但 demo 里"节点变橙、变绿"从头到尾没发生。
+
+**规模**：63 个 demo beat 中 **51 个（81%）全时长零颜色变化**。实测：
+
+| beat | 时长 | 颜色变化次数 |
+|------|------|-------------|
+| ch16 dfs-demo | 79s | **0** |
+| ch23 kosaraju-demo | 133s | **0** |
+| ch12 heap-sort-demo | 86s | **0** |
+
+**根因**：`render()` 只写 `a_*` / `c_*` 前缀的状态键（另有 `x/y/s/r/o/d` 特例）。
+所以 `tw(el, { fill: X })`、`{ stroke: X }`、`{ opacity: X }` **全部是空转**——
+值存进了 state，永远写不到 DOM。
+
+全库共 **576 处**：`fill` 367、`stroke` 99、`opacity` 110，分布 31 章。
+
+**为什么两个指标都没抓住**：文字还在出现、元素还在淡入，覆盖率照样达标。
+**这类缺陷必须有专门的检查。**
+
+**已加入门禁（第三项指标）**：`verify_ch.js` 现在逐 beat 统计颜色变化次数，
+`id`/`title` 含 demo/演示 的 beat 必须 **> 0**。
+
+**修复要点**：
+1. 只改 `tw()` / `put()` 的**状态对象**：`fill:`→`c_fill:`、`stroke:`→`c_stroke:`、`opacity:`→`o:`
+2. **不要动创建期属性对象**（`mk(...)`、`T(...)`、`path(attrs)`）——那里的裸 `fill` 是对的
+3. 颜色打在 `<g>` 上不会影响自带 `fill` 的子元素；要打内层形状，例如
+   `tw(node.querySelector('rect'), { c_fill: C })`
+4. 若元素创建时就已是目标色，再"动画到该色"必然无变化——应改为中性色起步
+
+**引擎已加固**：颜色 tween 取不到起点时，`c_fill` 回落到黑色（SVG 默认），
+其它回落到目标值，不再抛 `Cannot read properties of null (reading slice)`。

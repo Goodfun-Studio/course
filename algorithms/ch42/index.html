@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第四十二章 最近点对（分治）</title>
+<link rel="stylesheet" href="../lib/engine.css">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/math.js"></script>
+<script src="audio/zh/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 42, title: '最近点对（分治）', language: 'zh', minutes: 13 };
+
+/* ---------- 配色 ---------- */
+const LIGHT   = '#ece8dc';
+const DIM     = '#9aaba3';
+const GRID    = '#2a3a52';
+const PRIMARY = '#4facfe';
+const ORANGE  = '#f7971e';
+const GREEN   = '#43e97b';
+const YELLOW  = '#f9c74f';
+const RED     = '#f08c7a';
+const PURPLE  = '#b48ce8';
+const CYAN    = '#1abc9c';
+const PINK    = '#e91e63';
+const MONO    = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+const CURRENT = '#43e97b';   // 当前正在处理的点
+const VISITED = '#f9c74f';   // 已经扫描过的点
+
+/* ---------- 小工具 ---------- */
+// 一个点：返回 { g, c }；g 的 opacity 是 0，用 tw(g,{o:1}) 显示
+function dot(parent, x, y, r, fill) {
+  const g = G(parent, { x: x, y: y, o: 0 });
+  const c = mk('circle', { cx: 0, cy: 0, r: r || 9, fill: fill || PRIMARY, stroke: '#0b1220', 'stroke-width': 2 }, g);
+  return { g: g, c: c };
+}
+// 一个矩形卡片组（自己带 opacity 0）
+function card(parent, x, y, w, h, fill, stroke, rx, sw) {
+  const g = G(parent, { o: 0 });
+  mk('rect', {
+    x: x, y: y, width: w, height: h,
+    fill: fill || '#17283c', stroke: stroke || PRIMARY,
+    'stroke-width': sw === undefined ? 2 : sw, rx: rx === undefined ? 12 : rx,
+  }, g);
+  return g;
+}
+// 线段（默认不透明，需要动画就 put(l,{o:0}) 再 tw）
+function seg(parent, x1, y1, x2, y2, stroke, sw, dash) {
+  const a = { x1: x1, y1: y1, x2: x2, y2: y2, stroke: stroke || DIM, 'stroke-width': sw || 2, 'stroke-linecap': 'round' };
+  if (dash) a['stroke-dasharray'] = dash;
+  return mk('line', a, parent);
+}
+// 只有文字的组
+function lineT(parent, str, x, y, size, fill, anchor, weight, font) {
+  return T(parent, str, { x: x, y: y, size: size || 20, fill: fill || LIGHT, anchor: anchor || 'middle', weight: weight || 500, font: font || undefined, o: 1 });
+}
+
+/* =========================================
+   BEATS
+   ========================================= */
+let BEATS = [
+
+/* ---------- 1. 引入 ---------- */
+['intro', '引入：最近点对', (m, dur) => {
+  const p = panel(0);
+
+  const head = G(p, { o: 0 });
+  lineT(head, '最近点对', 800, 104, 52, LIGHT, 'middle', 700);
+  lineT(head, 'Closest Pair of Points · 分治与几何', 800, 148, 22, DIM, 'middle');
+  tw(head, { o: 1 }, m('title'), 0.7);
+
+  const st = card(p, 240, 184, 1120, 76, '#16233a', PRIMARY);
+  lineT(st, '给定平面上 n 个点，求距离最小的那一对', 800, 232, 30, LIGHT, 'middle', 600);
+  tw(st, { o: 1 }, m('statement'), 0.7);
+
+  const simple = G(p, { o: 0 });
+  lineT(simple, '一句话的问题，难和美都藏在这句话里', 800, 296, 21, YELLOW, 'middle');
+  tw(simple, { o: 1 }, m('simple'), 0.6);
+
+  const io1 = card(p, 200, 322, 380, 64, '#17283c', CYAN);
+  lineT(io1, '输入：n 个点的坐标', 390, 362, 22, LIGHT, 'middle');
+  tw(io1, { o: 1 }, m('io'), 0.55);
+
+  const io2 = card(p, 620, 322, 380, 64, '#17283c', CYAN);
+  lineT(io2, '输出：距离最小的两个点', 810, 362, 22, LIGHT, 'middle');
+  tw(io2, { o: 1 }, m('io') + 0.55, 0.55);
+
+  const dist = card(p, 1040, 322, 360, 64, '#17283c', PURPLE);
+  lineT(dist, 'd = √( Δx² + Δy² )', 1220, 363, 24, PURPLE, 'middle', 600);
+  tw(dist, { o: 1 }, m('distance'), 0.6);
+
+  const real = G(p, { o: 0 });
+  lineT(real, '它每时每刻都在发生', 800, 424, 24, ORANGE, 'middle', 600);
+  tw(real, { o: 1 }, m('real'), 0.6);
+
+  /* 无人机编队小图 */
+  const plane = G(p, { o: 0 });
+  mk('rect', { x: 150, y: 446, width: 560, height: 288, fill: '#101b2b', stroke: GRID, 'stroke-width': 2, rx: 12 }, plane);
+  tw(plane, { o: 1 }, m('drones'), 0.6);
+
+  const DRONES = [[220, 506], [310, 476], [400, 516], [500, 556], [570, 500], [260, 616], [370, 660], [470, 674]];
+  const dg = DRONES.map(function (c) { return dot(plane, c[0], c[1], 9, PRIMARY); });
+  dg.forEach(function (o, i) { tw(o.g, { o: 1 }, m('drones') + 0.5 + i * 0.13, 0.4); });
+
+  const pairLine = seg(plane, 500, 556, 570, 500, YELLOW, 3);
+  put(pairLine, { o: 0 });
+  tw(pairLine, { o: 1 }, m('drones') + 1.9, 0.5);
+
+  const halo = G(plane, { x: 535, y: 528, o: 0, s: 0.7 });
+  mk('circle', { cx: 0, cy: 0, r: 52, fill: 'none', stroke: YELLOW, 'stroke-width': 2.5, 'stroke-dasharray': '8 7' }, halo);
+  tw(halo, { o: 1, s: 1 }, m('drones') + 2.3, 0.6);
+
+  const dlabel = G(p, { o: 0 });
+  lineT(dlabel, '最近的邻居 = 会不会撞上', 430, 762, 20, YELLOW, 'middle', 600);
+  tw(dlabel, { o: 1 }, m('drones') + 2.9, 0.6);
+
+  /* 右侧三张卡 */
+  const CARDS = [
+    [m('collision'), '碰撞检测', '游戏引擎每帧都要找最近的两个物体', PRIMARY],
+    [m('pairs'), '双星 / 蛋白质比对', '天文找双星、生物比对结构，同一个问题', GREEN],
+    [m('scale_of_use'), '点云 / 指纹 / 星图', '几万个点，还要求毫秒级响应', ORANGE],
+  ];
+  CARDS.forEach(function (row, i) {
+    const y = 446 + i * 102;
+    const g = card(p, 780, y, 700, 88, '#17283c', row[3]);
+    lineT(g, row[1], 812, y + 36, 24, row[3], 'start', 700);
+    lineT(g, row[2], 812, y + 66, 19, LIGHT, 'start');
+    tw(g, { o: 1 }, row[0], 0.6);
+  });
+
+  /* 底部四块 */
+  const CHIPS = [
+    [m('naive'), '暴力法：所有点对都比一遍', RED],
+    [m('scale'), 'n = 10 万 → 50 亿对 ✗', RED],
+    [m('plan'), '本章：暴力 → 分治 → O(n log n)', CYAN],
+    [m('need'), '关键：用几何结构剪掉无用的比较', GREEN],
+  ];
+  CHIPS.forEach(function (row, i) {
+    const cx = 215 + i * 390;
+    const g = card(p, cx - 175, 810, 350, 62, '#16233a', row[2], 10);
+    lineT(g, row[1], cx, 848, i > 1 ? 18 : 19, row[2], 'middle', 600);
+    tw(g, { o: 1 }, row[0], 0.6);
+  });
+
+}, { audio: 'intro' }],
+
+['bruteforce', '暴力法：所有点对', (m, dur) => {
+  const p = panel(0);
+
+  const head = G(p, { o: 0 });
+  lineT(head, '暴力法：所有点对都算一遍', 800, 76, 40, LIGHT, 'middle', 700);
+  tw(head, { o: 1 }, m('title'), 0.6);
+
+  const plane = G(p, { o: 0 });
+  mk('rect', { x: 160, y: 120, width: 600, height: 530, fill: '#101b2b', stroke: GRID, 'stroke-width': 2, rx: 12 }, plane);
+  tw(plane, { o: 1 }, m('title') + 0.3, 0.6);
+
+  const P = [[240, 220], [350, 178], [470, 252], [560, 196], [285, 340], [400, 424], [592, 382], [690, 476]];
+
+  const dots = P.map(function (c) { return dot(plane, c[0], c[1], 8, YELLOW); });
+  dots.forEach(function (o) { tw(o.g, { o: 1 }, m('title') + 0.5, 0.4); });
+
+  const allLines = [];
+  for (let i = 0; i < P.length; i++) {
+    for (let j = i + 1; j < P.length; j++) {
+      const l = seg(plane, P[i][0], P[i][1], P[j][0], P[j][1], PRIMARY, 1.3);
+      put(l, { o: 0 });
+      allLines.push(l);
+    }
+  }
+  allLines.forEach(function (l, i) { tw(l, { o: 0.4 }, m('allpairs') + i * 0.09, 0.22); });
+
+  const cntPairs = G(p, { o: 0 });
+  lineT(cntPairs, '一共 28 对 · 每对都要算', 460, 682, 20, DIM, 'middle');
+  tw(cntPairs, { o: 1 }, m('count'), 0.6);
+
+  const fbox = card(p, 800, 120, 700, 80, '#16233a', PRIMARY);
+  lineT(fbox, '对数 = n (n − 1) / 2  =  O(n²)', 1150, 170, 30, PRIMARY, 'middle', 700);
+  tw(fbox, { o: 1 }, m('formula'), 0.6);
+
+  const cnt = G(p, { o: 0 });
+  lineT(cnt, '每一对：算一次距离，比一次，记最小', 1150, 232, 20, LIGHT, 'middle');
+  tw(cnt, { o: 1 }, m('count') + 0.5, 0.6);
+
+  const nskip = G(p, { o: 0 });
+  lineT(nskip, '一对都不能漏 —— 最优的那对可能在任何位置', 1150, 266, 19, DIM, 'middle');
+  tw(nskip, { o: 1 }, m('no_skip'), 0.6);
+
+  const code = card(p, 800, 292, 700, 128, '#0d1626', GRID, 10);
+  const l0 = lineT(code, 'for i = 0 .. n-1:', 826, 330, 19, LIGHT, 'start', 500, MONO);
+  const l1 = lineT(code, '    for j = i+1 .. n-1:', 826, 362, 19, LIGHT, 'start', 500, MONO);
+  const l2 = lineT(code, '        d = min(d, dist(P[i], P[j]))', 826, 394, 19, LIGHT, 'start', 500, MONO);
+  tw(code, { o: 1 }, m('loop'), 0.6);
+  tw(l1, { c_fill: YELLOW }, m('loop_detail'), 0.4);
+  tw(l2, { c_fill: GREEN }, m('no_self'), 0.4);
+
+  const nself = G(p, { o: 0 });
+  lineT(nself, 'j 从 i+1 开始：不重复、不和自己配对', 1150, 448, 19, GREEN, 'middle');
+  tw(nself, { o: 1 }, m('no_self') + 0.5, 0.6);
+
+  const ROWS = [
+    [m('table_small'), 'n = 10', '45 对', DIM],
+    [m('table_mid'), 'n = 100', '4,950 对', DIM],
+    [m('table_big'), 'n = 10,000', '49,995,000 对', ORANGE],
+    [m('blowup'), 'n = 100,000', '4,999,950,000 对', RED],
+  ];
+  ROWS.forEach(function (row, i) {
+    const y = 478 + i * 46;
+    const g = card(p, 800, y, 700, 40, '#152238', row[3], 8, 1.5);
+    lineT(g, row[1], 826, y + 27, 20, LIGHT, 'start', 600, MONO);
+    lineT(g, row[2], 1474, y + 27, 20, row[3], 'end', 600, MONO);
+    tw(g, { o: 1 }, row[0], 0.5);
+  });
+
+  const slow = G(p, { o: 0 });
+  lineT(slow, '一秒算一亿对，也要 50 秒', 800, 690, 22, RED, 'middle', 600);
+  tw(slow, { o: 1 }, m('slow'), 0.6);
+
+  const rt = G(p, { o: 0 });
+  lineT(rt, '而这只是一帧 —— 60 fps 下每帧不到 20 ms', 800, 728, 22, RED, 'middle', 600);
+  tw(rt, { o: 1 }, m('realtime'), 0.6);
+
+  const w1 = G(p, { o: 0 });
+  lineT(w1, '问题：算了大量明显不可能更近的点对', 800, 772, 21, LIGHT, 'middle');
+  tw(w1, { o: 1 }, m('waste'), 0.6);
+
+  const w2 = G(p, { o: 0 });
+  lineT(w2, '大部分点对隔着老远，根本不用看', 800, 806, 21, DIM, 'middle');
+  tw(w2, { o: 1 }, m('waste2'), 0.6);
+
+  const need = card(p, 500, 824, 600, 52, '#16321f', GREEN);
+  lineT(need, '→ 提前排除：这就要用到分治', 800, 857, 22, GREEN, 'middle', 700);
+  tw(need, { o: 1 }, m('need'), 0.6);
+
+}, { audio: 'bruteforce' }],
+
+['divide_steps', '分治三步：切分 / 递归 / 合并', (m, dur) => {
+  const p = panel(0);
+
+  const head = G(p, { o: 0 });
+  lineT(head, '分治三步', 800, 76, 40, LIGHT, 'middle', 700);
+  tw(head, { o: 1 }, m('title'), 0.6);
+
+  /* ① 切分 */
+  const c1 = card(p, 140, 118, 360, 448, '#17283c', PRIMARY, 14);
+  lineT(c1, '① 切分', 320, 172, 28, PRIMARY, 'middle', 700);
+  lineT(c1, '按 x 坐标排序', 320, 214, 20, LIGHT, 'middle');
+  lineT(c1, '取中位数画一条竖线', 320, 244, 20, LIGHT, 'middle');
+  tw(c1, { o: 1 }, m('step1'), 0.6);
+
+  const mg1 = G(c1, { o: 0 });
+  [[228, 320], [266, 372], [300, 300], [352, 344], [382, 402], [426, 330]].forEach(function (c) {
+    const o = dot(mg1, c[0], c[1], 7, LIGHT);
+    tw(o.g, { o: 1 }, m('split') + 0.15, 0.3);
+  });
+  const mid1 = seg(mg1, 328, 276, 328, 428, YELLOW, 2.5, '8 6');
+  put(mid1, { o: 0 });
+  tw(mid1, { o: 1 }, m('split') + 0.85, 0.5);
+  tw(mg1, { o: 1 }, m('split'), 0.3);
+
+  const bal = G(c1, { o: 0 });
+  lineT(bal, '→ 两半规模相同', 320, 486, 20, GREEN, 'middle', 600);
+  tw(bal, { o: 1 }, m('balance'), 0.6);
+
+  const skew = G(p, { o: 0 });
+  lineT(skew, '按数组下标切 → 分布不均 → 递归树变斜链', 320, 600, 18, RED, 'middle');
+  tw(skew, { o: 1 }, m('skew_note'), 0.6);
+
+  /* ② 递归 */
+  const c2 = card(p, 620, 118, 360, 448, '#17283c', GREEN, 14);
+  lineT(c2, '② 递归', 800, 172, 28, GREEN, 'middle', 700);
+  lineT(c2, '左右两半各自递归', 800, 214, 20, LIGHT, 'middle');
+  lineT(c2, '得到 dL 和 dR', 800, 244, 20, LIGHT, 'middle');
+  tw(c2, { o: 1 }, m('step2'), 0.6);
+
+  const mg2 = G(c2, { o: 0 });
+  mk('rect', { x: 660, y: 290, width: 130, height: 118, fill: 'none', stroke: PRIMARY, 'stroke-width': 2, rx: 8 }, mg2);
+  mk('rect', { x: 810, y: 290, width: 130, height: 118, fill: 'none', stroke: ORANGE, 'stroke-width': 2, rx: 8 }, mg2);
+  const leftDots = [[690, 340], [730, 316], [762, 370]].map(function (c) { return dot(mg2, c[0], c[1], 6, PRIMARY); });
+  const rightDots = [[840, 330], [878, 372], [912, 318]].map(function (c) { return dot(mg2, c[0], c[1], 6, ORANGE); });
+  const dlLine = seg(mg2, 690, 340, 762, 370, PRIMARY, 3);
+  const drLine = seg(mg2, 840, 330, 878, 372, ORANGE, 3);
+  tw(mg2, { o: 1 }, m('recurse'), 0.5);
+  leftDots.concat(rightDots).forEach(function (o, i) { tw(o.g, { o: 1 }, m('recurse') + 0.3 + i * 0.1, 0.3); });
+  tw(dlLine, { c_stroke: YELLOW }, m('recurse') + 0.9, 0.4);
+  tw(drLine, { c_stroke: YELLOW }, m('recurse') + 1.4, 0.4);
+
+  const dlT = G(mg2, { o: 0 });
+  lineT(dlT, 'dL', 711, 382, 20, YELLOW, 'middle', 700);
+  tw(dlT, { o: 1 }, m('recurse') + 1.2, 0.4);
+  const drT = G(mg2, { o: 0 });
+  lineT(drT, 'dR', 876, 398, 20, YELLOW, 'middle', 700);
+  tw(drT, { o: 1 }, m('recurse') + 1.7, 0.4);
+
+  const rec = G(c2, { o: 0 });
+  lineT(rec, '≤ 3 个点 → 直接暴力', 800, 440, 19, CYAN, 'middle', 600);
+  tw(rec, { o: 1 }, m('recall'), 0.6);
+
+  /* ③ 合并 */
+  const c3 = card(p, 1100, 118, 360, 448, '#17283c', ORANGE, 14);
+  lineT(c3, '③ 合并', 1280, 172, 28, ORANGE, 'middle', 700);
+  lineT(c3, 'd = min(dL, dR)', 1280, 214, 21, LIGHT, 'middle');
+  lineT(c3, '但还不够 —— 要查跨线', 1280, 246, 21, RED, 'middle');
+  tw(c3, { o: 1 }, m('step3'), 0.6);
+
+  const mg3 = G(c3, { o: 0 });
+  mk('rect', { x: 1180, y: 290, width: 200, height: 118, fill: '#101b2b', stroke: GRID, 'stroke-width': 2, rx: 8 }, mg3);
+  const band3 = mk('rect', { x: 1240, y: 290, width: 80, height: 118, fill: PRIMARY, 'fill-opacity': 0.22, stroke: 'none' }, mg3);
+  const mid3 = seg(mg3, 1280, 284, 1280, 414, YELLOW, 2, '7 6');
+  lineT(mg3, '2d', 1280, 434, 18, YELLOW, 'middle', 600);
+  tw(mg3, { o: 1 }, m('merge'), 0.5);
+  tw(band3, { c_fill: YELLOW }, m('merge') + 0.9, 0.6);
+
+  const under = G(c3, { o: 0 });
+  lineT(under, '合并最容易被低估', 1280, 486, 20, RED, 'middle', 600);
+  tw(under, { o: 1 }, m('underestimate'), 0.6);
+
+  /* 漏洞盒 */
+  const gapBox = card(p, 240, 620, 1120, 96, '#33222a', RED);
+  lineT(gapBox, '漏洞：最近的一对也可能一个在左、一个在右', 800, 664, 24, RED, 'middle', 600);
+  tw(gapBox, { o: 1 }, m('gap'), 0.6);
+
+  const cr = G(p, { o: 0 });
+  const vline = seg(cr, 800, 636, 800, 708, YELLOW, 2, '6 5');
+  put(vline, { o: 0 });
+  tw(vline, { o: 1 }, m('cross'), 0.4);
+  const cd1 = dot(cr, 770, 682, 8, GREEN);
+  const cd2 = dot(cr, 830, 682, 8, ORANGE);
+  tw(cd1.g, { o: 1 }, m('cross') + 0.35, 0.4);
+  tw(cd2.g, { o: 1 }, m('cross') + 0.6, 0.4);
+  const crossLine = seg(cr, 770, 682, 830, 682, PINK, 3.5);
+  put(crossLine, { o: 0 });
+  tw(crossLine, { o: 1 }, m('key'), 0.45);
+
+  const keyT = G(p, { o: 0 });
+  lineT(keyT, '→ 合并必须专门查一条宽 2d 的带子', 800, 762, 24, GREEN, 'middle', 700);
+  tw(keyT, { o: 1 }, m('key') + 0.5, 0.6);
+
+  const coreT = G(p, { o: 0 });
+  lineT(coreT, '整个算法的难度，全在第三步', 800, 812, 26, YELLOW, 'middle', 700);
+  tw(coreT, { o: 1 }, m('core'), 0.6);
+
+  const endT = card(p, 620, 838, 360, 48, '#16233a', CYAN, 10);
+  lineT(endT, '切分 → 递归 → 合并', 800, 870, 21, CYAN, 'middle', 600);
+  tw(endT, { o: 1 }, m('end'), 0.6);
+
+}, { audio: 'divide_steps' }],
+
+['split_demo', '演示：切分与递归', (m, dur) => {
+  const p = panel(0);
+
+  const head = G(p, { o: 0 });
+  lineT(head, '演示：切分与递归', 800, 66, 36, LIGHT, 'middle', 700);
+  tw(head, { o: 1 }, m('demo'), 0.6);
+
+  // 装饰性的「演示中」呼吸标记（纯装饰，按绝对时间轻脉动，与旁白解耦）
+  const badge = G(p, { o: 1 });
+  mk('circle', { cx: 1490, cy: 60, r: 9, fill: RED, stroke: 'none' }, badge);
+  lineT(badge, 'DEMO', 1470, 66, 18, DIM, 'end', 600);
+  tw(badge, { o: 0.45 }, 1.6, 0.5);
+  tw(badge, { o: 1 }, 2.1, 0.5);
+  tw(badge, { o: 0.45 }, 4.6, 0.5);
+  tw(badge, { o: 1 }, 5.1, 0.5);
+  tw(badge, { o: 0.45 }, 8.4, 0.5);
+  tw(badge, { o: 1 }, 8.9, 0.5);
+
+  const frame = card(p, 420, 110, 830, 520, '#101b2b', GRID, 12);
+  tw(frame, { o: 1 }, m('demo') + 0.3, 0.6);
+
+  // 8 个点（已按 x 排序）
+  const P = [[500, 400], [570, 240], [650, 520], [750, 350], [790, 280], [910, 480], [1030, 300], [1130, 420]];
+  const pts = P.map(function (c) { return dot(p, c[0], c[1], 9, PRIMARY); });
+  pts.forEach(function (o, i) { tw(o.g, { o: 1 }, m('demo') + 0.6 + i * 0.1, 0.35); });
+
+  // x 序编号
+  const order = P.map(function (c, i) {
+    const g = G(p, { o: 0 });
+    lineT(g, String(i + 1), c[0], c[1] + 28, 17, DIM, 'middle', 600);
+    return g;
+  });
+  order.forEach(function (g, i) { tw(g, { o: 1 }, m('sort') + i * 0.28, 0.3); });
+
+  // 中线
+  const midLine = seg(p, 770, 110, 770, 630, YELLOW, 2.5, '10 7');
+  put(midLine, { o: 0 });
+  tw(midLine, { o: 1 }, m('median') + 0.4, 0.6);
+  const midT = G(p, { o: 0 });
+  lineT(midT, '中线 x = 中位数', 770, 98, 19, YELLOW, 'middle', 600);
+  tw(midT, { o: 1 }, m('median') + 0.8, 0.5);
+
+  // 左右点数
+  const halfL = G(p, { o: 0 });
+  lineT(halfL, '左 4 点', 610, 664, 19, PRIMARY, 'middle', 600);
+  tw(halfL, { o: 1 }, m('half'), 0.5);
+  const halfR = G(p, { o: 0 });
+  lineT(halfR, '右 4 点', 950, 664, 19, ORANGE, 'middle', 600);
+  tw(halfR, { o: 1 }, m('half') + 0.5, 0.5);
+
+  // 上色
+  pts.forEach(function (o, i) {
+    tw(o.c, { c_fill: i < 4 ? PRIMARY : ORANGE }, m('paint') + i * 0.12, 0.4);
+  });
+
+  // 继续往下的切割线
+  const subL = seg(p, 610, 110, 610, 630, PRIMARY, 1.6, '6 6');
+  const subR = seg(p, 970, 110, 970, 630, ORANGE, 1.6, '6 6');
+  put(subL, { o: 0 }); put(subR, { o: 0 });
+  tw(subL, { o: 0.75 }, m('recurse') + 0.3, 0.5);
+  tw(subR, { o: 0.75 }, m('recurse') + 0.6, 0.5);
+
+  const depthT = G(p, { o: 0 });
+  lineT(depthT, '深度 log n', 1300, 210, 19, CYAN, 'start', 600);
+  lineT(depthT, '每层总工作量 n', 1300, 240, 19, CYAN, 'start');
+  tw(depthT, { o: 1 }, m('depth'), 0.6);
+
+  const subT = G(p, { o: 0 });
+  lineT(subT, '再切', 610, 98, 17, DIM, 'middle', 600);
+  tw(subT, { o: 1 }, m('subsplit'), 0.5);
+
+  const leafT = G(p, { o: 0 });
+  lineT(leafT, '≤ 3 点 → 暴力', 1300, 306, 19, GREEN, 'start', 600);
+  tw(leafT, { o: 1 }, m('leaf'), 0.6);
+
+  // dL
+  const dlLine = seg(p, 500, 400, 570, 240, PRIMARY, 3.5);
+  put(dlLine, { o: 0 });
+  tw(dlLine, { o: 1 }, m('dL'), 0.5);
+  tw(pts[0].g, { s: 1.45 }, m('dL') + 0.1, 0.3);
+  tw(pts[0].g, { s: 1 }, m('dL') + 0.4, 0.3);
+  tw(pts[1].g, { s: 1.45 }, m('dL') + 0.2, 0.3);
+  tw(pts[1].g, { s: 1 }, m('dL') + 0.5, 0.3);
+  tw(pts[0].c, { c_fill: VISITED }, m('dL') + 0.15, 0.3);
+  const dlT = G(p, { o: 0 });
+  lineT(dlT, 'dL ≈ 175', 500, 464, 19, VISITED, 'middle', 700);
+  tw(dlT, { o: 1 }, m('dL') + 0.4, 0.5);
+
+  // dR
+  const drLine = seg(p, 1030, 300, 1130, 420, ORANGE, 3.5);
+  put(drLine, { o: 0 });
+  tw(drLine, { o: 1 }, m('dR'), 0.5);
+  tw(pts[6].g, { s: 1.45 }, m('dR') + 0.1, 0.3);
+  tw(pts[6].g, { s: 1 }, m('dR') + 0.4, 0.3);
+  tw(pts[7].g, { s: 1.45 }, m('dR') + 0.2, 0.3);
+  tw(pts[7].g, { s: 1 }, m('dR') + 0.5, 0.3);
+  const drT = G(p, { o: 0 });
+  lineT(drT, 'dR ≈ 156', 1090, 266, 19, ORANGE, 'middle', 700);
+  tw(drT, { o: 1 }, m('dR') + 0.4, 0.5);
+
+  // d
+  const dT = G(p, { o: 0 });
+  lineT(dT, 'd = min(dL, dR) = 156', 1300, 400, 19, YELLOW, 'start', 700);
+  tw(dT, { o: 1 }, m('d'), 0.6);
+
+  // 跨线的一对
+  const crossLine = seg(p, 750, 350, 790, 280, PINK, 4);
+  put(crossLine, { o: 0 });
+  tw(crossLine, { o: 1 }, m('gap'), 0.5);
+  const crossT = G(p, { o: 0 });
+  lineT(crossT, '跨线！81 < 156', 726, 230, 20, PINK, 'end', 700);
+  tw(crossT, { o: 1 }, m('gap') + 0.45, 0.5);
+  tw(pts[3].c, { c_fill: PINK }, m('gap') + 0.2, 0.35);
+  tw(pts[4].c, { c_fill: PINK }, m('gap') + 0.35, 0.35);
+  tw(pts[3].g, { s: 1.5 }, m('gap') + 0.7, 0.3);
+  tw(pts[3].g, { s: 1 }, m('gap') + 1.0, 0.3);
+
+  const neverT = G(p, { o: 0 });
+  lineT(neverT, '它们从没在同一个子问题里', 1300, 470, 18, PINK, 'start', 600);
+  tw(neverT, { o: 1 }, m('never'), 0.6);
+
+  const whyT = card(p, 300, 700, 1000, 80, '#16321f', CURRENT, 12);
+  lineT(whyT, '所以合并必须重新检查跨线的一对', 800, 750, 26, CURRENT, 'middle', 700);
+  tw(whyT, { o: 1 }, m('why'), 0.7);
+
+}, { audio: 'split_demo' }],
+
+['strip_idea', '合并的核心：2d 带子', (m, dur) => {
+  const p = panel(0);
+
+  const head = G(p, { o: 0 });
+  lineT(head, '合并的核心：只看一条 2d 宽的带子', 800, 70, 34, LIGHT, 'middle', 700);
+  tw(head, { o: 1 }, m('title'), 0.6);
+
+  const frame = card(p, 150, 160, 900, 400, '#101b2b', GRID, 12);
+  tw(frame, { o: 1 }, m('title') + 0.3, 0.6);
+
+  const P = [[210, 300], [270, 480], [370, 400], [490, 440], [530, 370], [650, 520], [790, 300], [880, 440]];
+  const pts = P.map(function (c) { return dot(p, c[0], c[1], 9, LIGHT); });
+  pts.forEach(function (o, i) { tw(o.g, { o: 1 }, m('title') + 0.5 + i * 0.08, 0.3); });
+
+  const midLine = seg(p, 500, 160, 500, 560, YELLOW, 2.5, '10 7');
+  put(midLine, { o: 0 });
+  tw(midLine, { o: 1 }, m('band') + 0.2, 0.6);
+
+  // 带子的两条边界
+  const bL = seg(p, 344, 160, 344, 560, PRIMARY, 2);
+  const bR = seg(p, 656, 160, 656, 560, PRIMARY, 2);
+  put(bL, { o: 0 }); put(bR, { o: 0 });
+  tw(bL, { o: 1 }, m('band') + 0.7, 0.5);
+  tw(bR, { o: 1 }, m('band') + 0.95, 0.5);
+
+  const bandFill = mk('rect', { x: 344, y: 160, width: 312, height: 400, fill: PRIMARY, 'fill-opacity': 0.14 }, p);
+  put(bandFill, { o: 0 });
+  tw(bandFill, { o: 1 }, m('width'), 0.8);
+
+  // d / d 标注
+  const wT = G(p, { o: 0 });
+  seg(wT, 344, 588, 500, 588, YELLOW, 2);
+  seg(wT, 500, 588, 656, 588, YELLOW, 2);
+  lineT(wT, 'd', 422, 618, 20, YELLOW, 'middle', 700);
+  lineT(wT, 'd', 578, 618, 20, YELLOW, 'middle', 700);
+  lineT(wT, '总宽 2d', 500, 648, 20, PRIMARY, 'middle', 600);
+  tw(wT, { o: 1 }, m('width') + 0.4, 0.6);
+
+  const paintT = G(p, { o: 0 });
+  lineT(paintT, '竖直的深色竖条 = 候选区域', 500, 676, 19, DIM, 'middle');
+  tw(paintT, { o: 1 }, m('paint'), 0.6);
+
+  /* 右侧文字栏 */
+  const AX = 1090;
+  const tx = function (str, y, size, fill, key) {
+    const g = card(p, 1020, y - 30, 520, 62, '#16233a', fill, 10);
+    lineT(g, str, AX + 235, y + 5, size || 20, fill, 'middle', 600);
+    tw(g, { o: 1 }, m(key), 0.6);
+    return g;
+  };
+  tx('若存在比 d 更近的一对', 200, 21, PRIMARY, 'assume');
+  tx('两点到中线的水平距离 < d', 272, 20, YELLOW, 'why');
+  tx('中线两侧 d 以外 → 全部排除', 344, 20, GREEN, 'conclude');
+  tx('带内的点才可能更近', 416, 20, LIGHT, 'only');
+  tx('带外的点：一步扔掉', 488, 20, ORANGE, 'outside');
+  tx('均匀分布时期望只剩 √n 个点', 560, 19, CYAN, 'denser');
+  const pruneT = card(p, 1020, 592, 520, 62, '#33222a', RED, 10);
+  lineT(pruneT, '最坏：带内仍有 n 个点', 1255, 630, 20, RED, 'middle', 700);
+  tw(pruneT, { o: 1 }, m('trap'), 0.6);
+
+  const only = G(p, { o: 0 });
+  lineT(only, '带内 4 个点', 560, 706, 19, YELLOW, 'middle', 600);
+  tw(only, { o: 1 }, m('only') + 0.4, 0.5);
+
+  // 带内点变色 / 带外点变暗
+  [2, 3, 4, 5].forEach(function (i) { tw(pts[i].c, { c_fill: YELLOW }, m('only') + 0.2, 0.4); });
+  [0, 1, 6, 7].forEach(function (i) { tw(pts[i].g, { o: 0.22 }, m('outside'), 0.5); });
+
+  const nextT = card(p, 300, 742, 1000, 62, '#16321f', GREEN, 12);
+  lineT(nextT, '→ 还需要第二个观察：高度上没有多少点', 800, 782, 24, GREEN, 'middle', 700);
+  tw(nextT, { o: 1 }, m('next'), 0.7);
+
+  const endT = G(p, { o: 0 });
+  lineT(endT, '宽度剪枝 · 高度剪枝', 800, 838, 20, DIM, 'middle');
+  tw(endT, { o: 1 }, m('end'), 0.6);
+
+}, { audio: 'strip_idea' }],
+
+['strip_demo', '演示：带内按 y 扫描', (m, dur) => {
+  const p = panel(0);
+
+  const head = G(p, { o: 0 });
+  lineT(head, '演示：带内按 y 扫描', 800, 66, 36, LIGHT, 'middle', 700);
+  tw(head, { o: 1 }, m('demo'), 0.6);
+
+  // 装饰性呼吸标记（绝对时间，纯装饰）
+  const badge = G(p, { o: 1 });
+  mk('circle', { cx: 1490, cy: 60, r: 9, fill: RED, stroke: 'none' }, badge);
+  lineT(badge, 'DEMO', 1470, 66, 18, DIM, 'end', 600);
+  tw(badge, { o: 0.45 }, 1.6, 0.5);
+  tw(badge, { o: 1 }, 2.1, 0.5);
+  tw(badge, { o: 0.45 }, 8.4, 0.5);
+  tw(badge, { o: 1 }, 8.9, 0.5);
+
+  const frame = card(p, 150, 130, 660, 500, '#101b2b', GRID, 12);
+  tw(frame, { o: 1 }, m('demo') + 0.3, 0.6);
+
+  const bandFill = mk('rect', { x: 344, y: 130, width: 312, height: 500, fill: PRIMARY, 'fill-opacity': 0.12 }, p);
+  put(bandFill, { o: 0 });
+  tw(bandFill, { o: 1 }, m('demo') + 0.5, 0.6);
+
+  const midLine = seg(p, 500, 130, 500, 630, YELLOW, 2.5, '9 6');
+  put(midLine, { o: 0 });
+  tw(midLine, { o: 1 }, m('demo') + 0.4, 0.5);
+
+  const bL = seg(p, 344, 130, 344, 630, PRIMARY, 1.8);
+  const bR = seg(p, 656, 130, 656, 630, PRIMARY, 1.8);
+  put(bL, { o: 0 }); put(bR, { o: 0 });
+  tw(bL, { o: 1 }, m('demo') + 0.6, 0.4);
+  tw(bR, { o: 1 }, m('demo') + 0.75, 0.4);
+
+  // 带外点（灰）
+  const OUT = [[210, 320], [258, 530], [742, 320], [782, 500]];
+  OUT.forEach(function (c) {
+    const o = dot(p, c[0], c[1], 8, '#4a5a6e');
+    tw(o.g, { o: 1 }, m('demo') + 0.9, 0.3);
+  });
+
+  // 带内 4 点，按 y 排列：① (530,390) ② (370,430) ③ (490,460) ④ (650,560)
+  const BAND = [[530, 390], [370, 430], [490, 460], [650, 560]];
+  const bp = BAND.map(function (c) { return dot(p, c[0], c[1], 10, LIGHT); });
+  bp.forEach(function (o, i) { tw(o.g, { o: 1 }, m('sort_y') + 0.2 + i * 0.45, 0.35); });
+
+  const ord = BAND.map(function (c, i) {
+    const g = G(p, { o: 0 });
+    lineT(g, '①②③④'.charAt(i), c[0] - 22, c[1] - 14, 20, CYAN, 'middle', 700);
+    return g;
+  });
+  ord.forEach(function (g, i) { tw(g, { o: 1 }, m('sort_y') + 0.45 + i * 0.45, 0.3); });
+
+  const sortT = G(p, { o: 0 });
+  lineT(sortT, 'y 从小到大', 240, 152, 18, CYAN, 'middle', 600);
+  tw(sortT, { o: 1 }, m('sort_y') + 1.8, 0.5);
+
+  const ring = G(p, { x: 530, y: 390, o: 0 });
+  mk('circle', { cx: 0, cy: 0, r: 26, fill: 'none', stroke: CURRENT, 'stroke-width': 3 }, ring);
+  tw(ring, { o: 1 }, m('start') + 0.3, 0.5);
+  tw(bp[0].g, { s: 1.4 }, m('start') + 0.35, 0.3);
+  tw(bp[0].g, { s: 1 }, m('start') + 0.65, 0.3);
+  tw(bp[0].c, { c_fill: VISITED }, m('start') + 0.4, 0.3);
+  const pT = G(p, { o: 0 });
+  lineT(pT, 'p', 566, 364, 22, CURRENT, 'middle', 700);
+  tw(pT, { o: 1 }, m('start') + 0.7, 0.5);
+
+  const dirT = G(p, { o: 0 });
+  lineT(dirT, '↑ 向上扫', 300, 452, 19, YELLOW, 'middle', 600);
+  tw(dirT, { o: 1 }, m('direction'), 0.6);
+
+  // 窗口
+  const win = mk('rect', { x: 344, y: 390, width: 312, height: 156, fill: CURRENT, 'fill-opacity': 0.1, stroke: CURRENT, 'stroke-width': 2, 'stroke-dasharray': '8 6' }, p);
+  put(win, { o: 0, a_height: 0 });
+  tw(win, { o: 1, a_height: 156 }, m('window') + 0.2, 0.9);
+  const winT = G(p, { o: 0 });
+  lineT(winT, '窗口 2d × d', 836, 470, 19, CURRENT, 'start', 600);
+  lineT(winT, '上边界 = p.y + d', 836, 498, 18, DIM, 'start');
+  tw(winT, { o: 1 }, m('window') + 0.8, 0.6);
+
+  const cutT = G(p, { o: 0 });
+  lineT(cutT, '再往上 y 差 > d → 远离', 836, 526, 18, RED, 'start', 600);
+  tw(cutT, { o: 1 }, m('cut'), 0.6);
+
+  // 比较：p → ②（更远），p → ③（更近）
+  const c1 = seg(p, 530, 390, 370, 430, DIM, 2.5);
+  put(c1, { o: 0 });
+  tw(c1, { o: 1 }, m('compare'), 0.45);
+  const c1T = G(p, { o: 0 });
+  lineT(c1T, '165 ✗', 438, 392, 18, DIM, 'middle', 600);
+  tw(c1T, { o: 1 }, m('compare') + 0.5, 0.5);
+
+  const realT = G(p, { o: 0 });
+  lineT(realT, 'y 差 < d 就必须真算一次', 836, 566, 18, VISITED, 'start', 600);
+  tw(realT, { o: 1 }, m('real_dist'), 0.6);
+
+  const c2 = seg(p, 530, 390, 490, 460, PINK, 4);
+  put(c2, { o: 0 });
+  tw(c2, { o: 1 }, m('found'), 0.45);
+  const c2T = G(p, { o: 0 });
+  lineT(c2T, '81 ✓', 546, 436, 20, PINK, 'middle', 700);
+  tw(c2T, { o: 1 }, m('found') + 0.45, 0.5);
+  tw(bp[0].c, { c_fill: PINK }, m('found') + 0.15, 0.3);
+  tw(bp[2].c, { c_fill: PINK }, m('found') + 0.3, 0.3);
+
+  const upT = G(p, { o: 0 });
+  lineT(upT, 'd: 156 → 81', 1250, 190, 22, GREEN, 'middle', 700);
+  tw(upT, { o: 1 }, m('update'), 0.6);
+
+  const shrinkT = G(p, { o: 0 });
+  lineT(shrinkT, '窗口随之变小', 1250, 232, 19, DIM, 'middle');
+  tw(shrinkT, { o: 1 }, m('shrink'), 0.6);
+  tw(win, { a_x: 419, a_width: 162, a_height: 81, c_fill: VISITED }, m('shrink') + 0.4, 0.9);
+
+  // 依次检查剩下两个点
+  const restA = seg(p, 490, 460, 650, 560, DIM, 1.8);
+  const restB = seg(p, 370, 430, 650, 560, DIM, 1.8);
+  put(restA, { o: 0 }); put(restB, { o: 0 });
+  tw(restA, { o: 0.65 }, m('shrink') + 1.3, 0.4);
+  tw(restB, { o: 0.65 }, m('shrink') + 1.8, 0.4);
+  tw(ring, { x: 490, y: 460 }, m('shrink') + 1.1, 0.6);
+  tw(ring, { x: 650, y: 560 }, m('shrink') + 2.2, 0.6);
+  tw(bp[1].c, { c_fill: YELLOW }, m('shrink') + 1.2, 0.35);
+  tw(bp[3].c, { c_fill: YELLOW }, m('shrink') + 2.3, 0.35);
+
+  const linT = card(p, 900, 400, 660, 70, '#16321f', CURRENT, 12);
+  lineT(linT, '每个点只查常数次', 1230, 445, 22, CURRENT, 'middle', 700);
+  tw(linT, { o: 1 }, m('linear'), 0.7);
+
+  const doneT = card(p, 200, 700, 1200, 84, '#16321f', GREEN, 12);
+  lineT(doneT, '扫一遍带子 = 线性时间 O(n)，合并完成', 800, 752, 26, GREEN, 'middle', 700);
+  tw(doneT, { o: 1 }, m('done'), 0.7);
+
+}, { audio: 'strip_demo' }],
+
+['seven_points', '为什么最多查 7 个点', (m, dur) => {
+  const p = panel(0);
+
+  const head = G(p, { o: 0 });
+  lineT(head, '为什么最多查 7 个点？', 800, 68, 36, LIGHT, 'middle', 700);
+  tw(head, { o: 1 }, m('title'), 0.6);
+
+  /* 左：矩形 + 8 格 */
+  const RX = 320, RW = 480, RY = 130, RH = 240;   // d = 240
+  const rectG = G(p, { o: 0 });
+  mk('rect', { x: RX, y: RY, width: RW, height: RH, fill: '#101b2b', stroke: GRID, 'stroke-width': 2, rx: 8 }, rectG);
+  tw(rectG, { o: 1 }, m('rect'), 0.7);
+
+  const cells = [];
+  for (let r = 0; r < 2; r++) {
+    for (let c = 0; c < 4; c++) cells.push([RX + c * 120, RY + r * 120]);
+  }
+  cells.forEach(function (c, i) {
+    const g = G(p, { o: 0 });
+    mk('rect', { x: c[0], y: c[1], width: 120, height: 120, fill: 'none', stroke: PRIMARY, 'stroke-width': 1.5, rx: 6 }, g);
+    tw(g, { o: 1 }, m('cells') + i * 0.16, 0.3);
+  });
+
+  const midV = seg(p, 560, RY, 560, RY + RH, PINK, 3, '9 6');
+  put(midV, { o: 0 });
+  tw(midV, { o: 1 }, m('rect') + 0.6, 0.5);
+
+  const cntCells = G(p, { o: 0 });
+  lineT(cntCells, '4 列 × 2 行 = 8 格', 560, 104, 19, PRIMARY, 'middle', 600);
+  tw(cntCells, { o: 1 }, m('count_cells'), 0.6);
+
+  const whyCells = G(p, { o: 0 });
+  lineT(whyCells, '每格边长 d/2，中线两侧各 2 列', 560, 442, 19, DIM, 'middle');
+  tw(whyCells, { o: 1 }, m('why_cells'), 0.6);
+
+  // p
+  const pd = dot(p, 560, 370, 11, PINK);
+  tw(pd.g, { o: 1 }, m('rect') + 0.3, 0.4);
+  const pl = G(p, { o: 0 });
+  lineT(pl, 'p', 532, 402, 22, PINK, 'middle', 700);
+  tw(pl, { o: 1 }, m('rect') + 0.6, 0.4);
+
+  /* 对角线 */
+  const diag = seg(p, 680, 130, 800, 250, YELLOW, 2.5);
+  put(diag, { o: 0 });
+  tw(diag, { o: 1 }, m('diagonal'), 0.5);
+  const diagT = G(p, { o: 0 });
+  lineT(diagT, 'd/√2 ≈ 0.707d', 880, 178, 19, YELLOW, 'start', 600);
+  tw(diagT, { o: 1 }, m('diagonal') + 0.5, 0.6);
+
+  const smaller = card(p, 830, 210, 690, 56, '#16321f', GREEN, 10);
+  lineT(smaller, '0.707d < d  ✓', 995, 246, 21, GREEN, 'middle', 700);
+  tw(smaller, { o: 1 }, m('smaller'), 0.6);
+
+  /* 右侧说明 */
+  const prem = card(p, 830, 296, 690, 60, '#16233a', CYAN, 10);
+  lineT(prem, '同一侧任意两点距离 ≥ d  (递归保证)', 1175, 333, 20, CYAN, 'middle', 600);
+  tw(prem, { o: 1 }, m('premise'), 0.6);
+
+  // 反证：一个格子放两个点
+  const two = dot(p, 688, 238, 7, RED);
+  const two2 = dot(p, 792, 148, 7, RED);
+  tw(two.g, { o: 1 }, m('contradiction') + 0.3, 0.4);
+  tw(two2.g, { o: 1 }, m('contradiction') + 0.5, 0.4);
+  const badLine = seg(p, 688, 238, 792, 148, RED, 2.5, '5 5');
+  put(badLine, { o: 0 });
+  tw(badLine, { o: 1 }, m('contradiction') + 0.8, 0.4);
+  const badT = card(p, 830, 376, 690, 60, '#33222a', RED, 10);
+  lineT(badT, '同格两点 < d  →  与「≥ d」矛盾', 1175, 413, 20, RED, 'middle', 600);
+  tw(badT, { o: 1 }, m('contradiction'), 0.6);
+
+  const pigeon = G(p, { o: 0 });
+  lineT(pigeon, '鸽巢：每格最多 1 个点', 1175, 486, 24, YELLOW, 'middle', 700);
+  tw(pigeon, { o: 1 }, m('pigeon'), 0.6);
+
+  const eachT = G(p, { o: 0 });
+  lineT(eachT, '8 格 × 1 个 = 最多 8 个点', 1175, 530, 20, LIGHT, 'middle');
+  tw(eachT, { o: 1 }, m('each'), 0.6);
+
+  const sevenT = card(p, 830, 560, 690, 92, '#16321f', GREEN, 12);
+  lineT(sevenT, '除去 p 自己 → 最多再查 7 个', 1175, 602, 24, GREEN, 'middle', 700);
+  lineT(sevenT, '≤ 7 = 常数', 1175, 634, 20, DIM, 'middle');
+  tw(sevenT, { o: 1 }, m('seven'), 0.7);
+
+  const why7 = G(p, { o: 0 });
+  lineT(why7, '常数 7：一个纯几何的常数，与 n 无关', 800, 704, 24, YELLOW, 'middle', 700);
+  tw(why7, { o: 1 }, m('why7'), 0.7);
+
+  const endT = G(p, { o: 0 });
+  lineT(endT, '这就是把合并压到线性的那一步', 800, 762, 21, DIM, 'middle');
+  tw(endT, { o: 1 }, m('end'), 0.6);
+
+}, { audio: 'seven_points' }],
+
+['merge_pseudo', '合并的代码骨架', (m, dur) => {
+  const p = panel(0);
+
+  const head = G(p, { o: 0 });
+  lineT(head, '合并的代码骨架', 800, 68, 36, LIGHT, 'middle', 700);
+  tw(head, { o: 1 }, m('title'), 0.6);
+
+  const CODE = [
+    '# P 已按 x 排序',
+    'closest(P):',
+    '  if |P| <= 3: return brute(P)',
+    '  mid = |P| / 2;  xm = P[mid].x',
+    '  dL = closest(P[0..mid])',
+    '  dR = closest(P[mid..])',
+    '  d  = min(dL, dR)',
+    '  S = [p for p in P if |p.x - xm| < d]',
+    '  sort_by_y(S)              # 可复用',
+    '  for i in 0 .. |S|-1:',
+    '    for j = i+1; S[j].y - S[i].y < d; j++:',
+    '      d = min(d, dist(S[i], S[j]))',
+    '  return d',
+  ];
+  const LX = 130, LY0 = 190, LH = 40;
+
+  const panel0 = card(p, 110, 140, 790, 560, '#0d1626', GRID, 12);
+  tw(panel0, { o: 1 }, m('title') + 0.2, 0.6);
+
+  // 每行的高亮条（先建，再按 mark 点亮）
+  const lines = CODE.map(function (s, i) {
+    const y = LY0 + i * LH;
+    const g = G(p, { o: 0 });
+    mk('rect', { x: LX - 8, y: y - 27, width: 750, height: 36, fill: PRIMARY, 'fill-opacity': 0.16, stroke: 'none', rx: 6 }, g);
+    return g;
+  });
+  const texts = CODE.map(function (s, i) {
+    return lineT(p, s, LX, LY0 + i * LH, 18, s.charAt(0) === '#' || s.indexOf('#') > 0 ? '#6b8ba8' : LIGHT, 'start', 500, MONO);
+  });
+
+  function hl(i, key, color) {
+    const g = lines[i];
+    tw(g, { o: 1 }, m(key), 0.35);
+    tw(texts[i], { c_fill: color || YELLOW }, m(key), 0.35);
+  }
+  hl(7, 'collect', CYAN);
+  hl(8, 'sort_y', CYAN);
+  hl(9, 'loop_i', YELLOW);
+  hl(10, 'loop_j', YELLOW);
+  hl(10, 'cond', RED);
+  hl(11, 'body', GREEN);
+  hl(0, 'resort', PURPLE);
+  hl(8, 'resort', PURPLE);
+
+  /* 右侧注解 */
+  const AX = 1130;
+  const note = function (str, y, fill, key, size) {
+    const g = card(p, 940, y - 28, 600, 56, '#16233a', fill, 10);
+    lineT(g, str, AX, y + 6, size || 19, fill, 'middle', 600);
+    tw(g, { o: 1 }, m(key), 0.6);
+    return g;
+  };
+  note('到中线的水平距离 < d', 206, CYAN, 'condition');
+  note('两个下标都在带内移动', 282, YELLOW, 'both_in_strip');
+  note('y 差 ≥ d 立刻跳出', 358, RED, 'cond');
+  note('内层最多转 7 次', 434, GREEN, 'seven_max');
+  note('下面的点早就查过了', 510, ORANGE, 'why_up');
+  note('y 序必须逐层合并上来', 586, PURPLE, 'resort');
+  note('每层重排 → 多一个 log', 662, RED, 'tree');
+
+  const endT = G(p, { o: 0 });
+  lineT(endT, '合并本身很短，难的是那个常数 7 的证明', 800, 770, 22, YELLOW, 'middle', 700);
+  tw(endT, { o: 1 }, m('end'), 0.7);
+
+}, { audio: 'merge_pseudo' }],
+
+['recurrence', '复杂度：O(n log n)', (m, dur) => {
+  const p = panel(0);
+
+  const head = G(p, { o: 0 });
+  lineT(head, '复杂度：T(n) = O(n log n)', 800, 70, 36, LIGHT, 'middle', 700);
+  tw(head, { o: 1 }, m('title'), 0.6);
+
+  const rows = [
+    [m('split_cost'), '切分', '预排序 n log n；每层取中位数 O(1)', PRIMARY],
+    [m('recurse_cost'), '递归', '2 个规模 n/2 的子问题', GREEN],
+    [m('merge_cost'), '合并', '挑带子 O(n) + 带内扫描 O(n)', ORANGE],
+  ];
+  rows.forEach(function (r, i) {
+    const y = 140 + i * 84;
+    const g = card(p, 110, y, 780, 72, '#152238', r[3], 10);
+    lineT(g, 'T(' + r[1] + ')  ', 134, y + 45, 21, r[3], 'start', 700);
+    lineT(g, r[2], 300, y + 44, 19, LIGHT, 'start');
+    tw(g, { o: 1 }, r[0], 0.6);
+  });
+
+  const mergeNote = G(p, { o: 0 });
+  lineT(mergeNote, '合并这一层是线性的，不是平方的', 500, 408, 19, YELLOW, 'middle', 600);
+  tw(mergeNote, { o: 1 }, m('merge_note'), 0.6);
+
+  /* 递推式 */
+  const form = card(p, 110, 440, 780, 96, '#16233a', YELLOW, 12);
+  lineT(form, 'T(n) = 2 · T(n/2) + O(n)', 500, 502, 34, YELLOW, 'middle', 700);
+  tw(form, { o: 1 }, m('formula'), 0.7);
+
+  /* 递归树：展开 */
+  const tree = G(p, { o: 0 });
+  const lv = [
+    { y: 176, n: 1, label: 'n', sub: 'n' },
+    { y: 256, n: 2, label: 'n/2', sub: 'n' },
+    { y: 336, n: 4, label: 'n/4', sub: 'n' },
+    { y: 416, n: 8, label: 'n/8', sub: 'n' },
+  ];
+  lv.forEach(function (row, li) {
+    const w = 540 / row.n;
+    for (let i = 0; i < row.n; i++) {
+      const cx = 960 + i * w + w / 2;
+      mk('rect', { x: cx - 22, y: row.y - 16, width: 44, height: 32, fill: '#16233a', stroke: PRIMARY, 'stroke-width': 1.5, rx: 6 }, tree);
+      lineT(tree, row.label, cx, row.y + 6, 15, LIGHT, 'middle', 600);
+    }
+    lineT(tree, '= n', 1524, row.y + 6, 17, YELLOW, 'start', 700);
+  });
+  lineT(tree, '共 log n 层 × 每层 n', 1230, 460, 19, YELLOW, 'middle', 700);
+  tw(tree, { o: 1 }, m('unroll'), 0.9);
+
+  /* 主定理 */
+  const master = card(p, 940, 520, 560, 96, '#17283c', CYAN, 12);
+  lineT(master, '主定理：a = 2, b = 2, f(n) = Θ(n)', 1220, 556, 19, CYAN, 'middle', 600);
+  lineT(master, '→ 第二种情况：T(n) = Θ(n log n)', 1220, 592, 21, LIGHT, 'middle', 600);
+  tw(master, { o: 1 }, m('master'), 0.7);
+
+  /* 结果 */
+  const res = card(p, 110, 580, 780, 108, '#16321f', GREEN, 12);
+  lineT(res, 'O(n log n)', 500, 652, 46, GREEN, 'middle', 700);
+  tw(res, { o: 1 }, m('result'), 0.8);
+
+  const cmp = G(p, { o: 0 });
+  lineT(cmp, 'n = 10 万：暴力 5×10⁹   vs   分治 ≈ 1.7×10⁶', 500, 726, 20, LIGHT, 'middle');
+  tw(cmp, { o: 1 }, m('compare'), 0.6);
+
+  const val = G(p, { o: 0 });
+  lineT(val, '差约一万倍', 500, 766, 22, YELLOW, 'middle', 700);
+  tw(val, { o: 1 }, m('value'), 0.6);
+
+  const endT = G(p, { o: 0 });
+  lineT(endT, '不改变问题，只改变看问题的方式', 800, 822, 21, DIM, 'middle');
+  tw(endT, { o: 1 }, m('end'), 0.6);
+
+}, { audio: 'recurrence' }],
+
+['presort', '实现要点：预排序 y', (m, dur) => {
+  const p = panel(0);
+
+  const head = G(p, { o: 0 });
+  lineT(head, '实现要点：预排序 y', 800, 70, 36, LIGHT, 'middle', 700);
+  tw(head, { o: 1 }, m('title'), 0.6);
+
+  const ITEMS = [
+    [m('x_presort'), '① 预排序 x', '所有递归层共享同一个 x 序', PRIMARY, 110, 150],
+    [m('y_merge'), '② 返回时合并 y 序', '像归并排序一样往上传', GREEN, 810, 150],
+    [m('median'), '③ 按坐标中位数切', '不是按数组下标切', ORANGE, 110, 372],
+    [m('sqr'), '④ 比较平方距离', '避免开方带来的误差', PURPLE, 810, 372],
+  ];
+  ITEMS.forEach(function (it) {
+    const g = card(p, it[4], it[5], 680, 165, '#17283c', it[3], 14);
+    lineT(g, it[1], it[4] + 32, it[5] + 56, 26, it[3], 'start', 700);
+    lineT(g, it[2], it[4] + 32, it[5] + 104, 20, LIGHT, 'start');
+    tw(g, { o: 1 }, it[0], 0.7);
+  });
+
+  const once = G(p, { o: 0 });
+  lineT(once, '排序只做一次，全部递归层复用', 450, 348, 19, CYAN, 'middle', 600);
+  tw(once, { o: 1 }, m('once'), 0.6);
+
+  const reuse = G(p, { o: 0 });
+  lineT(reuse, '合并时直接拿到排好序的带子', 1150, 348, 19, CYAN, 'middle', 600);
+  tw(reuse, { o: 1 }, m('reuse'), 0.6);
+
+  const cost = G(p, { o: 0 });
+  lineT(cost, '两次排序各自 n log n，不改变总复杂度', 1150, 568, 19, GREEN, 'middle', 600);
+  tw(cost, { o: 1 }, m('cost'), 0.6);
+
+  const skew = card(p, 110, 616, 680, 76, '#33222a', RED, 10);
+  lineT(skew, '下标切 → 分布不均 → 退化成 O(n²)', 450, 664, 20, RED, 'middle', 600);
+  tw(skew, { o: 1 }, m('skew'), 0.6);
+
+  const mono = G(p, { o: 0 });
+  lineT(mono, '开方单调：比大小不必真开', 1150, 700, 19, PURPLE, 'middle', 600);
+  tw(mono, { o: 1 }, m('monotone'), 0.6);
+
+  const edge = card(p, 300, 736, 1000, 76, '#33222a', ORANGE, 10);
+  lineT(edge, '重复坐标 → d 可能为 0 → 注意去重与除零', 800, 784, 21, ORANGE, 'middle', 600);
+  tw(edge, { o: 1 }, m('edge'), 0.7);
+
+  const endT = G(p, { o: 0 });
+  lineT(endT, '这四条决定了你是 O(n log n) 还是 O(n²)', 800, 856, 20, DIM, 'middle');
+  tw(endT, { o: 1 }, m('end'), 0.6);
+
+}, { audio: 'presort' }],
+
+['edge_cases', '边界与陷阱', (m, dur) => {
+  const p = panel(0);
+
+  const head = G(p, { o: 0 });
+  lineT(head, '边界与陷阱', 800, 70, 36, LIGHT, 'middle', 700);
+  tw(head, { o: 1 }, m('title'), 0.6);
+
+  const C = [
+    [m('float'), '浮点比较', '别用等号比距离，用 < d + ε', RED, 100, 130],
+    [m('dup'), '重复点', 'd = 0 → 带子宽度也是 0', ORANGE, 830, 130],
+    [m('collinear'), '全部共线', '分治仍正确，带子退化成直线', YELLOW, 100, 300],
+    [m('large'), '规模很大', '递归深度只有 log n', GREEN, 830, 300],
+    [m('stack'), '按索引切', '点分布不均 → 退化 O(n²)', PRIMARY, 100, 470],
+    [m('worst'), '点挤在一小片', '按坐标中位数切依然平衡', CYAN, 830, 470],
+  ];
+  C.forEach(function (it) {
+    const g = card(p, it[4], it[5], 670, 146, '#17283c', it[3], 14);
+    lineT(g, it[1], it[4] + 30, it[5] + 48, 25, it[3], 'start', 700);
+    lineT(g, it[2], it[4] + 30, it[5] + 90, 19, LIGHT, 'start');
+    tw(g, { o: 1 }, it[0], 0.65);
+  });
+
+  // 两条补注放在对应卡片的第三行
+  const okLine = G(p, { o: 0 });
+  lineT(okLine, '窗口里的点会变多，但仍是常数级', 130, 424, 17, DIM, 'start');
+  tw(okLine, { o: 1 }, m('collinear_ok'), 0.6);
+
+  const dep = G(p, { o: 0 });
+  lineT(dep, '一万个点也只需要 14 层', 860, 424, 17, DIM, 'start');
+  tw(dep, { o: 1 }, m('depth_num'), 0.6);
+
+  const safe = card(p, 100, 640, 1400, 76, '#16321f', GREEN, 12);
+  lineT(safe, '所以：按 x 坐标中位数切分，是正确性与性能的共同前提', 800, 688, 22, GREEN, 'middle', 700);
+  tw(safe, { o: 1 }, m('safe'), 0.7);
+
+  const chk = G(p, { o: 0 });
+  lineT(chk, '逐条对一遍，剩下的都是工程细节', 800, 762, 20, DIM, 'middle');
+  tw(chk, { o: 1 }, m('checklist'), 0.6);
+
+  const endT = G(p, { o: 0 });
+  lineT(endT, '这六个坑，面试和线上都会遇到', 800, 812, 19, YELLOW, 'middle', 600);
+  tw(endT, { o: 1 }, m('end'), 0.6);
+
+}, { audio: 'edge_cases' }],
+
+['applications', '应用：碰撞检测 / 聚类 / 图形学', (m, dur) => {
+  const p = panel(0);
+
+  const head = G(p, { o: 0 });
+  lineT(head, '应用', 800, 70, 36, LIGHT, 'middle', 700);
+  tw(head, { o: 1 }, m('title'), 0.6);
+
+  const C = [
+    [m('collision'), '碰撞检测', '物理引擎判断两个物体是否接触', PRIMARY, 100, 132],
+    [m('cluster'), '层次聚类', '最小的那一对先合并成一类', GREEN, 830, 132],
+    [m('graphics'), '图形学', '点云简化、网格重建的最近邻', ORANGE, 100, 292],
+    [m('more'), '更多场景', '指纹、星图配准、质谱峰对齐', PURPLE, 830, 292],
+  ];
+  C.forEach(function (it) {
+    const g = card(p, it[4], it[5], 670, 130, '#17283c', it[3], 14);
+    lineT(g, it[1], it[4] + 32, it[5] + 50, 25, it[3], 'start', 700);
+    lineT(g, it[2], it[4] + 32, it[5] + 94, 19, LIGHT, 'start');
+    tw(g, { o: 1 }, it[0], 0.65);
+  });
+
+  const common = G(p, { o: 0 });
+  lineT(common, '共同点：点多、维度低、要实时', 800, 478, 23, YELLOW, 'middle', 700);
+  tw(common, { o: 1 }, m('common'), 0.65);
+
+  const dist = G(p, { o: 0 });
+  lineT(dist, '注意：最近点对只是最近邻问题的一个特例', 800, 526, 21, DIM, 'middle');
+  tw(dist, { o: 1 }, m('distinguish'), 0.65);
+
+  const kd = card(p, 150, 570, 560, 104, '#16233a', CYAN, 12);
+  lineT(kd, '每个点都要最近邻', 430, 612, 22, CYAN, 'middle', 700);
+  lineT(kd, '→ k-d 树 / Voronoi 图', 430, 648, 20, LIGHT, 'middle');
+  tw(kd, { o: 1 }, m('kdtree'), 0.7);
+
+  const or = card(p, 890, 570, 560, 104, '#16233a', GREEN, 12);
+  lineT(or, '那些结构的思想', 1170, 612, 22, GREEN, 'middle', 700);
+  lineT(or, '都始于今天这个分治', 1170, 648, 20, LIGHT, 'middle');
+  tw(or, { o: 1 }, m('origin'), 0.7);
+
+  const endT = G(p, { o: 0 });
+  lineT(endT, '从一对点，到整个空间索引家族', 800, 748, 22, YELLOW, 'middle', 600);
+  tw(endT, { o: 1 }, m('end'), 0.7);
+
+}, { audio: 'applications' }],
+
+['summary', '总结', (m, dur) => {
+  const p = panel(0);
+
+  const head = G(p, { o: 0 });
+  lineT(head, '总结：最近点对', 800, 80, 42, LIGHT, 'middle', 700);
+  tw(head, { o: 1 }, m('title'), 0.6);
+
+  const STEPS = [
+    [m('three'), '① 切分', '按 x 中位数一分为二', PRIMARY, 130],
+    [m('three'), '② 递归', '两半各求最近对 → dL, dR', GREEN, 580],
+    [m('strip'), '③ 合并', 'd = min(dL,dR)，查 2d 带子', ORANGE, 1030],
+  ];
+  STEPS.forEach(function (s) {
+    const g = card(p, s[4], 150, 440, 150, '#17283c', s[3], 14);
+    lineT(g, s[1], s[4] + 220, 202, 26, s[3], 'middle', 700);
+    lineT(g, s[2], s[4] + 220, 250, 18, LIGHT, 'middle');
+    tw(g, { o: 1 }, s[0], 0.6);
+  });
+
+  const seven = card(p, 130, 330, 660, 130, '#33222a', YELLOW, 12);
+  lineT(seven, '鸽巢原理：带内每点最多查 7 次', 460, 382, 22, YELLOW, 'middle', 700);
+  lineT(seven, '合并 = 线性', 460, 422, 20, LIGHT, 'middle');
+  tw(seven, { o: 1 }, m('seven'), 0.7);
+
+  const cx = card(p, 830, 330, 640, 130, '#16321f', GREEN, 12);
+  lineT(cx, '总复杂度 O(n log n)', 1150, 382, 26, GREEN, 'middle', 700);
+  lineT(cx, '比暴力 n² 快一个数量级还多', 1150, 422, 19, LIGHT, 'middle');
+  tw(cx, { o: 1 }, m('complexity'), 0.7);
+
+  const opt = G(p, { o: 0 });
+  lineT(opt, '这个结论在比较类模型下已是最优', 800, 516, 20, DIM, 'middle');
+  tw(opt, { o: 1 }, m('optimal'), 0.6);
+
+  const tk = card(p, 130, 556, 1340, 104, '#16233a', PRIMARY, 12);
+  lineT(tk, '两个可复用的技巧', 800, 592, 20, PRIMARY, 'middle', 700);
+  lineT(tk, '① 用当前最优解当过滤器     ② 用几何约束把检查量压成常数', 800, 632, 24, LIGHT, 'middle', 600);
+  tw(tk, { o: 1 }, m('takeaway'), 0.7);
+
+  const pat = G(p, { o: 0 });
+  lineT(pat, '这是几何算法里反复出现的套路', 800, 710, 22, YELLOW, 'middle', 700);
+  tw(pat, { o: 1 }, m('pattern'), 0.6);
+
+  const nx = G(p, { o: 0 });
+  lineT(nx, '下一章：凸包（Graham Scan）', 800, 762, 22, CYAN, 'middle', 600);
+  tw(nx, { o: 1 }, m('next'), 0.6);
+
+  const endT = G(p, { o: 0 });
+  lineT(endT, '谢谢观看', 800, 826, 30, LIGHT, 'middle', 700);
+  tw(endT, { o: 1 }, m('end'), 0.7);
+
+}, { audio: 'summary' }],
+
+];
+
+BEATS = BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+window.BEATS = BEATS;
+boot();
+</script>
+</body>
+</html>

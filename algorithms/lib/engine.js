@@ -608,9 +608,11 @@ function evalTo(t, list = TW) {
         w.from = {};
         for (const k in w.to) {
           const v = s[k] ?? fromAttr(w.e, k);
-          // 有些元素根本没有该属性（典型：给 <g> 或 <line> 做 c_fill）。
-          // 取不到起点时直接采用目标值，避免 mix(null, …) 抛错把整章弄崩。
-          w.from[k] = (v === null || v === undefined) ? w.to[k] : v;
+          if (v !== null && v !== undefined) { w.from[k] = v; continue; }
+          // 元素上没有该属性：
+          //  - c_fill：SVG 默认填充是黑色，从黑色过渡到目标色
+          //  - 其它（c_stroke / 给 <g> 做 c_fill）：直接采用目标值，避免 mix(null,…) 抛错
+          w.from[k] = (k === 'c_fill') ? '#000000' : w.to[k];
         }
         // 目标或起点不是合法颜色时，退化为不插值（直接给终值），同样只为容错
         for (const k in w.to) {

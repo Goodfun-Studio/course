@@ -401,42 +401,42 @@ let BEATS = [
   const merge1 = T(p, '[38] + [27] → [27, 38]', 
     { x: 800, y: 550, size: 24, fill: SORTED, anchor: 'middle', o: 0 });
   tw(merge1, { o: 1 }, 6.24, 0.5);
-  tw(level2a, { c_fill: SORTED }, 6.52, 0.4);
+  tw(level2a.querySelector('rect'), { c_fill: SORTED }, 6.52, 0.4);
   
   // 第二次合并：[43] + [3] → [3, 43]
   const merge2 = T(p, '[43] + [3] → [3, 43]', 
     { x: 800, y: 590, size: 24, fill: SORTED, anchor: 'middle', o: 0 });
   tw(merge2, { o: 1 }, 7.37, 0.5);
-  tw(level2b, { c_fill: SORTED }, 7.65, 0.4);
+  tw(level2b.querySelector('rect'), { c_fill: SORTED }, 7.65, 0.4);
   
   // 第三次合并：[9] + [82] → [9, 82]
   const merge3 = T(p, '[9] + [82] → [9, 82]', 
     { x: 800, y: 630, size: 24, fill: SORTED, anchor: 'middle', o: 0 });
   tw(merge3, { o: 1 }, 8.5, 0.5);
-  tw(level2c, { c_fill: SORTED }, 8.79, 0.4);
+  tw(level2c.querySelector('rect'), { c_fill: SORTED }, 8.79, 0.4);
   
   // 第四次合并：[10] + [15] → [10, 15]
   const merge4 = T(p, '[10] + [15] → [10, 15]', 
     { x: 800, y: 670, size: 24, fill: SORTED, anchor: 'middle', o: 0 });
   tw(merge4, { o: 1 }, 9.64, 0.5);
-  tw(level2d, { c_fill: SORTED }, 9.92, 0.4);
+  tw(level2d.querySelector('rect'), { c_fill: SORTED }, 9.92, 0.4);
   
   // 更大的合并
   const merge5 = T(p, '[27,38] + [3,43] → [3,27,38,43]', 
     { x: 800, y: 710, size: 24, fill: MERGED_COLOR, anchor: 'middle', o: 0 });
   tw(merge5, { o: 1 }, 10.77, 0.5);
-  tw(level1a, { c_fill: MERGED_COLOR }, 11.06, 0.4);
+  tw(level1a.querySelector('rect'), { c_fill: MERGED_COLOR }, 11.06, 0.4);
   
   const merge6 = T(p, '[9,82] + [10,15] → [9,10,15,82]', 
     { x: 800, y: 750, size: 24, fill: MERGED_COLOR, anchor: 'middle', o: 0 });
   tw(merge6, { o: 1 }, 11.91, 0.5);
-  tw(level1b, { c_fill: MERGED_COLOR }, 12.19, 0.4);
+  tw(level1b.querySelector('rect'), { c_fill: MERGED_COLOR }, 12.19, 0.4);
   
   // 最终合并
   const finalMerge = T(p, '最终合并 → [3,9,10,15,27,38,43,82]', 
     { x: 800, y: 790, size: 26, fill: HIGHLIGHT, weight: 700, anchor: 'middle', o: 0 });
   tw(finalMerge, { o: 1 }, 13.04, 0.7);
-  tw(level0, { c_fill: HIGHLIGHT }, 13.32, 0.5);
+  tw(level0.querySelector('rect'), { c_fill: HIGHLIGHT }, 13.32, 0.5);
   
   clockRun(t => {
     if (t > 13.04) {

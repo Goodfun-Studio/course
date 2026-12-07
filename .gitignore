@@ -7,3 +7,5 @@ test-results/
 *.backup*
 algorithms/ch*/fix_*.py
 algorithms/ch*/test_standard_b.*
+__pycache__/
+*.pyc

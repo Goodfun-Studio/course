@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第四十一章 线性时间排序（计数排序与基数排序）</title>
+<link rel="stylesheet" href="../lib/engine.css">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/math.js"></script>
+<script src="audio/zh/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 41, title: '线性时间排序（计数排序与基数排序）', language: 'zh', minutes: 11 };
+
+/* ---------- 颜色 ---------- */
+const BG        = '#1a1a2e';
+const PRIMARY   = '#4facfe';
+const SECONDARY = '#00f2fe';
+const SUCCESS   = '#43e97b';
+const DANGER    = '#f7971e';
+const WARNING   = '#f9c74f';
+const PURPLE    = '#9b59b6';
+const PINK      = '#e91e63';
+const CYAN      = '#1abc9c';
+const DARK      = '#2c3e50';
+const LIGHT     = '#ecf0f1';
+const DIM       = '#7f8c8d';
+const COUNTING_CLR  = '#4facfe';
+const RADIX_CLR     = '#43e97b';
+const BUCKET_CLR    = '#f7971e';
+const HIGHLIGHT     = '#f9c74f';
+
+/* ---------- 辅助函数 ---------- */
+
+// 画一个数组格子组（g 坐标系内 x=0,y=0 起）
+// 返回 { g, rect, label } ；rect 可用于 c_fill 颜色补间
+function drawCell(parent, label, x, y, w, h, fillColor, textColor) {
+  fillColor = fillColor || PRIMARY;
+  textColor = textColor || '#fff';
+  w = w || 60; h = h || 50;
+  const g = G(parent, { x, y, o: 0 });
+  const rect = mk('rect', { x: 0, y: 0, width: w, height: h, fill: fillColor, stroke: '#fff', 'stroke-width': 1.5, rx: 4 }, g);
+  const t = T(g, String(label), { x: w / 2, y: h / 2 + 1, size: 18, weight: 700, fill: textColor, anchor: 'middle' });
+  t.setAttribute('dominant-baseline', 'central');
+  return { g, rect, lbl: t };
+}
+
+// 画带索引的数组（保留给未来使用）
+// drawIndexedArray 略
+
+/* =========================================
+   BEATS
+   ========================================= */
+window.BEATS = [
+
+/* beat 0: intro */
+['intro', '引入：比较排序的下界', (mk_, dur) => {
+  const p = panel(0);
+
+  const title = T(p, '线性时间排序', { x: 800, y: 100, size: 56, weight: 700, fill: LIGHT, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, mk_('title'), 0.6);
+
+  const sub = T(p, '突破 Ω(n log n) 的壁垒', { x: 800, y: 165, size: 28, fill: PRIMARY, anchor: 'middle', o: 0 });
+  tw(sub, { o: 1 }, mk_('title') + 0.5, 0.5);
+
+  // 比较排序
+  const sortBox = G(p, { x: 800, y: 310, o: 0 });
+  mk('rect', { x: -320, y: -60, width: 640, height: 130, fill: DARK, rx: 12, stroke: PRIMARY, 'stroke-width': 2 }, sortBox);
+  T(sortBox, '比较排序（快排、归并、堆排序）', { x: 0, y: -20, size: 24, fill: LIGHT, anchor: 'middle' });
+  T(sortBox, '最坏情况：Ω(n log n) 次比较', { x: 0, y: 25, size: 22, fill: DANGER, anchor: 'middle', weight: 600 });
+  tw(sortBox, { o: 1 }, mk_('comparison_sorts'), 0.7);
+
+  const lowerBound = G(p, { x: 800, y: 460, o: 0 });
+  mk('rect', { x: -300, y: -40, width: 600, height: 90, fill: DARK, rx: 10, stroke: WARNING, 'stroke-width': 2 }, lowerBound);
+  T(lowerBound, '信息论下界：决策树有 n! 叶子', { x: 0, y: -10, size: 22, fill: LIGHT, anchor: 'middle' });
+  T(lowerBound, '高度 ≥ log₂(n!) ≈ n log n', { x: 0, y: 25, size: 20, fill: WARNING, anchor: 'middle', weight: 600 });
+  tw(lowerBound, { o: 1 }, mk_('lower_bound'), 0.7);
+
+  // 箭头向下
+  const arrow = mk('line', { x1: 800, y1: 530, x2: 800, y2: 580, stroke: DIM, 'stroke-width': 2, 'marker-end': 'url(#arrow)', o: 0 }, p);
+  tw(arrow, { o: 0.5 }, mk_('lower_bound') + 1.0, 0.4);
+
+  const nonCmp = G(p, { x: 800, y: 640, o: 0 });
+  mk('rect', { x: -300, y: -40, width: 600, height: 90, fill: '#1a3a2a', rx: 10, stroke: SUCCESS, 'stroke-width': 2.5 }, nonCmp);
+  T(nonCmp, '非比较排序：利用「值」信息', { x: 0, y: -10, size: 24, fill: LIGHT, anchor: 'middle', weight: 600 });
+  T(nonCmp, '→ 可以达到 O(n) 时间！', { x: 0, y: 28, size: 22, fill: SUCCESS, anchor: 'middle', weight: 700 });
+  tw(nonCmp, { o: 1 }, mk_('linear_time'), 0.8);
+
+}, { audio: 'intro' }],
+
+/* beat 1: 比较 vs 非比较 */
+['comparison_vs_noncomparison', '比较排序 vs 非比较排序', (mk_, dur) => {
+  const p = panel(0);
+
+  const title = T(p, '比较排序 vs 非比较排序', { x: 800, y: 70, size: 38, weight: 700, fill: LIGHT, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, mk_('title'), 0.6);
+
+  // 左侧：比较排序
+  const leftBox = G(p, { x: 310, y: 200, o: 0 });
+  mk('rect', { x: -260, y: -20, width: 520, height: 300, fill: DARK, rx: 12, stroke: DANGER, 'stroke-width': 2 }, leftBox);
+  T(leftBox, '比较排序', { x: 0, y: 15, size: 28, fill: DANGER, anchor: 'middle', weight: 700 });
+  T(leftBox, '• 只问 a < b 还是 a > b', { x: -230, y: 65, size: 18, fill: LIGHT });
+  T(leftBox, '• 决策树模型', { x: -230, y: 100, size: 18, fill: LIGHT });
+  T(leftBox, '• 适用于任意可比较元素', { x: -230, y: 135, size: 18, fill: LIGHT });
+  T(leftBox, '• 下界 Ω(n log n)', { x: -230, y: 170, size: 18, fill: LIGHT });
+  T(leftBox, '快排 / 归并 / 堆排序', { x: 0, y: 220, size: 18, fill: DANGER, anchor: 'middle', weight: 600 });
+  tw(leftBox, { o: 1 }, mk_('decision_tree'), 0.7);
+
+  // 右侧：非比较排序
+  const rightBox = G(p, { x: 1290, y: 200, o: 0 });
+  mk('rect', { x: -260, y: -20, width: 520, height: 300, fill: DARK, rx: 12, stroke: SUCCESS, 'stroke-width': 2 }, rightBox);
+  T(rightBox, '非比较排序', { x: 0, y: 15, size: 28, fill: SUCCESS, anchor: 'middle', weight: 700 });
+  T(rightBox, '• 直接使用元素的值', { x: -230, y: 65, size: 18, fill: LIGHT });
+  T(rightBox, '• 要求值域有限（通常整数）', { x: -230, y: 100, size: 18, fill: LIGHT });
+  T(rightBox, '• 不适用于任意对象', { x: -230, y: 135, size: 18, fill: LIGHT });
+  T(rightBox, '• 可达 O(n) 时间', { x: -230, y: 170, size: 18, fill: LIGHT });
+  T(rightBox, '计数 / 基数 / 桶排序', { x: 0, y: 220, size: 18, fill: SUCCESS, anchor: 'middle', weight: 600 });
+  tw(rightBox, { o: 1 }, mk_('use_value'), 0.7);
+
+  // 三种算法介绍
+  const threeRow = G(p, { x: 800, y: 580, o: 0 });
+
+  const algo1 = G(threeRow, { x: -380, y: 0, o: 0 });
+  mk('rect', { x: -100, y: -35, width: 200, height: 80, fill: '#1a2a3e', rx: 8, stroke: COUNTING_CLR, 'stroke-width': 2 }, algo1);
+  T(algo1, '计数排序', { x: 0, y: -5, size: 20, fill: COUNTING_CLR, anchor: 'middle', weight: 700 });
+  T(algo1, 'O(n+k)，整数，值域小', { x: 0, y: 25, size: 14, fill: DIM, anchor: 'middle' });
+  tw(algo1, { o: 1 }, mk_('counting'), 0.6);
+
+  const algo2 = G(threeRow, { x: 0, y: 0, o: 0 });
+  mk('rect', { x: -100, y: -35, width: 200, height: 80, fill: '#1a3a2a', rx: 8, stroke: RADIX_CLR, 'stroke-width': 2 }, algo2);
+  T(algo2, '基数排序', { x: 0, y: -5, size: 20, fill: RADIX_CLR, anchor: 'middle', weight: 700 });
+  T(algo2, 'O(d(n+k))，多位整数', { x: 0, y: 25, size: 14, fill: DIM, anchor: 'middle' });
+  tw(algo2, { o: 1 }, mk_('radix'), 0.6);
+
+  const algo3 = G(threeRow, { x: 380, y: 0, o: 0 });
+  mk('rect', { x: -100, y: -35, width: 200, height: 80, fill: '#3a2a1a', rx: 8, stroke: BUCKET_CLR, 'stroke-width': 2 }, algo3);
+  T(algo3, '桶排序', { x: 0, y: -5, size: 20, fill: BUCKET_CLR, anchor: 'middle', weight: 700 });
+  T(algo3, 'O(n)，均匀分布浮点', { x: 0, y: 25, size: 14, fill: DIM, anchor: 'middle' });
+  tw(algo3, { o: 1 }, mk_('bucket'), 0.6);
+
+  tw(threeRow, { o: 1 }, mk_('counting'), 0.0);
+
+}, { audio: 'comparison_vs_noncomparison' }],
+
+/* beat 2: 计数排序简介 */
+['counting_intro', '计数排序：三步流程', (mk_, dur) => {
+  const p = panel(0);
+
+  const title = T(p, '计数排序（Counting Sort）', { x: 800, y: 70, size: 40, weight: 700, fill: COUNTING_CLR, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, mk_('title'), 0.6);
+
+  // 输入展示
+  const inputLbl = T(p, '输入：[4, 2, 2, 8, 3, 3, 1]，值域 [1, 8]', { x: 800, y: 150, size: 24, fill: LIGHT, anchor: 'middle', o: 0 });
+  tw(inputLbl, { o: 1 }, mk_('input'), 0.6);
+
+  const vals = [4, 2, 2, 8, 3, 3, 1];
+  const arrG = G(p, { x: 390, y: 185, o: 0 });
+  vals.forEach((v, i) => {
+    const cell = drawCell(arrG, v, i * 62, 0, 56, 50, COUNTING_CLR, '#fff');
+    tw(cell.g, { o: 1 }, 0, 0);
+  });
+  tw(arrG, { o: 1 }, mk_('input'), 0.6);
+
+  // 三步流程
+  const step1 = G(p, { x: 800, y: 330, o: 0 });
+  mk('rect', { x: -330, y: -35, width: 660, height: 75, fill: DARK, rx: 10, stroke: COUNTING_CLR, 'stroke-width': 2 }, step1);
+  T(step1, '第一步：统计', { x: -300, y: -5, size: 22, fill: COUNTING_CLR, weight: 700 });
+  T(step1, '遍历输入，C[v]++ 记录每个值出现次数', { x: -60, y: -5, size: 20, fill: LIGHT });
+  tw(step1, { o: 1 }, mk_('step1'), 0.7);
+
+  const step2 = G(p, { x: 800, y: 440, o: 0 });
+  mk('rect', { x: -330, y: -35, width: 660, height: 75, fill: DARK, rx: 10, stroke: WARNING, 'stroke-width': 2 }, step2);
+  T(step2, '第二步：前缀和', { x: -300, y: -5, size: 22, fill: WARNING, weight: 700 });
+  T(step2, 'C[i] += C[i-1]，变成「位置信息」', { x: -60, y: -5, size: 20, fill: LIGHT });
+  tw(step2, { o: 1 }, mk_('step2'), 0.7);
+
+  const step3 = G(p, { x: 800, y: 550, o: 0 });
+  mk('rect', { x: -330, y: -35, width: 660, height: 75, fill: DARK, rx: 10, stroke: SUCCESS, 'stroke-width': 2 }, step3);
+  T(step3, '第三步：稳定回写', { x: -300, y: -5, size: 22, fill: SUCCESS, weight: 700 });
+  T(step3, '从右到左遍历输入，按 C[v] 写到输出', { x: -60, y: -5, size: 20, fill: LIGHT });
+  tw(step3, { o: 1 }, mk_('step3'), 0.7);
+
+  const stableNote = T(p, '关键：从右向左保证相同元素的稳定性（相对顺序不变）', { x: 800, y: 670, size: 20, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(stableNote, { o: 1 }, mk_('stable'), 0.7);
+
+  const recapNote = T(p, '三步流程缺一不可，每步各有其作用', { x: 800, y: 720, size: 18, fill: DIM, anchor: 'middle', o: 0 });
+  tw(recapNote, { o: 1 }, mk_('recap'), 0.6);
+
+}, { audio: 'counting_intro' }],
+
+/* beat 3: 计数排序动画 */
+['counting_demo', '计数排序动画演示', (mk_, dur) => {
+  const p = panel(0);
+
+  const title = T(p, '计数排序演示', { x: 800, y: 55, size: 36, weight: 700, fill: COUNTING_CLR, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, mk_('demo'), 0.5);
+
+  const INPUT = [4, 2, 2, 8, 3, 3, 1];
+  const K = 8; // max value
+  const CW = 56, CH = 48;
+
+  // ---- 输入数组 ----
+  const inputLbl = T(p, '输入 A：', { x: 50, y: 115, size: 20, fill: DIM, o: 0 });
+  tw(inputLbl, { o: 1 }, mk_('input_shown'), 0.5);
+
+  const inputCells = [];
+  const inputG = G(p, { x: 180, y: 95, o: 0 });
+  INPUT.forEach((v, i) => {
+    const cell = drawCell(inputG, v, i * (CW + 2), 0, CW, CH, COUNTING_CLR, '#fff');
+    tw(cell.g, { o: 1 }, 0, 0);
+    inputCells.push(cell);
+  });
+  tw(inputG, { o: 1 }, mk_('input_shown'), 0.6);
+
+  // ---- 计数数组 C ----
+  const cntLbl = T(p, '计数 C：', { x: 50, y: 230, size: 20, fill: DIM, o: 0 });
+  tw(cntLbl, { o: 1 }, mk_('count_array'), 0.5);
+
+  // C has indices 0..8
+  const cntVals = [0, 0, 0, 0, 0, 0, 0, 0, 0]; // length 9 (indices 0..8)
+  const cntCells = [];
+  const cntG = G(p, { x: 180, y: 210, o: 0 });
+  for (let i = 0; i <= K; i++) {
+    const cell = drawCell(cntG, cntVals[i], i * (CW + 2), 0, CW, CH, DARK, '#fff');
+    tw(cell.g, { o: 1 }, 0, 0);
+    cntCells.push(cell);
+    // index label
+    T(cntG, String(i), { x: i * (CW + 2) + CW / 2, y: CH + 15, size: 14, fill: DIM, anchor: 'middle' });
+  }
+  tw(cntG, { o: 1 }, mk_('count_array'), 0.6);
+
+  const idxRowLbl = T(p, '索引：', { x: 50, y: 273, size: 14, fill: DIM, o: 0 });
+  tw(idxRowLbl, { o: 1 }, mk_('count_array'), 0.5);
+
+  // ---- 计数阶段：逐步高亮输入并更新计数 ----
+  const countSteps = [
+    { mark: 'scan',       val: 4, cIdx: 4, cVal: 1, inputIdx: 0 },
+    { mark: 'count_2',    val: 2, cIdx: 2, cVal: 1, inputIdx: 1 },
+    { mark: 'count_2',     val: 2, cIdx: 2, cVal: 2, inputIdx: 2 },
+    { mark: 'count_rest',  val: 8, cIdx: 8, cVal: 1, inputIdx: 3 },
+    { mark: 'count_rest',  val: 3, cIdx: 3, cVal: 1, inputIdx: 4 },
+    { mark: 'count_rest',  val: 3, cIdx: 3, cVal: 2, inputIdx: 5 },
+    { mark: 'count_1',     val: 1, cIdx: 1, cVal: 1, inputIdx: 6 },
+  ];
+
+  const baseCountTime = mk_('scan');
+  const stepGap = (mk_('count_done') - baseCountTime) / 7;
+
+  countSteps.forEach((step, si) => {
+    const useTime = baseCountTime + si * stepGap;
+
+    // Highlight the input cell
+    tw(inputCells[step.inputIdx].rect, { c_fill: HIGHLIGHT }, useTime, 0.4);
+    tw(inputCells[step.inputIdx].rect, { c_fill: COUNTING_CLR }, useTime + 1.2, 0.4);
+
+    // Update count cell: flash + overlay new number
+    tw(cntCells[step.cIdx].rect, { c_fill: WARNING }, useTime + 0.3, 0.3);
+    // Delete old label, create new number (avoid textContent mutation)
+    if (si > 0 || true) {
+      const newNum = T(cntG, String(step.cVal), {
+        x: step.cIdx * (CW + 2) + CW / 2,
+        y: CH / 2 + 1,
+        size: 18, weight: 700, fill: '#fff', anchor: 'middle', o: 0
+      });
+      newNum.setAttribute('dominant-baseline', 'central');
+      tw(newNum, { o: 1 }, useTime + 0.3, 0.3);
+      // hide the old label so it doesn't clash
+      tw(cntCells[step.cIdx].lbl, { o: 0 }, useTime + 0.3, 0.1);
+    }
+    tw(cntCells[step.cIdx].rect, { c_fill: COUNTING_CLR }, useTime + 1.6, 0.4);
+  });
+
+  // Count done label
+  const countDoneLbl = T(p, 'C = [0,1,2,2,1,0,0,0,1]  计数完成', { x: 800, y: 295, size: 18, fill: SUCCESS, anchor: 'middle', o: 0 });
+  tw(countDoneLbl, { o: 1 }, mk_('count_done'), 0.6);
+
+  // ---- 前缀和阶段 ----
+  const prefixLbl = T(p, '前缀和 C：', { x: 50, y: 390, size: 20, fill: DIM, o: 0 });
+  tw(prefixLbl, { o: 1 }, mk_('prefix'), 0.5);
+
+  const prefixCells = [];
+  const prefixG = G(p, { x: 180, y: 370, o: 0 });
+  // Initial state same as count done
+  const initPrefixVals = [0, 1, 2, 2, 1, 0, 0, 0, 1];
+  for (let i = 0; i <= K; i++) {
+    const cell = drawCell(prefixG, initPrefixVals[i], i * (CW + 2), 0, CW, CH, COUNTING_CLR, '#fff');
+    tw(cell.g, { o: 1 }, 0, 0);
+    prefixCells.push(cell);
+    T(prefixG, String(i), { x: i * (CW + 2) + CW / 2, y: CH + 15, size: 14, fill: DIM, anchor: 'middle' });
+  }
+  tw(prefixG, { o: 1 }, mk_('prefix'), 0.6);
+
+  // Prefix sum: C[i] += C[i-1], for i from 1 to K
+  // Result: [0,1,3,5,6,6,6,6,7]
+  const prefixResult = [0, 1, 3, 5, 6, 6, 6, 6, 7];
+  const basePrefixTime = mk_('prefix_calc');
+  const prefixGap = (mk_('prefix_done') - basePrefixTime) / 8;
+  for (let i = 1; i <= K; i++) {
+    const pTime = basePrefixTime + (i - 1) * prefixGap;
+    tw(prefixCells[i].rect, { c_fill: WARNING }, pTime, 0.3);
+    tw(prefixCells[i - 1].rect, { c_fill: PURPLE }, pTime, 0.3);
+    const newLabel = T(prefixG, String(prefixResult[i]), {
+      x: i * (CW + 2) + CW / 2,
+      y: CH / 2 + 1,
+      size: 18, weight: 700, fill: '#fff', anchor: 'middle', o: 0
+    });
+    newLabel.setAttribute('dominant-baseline', 'central');
+    tw(newLabel, { o: 1 }, pTime + 0.3, 0.3);
+    tw(prefixCells[i].lbl, { o: 0 }, pTime + 0.3, 0.1);
+    tw(prefixCells[i].rect, { c_fill: COUNTING_CLR }, pTime + prefixGap * 0.8, 0.3);
+    tw(prefixCells[i - 1].rect, { c_fill: COUNTING_CLR }, pTime + prefixGap * 0.8, 0.3);
+  }
+
+  const prefixDoneLbl = T(p, 'C = [0,1,3,5,6,6,6,6,7]  C[i] = 值≤i 的元素数', { x: 800, y: 455, size: 18, fill: SUCCESS, anchor: 'middle', o: 0 });
+  tw(prefixDoneLbl, { o: 1 }, mk_('prefix_done'), 0.6);
+
+  const meaningLbl = T(p, '含义：值为 i 的元素，放到输出的第 C[i] 个位置', { x: 800, y: 490, size: 18, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(meaningLbl, { o: 1 }, mk_('meaning'), 0.6);
+
+  // ---- 输出数组 ----
+  const outLbl = T(p, '输出 B：', { x: 50, y: 580, size: 20, fill: DIM, o: 0 });
+  tw(outLbl, { o: 1 }, mk_('write_back'), 0.5);
+
+  const outCells = [];
+  const outG = G(p, { x: 180, y: 560, o: 0 });
+  for (let i = 0; i < INPUT.length; i++) {
+    const cell = drawCell(outG, '', i * (CW + 2), 0, CW, CH, DARK, '#fff');
+    tw(cell.g, { o: 1 }, 0, 0);
+    outCells.push(cell);
+    T(outG, String(i + 1), { x: i * (CW + 2) + CW / 2, y: CH + 15, size: 14, fill: DIM, anchor: 'middle' });
+  }
+  tw(outG, { o: 1 }, mk_('write_back'), 0.6);
+
+  // Write-back phase: iterate INPUT right to left
+  const writeSteps = [
+    { mark: 'place_1',  inputIdx: 6, val: 1, outPos: 0 },
+    { mark: 'place_3',  inputIdx: 5, val: 3, outPos: 4 },
+    { mark: 'place_3b', inputIdx: 4, val: 3, outPos: 3 },
+    { mark: 'place_8',  inputIdx: 3, val: 8, outPos: 6 },
+    { mark: 'place_2',  inputIdx: 2, val: 2, outPos: 2 },
+    { mark: 'place_2b', inputIdx: 1, val: 2, outPos: 1 },
+    { mark: 'place_4',  inputIdx: 0, val: 4, outPos: 5 },
+  ];
+
+  writeSteps.forEach((step) => {
+    const wTime = mk_(step.mark);
+    // Highlight input cell
+    tw(inputCells[step.inputIdx].rect, { c_fill: PINK }, wTime, 0.3);
+    // Highlight output cell
+    tw(outCells[step.outPos].rect, { c_fill: SUCCESS }, wTime + 0.3, 0.4);
+    // Create new number in output cell (delete-old + create-new principle)
+    const newOutNum = T(outG, String(step.val), {
+      x: step.outPos * (CW + 2) + CW / 2,
+      y: CH / 2 + 1,
+      size: 18, weight: 700, fill: '#fff', anchor: 'middle', o: 0
+    });
+    newOutNum.setAttribute('dominant-baseline', 'central');
+    tw(newOutNum, { o: 1 }, wTime + 0.4, 0.3);
+    tw(inputCells[step.inputIdx].rect, { c_fill: COUNTING_CLR }, wTime + 1.2, 0.3);
+  });
+
+  const sortedLbl = T(p, '排序完成！[1, 2, 2, 3, 3, 4, 8] ✓', { x: 800, y: 670, size: 26, fill: SUCCESS, weight: 700, anchor: 'middle', o: 0 });
+  tw(sortedLbl, { o: 1 }, mk_('sorted'), 0.8);
+
+}, { audio: 'counting_demo' }],
+
+/* beat 4: 计数排序分析 */
+['counting_analysis', '计数排序复杂度分析', (mk_, dur) => {
+  const p = panel(0);
+
+  const title = T(p, '计数排序复杂度分析', { x: 800, y: 70, size: 40, weight: 700, fill: COUNTING_CLR, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, mk_('title'), 0.6);
+
+  // 时间复杂度
+  const timeBox = G(p, { x: 800, y: 230, o: 0 });
+  mk('rect', { x: -380, y: -60, width: 760, height: 150, fill: DARK, rx: 12, stroke: COUNTING_CLR, 'stroke-width': 2 }, timeBox);
+  T(timeBox, '时间复杂度：O(n + k)', { x: 0, y: -20, size: 28, fill: COUNTING_CLR, anchor: 'middle', weight: 700 });
+  T(timeBox, '遍历输入 O(n) + 建计数数组 O(k) + 前缀和 O(k) + 回写 O(n)', { x: 0, y: 20, size: 18, fill: LIGHT, anchor: 'middle' });
+  T(timeBox, '当 k = O(n) 时 → O(n)，真正的线性时间！', { x: 0, y: 55, size: 20, fill: SUCCESS, anchor: 'middle', weight: 600 });
+  tw(timeBox, { o: 1 }, mk_('time'), 0.7);
+
+  // 空间复杂度
+  const spaceBox = G(p, { x: 800, y: 410, o: 0 });
+  mk('rect', { x: -380, y: -55, width: 760, height: 120, fill: DARK, rx: 12, stroke: WARNING, 'stroke-width': 2 }, spaceBox);
+  T(spaceBox, '空间复杂度：O(n + k)', { x: 0, y: -15, size: 28, fill: WARNING, anchor: 'middle', weight: 700 });
+  T(spaceBox, '计数数组 O(k)  +  输出数组 O(n)  →  不是原地排序', { x: 0, y: 25, size: 18, fill: LIGHT, anchor: 'middle' });
+  tw(spaceBox, { o: 1 }, mk_('space'), 0.7);
+
+  // 优点和局限
+  const proG = G(p, { x: 430, y: 570, o: 0 });
+  mk('rect', { x: -220, y: -50, width: 440, height: 160, fill: '#1a3a2a', rx: 10, stroke: SUCCESS, 'stroke-width': 2 }, proG);
+  T(proG, '优点', { x: 0, y: -20, size: 24, fill: SUCCESS, anchor: 'middle', weight: 700 });
+  T(proG, '✓ 稳定排序', { x: -190, y: 20, size: 18, fill: LIGHT });
+  T(proG, '✓ 实现简单', { x: -190, y: 50, size: 18, fill: LIGHT });
+  T(proG, '✓ 线性时间', { x: -190, y: 80, size: 18, fill: LIGHT });
+  tw(proG, { o: 1 }, mk_('advantage'), 0.7);
+
+  const conG = G(p, { x: 1170, y: 570, o: 0 });
+  mk('rect', { x: -220, y: -50, width: 440, height: 160, fill: '#3a1a1a', rx: 10, stroke: DANGER, 'stroke-width': 2 }, conG);
+  T(conG, '局限', { x: 0, y: -20, size: 24, fill: DANGER, anchor: 'middle', weight: 700 });
+  T(conG, '✗ 只适合整数', { x: -190, y: 20, size: 18, fill: LIGHT });
+  T(conG, '✗ 值域 k 不能太大', { x: -190, y: 50, size: 18, fill: LIGHT });
+  T(conG, '✗ 需要额外空间', { x: -190, y: 80, size: 18, fill: LIGHT });
+  tw(conG, { o: 1 }, mk_('limit'), 0.7);
+
+  const whenBad = T(p, '若 k >> n（如排序范围 1~10⁹），改用比较排序！', { x: 800, y: 790, size: 20, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(whenBad, { o: 1 }, mk_('when_bad'), 0.7);
+
+}, { audio: 'counting_analysis' }],
+
+/* beat 5: 基数排序简介 */
+['radix_intro', '基数排序：按位稳定排序', (mk_, dur) => {
+  const p = panel(0);
+
+  const title = T(p, '基数排序（Radix Sort）', { x: 800, y: 70, size: 40, weight: 700, fill: RADIX_CLR, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, mk_('title'), 0.6);
+
+  const ideaLbl = T(p, '按位排序：从最低位（个位）到最高位（百位），每轮用稳定排序', { x: 800, y: 145, size: 22, fill: LIGHT, anchor: 'middle', o: 0 });
+  tw(ideaLbl, { o: 1 }, mk_('idea'), 0.6);
+
+  // 输入数组
+  const inputLbl = T(p, '输入：[170, 45, 75, 90, 802, 24, 2, 66]', { x: 800, y: 215, size: 24, fill: LIGHT, anchor: 'middle', o: 0 });
+  tw(inputLbl, { o: 1 }, mk_('input'), 0.6);
+
+  // LSD 流程图
+  const lsdG = G(p, { x: 800, y: 380, o: 0 });
+  const steps = ['个位排序', '十位排序', '百位排序', '完成！'];
+  const stepColors = [COUNTING_CLR, WARNING, PURPLE, SUCCESS];
+  steps.forEach((s, i) => {
+    const sx = -360 + i * 240;
+    const box = G(lsdG, { x: sx, y: 0, o: 0 });
+    mk('rect', { x: -90, y: -35, width: 180, height: 75, fill: DARK, rx: 10, stroke: stepColors[i], 'stroke-width': 2 }, box);
+    T(box, `第 ${i + 1} 轮`, { x: 0, y: -10, size: 18, fill: stepColors[i], anchor: 'middle', weight: 600 });
+    T(box, s, { x: 0, y: 20, size: 20, fill: LIGHT, anchor: 'middle', weight: 700 });
+    tw(box, { o: 1 }, 0, 0);
+    if (i < 3) {
+      mk('line', { x1: sx + 92, y1: 0, x2: sx + 148, y2: 0, stroke: DIM, 'stroke-width': 2 }, lsdG);
+    }
+  });
+  tw(lsdG, { o: 1 }, mk_('lsd'), 0.7);
+
+  // 稳定性说明
+  const stableBox = G(p, { x: 800, y: 540, o: 0 });
+  mk('rect', { x: -380, y: -40, width: 760, height: 95, fill: DARK, rx: 10, stroke: HIGHLIGHT, 'stroke-width': 2 }, stableBox);
+  T(stableBox, '为什么必须稳定？', { x: -350, y: -10, size: 22, fill: HIGHLIGHT, weight: 700 });
+  T(stableBox, '个位排好后，十位排序若不稳定 → 相同十位的元素个位顺序乱了', { x: 0, y: -10, size: 18, fill: LIGHT, anchor: 'middle' });
+  T(stableBox, '稳定性确保高位排序不破坏低位已排好的结果', { x: 0, y: 25, size: 18, fill: SUCCESS, anchor: 'middle', weight: 600 });
+  tw(stableBox, { o: 1 }, mk_('stable_key'), 0.7);
+
+  const whyStableDetail = T(p, '实践：每轮用计数排序（稳定）来实现基数排序', { x: 800, y: 680, size: 20, fill: RADIX_CLR, anchor: 'middle', o: 0 });
+  tw(whyStableDetail, { o: 1 }, mk_('why_stable'), 0.6);
+
+  const complexityLbl = T(p, '时间复杂度：O(d · (n + k))  d = 位数，k = 每位值域（通常 k=10）', { x: 800, y: 740, size: 20, fill: LIGHT, anchor: 'middle', o: 0 });
+  tw(complexityLbl, { o: 1 }, mk_('complexity'), 0.6);
+
+  const recapLbl = T(p, '核心：LSD + 稳定排序 = 线性时间的多位排序', { x: 800, y: 790, size: 18, fill: DIM, anchor: 'middle', o: 0 });
+  tw(recapLbl, { o: 1 }, mk_('recap'), 0.6);
+
+}, { audio: 'radix_intro' }],
+
+/* beat 6: 基数排序动画 */
+['radix_demo', '基数排序三轮演示', (mk_, dur) => {
+  const p = panel(0);
+
+  const title = T(p, '基数排序演示', { x: 800, y: 50, size: 36, weight: 700, fill: RADIX_CLR, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, mk_('demo'), 0.5);
+
+  const CW = 72, CH = 46;
+  const initArr = [170, 45, 75, 90, 802, 24, 2, 66];
+  const r1Arr   = [170, 90, 802, 2, 24, 45, 75, 66];
+  const r2Arr   = [802, 2, 24, 45, 66, 170, 75, 90];
+  const r3Arr   = [2, 24, 45, 66, 75, 90, 170, 802];
+
+  const rowColors = [PRIMARY, COUNTING_CLR, WARNING, SUCCESS];
+  const rowY = [95, 240, 390, 540];
+  const rowLabels = ['初始', '个位后', '十位后', '百位后'];
+  const rowMarks = ['initial', 'after_round1', 'after_round2', 'final_sorted'];
+  const allArrs = [initArr, r1Arr, r2Arr, r3Arr];
+
+  // Draw all 4 rows
+  const allRows = [];
+  allArrs.forEach((arr, ri) => {
+    const rowLbl = T(p, rowLabels[ri] + '：', { x: 50, y: rowY[ri] + CH / 2, size: 18, fill: DIM, o: 0 });
+    tw(rowLbl, { o: 1 }, mk_(rowMarks[ri]), 0.4);
+
+    const rowG = G(p, { x: 180, y: rowY[ri], o: 0 });
+    const cells = arr.map((v, i) => {
+      const cell = drawCell(rowG, v, i * (CW + 3), 0, CW, CH, rowColors[ri], '#fff');
+      tw(cell.g, { o: 1 }, 0, 0);
+      return cell;
+    });
+    tw(rowG, { o: 1 }, mk_(rowMarks[ri]), 0.6);
+    allRows.push({ rowG, cells });
+  });
+
+  // Round 1 annotation: highlight units digit
+  const round1Lbl = T(p, '第一轮：按个位排序', { x: 800, y: 170, size: 22, fill: COUNTING_CLR, anchor: 'middle', o: 0 });
+  tw(round1Lbl, { o: 1 }, mk_('round1'), 0.5);
+
+  const digits1Lbl = T(p, '个位：0  5  5  0  2  4  2  6', { x: 800, y: 205, size: 18, fill: DIM, anchor: 'middle', o: 0 });
+  tw(digits1Lbl, { o: 1 }, mk_('digits1'), 0.5);
+
+  const stable1Lbl = T(p, '按个位稳定排序，相同个位保持原顺序', { x: 800, y: 230, size: 16, fill: DIM, anchor: 'middle', o: 0 });
+  tw(stable1Lbl, { o: 1 }, mk_('stable_round1'), 0.5);
+
+  // Round 2 annotation
+  const round2Lbl = T(p, '第二轮：按十位排序', { x: 800, y: 320, size: 22, fill: WARNING, anchor: 'middle', o: 0 });
+  tw(round2Lbl, { o: 1 }, mk_('round2'), 0.5);
+
+  const digits2Lbl = T(p, '十位：7  9  0  0  2  4  7  6  （802,2 十位=0，原顺序保持）', { x: 800, y: 355, size: 17, fill: DIM, anchor: 'middle', o: 0 });
+  tw(digits2Lbl, { o: 1 }, mk_('digits2'), 0.5);
+
+  const tensZeroLbl = T(p, '802 和 2 十位同为 0 → 个位已排好的顺序不变（稳定性！）', { x: 800, y: 380, size: 16, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(tensZeroLbl, { o: 1 }, mk_('tens_zero'), 0.5);
+
+  // Round 3 annotation
+  const round3Lbl = T(p, '第三轮：按百位排序', { x: 800, y: 470, size: 22, fill: PURPLE, anchor: 'middle', o: 0 });
+  tw(round3Lbl, { o: 1 }, mk_('round3'), 0.5);
+
+  const digits3Lbl = T(p, '百位：0  0  0  0  0  0  1  8  （多数为 0）', { x: 800, y: 505, size: 18, fill: DIM, anchor: 'middle', o: 0 });
+  tw(digits3Lbl, { o: 1 }, mk_('digits3'), 0.5);
+
+  // Highlight final row's first and last cell to show 2 and 802
+  tw(allRows[3].cells[0].rect, { c_fill: SUCCESS }, mk_('final_sorted') + 0.5, 0.4);
+  tw(allRows[3].cells[7].rect, { c_fill: SUCCESS }, mk_('final_sorted') + 0.5, 0.4);
+
+  // Animate all final row cells one by one to prove sorted
+  allRows[3].cells.forEach((cell, i) => {
+    tw(cell.rect, { c_fill: SUCCESS }, mk_('done') + i * 0.6, 0.4);
+  });
+
+  const doneLbl = T(p, '三轮稳定排序完成 → [2, 24, 45, 66, 75, 90, 170, 802] ✓', { x: 800, y: 640, size: 22, fill: SUCCESS, weight: 700, anchor: 'middle', o: 0 });
+  tw(doneLbl, { o: 1 }, mk_('done') + 1.5, 0.8);
+
+  // recap: pulse the final array
+  const recapNote = T(p, 'O(d·(n+k)) = O(3·(8+10)) = O(54)，三轮搜清', { x: 800, y: 710, size: 18, fill: DIM, anchor: 'middle', o: 0 });
+  tw(recapNote, { o: 1 }, mk_('recap'), 0.7);
+  allRows[3].cells.forEach((cell, i) => {
+    tw(cell.rect, { c_fill: RADIX_CLR }, mk_('recap') + 0.5 + i * 0.3, 0.3);
+  });
+
+}, { audio: 'radix_demo' }],
+
+/* beat 7: 基数排序分析 + LSD vs MSD */
+['radix_analysis', '基数排序分析与 LSD vs MSD', (mk_, dur) => {
+  const p = panel(0);
+
+  const title = T(p, '基数排序分析', { x: 800, y: 65, size: 40, weight: 700, fill: RADIX_CLR, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, mk_('title'), 0.6);
+
+  // LSD
+  const lsdBox = G(p, { x: 430, y: 230, o: 0 });
+  mk('rect', { x: -310, y: -70, width: 620, height: 180, fill: DARK, rx: 12, stroke: COUNTING_CLR, 'stroke-width': 2 }, lsdBox);
+  T(lsdBox, 'LSD（最低有效位）', { x: 0, y: -35, size: 26, fill: COUNTING_CLR, anchor: 'middle', weight: 700 });
+  T(lsdBox, '从个位到最高位', { x: -280, y: 10, size: 18, fill: LIGHT });
+  T(lsdBox, '适合定长数字', { x: -280, y: 40, size: 18, fill: LIGHT });
+  T(lsdBox, '实现简单，最常用', { x: -280, y: 70, size: 18, fill: LIGHT });
+  tw(lsdBox, { o: 1 }, mk_('lsd_desc'), 0.7);
+
+  // MSD
+  const msdBox = G(p, { x: 1170, y: 230, o: 0 });
+  mk('rect', { x: -310, y: -70, width: 620, height: 180, fill: DARK, rx: 12, stroke: PURPLE, 'stroke-width': 2 }, msdBox);
+  T(msdBox, 'MSD（最高有效位）', { x: 0, y: -35, size: 26, fill: PURPLE, anchor: 'middle', weight: 700 });
+  T(msdBox, '从最高位递归划分', { x: -280, y: 10, size: 18, fill: LIGHT });
+  T(msdBox, '适合变长字符串', { x: -280, y: 40, size: 18, fill: LIGHT });
+  T(msdBox, '可提前终止，更复杂', { x: -280, y: 70, size: 18, fill: LIGHT });
+  tw(msdBox, { o: 1 }, mk_('msd_desc'), 0.7);
+
+  // 稳定性
+  const stableBox = G(p, { x: 800, y: 460, o: 0 });
+  mk('rect', { x: -380, y: -40, width: 760, height: 95, fill: '#1a2a1a', rx: 10, stroke: HIGHLIGHT, 'stroke-width': 2 }, stableBox);
+  T(stableBox, '稳定性是 LSD 的核心要求', { x: 0, y: -10, size: 24, fill: HIGHLIGHT, anchor: 'middle', weight: 700 });
+  T(stableBox, '高位排序必须保留低位已排好的相对顺序，否则结果错误！', { x: 0, y: 28, size: 18, fill: LIGHT, anchor: 'middle' });
+  tw(stableBox, { o: 1 }, mk_('why_stable_lsd'), 0.7);
+
+  // 复杂度
+  const timeBox = G(p, { x: 800, y: 630, o: 0 });
+  mk('rect', { x: -380, y: -55, width: 760, height: 120, fill: DARK, rx: 10, stroke: RADIX_CLR, 'stroke-width': 2 }, timeBox);
+  T(timeBox, '时间复杂度：O(d · (n + k))', { x: 0, y: -20, size: 26, fill: RADIX_CLR, anchor: 'middle', weight: 700 });
+  T(timeBox, 'd = 最大数位数   k = 每位值域（十进制 k=10）', { x: 0, y: 20, size: 18, fill: LIGHT, anchor: 'middle' });
+  T(timeBox, '当 d 是常数且 k=O(n)，退化为 O(n) 线性时间', { x: 0, y: 50, size: 18, fill: SUCCESS, anchor: 'middle', weight: 600 });
+  tw(timeBox, { o: 1 }, mk_('time'), 0.7);
+
+  const radixRecapLbl = T(p, 'LSD 稳定排序是基数排序正确性的核心保证', { x: 800, y: 780, size: 18, fill: DIM, anchor: 'middle', o: 0 });
+  tw(radixRecapLbl, { o: 1 }, mk_('recap'), 0.6);
+
+}, { audio: 'radix_analysis' }],
+
+/* beat 8: 桶排序 */
+['bucket_sort', '桶排序简介', (mk_, dur) => {
+  const p = panel(0);
+
+  const title = T(p, '桶排序（Bucket Sort）', { x: 800, y: 65, size: 40, weight: 700, fill: BUCKET_CLR, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, mk_('title'), 0.6);
+
+  const assumptionLbl = T(p, '前提：输入均匀分布在 [0, 1) 区间', { x: 800, y: 140, size: 22, fill: LIGHT, anchor: 'middle', o: 0 });
+  tw(assumptionLbl, { o: 1 }, mk_('assumption'), 0.6);
+
+  // 示意图：桶
+  const bucketG = G(p, { x: 800, y: 350, o: 0 });
+  const buckets = ['[0, 0.2)', '[0.2, 0.4)', '[0.4, 0.6)', '[0.6, 0.8)', '[0.8, 1.0)'];
+  const bucketData = [['0.12', '0.17'], ['0.21', '0.36'], ['0.46'], ['0.68', '0.72', '0.78'], ['0.82', '0.92']];
+  buckets.forEach((label, i) => {
+    const bx = -400 + i * 200;
+    // bucket outline
+    mk('rect', { x: bx - 70, y: -100, width: 140, height: 200, fill: DARK, rx: 8, stroke: BUCKET_CLR, 'stroke-width': 2 }, bucketG);
+    T(bucketG, label, { x: bx, y: -115, size: 14, fill: BUCKET_CLR, anchor: 'middle', weight: 600 });
+    // items in bucket
+    bucketData[i].forEach((item, j) => {
+      T(bucketG, item, { x: bx, y: -60 + j * 35, size: 15, fill: LIGHT, anchor: 'middle' });
+    });
+  });
+  tw(bucketG, { o: 1 }, mk_('buckets'), 0.7);
+
+  const bucketLbl = T(p, '将 [0,1) 分成 n 个等宽桶，每个元素放入对应的桶', { x: 800, y: 165, size: 20, fill: DIM, anchor: 'middle', o: 0 });
+  tw(bucketLbl, { o: 1 }, mk_('buckets'), 0.5);
+
+  // 桶内排序
+  const sortMergeLbl = T(p, '每个桶内部单独排序（如插入排序），最后按顺序合并', { x: 800, y: 510, size: 20, fill: LIGHT, anchor: 'middle', o: 0 });
+  tw(sortMergeLbl, { o: 1 }, mk_('sort_merge'), 0.6);
+
+  // 复杂度
+  const avgBox = G(p, { x: 430, y: 630, o: 0 });
+  mk('rect', { x: -260, y: -40, width: 520, height: 95, fill: '#1a3a2a', rx: 10, stroke: SUCCESS, 'stroke-width': 2 }, avgBox);
+  T(avgBox, '平均时间：O(n)', { x: 0, y: -10, size: 22, fill: SUCCESS, anchor: 'middle', weight: 700 });
+  T(avgBox, '均匀分布时每桶期望 O(1) 个元素', { x: 0, y: 25, size: 16, fill: LIGHT, anchor: 'middle' });
+  tw(avgBox, { o: 1 }, mk_('average'), 0.7);
+
+  const worstBox = G(p, { x: 1170, y: 630, o: 0 });
+  mk('rect', { x: -260, y: -40, width: 520, height: 95, fill: '#3a1a1a', rx: 10, stroke: DANGER, 'stroke-width': 2 }, worstBox);
+  T(worstBox, '最坏时间：O(n²)', { x: 0, y: -10, size: 22, fill: DANGER, anchor: 'middle', weight: 700 });
+  T(worstBox, '全部落入同一个桶时退化', { x: 0, y: 25, size: 16, fill: LIGHT, anchor: 'middle' });
+  tw(worstBox, { o: 1 }, mk_('worst'), 0.7);
+
+  const suitLbl = T(p, '适合：均匀分布的浮点数  |  不适合：分布不均匀的数据', { x: 800, y: 760, size: 18, fill: DIM, anchor: 'middle', o: 0 });
+  tw(suitLbl, { o: 1 }, mk_('suitable'), 0.6);
+
+  const bucketRecapLbl = T(p, '桶排序是假设性最强的：值域要底层均匀', { x: 800, y: 810, size: 18, fill: DIM, anchor: 'middle', o: 0 });
+  tw(bucketRecapLbl, { o: 1 }, mk_('recap'), 0.6);
+
+}, { audio: 'bucket_sort' }],
+
+/* beat 9: 对比与应用 */
+['comparison_summary', '三种算法对比与应用', (mk_, dur) => {
+  const p = panel(0);
+
+  const title = T(p, '三种线性排序对比', { x: 800, y: 60, size: 40, weight: 700, fill: LIGHT, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, mk_('title'), 0.6);
+
+  // Table header
+  const headers = ['算法', '时间复杂度', '空间', '稳定', '适用场景'];
+  const colX = [80, 310, 580, 780, 940];
+  const headerY = 130;
+  headers.forEach((h, i) => {
+    const hl = T(p, h, { x: colX[i], y: headerY, size: 20, weight: 700, fill: HIGHLIGHT });
+  });
+  mk('line', { x1: 60, y1: headerY + 15, x2: 1540, y2: headerY + 15, stroke: DIM, 'stroke-width': 1.5 }, p);
+
+  // Counting row
+  const r1G = G(p, { x: 0, y: 0, o: 0 });
+  const r1Y = 215;
+  mk('rect', { x: 55, y: r1Y - 35, width: 1490, height: 70, fill: '#1a2a3e', rx: 6 }, r1G);
+  T(r1G, '计数排序', { x: colX[0], y: r1Y, size: 20, fill: COUNTING_CLR, weight: 600 });
+  T(r1G, 'O(n + k)', { x: colX[1], y: r1Y, size: 18, fill: LIGHT });
+  T(r1G, 'O(n + k)', { x: colX[2], y: r1Y, size: 18, fill: LIGHT });
+  T(r1G, '✓', { x: colX[3], y: r1Y, size: 20, fill: SUCCESS, weight: 700 });
+  T(r1G, '整数，小值域', { x: colX[4], y: r1Y, size: 16, fill: LIGHT });
+  tw(r1G, { o: 1 }, mk_('counting_row'), 0.6);
+
+  const r1Use = T(p, '    → 年龄排序、成绩排名、字符统计', { x: 55, y: r1Y + 45, size: 16, fill: DIM, o: 0 });
+  tw(r1Use, { o: 1 }, mk_('counting_use'), 0.6);
+
+  // Radix row
+  const r2G = G(p, { x: 0, y: 0, o: 0 });
+  const r2Y = 340;
+  mk('rect', { x: 55, y: r2Y - 35, width: 1490, height: 70, fill: '#1a3a2a', rx: 6 }, r2G);
+  T(r2G, '基数排序', { x: colX[0], y: r2Y, size: 20, fill: RADIX_CLR, weight: 600 });
+  T(r2G, 'O(d(n + k))', { x: colX[1], y: r2Y, size: 18, fill: LIGHT });
+  T(r2G, 'O(n + k)', { x: colX[2], y: r2Y, size: 18, fill: LIGHT });
+  T(r2G, '✓', { x: colX[3], y: r2Y, size: 20, fill: SUCCESS, weight: 700 });
+  T(r2G, '多位整数/字符串', { x: colX[4], y: r2Y, size: 16, fill: LIGHT });
+  tw(r2G, { o: 1 }, mk_('radix_row'), 0.6);
+
+  const r2Use = T(p, '    → 手机号、IP 地址、后缀数组 SA-IS 算法', { x: 55, y: r2Y + 45, size: 16, fill: DIM, o: 0 });
+  tw(r2Use, { o: 1 }, mk_('radix_use'), 0.6);
+
+  // Bucket row
+  const r3G = G(p, { x: 0, y: 0, o: 0 });
+  const r3Y = 465;
+  mk('rect', { x: 55, y: r3Y - 35, width: 1490, height: 70, fill: '#3a2a1a', rx: 6 }, r3G);
+  T(r3G, '桶排序', { x: colX[0], y: r3Y, size: 20, fill: BUCKET_CLR, weight: 600 });
+  T(r3G, 'O(n) 均匀', { x: colX[1], y: r3Y, size: 18, fill: LIGHT });
+  T(r3G, 'O(n)', { x: colX[2], y: r3Y, size: 18, fill: LIGHT });
+  T(r3G, '可以', { x: colX[3], y: r3Y, size: 18, fill: DIM });
+  T(r3G, '均匀浮点数', { x: colX[4], y: r3Y, size: 16, fill: LIGHT });
+  tw(r3G, { o: 1 }, mk_('bucket_row'), 0.6);
+
+  const r3Use = T(p, '    → 均匀分布浮点数、外排序初步分组', { x: 55, y: r3Y + 45, size: 16, fill: DIM, o: 0 });
+  tw(r3Use, { o: 1 }, mk_('bucket_use'), 0.6);
+
+  // 选择建议
+  const chooseBox = G(p, { x: 800, y: 670, o: 0 });
+  mk('rect', { x: -460, y: -45, width: 920, height: 100, fill: DARK, rx: 10, stroke: HIGHLIGHT, 'stroke-width': 2 }, chooseBox);
+  T(chooseBox, '选择方法：整数且值域小 → 计数排序  |  多位数 → 基数排序  |  均匀浮点 → 桶排序', { x: 0, y: 5, size: 17, fill: LIGHT, anchor: 'middle' });
+  tw(chooseBox, { o: 1 }, mk_('choose'), 0.7);
+
+  const summaryRecapLbl = T(p, '数据类型决定排序方法，工具用对了才能快', { x: 800, y: 800, size: 18, fill: DIM, anchor: 'middle', o: 0 });
+  tw(summaryRecapLbl, { o: 1 }, mk_('recap'), 0.6);
+
+}, { audio: 'comparison_summary' }],
+
+/* beat 10: 局限与总结 */
+['limits_and_summary', '局限与总结', (mk_, dur) => {
+  const p = panel(0);
+
+  const title = T(p, '线性排序：局限与总结', { x: 800, y: 65, size: 40, weight: 700, fill: LIGHT, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, mk_('title'), 0.6);
+
+  // 局限
+  const lim1 = G(p, { x: 800, y: 185, o: 0 });
+  mk('rect', { x: -430, y: -38, width: 860, height: 80, fill: '#3a1a1a', rx: 10, stroke: DANGER, 'stroke-width': 2 }, lim1);
+  T(lim1, '局限一：额外空间  —  计数/基数/桶排序都需要 O(n) 或 O(n+k) 额外空间，非原地', { x: 0, y: 5, size: 17, fill: LIGHT, anchor: 'middle' });
+  tw(lim1, { o: 1 }, mk_('space_limit'), 0.7);
+
+  const lim2 = G(p, { x: 800, y: 290, o: 0 });
+  mk('rect', { x: -430, y: -38, width: 860, height: 80, fill: '#3a1a1a', rx: 10, stroke: DANGER, 'stroke-width': 2 }, lim2);
+  T(lim2, '局限二：依赖值域  —  必须知道数据范围，仅适合整数（或可编码为整数）', { x: 0, y: 5, size: 17, fill: LIGHT, anchor: 'middle' });
+  tw(lim2, { o: 1 }, mk_('value_domain'), 0.7);
+
+  const lim3 = G(p, { x: 800, y: 395, o: 0 });
+  mk('rect', { x: -430, y: -38, width: 860, height: 80, fill: '#3a1a1a', rx: 10, stroke: DANGER, 'stroke-width': 2 }, lim3);
+  T(lim3, '局限三：不通用  —  无法处理任意对象的排序（比较排序的强项）', { x: 0, y: 5, size: 17, fill: LIGHT, anchor: 'middle' });
+  tw(lim3, { o: 1 }, mk_('not_universal'), 0.7);
+
+  // 核心思想
+  const essenceBox = G(p, { x: 800, y: 530, o: 0 });
+  mk('rect', { x: -430, y: -50, width: 860, height: 115, fill: '#1a3a1a', rx: 12, stroke: SUCCESS, 'stroke-width': 2.5 }, essenceBox);
+  T(essenceBox, '核心本质', { x: 0, y: -20, size: 22, fill: SUCCESS, anchor: 'middle', weight: 700 });
+  T(essenceBox, '非比较排序利用了元素的「值」信息，不仅仅是大小关系', { x: 0, y: 15, size: 18, fill: LIGHT, anchor: 'middle' });
+  T(essenceBox, '信息利用越充分 → 算法可以越快', { x: 0, y: 45, size: 18, fill: SUCCESS, anchor: 'middle', weight: 600 });
+  tw(essenceBox, { o: 1 }, mk_('essence'), 0.8);
+
+  // 打破下界
+  const breakBox = G(p, { x: 800, y: 670, o: 0 });
+  mk('rect', { x: -430, y: -45, width: 860, height: 100, fill: '#1a1a3a', rx: 10, stroke: PRIMARY, 'stroke-width': 2 }, breakBox);
+  T(breakBox, '打破 Ω(n log n) 下界 ≠ 违反规律', { x: 0, y: -10, size: 22, fill: PRIMARY, anchor: 'middle', weight: 700 });
+  T(breakBox, '而是放弃了「只用比较」这一限制条件，问题不同，下界不同', { x: 0, y: 25, size: 17, fill: LIGHT, anchor: 'middle' });
+  tw(breakBox, { o: 1 }, mk_('break_bound'), 0.8);
+
+  // 结语
+  const coreMsg = T(p, '记住：工具选对了，算法才能快！', { x: 800, y: 790, size: 26, weight: 700, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(coreMsg, { o: 1 }, mk_('core'), 0.8);
+
+}, { audio: 'limits_and_summary' }],
+
+];
+
+window.BEATS = window.BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+boot();
+</script>
+</body>
+</html>

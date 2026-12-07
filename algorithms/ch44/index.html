@@ -204,7 +204,6 @@ function frameNote(p, str, x, y, t, color, size) {
    ========================================= */
 window.BEATS = [
 
-/* 1. 引入 */
 ['intro', '从无权匹配到带权匹配', (m, dur) => {
   const p = panel(0);
   txt(p, '带权二分匹配', 800, 116, m('recap'), { size: 64, weight: 800 });
@@ -262,7 +261,6 @@ window.BEATS = [
   });
 }, {}],
 
-/* 2. 问题形式化 */
 ['problem', '问题形式化：最大权完美匹配', (m, dur) => {
   const p = panel(0);
   txt(p, '问题：最大权完美匹配', 420, 82, m('title'), { size: 36, weight: 700 });
@@ -330,7 +328,6 @@ window.BEATS = [
   frameNote(p, '前提：左右等量 + 任意一对都有边 = 完全二分图', 380, 786, m('shape'), BLUE, 19);
 }, {}],
 
-/* 3. 顶标与相等子图 */
 ['toplabel', '核心概念：顶标与相等子图', (m, dur) => {
   const p = panel(0);
   txt(p, '顶标与相等子图', 800, 80, m('core'), { size: 38, weight: 700 });
@@ -412,7 +409,6 @@ window.BEATS = [
   txt(ins, '松弛量 r = l(x) + l(y) − w(x, y)', 0, 26, undefined, { size: 18, fill: DIM });
 }, {}],
 
-/* 4. 定理 */
 ['theorem', '定理：相等子图的完美匹配最优', (m, dur) => {
   const p = panel(0);
   txt(p, '关键定理', 800, 78, m('theorem'), { size: 36, weight: 700 });
@@ -456,7 +452,6 @@ window.BEATS = [
   frameNote(p, '证明只用到两条：顶标可行 + 等号边取等', 800, 780, m('note'), DIM, 20);
 }, {}],
 
-/* 5. 初始化演示 */
 ['init_demo', '演示：初始化顶标与松弛量', (m, dur) => {
   const p = panel(0);
   demoTitle(p, '4 × 4 例子：初始状态', m('example'), GOLD);
@@ -519,7 +514,6 @@ window.BEATS = [
   tw(mBox, { o: 1 }, m('matrix_only') + .3, .6);
 }, {}],
 
-/* 6. 第一轮：A、B */
 ['km_demo_round1', '演示一：A、B 两行，d = 2', (m, dur) => {
   const p = panel(0);
   demoTitle(p, '第 1 轮：匹配 A、B', m('start'), BLUE);
@@ -622,7 +616,6 @@ window.BEATS = [
   frameNote(p, '→ 顶标调整后再增广，是 KM 的唯一前进方式', 800, 856, m('check2'), GOLD, 18);
 }, {}],
 
-/* 7. 第二轮：C 直接成功，D 触发调整 */
 ['km_demo_round2', '演示二：C 直接匹配，D 触发调整', (m, dur) => {
   const p = panel(0);
   demoTitle(p, '第 2 轮：匹配 C，再处理 D', m('row_c'), BLUE);
@@ -719,7 +712,6 @@ window.BEATS = [
   txt(sn, '→ 下一次 d = 2', 0, 22, undefined, { size: 18, fill: DIM });
 }, {}],
 
-/* 8. 第三轮：d = 2，完美匹配 */
 ['km_demo_round3', '演示三：d = 2，得到最优匹配', (m, dur) => {
   const p = panel(0);
   demoTitle(p, '第 3 轮：最后一次调整 → 完美匹配', m('tree_state'), GREEN);
@@ -814,7 +806,6 @@ window.BEATS = [
   txt(dual, '两边相等 —— 强对偶，正是最优性的证书', 0, 20, undefined, { size: 17, fill: DIM });
 }, {}],
 
-/* 9. 松弛量的维护 */
 ['slack_detail', '实现细节：slack 数组怎么维护', (m, dur) => {
   const p = panel(0);
   txt(p, '细节：松弛量与 d 的维护', 800, 78, m('detail'), { size: 36, weight: 700 });
@@ -871,7 +862,6 @@ window.BEATS = [
   frameNote(p, '别名：最小松弛量 d、交错树 / 匈牙利树', 800, 874, m('alias'), DIM, 18);
 }, {}],
 
-/* 10. 复杂度 */
 ['complexity', '复杂度：O(n³) 与优化', (m, dur) => {
   const p = panel(0);
   txt(p, '复杂度', 800, 84, m('title'), { size: 38, weight: 700 });
@@ -917,7 +907,6 @@ window.BEATS = [
   frameNote(p, '空间：O(n²) 权重矩阵 + O(n) 顶标与 slack', 500, 780, m('space'), DIM, 20);
 }, {}],
 
-/* 11. 与最小费用流的关系 */
 ['mcmf', '和最小费用最大流的关系', (m, dur) => {
   const p = panel(0);
   txt(p, 'KM ≡ 最小费用流（对偶）', 800, 78, m('relate'), { size: 36, weight: 700 });
@@ -967,7 +956,6 @@ window.BEATS = [
   frameNote(p, '初始顶标取行最大 ⇔ 合法初始势能', 1350, 600, m('insight2'), DIM, 18);
 }, {}],
 
-/* 12. 应用 */
 ['applications', '应用：分配、跟踪、投放', (m, dur) => {
   const p = panel(0);
   txt(p, 'KM 的真实场景', 800, 78, m('apps'), { size: 36, weight: 700 });
@@ -1006,7 +994,6 @@ window.BEATS = [
   frameNote(p, '不用通用最大流：专用算法更快更稳', 1120, 782, m('compete'), DIM, 19);
 }, {}],
 
-/* 13. 实现陷阱 */
 ['pitfalls', '实现中的六个坑', (m, dur) => {
   const p = panel(0);
   txt(p, '实现中的七个坑', 800, 78, m('pitfalls'), { size: 36, weight: 700 });
@@ -1034,7 +1021,6 @@ window.BEATS = [
   frameNote(p, '一句话：断言 + 回代 + 小例子，比读代码快得多', 800, 860, m('test') + .5, GOLD, 21);
 }, {}],
 
-/* 14. 总结 */
 ['summary', '总结：三件套', (m, dur) => {
   const p = panel(0);
   txt(p, '带走什么', 800, 82, m('summary'), { size: 38, weight: 700 });

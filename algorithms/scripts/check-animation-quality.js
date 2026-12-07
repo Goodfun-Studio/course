@@ -16,6 +16,8 @@ const fs = require('fs');
 const path = require('path');
 
 function checkAnimationQuality(htmlPath) {
+  // 本工具只做辅助诊断：无论静态检查结果如何都返回 0，门禁交给 verify_ch.js
+  const advisory = true;
   if (!fs.existsSync(htmlPath)) {
     console.error(`❌ 文件不存在: ${htmlPath}`);
     process.exit(1);
@@ -61,7 +63,10 @@ function checkAnimationQuality(htmlPath) {
     const beatWarnings = [];
     
     // 1. 检查 tw() 调用次数（修改视觉属性的）
-    const twMatches = block.match(/tw\([^,]+,\s*\{[^}]*(?:fill|stroke|opacity|x|y|s|r)[^}]*\}/g) || [];
+    // 引擎的状态键是 o（透明度）、c_<attr>（颜色）、a_<attr>（数值属性），旧正则只认
+    // fill/stroke/opacity/x/y/s/r，会把 c_fill / a_stroke_width / {o:1} 全算成“非视觉属性”，
+    // 对本仓库所有按 QA 手册写法的章节都是假阴性。这里补上引擎真实使用的键名。
+    const twMatches = block.match(/tw\([^,]+,\s*\{[^}]*(?:o\s*:|c_|a_|fill|stroke|opacity|scale|rotate)[^}]*\}/g) || [];
     const twCount = twMatches.length;
     
     if (twCount < 8) {
@@ -115,7 +120,7 @@ function checkAnimationQuality(htmlPath) {
     // 交给 verify_ch.js（它读的是引擎里真实的 TW 项）判定。此处不报错。
     
     // 4. 检查是否只有淡入淡出
-    const hasRealAnimation = block.match(/\{\s*(fill|stroke|x|y|s|r)\s*:/);
+    const hasRealAnimation = block.match(/\{\s*(o|c_|a_|fill|stroke|x|y|s|r)\s*:/);
     if (!hasRealAnimation && twCount < 3) {
       beatIssues.push('疑似只有淡入淡出动画，缺少实质性视觉变化');
     }

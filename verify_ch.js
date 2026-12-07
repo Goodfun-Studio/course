@@ -57,14 +57,15 @@ const root = '/Users/ivywu/course/algorithms';
       if (sig !== prev) { lastChange = t; prev = sig; }
     }
     const cov = b.dur ? lastChange / b.dur : 0;
-    const okR = r>=0.8 && r<=1.2, okC = cov>=0.7;
+    const EPS = 1e-9;
+    const okR = r >= 0.8 - EPS && r <= 1.2 + EPS, okC = cov >= 0.7 - EPS;
     if (b.ask) {
       console.log(`  ${b.id.padEnd(25)} |  —    |  —    | 随堂题(不适用, 引擎渲染)`);
       continue;
     }
     if (!okR) badR++;
     if (!okC) badC++;
-    console.log(`  ${b.id.padEnd(25)} | ${r.toFixed(2)} ${okR?'✓':'✗'} | ${cov.toFixed(2)} ${okC?'✓':'✗'} | ${okR&&okC?'合格':'不合格'}`);
+    console.log(`  ${b.id.padEnd(25)} | ${r.toFixed(2)} ${okR?'✓':'✗'} | ${cov.toFixed(3)} ${okC?'✓':'✗'} | ${okR&&okC?'合格':'不合格'}`);
   }
   console.log(`→ 比值不达标 ${badR}, 覆盖不达标 ${badC} | JS错误: ${errors[0]||'无'}`);
   await browser.close();

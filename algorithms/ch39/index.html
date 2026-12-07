@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第三十九章 二分图最大匹配（匈牙利算法）</title>
+<link rel="stylesheet" href="../lib/engine.css">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/math.js"></script>
+<script src="audio/zh/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 39, title: '二分图最大匹配（匈牙利算法）', language: 'zh', minutes: 13 };
+
+/* ---------- 颜色方案 ---------- */
+const PRIMARY = '#3498db';      // 蓝色（主色）
+const SUCCESS = '#2ecc71';      // 绿色（成功）
+const DANGER = '#e74c3c';       // 红色（匹配边）
+const WARNING = '#f39c12';      // 橙色（警告）
+const PURPLE = '#9b59b6';       // 紫色（高亮）
+const CYAN = '#1abc9c';         // 青色（辅助）
+const DARK = '#2c3e50';         // 深色（文字）
+const LIGHT = '#ecf0f1';        // 浅灰（背景）
+const GRAY = '#95a5a6';         // 灰色（未匹配边）
+
+/* ---------- 辅助函数 ---------- */
+function drawVertex(parent, x, y, label, color = PRIMARY) {
+  const g = G(parent, { x, y, o: 0 });
+  
+  const circle = mk('circle', {
+    cx: 0, cy: 0, r: 25,
+    fill: color,
+    stroke: DARK,
+    'stroke-width': 3
+  }, g);
+  
+  const text = T(g, label, {
+    x: 0, y: 0,
+    size: 20,
+    weight: 700,
+    fill: '#fff',
+    anchor: 'middle'
+  });
+  text.setAttribute('dominant-baseline', 'central');
+  
+  return g;
+}
+
+function drawEdge(parent, x1, y1, x2, y2, color = GRAY, strokeWidth = 2, dashed = false) {
+  const line = mk('line', {
+    x1, y1, x2, y2,
+    stroke: color,
+    'stroke-width': strokeWidth
+  }, parent);
+  
+  if (dashed) {
+    line.setAttribute('stroke-dasharray', '5,5');
+  }
+  
+  return line;
+}
+
+function drawBipartiteGraph(parent, leftNodes, rightNodes, edges, matchedEdges = []) {
+  const g = G(parent, { o: 0 });
+  const leftX = 150;
+  const rightX = 450;
+  const startY = 150;
+  const spacing = 70;
+  
+  // 存储节点位置
+  const positions = { left: {}, right: {} };
+  
+  // 绘制边
+  const edgeElements = [];
+  edges.forEach(([l, r]) => {
+    const y1 = startY + l * spacing;
+    const y2 = startY + r * spacing;
+    const isMatched = matchedEdges.some(([ml, mr]) => ml === l && mr === r);
+    const color = isMatched ? DANGER : GRAY;
+    const width = isMatched ? 4 : 2;
+    
+    const edge = drawEdge(g, leftX, y1, rightX, y2, color, width);
+    edgeElements.push({ edge, from: l, to: r, isMatched });
+  });
+  
+  // 绘制左边节点
+  const leftVertices = [];
+  leftNodes.forEach((label, i) => {
+    const y = startY + i * spacing;
+    positions.left[i] = { x: leftX, y };
+    const v = drawVertex(g, leftX, y, label, PRIMARY);
+    leftVertices.push(v);
+  });
+  
+  // 绘制右边节点
+  const rightVertices = [];
+  rightNodes.forEach((label, i) => {
+    const y = startY + i * spacing;
+    positions.right[i] = { x: rightX, y };
+    const v = drawVertex(g, rightX, y, label, CYAN);
+    rightVertices.push(v);
+  });
+  
+  return { g, edgeElements, leftVertices, rightVertices, positions };
+}
+
+/* ---------- Beats ---------- */
+window.BEATS = [
+
+['intro', '问题引入', (m, dur) => {
+  const p = panel(0);
+  T(p, '二分图最大匹配', { x: 400, y: 60, size: 42, weight: 700, fill: DARK, anchor: 'middle' });
+  const subtitle = T(p, '匈牙利算法', { x: 400, y: 110, size: 26, fill: PURPLE, o: 0, anchor: 'middle' });
+  tw(subtitle, { o: 1 }, m('bipartite'));
+  
+  // HR 场景
+  const hrIcon = T(p, '👔', { x: 100, y: 180, size: 50, o: 0 });
+  tw(hrIcon, { o: 1 }, m('hr'));
+  
+  const hrText = T(p, 'HR分配任务', { x: 160, y: 200, size: 20, fill: DARK, o: 0, anchor: 'start' });
+  tw(hrText, { o: 1 }, m('hr'));
+  
+  // 左边员工
+  const leftLabel = T(p, '员工', { x: 150, y: 260, size: 18, weight: 600, fill: PRIMARY, o: 0, anchor: 'middle' });
+  tw(leftLabel, { o: 1 }, m('left_right'));
+  
+  const workers = ['A', 'B', 'C', 'D', 'E'];
+  const workerElements = [];
+  workers.forEach((w, i) => {
+    const y = 300 + i * 50;
+    const el = T(p, w, { x: 150, y, size: 18, fill: DARK, o: 0, anchor: 'middle' });
+    tw(el, { o: 1 }, m('left_right'), 0.1 + i * 0.1);
+    workerElements.push(el);
+  });
+  
+  // 右边任务
+  const rightLabel = T(p, '任务', { x: 450, y: 260, size: 18, weight: 600, fill: CYAN, o: 0, anchor: 'middle' });
+  tw(rightLabel, { o: 1 }, m('left_right'));
+  
+  const tasks = ['1', '2', '3', '4', '5'];
+  const taskElements = [];
+  tasks.forEach((t, i) => {
+    const y = 300 + i * 50;
+    const el = T(p, t, { x: 450, y, size: 18, fill: DARK, o: 0, anchor: 'middle' });
+    tw(el, { o: 1 }, m('left_right'), 0.1 + i * 0.1);
+    taskElements.push(el);
+  });
+  
+  // 技能说明
+  const aliceSkill = T(p, 'Alice: Java, Python', { x: 100, y: 540, size: 16, fill: DARK, o: 0, anchor: 'start' });
+  tw(aliceSkill, { o: 1 }, m('alice'));
+  
+  const bobSkill = T(p, 'Bob: 数据库, 测试', { x: 100, y: 570, size: 16, fill: DARK, o: 0, anchor: 'start' });
+  tw(bobSkill, { o: 1 }, m('bob'));
+  
+  // 目标
+  const goal = T(p, '目标：最大化匹配数', { x: 400, y: 540, size: 20, weight: 600, fill: DANGER, o: 0, anchor: 'middle' });
+  tw(goal, { o: 1 }, m('maximize'));
+  
+  const assign = T(p, '让尽可能多的员工分配到任务', { x: 400, y: 570, size: 16, fill: DARK, o: 0, anchor: 'middle' });
+  tw(assign, { o: 1 }, m('assign'));
+  
+  const problemLabel = T(p, '→ 二分图最大匹配', { x: 400, y: 600, size: 18, weight: 600, fill: PURPLE, o: 0, anchor: 'middle' });
+  tw(problemLabel, { o: 1 }, m('problem'));
+  
+  const algoLabel = T(p, '匈牙利算法可以高效解决', { x: 400, y: 630, size: 16, fill: DARK, o: 0, anchor: 'middle' });
+  tw(algoLabel, { o: 1 }, m('hungarian'));
+}, {}],
+
+['bipartite_def', '二分图定义', (m, dur) => {
+  const p = panel(0);
+  T(p, '二分图与匹配', { x: 400, y: 50, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  
+  // 定义文字
+  const def = T(p, '定义：顶点分成两个集合', { x: 100, y: 110, size: 20, weight: 600, fill: DARK, o: 0, anchor: 'start' });
+  tw(def, { o: 1 }, m('definition'));
+  
+  // 绘制二分图示例
+  const leftX = 200;
+  const rightX = 500;
+  const centerY = 320;
+  
+  // U集合标签
+  const uLabel = T(p, 'U集合', { x: leftX, y: 180, size: 18, weight: 600, fill: PRIMARY, o: 0, anchor: 'middle' });
+  tw(uLabel, { o: 1 }, m('two_sets'));
+  
+  // V集合标签
+  const vLabel = T(p, 'V集合', { x: rightX, y: 180, size: 18, weight: 600, fill: CYAN, o: 0, anchor: 'middle' });
+  tw(vLabel, { o: 1 }, m('two_sets'));
+  
+  // 左边节点
+  const leftNodes = [];
+  for (let i = 0; i < 3; i++) {
+    const y = 240 + i * 80;
+    const node = drawVertex(p, leftX, y, `u${i+1}`, PRIMARY);
+    tw(node, { o: 1 }, m('uv'), 0.1 * i);
+    leftNodes.push({ x: leftX, y, node });
+  }
+  
+  // 右边节点
+  const rightNodes = [];
+  for (let i = 0; i < 3; i++) {
+    const y = 240 + i * 80;
+    const node = drawVertex(p, rightX, y, `v${i+1}`, CYAN);
+    tw(node, { o: 1 }, m('uv'), 0.1 * i);
+    rightNodes.push({ x: rightX, y, node });
+  }
+  
+  // 边（连接U和V）
+  const edgeConnections = [[0,0], [0,1], [1,1], [1,2], [2,2]];
+  const edges = [];
+  edgeConnections.forEach(([l, r], idx) => {
+    const edge = drawEdge(p, leftNodes[l].x, leftNodes[l].y, rightNodes[r].x, rightNodes[r].y, GRAY, 2);
+    edge.setAttribute('opacity', '0');
+    prog(() => {
+      edge.setAttribute('opacity', '1');
+    }, m('edges'), 0.1 * idx);
+  });
+  
+  // U内部无边说明
+  const noInternal = T(p, 'U内部无边，V内部无边', { x: 350, y: 480, size: 18, fill: DARK, o: 0, anchor: 'middle' });
+  tw(noInternal, { o: 1 }, m('no_internal'));
+  
+  const bipartiteLabel = T(p, '→ 这就是二分图', { x: 350, y: 510, size: 18, weight: 600, fill: PURPLE, o: 0, anchor: 'middle' });
+  tw(bipartiteLabel, { o: 1 }, m('bipartite_graph'));
+  
+  // 匹配定义
+  const matchDef = T(p, '匹配：边的子集，每个顶点最多一条边', { x: 100, y: 560, size: 18, fill: DARK, o: 0, anchor: 'start' });
+  tw(matchDef, { o: 1 }, m('matching'));
+  
+  const atMostOne = T(p, '每个顶点最多被一条匹配边覆盖', { x: 100, y: 590, size: 16, fill: DARK, o: 0, anchor: 'start' });
+  tw(atMostOne, { o: 1 }, m('at_most_one'));
+  
+  const maxMatch = T(p, '最大匹配：边数最多的匹配', { x: 450, y: 560, size: 18, weight: 600, fill: DANGER, o: 0, anchor: 'start' });
+  tw(maxMatch, { o: 1 }, m('maximum'));
+  
+  const perfect = T(p, '完美匹配：所有顶点都被匹配', { x: 450, y: 590, size: 16, fill: DARK, o: 0, anchor: 'start' });
+  tw(perfect, { o: 1 }, m('perfect'));
+}, {}],
+
+['alternating_path', '交替路与增广路', (m, dur) => {
+  const p = panel(0);
+  T(p, '核心概念：增广路', { x: 400, y: 50, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  
+  const keyLabel = T(p, '关键：交替路和增广路', { x: 400, y: 110, size: 20, weight: 600, fill: PURPLE, o: 0, anchor: 'middle' });
+  tw(keyLabel, { o: 1 }, m('key_concept'));
+  
+  // 交替路示例
+  const altLabel = T(p, '交替路 (Alternating Path)', { x: 150, y: 160, size: 20, weight: 600, fill: PRIMARY, o: 0, anchor: 'start' });
+  tw(altLabel, { o: 1 }, m('alternating_path'));
+  
+  // 绘制交替路示例
+  const pathY = 240;
+  const nodeSpacing = 100;
+  
+  // 路径节点
+  const pathNodes = [];
+  for (let i = 0; i < 5; i++) {
+    const x = 150 + i * nodeSpacing;
+    const color = i % 2 === 0 ? PRIMARY : CYAN;
+    const node = drawVertex(p, x, pathY, `${i+1}`, color);
+    tw(node, { o: 1 }, m('alternating'), 0.15 * i);
+    pathNodes.push({ x, y: pathY, node });
+  }
+  
+  // 路径边（交替）
+  for (let i = 0; i < 4; i++) {
+    const isMatched = i % 2 === 1;
+    const color = isMatched ? DANGER : GRAY;
+    const width = isMatched ? 4 : 2;
+    const edge = drawEdge(p, pathNodes[i].x, pathY, pathNodes[i+1].x, pathY, color, width);
+    edge.setAttribute('opacity', '0');
+    prog(() => {
+      edge.setAttribute('opacity', '1');
+    }, m('example'), 0.15 * i);
+  }
+  
+  const altExplain = T(p, '边交替出现在匹配内(红)和匹配外(灰)', { x: 150, y: 300, size: 16, fill: DARK, o: 0, anchor: 'start' });
+  tw(altExplain, { o: 1 }, m('alternating'));
+  
+  // 增广路定义
+  const augLabel = T(p, '增广路 (Augmenting Path)', { x: 150, y: 360, size: 20, weight: 600, fill: DANGER, o: 0, anchor: 'start' });
+  tw(augLabel, { o: 1 }, m('augmenting_path'));
+  
+  const augDef1 = T(p, '• 起点和终点都是未匹配顶点', { x: 150, y: 400, size: 18, fill: DARK, o: 0, anchor: 'start' });
+  tw(augDef1, { o: 1 }, m('unmatched_endpoints'));
+  
+  const augDef2 = T(p, '• 路径长度是奇数', { x: 150, y: 430, size: 18, fill: DARK, o: 0, anchor: 'start' });
+  tw(augDef2, { o: 1 }, m('odd_length'));
+  
+  const augDef3 = T(p, '• 匹配外的边比匹配内的边多一条', { x: 150, y: 460, size: 18, fill: DARK, o: 0, anchor: 'start' });
+  tw(augDef3, { o: 1 }, m('more_unmatched'));
+  
+  // 增广路示意图
+  const augPathY = 530;
+  const augNodes = [];
+  for (let i = 0; i < 5; i++) {
+    const x = 150 + i * nodeSpacing;
+    const color = i % 2 === 0 ? PRIMARY : CYAN;
+    const isBorder = i === 0 || i === 4;
+    const node = drawVertex(p, x, augPathY, isBorder ? '?' : `${i}`, color);
+    tw(node, { o: 1 }, m('augmenting_path'), 0.1 * i);
+    augNodes.push({ x, y: augPathY });
+  }
+  
+  // 增广路的边
+  for (let i = 0; i < 4; i++) {
+    const isMatched = i % 2 === 1;
+    const color = isMatched ? DANGER : GRAY;
+    const width = isMatched ? 4 : 2;
+    const edge = drawEdge(p, augNodes[i].x, augPathY, augNodes[i+1].x, augPathY, color, width);
+    edge.setAttribute('opacity', '0');
+    prog(() => {
+      edge.setAttribute('opacity', '1');
+    }, m('augmenting_path'), 0.1 * i);
+  }
+  
+  const coreLabel = T(p, '增广路是算法的核心！', { x: 400, y: 600, size: 22, weight: 700, fill: PURPLE, o: 0, anchor: 'middle' });
+  tw(coreLabel, { o: 1 }, m('core'));
+}, {}],
+
+['augment_demo', '增广路演示（第1轮）', (m, dur) => {
+  const p = panel(0);
+  T(p, '增广路动画演示', { x: 400, y: 40, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  
+  const demoLabel = T(p, '第1轮：从A开始', { x: 400, y: 90, size: 22, weight: 600, fill: PURPLE, o: 0, anchor: 'middle' });
+  tw(demoLabel, { o: 1 }, m('demo'));
+  
+  // 初始状态说明
+  const initLabel = T(p, '初始：匹配为空', { x: 100, y: 130, size: 18, fill: DARK, o: 0, anchor: 'start' });
+  tw(initLabel, { o: 1 }, m('empty'));
+  
+  // 绘制二分图
+  const leftX = 200;
+  const rightX = 500;
+  const startY = 180;
+  const spacing = 80;
+  
+  // 左边工人标签
+  const workersLabel = T(p, '工人', { x: leftX, y: 150, size: 16, weight: 600, fill: PRIMARY, o: 0, anchor: 'middle' });
+  tw(workersLabel, { o: 1 }, m('workers'));
+  
+  const workers = ['A', 'B', 'C'];
+  const leftNodes = [];
+  workers.forEach((w, i) => {
+    const y = startY + i * spacing;
+    const node = drawVertex(p, leftX, y, w, PRIMARY);
+    tw(node, { o: 1 }, m('workers'), 0.1 * i);
+    leftNodes.push({ x: leftX, y, label: w, node });
+  });
+  
+  // 右边任务标签
+  const tasksLabel = T(p, '任务', { x: rightX, y: 150, size: 16, weight: 600, fill: CYAN, o: 0, anchor: 'middle' });
+  tw(tasksLabel, { o: 1 }, m('tasks'));
+  
+  const tasks = ['1', '2', '3'];
+  const rightNodes = [];
+  tasks.forEach((t, i) => {
+    const y = startY + i * spacing;
+    const node = drawVertex(p, rightX, y, t, CYAN);
+    tw(node, { o: 1 }, m('tasks'), 0.1 * i);
+    rightNodes.push({ x: rightX, y, label: t, node });
+  });
+  
+  // A的可用边 (A->1, A->2)
+  const edgeA1 = drawEdge(p, leftX, leftNodes[0].y, rightX, rightNodes[0].y, GRAY, 2);
+  edgeA1.setAttribute('opacity', '0');
+  prog(() => { edgeA1.setAttribute('opacity', '1'); }, m('a_edges'), 0.01);
+  
+  const edgeA2 = drawEdge(p, leftX, leftNodes[0].y, rightX, rightNodes[1].y, GRAY, 2);
+  edgeA2.setAttribute('opacity', '0');
+  prog(() => { edgeA2.setAttribute('opacity', '1'); }, m('a_edges'), 0.01);
+  
+  // B的可用边 (B->1)
+  const edgeB1 = drawEdge(p, leftX, leftNodes[1].y, rightX, rightNodes[0].y, GRAY, 2);
+  edgeB1.setAttribute('opacity', '0');
+  prog(() => { edgeB1.setAttribute('opacity', '1'); }, m('b_edges'), 0.01);
+  
+  // C的可用边 (C->2, C->3)
+  const edgeC2 = drawEdge(p, leftX, leftNodes[2].y, rightX, rightNodes[1].y, GRAY, 2);
+  edgeC2.setAttribute('opacity', '0');
+  prog(() => { edgeC2.setAttribute('opacity', '1'); }, m('c_edges'), 0.01);
+  
+  const edgeC3 = drawEdge(p, leftX, leftNodes[2].y, rightX, rightNodes[2].y, GRAY, 2);
+  edgeC3.setAttribute('opacity', '0');
+  prog(() => { edgeC3.setAttribute('opacity', '1'); }, m('c_edges'), 0.01);
+  
+  // 从A开始找增广路
+  const startA = T(p, '→ 从A开始', { x: 100, y: 480, size: 18, weight: 600, fill: PRIMARY, o: 0, anchor: 'start' });
+  tw(startA, { o: 1 }, m('start_a'));
+  
+  // A到1高亮
+  prog(() => {
+    edgeA1.setAttribute('stroke', WARNING);
+    edgeA1.setAttribute('stroke-width', '4');
+  }, m('a_to_1'), 0.01);
+  
+  const pathA1 = T(p, 'A → 1 (未匹配边)', { x: 100, y: 510, size: 16, fill: DARK, o: 0, anchor: 'start' });
+  tw(pathA1, { o: 1 }, m('a_to_1'));
+  
+  const foundPath = T(p, '✓ 找到增广路！', { x: 100, y: 540, size: 18, weight: 700, fill: SUCCESS, o: 0, anchor: 'start' });
+  tw(foundPath, { o: 1 }, m('found_path'));
+  
+  // 取反：A-1变成匹配边
+  prog(() => {
+    edgeA1.setAttribute('stroke', DANGER);
+    edgeA1.setAttribute('stroke-width', '5');
+  }, m('flip'), 0.01);
+  
+  const flipped = T(p, '取反：A-1 变成匹配边', { x: 100, y: 570, size: 16, fill: DANGER, o: 0, anchor: 'start' });
+  tw(flipped, { o: 1 }, m('match_a1'));
+  
+  // 匹配数
+  let matchCount = T(p, '匹配数：0', { x: 550, y: 480, size: 20, weight: 700, fill: DARK, anchor: 'start' });
+  
+  prog(() => {
+    matchCount.remove();
+    matchCount = T(p, '匹配数：1', { x: 550, y: 480, size: 20, weight: 700, c_fill: DANGER, anchor: 'start' });
+  }, m('count_1'), 0.01);
+}, {}],
+
+['augment_round2', '增广路演示（第2轮）', (m, dur) => {
+  const p = panel(0);
+  T(p, '增广路动画演示', { x: 400, y: 40, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  
+  const round2Label = T(p, '第2轮：从B开始', { x: 400, y: 90, size: 22, weight: 600, fill: PURPLE, o: 0, anchor: 'middle' });
+  tw(round2Label, { o: 1 }, m('round2'));
+  
+  // 绘制当前状态（A-1已匹配）
+  const leftX = 200;
+  const rightX = 500;
+  const startY = 180;
+  const spacing = 80;
+  
+  const workers = ['A', 'B', 'C'];
+  const leftNodes = [];
+  workers.forEach((w, i) => {
+    const y = startY + i * spacing;
+    const node = drawVertex(p, leftX, y, w, PRIMARY);
+    leftNodes.push({ x: leftX, y, label: w, node });
+  });
+  
+  const tasks = ['1', '2', '3'];
+  const rightNodes = [];
+  tasks.forEach((t, i) => {
+    const y = startY + i * spacing;
+    const node = drawVertex(p, rightX, y, t, CYAN);
+    rightNodes.push({ x: rightX, y, label: t, node });
+  });
+  
+  // 已有的匹配边 A-1
+  const edgeA1 = drawEdge(p, leftX, leftNodes[0].y, rightX, rightNodes[0].y, DANGER, 5);
+  
+  // 其他未匹配边
+  const edgeA2 = drawEdge(p, leftX, leftNodes[0].y, rightX, rightNodes[1].y, GRAY, 2);
+  const edgeB1 = drawEdge(p, leftX, leftNodes[1].y, rightX, rightNodes[0].y, GRAY, 2);
+  const edgeC2 = drawEdge(p, leftX, leftNodes[2].y, rightX, rightNodes[1].y, GRAY, 2);
+  const edgeC3 = drawEdge(p, leftX, leftNodes[2].y, rightX, rightNodes[2].y, GRAY, 2);
+  
+  // 当前状态标签
+  const statusLabel = T(p, '当前：A-1已匹配', { x: 100, y: 150, size: 16, fill: DANGER, anchor: 'start' });
+  
+  // B只能到1
+  const bTo1 = T(p, 'B只能到任务1', { x: 100, y: 480, size: 18, fill: DARK, o: 0, anchor: 'start' });
+  tw(bTo1, { o: 1 }, m('b_to_1'));
+  
+  prog(() => {
+    edgeB1.setAttribute('stroke', WARNING);
+    edgeB1.setAttribute('stroke-width', '4');
+  }, m('b_to_1'), 0.01);
+  
+  const occupied = T(p, '但1已被A匹配', { x: 100, y: 510, size: 18, fill: DARK, o: 0, anchor: 'start' });
+  tw(occupied, { o: 1 }, m('occupied'));
+  
+  const continueLabel = T(p, '继续尝试...', { x: 100, y: 540, size: 18, weight: 600, fill: PURPLE, o: 0, anchor: 'start' });
+  tw(continueLabel, { o: 1 }, m('continue'));
+  
+  // 从1走匹配边回到A
+  prog(() => {
+    edgeA1.setAttribute('stroke', WARNING);
+  }, m('back_to_a'), 0.01);
+  
+  const backA = T(p, '从1走匹配边回A', { x: 100, y: 570, size: 16, fill: DARK, o: 0, anchor: 'start' });
+  tw(backA, { o: 1 }, m('back_to_a'));
+  
+  // A可以走到2
+  prog(() => {
+    edgeA2.setAttribute('stroke', WARNING);
+    edgeA2.setAttribute('stroke-width', '4');
+  }, m('a_to_2'), 0.01);
+  
+  const aTo2 = T(p, 'A可以走未匹配边到2', { x: 100, y: 600, size: 16, fill: DARK, o: 0, anchor: 'start' });
+  tw(aTo2, { o: 1 }, m('a_to_2'));
+  
+  const found2 = T(p, '✓ 找到增广路！', { x: 450, y: 480, size: 20, weight: 700, fill: SUCCESS, o: 0, anchor: 'start' });
+  tw(found2, { o: 1 }, m('found'));
+  
+  const pathDesc = T(p, '路径：B-1-A-2 (长度3)', { x: 450, y: 510, size: 16, fill: DARK, o: 0, anchor: 'start' });
+  tw(pathDesc, { o: 1 }, m('path_length'));
+  
+  // 取反操作
+  prog(() => {
+    edgeB1.setAttribute('stroke', DANGER);
+    edgeB1.setAttribute('stroke-width', '5');
+  }, m('b1_match'), 0.01);
+  
+  const b1Match = T(p, '✓ B-1 变匹配', { x: 450, y: 540, size: 16, fill: DANGER, o: 0, anchor: 'start' });
+  tw(b1Match, { o: 1 }, m('b1_match'));
+  
+  prog(() => {
+    edgeA1.setAttribute('stroke', GRAY);
+    edgeA1.setAttribute('stroke-width', '2');
+  }, m('a1_unmatch'), 0.01);
+  
+  const a1Unmatch = T(p, '✗ A-1 取消', { x: 450, y: 565, size: 16, fill: GRAY, o: 0, anchor: 'start' });
+  tw(a1Unmatch, { o: 1 }, m('a1_unmatch'));
+  
+  prog(() => {
+    edgeA2.setAttribute('stroke', DANGER);
+    edgeA2.setAttribute('stroke-width', '5');
+  }, m('a2_match'), 0.01);
+  
+  const a2Match = T(p, '✓ A-2 变匹配', { x: 450, y: 590, size: 16, fill: DANGER, o: 0, anchor: 'start' });
+  tw(a2Match, { o: 1 }, m('a2_match'));
+  
+  // 匹配数
+  let matchCount = T(p, '匹配数：2', { x: 650, y: 480, size: 24, weight: 700, fill: DANGER, anchor: 'start' });
+  tw(matchCount, { o: 1 }, m('count_2'));
+  
+  const magic = T(p, '这就是增广的魔力！', { x: 400, y: 630, size: 20, weight: 700, fill: PURPLE, o: 0, anchor: 'middle' });
+  tw(magic, { o: 1 }, m('magic'));
+  
+  const rearrange = T(p, '通过重新分配，增加匹配数', { x: 400, y: 660, size: 16, fill: DARK, o: 0, anchor: 'middle' });
+  tw(rearrange, { o: 1 }, m('rearrange'));
+}, {}],
+
+['augment_round3', '增广路演示（第3轮）', (m, dur) => {
+  const p = panel(0);
+  T(p, '增广路动画演示', { x: 400, y: 40, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  
+  const round3Label = T(p, '第3轮：从C开始', { x: 400, y: 90, size: 22, weight: 600, fill: PURPLE, o: 0, anchor: 'middle' });
+  tw(round3Label, { o: 1 }, m('round3'));
+  
+  // 绘制当前状态（B-1, A-2已匹配）
+  const leftX = 200;
+  const rightX = 500;
+  const startY = 180;
+  const spacing = 80;
+  
+  const workers = ['A', 'B', 'C'];
+  const leftNodes = [];
+  workers.forEach((w, i) => {
+    const y = startY + i * spacing;
+    const node = drawVertex(p, leftX, y, w, PRIMARY);
+    leftNodes.push({ x: leftX, y, label: w, node });
+  });
+  
+  const tasks = ['1', '2', '3'];
+  const rightNodes = [];
+  tasks.forEach((t, i) => {
+    const y = startY + i * spacing;
+    const node = drawVertex(p, rightX, y, t, CYAN);
+    rightNodes.push({ x: rightX, y, label: t, node });
+  });
+  
+  // 已有匹配边
+  const edgeB1 = drawEdge(p, leftX, leftNodes[1].y, rightX, rightNodes[0].y, DANGER, 5);
+  const edgeA2 = drawEdge(p, leftX, leftNodes[0].y, rightX, rightNodes[1].y, DANGER, 5);
+  
+  // 未匹配边
+  const edgeA1 = drawEdge(p, leftX, leftNodes[0].y, rightX, rightNodes[0].y, GRAY, 2);
+  const edgeC2 = drawEdge(p, leftX, leftNodes[2].y, rightX, rightNodes[1].y, GRAY, 2);
+  const edgeC3 = drawEdge(p, leftX, leftNodes[2].y, rightX, rightNodes[2].y, GRAY, 2);
+  
+  // 当前状态
+  const status = T(p, '当前：B-1, A-2已匹配', { x: 100, y: 150, size: 16, fill: DANGER, anchor: 'start' });
+  
+  // C可以到2或3
+  const cEdges = T(p, 'C可以到任务2或3', { x: 100, y: 480, size: 18, fill: DARK, o: 0, anchor: 'start' });
+  tw(cEdges, { o: 1 }, m('c_edges'));
+  
+  // 先试2
+  const try2 = T(p, '先试任务2', { x: 100, y: 510, size: 18, fill: DARK, o: 0, anchor: 'start' });
+  tw(try2, { o: 1 }, m('try_2'));
+  
+  prog(() => {
+    edgeC2.setAttribute('stroke', WARNING);
+    edgeC2.setAttribute('stroke-width', '4');
+  }, m('try_2'), 0.01);
+  
+  const aHas2 = T(p, '但2已被A匹配', { x: 100, y: 540, size: 16, fill: DARK, o: 0, anchor: 'start' });
+  tw(aHas2, { o: 1 }, m('a_has_2'));
+  
+  prog(() => {
+    edgeA2.setAttribute('stroke', WARNING);
+  }, m('back_a'), 0.01);
+  
+  const backA = T(p, '从2回到A...', { x: 100, y: 570, size: 16, fill: DARK, o: 0, anchor: 'start' });
+  tw(backA, { o: 1 }, m('back_a'));
+  
+  const noMore = T(p, 'A没有其他出边了', { x: 100, y: 600, size: 16, fill: DARK, o: 0, anchor: 'start' });
+  tw(noMore, { o: 1 }, m('no_more'));
+  
+  // 回溯
+  prog(() => {
+    edgeC2.setAttribute('stroke', GRAY);
+    edgeC2.setAttribute('stroke-width', '2');
+    edgeA2.setAttribute('stroke', DANGER);
+  }, m('backtrack'), 0.01);
+  
+  const deadEnd = T(p, '✗ 走不通，回溯', { x: 450, y: 480, size: 18, weight: 600, fill: WARNING, o: 0, anchor: 'start' });
+  tw(deadEnd, { o: 1 }, m('dead_end'));
+  
+  const backtrack = T(p, '试任务3', { x: 450, y: 510, size: 18, weight: 600, fill: PRIMARY, o: 0, anchor: 'start' });
+  tw(backtrack, { o: 1 }, m('backtrack'));
+  
+  // C到3
+  prog(() => {
+    edgeC3.setAttribute('stroke', WARNING);
+    edgeC3.setAttribute('stroke-width', '4');
+  }, m('c_to_3'), 0.01);
+  
+  const cTo3 = T(p, 'C → 3 (未匹配)', { x: 450, y: 540, size: 16, fill: DARK, o: 0, anchor: 'start' });
+  tw(cTo3, { o: 1 }, m('c_to_3'));
+  
+  const found3 = T(p, '✓ 找到增广路！', { x: 450, y: 570, size: 18, weight: 700, fill: SUCCESS, o: 0, anchor: 'start' });
+  tw(found3, { o: 1 }, m('found_3'));
+  
+  // C-3变匹配
+  prog(() => {
+    edgeC3.setAttribute('stroke', DANGER);
+    edgeC3.setAttribute('stroke-width', '5');
+  }, m('c3_match'), 0.01);
+  
+  const c3Match = T(p, '✓ C-3 变匹配', { x: 450, y: 600, size: 16, fill: DANGER, o: 0, anchor: 'start' });
+  tw(c3Match, { o: 1 }, m('c3_match'));
+  
+  // 匹配数
+  let matchCount = T(p, '匹配数：3', { x: 650, y: 480, size: 24, weight: 700, fill: DANGER, anchor: 'start' });
+  tw(matchCount, { o: 1 }, m('count_3'));
+  
+  const allMatched = T(p, '所有顶点都被匹配！', { x: 400, y: 630, size: 20, weight: 700, fill: SUCCESS, o: 0, anchor: 'middle' });
+  tw(allMatched, { o: 1 }, m('all_matched'));
+  
+  const perfect = T(p, '→ 完美匹配', { x: 400, y: 660, size: 18, weight: 600, fill: PURPLE, o: 0, anchor: 'middle' });
+  tw(perfect, { o: 1 }, m('perfect_matching'));
+}, {}],
+
+['hungarian_algo', '匈牙利算法伪代码', (m, dur) => {
+  const p = panel(0);
+  T(p, '匈牙利算法', { x: 400, y: 40, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  
+  const pseudoLabel = T(p, '伪代码（DFS版本）', { x: 400, y: 90, size: 22, weight: 600, fill: PURPLE, o: 0, anchor: 'middle' });
+  tw(pseudoLabel, { o: 1 }, m('pseudocode'));
+  
+  // 伪代码框
+  const codeX = 100;
+  let codeY = 140;
+  const lineHeight = 32;
+  
+  // 初始化
+  let line1 = T(p, 'matchU ← [-1] * |U|', { x: codeX, y: codeY, size: 18, font: 'monospace', fill: DARK, o: 0, anchor: 'start' });
+  tw(line1, { o: 1 }, m('initialize'));
+  codeY += lineHeight;
+  
+  let line2 = T(p, 'matchV ← [-1] * |V|', { x: codeX, y: codeY, size: 18, font: 'monospace', fill: DARK, o: 0, anchor: 'start' });
+  tw(line2, { o: 1 }, m('initialize'));
+  codeY += lineHeight;
+  
+  codeY += 10;
+  
+  // 主循环
+  let line3 = T(p, 'for each u in U:', { x: codeX, y: codeY, size: 18, font: 'monospace', weight: 600, fill: PRIMARY, o: 0, anchor: 'start' });
+  tw(line3, { o: 1 }, m('for_each_u'));
+  codeY += lineHeight;
+  
+  let line4 = T(p, '  visited ← [False] * |V|', { x: codeX, y: codeY, size: 18, font: 'monospace', fill: DARK, o: 0, anchor: 'start' });
+  tw(line4, { o: 1 }, m('for_each_u'));
+  codeY += lineHeight;
+  
+  let line5 = T(p, '  DFS(u)', { x: codeX, y: codeY, size: 18, font: 'monospace', weight: 600, fill: DANGER, o: 0, anchor: 'start' });
+  tw(line5, { o: 1 }, m('call_dfs'));
+  codeY += lineHeight;
+  
+  codeY += 10;
+  
+  // DFS函数
+  let line6 = T(p, 'function DFS(u):', { x: codeX, y: codeY, size: 18, font: 'monospace', weight: 600, fill: PURPLE, o: 0, anchor: 'start' });
+  tw(line6, { o: 1 }, m('dfs_function'));
+  codeY += lineHeight;
+  
+  let line7 = T(p, '  for each v in adj[u]:', { x: codeX, y: codeY, size: 18, font: 'monospace', fill: DARK, o: 0, anchor: 'start' });
+  tw(line7, { o: 1 }, m('for_neighbors'));
+  codeY += lineHeight;
+  
+  let line8 = T(p, '    if visited[v]: continue', { x: codeX, y: codeY, size: 18, font: 'monospace', fill: DARK, o: 0, anchor: 'start' });
+  tw(line8, { o: 1 }, m('visited_skip'));
+  codeY += lineHeight;
+  
+  let line9 = T(p, '    visited[v] ← True', { x: codeX, y: codeY, size: 18, font: 'monospace', fill: DARK, o: 0, anchor: 'start' });
+  tw(line9, { o: 1 }, m('mark_visited'));
+  codeY += lineHeight;
+  
+  codeY += 5;
+  
+  let line10 = T(p, '    if matchV[v] == -1 or', { x: codeX, y: codeY, size: 18, font: 'monospace', fill: SUCCESS, o: 0, anchor: 'start' });
+  tw(line10, { o: 1 }, m('condition'));
+  codeY += lineHeight;
+  
+  let line11 = T(p, '       DFS(matchV[v]):', { x: codeX, y: codeY, size: 18, font: 'monospace', fill: SUCCESS, o: 0, anchor: 'start' });
+  tw(line11, { o: 1 }, m('condition'));
+  codeY += lineHeight;
+  
+  let line12 = T(p, '      matchU[u] ← v', { x: codeX, y: codeY, size: 18, font: 'monospace', weight: 600, fill: DANGER, o: 0, anchor: 'start' });
+  tw(line12, { o: 1 }, m('match_uv'));
+  codeY += lineHeight;
+  
+  let line13 = T(p, '      matchV[v] ← u', { x: codeX, y: codeY, size: 18, font: 'monospace', weight: 600, fill: DANGER, o: 0, anchor: 'start' });
+  tw(line13, { o: 1 }, m('match_uv'));
+  codeY += lineHeight;
+  
+  let line14 = T(p, '      return True', { x: codeX, y: codeY, size: 18, font: 'monospace', fill: SUCCESS, o: 0, anchor: 'start' });
+  tw(line14, { o: 1 }, m('return_true'));
+  codeY += lineHeight;
+  
+  codeY += 5;
+  
+  let line15 = T(p, '  return False', { x: codeX, y: codeY, size: 18, font: 'monospace', fill: GRAY, o: 0, anchor: 'start' });
+  tw(line15, { o: 1 }, m('return_false'));
+  
+  // 结果说明
+  const resultLabel = T(p, 'matchU 和 matchV 记录最大匹配', { x: 400, y: 630, size: 20, weight: 600, fill: PURPLE, o: 0, anchor: 'middle' });
+  tw(resultLabel, { o: 1 }, m('result'));
+}, {}],
+
+['complexity', '时间复杂度', (m, dur) => {
+  const p = panel(0);
+  T(p, '时间复杂度分析', { x: 400, y: 50, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  
+  const complexityLabel = T(p, 'O(VE)', { x: 400, y: 130, size: 56, weight: 700, fill: DANGER, o: 0, anchor: 'middle' });
+  tw(complexityLabel, { o: 1 }, m('complexity'));
+  
+  const veLabel = T(p, 'V = 顶点数，E = 边数', { x: 400, y: 200, size: 22, fill: DARK, o: 0, anchor: 'middle' });
+  tw(veLabel, { o: 1 }, m('ve'));
+  
+  // 分析
+  const outerLabel = T(p, '外层循环：遍历左边顶点', { x: 100, y: 270, size: 20, weight: 600, fill: PRIMARY, o: 0, anchor: 'start' });
+  tw(outerLabel, { o: 1 }, m('outer_loop'));
+  
+  const outerDetail = T(p, '→ 最多 V 次', { x: 120, y: 305, size: 18, fill: DARK, o: 0, anchor: 'start' });
+  tw(outerDetail, { o: 1 }, m('outer_loop'));
+  
+  const dfsLabel = T(p, '每次DFS：访问边', { x: 100, y: 350, size: 20, weight: 600, fill: PURPLE, o: 0, anchor: 'start' });
+  tw(dfsLabel, { o: 1 }, m('dfs_cost'));
+  
+  const dfsDetail = T(p, '→ 最多 O(E)', { x: 120, y: 385, size: 18, fill: DARK, o: 0, anchor: 'start' });
+  tw(dfsDetail, { o: 1 }, m('dfs_cost'));
+  
+  const totalLabel = T(p, '总复杂度：O(V) × O(E) = O(VE)', { x: 100, y: 440, size: 22, weight: 600, fill: DANGER, o: 0, anchor: 'start' });
+  tw(totalLabel, { o: 1 }, m('total'));
+  
+  // 优化
+  const advLabel = T(p, '更高级的算法', { x: 100, y: 500, size: 20, weight: 600, fill: SUCCESS, o: 0, anchor: 'start' });
+  tw(advLabel, { o: 1 }, m('advanced'));
+  
+  const hopcroftLabel = T(p, 'Hopcroft-Karp: O(E√V)', { x: 120, y: 535, size: 18, fill: DARK, o: 0, anchor: 'start' });
+  tw(hopcroftLabel, { o: 1 }, m('hopcroft'));
+  
+  const simpleLabel = T(p, '但匈牙利算法实现简单，够用', { x: 120, y: 565, size: 18, fill: DARK, o: 0, anchor: 'start' });
+  tw(simpleLabel, { o: 1 }, m('simple_enough'));
+  
+  // 空间复杂度
+  const spaceLabel = T(p, '空间复杂度：O(V)', { x: 100, y: 610, size: 20, weight: 600, fill: CYAN, o: 0, anchor: 'start' });
+  tw(spaceLabel, { o: 1 }, m('space'));
+  
+  const bookkeeping = T(p, '记录匹配关系和访问标记', { x: 120, y: 645, size: 18, fill: DARK, o: 0, anchor: 'start' });
+  tw(bookkeeping, { o: 1 }, m('bookkeeping'));
+}, {}],
+
+['applications', '实际应用', (m, dur) => {
+  const p = panel(0);
+  T(p, '二分图匹配的应用', { x: 400, y: 50, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  
+  const appsLabel = T(p, '广泛应用于各个领域', { x: 400, y: 110, size: 22, fill: PURPLE, o: 0, anchor: 'middle' });
+  tw(appsLabel, { o: 1 }, m('applications'));
+  
+  // 应用列表
+  let y = 170;
+  const lineHeight = 70;
+  
+  // 任务分配
+  const task = T(p, '📋 任务分配', { x: 100, y, size: 24, weight: 600, fill: PRIMARY, o: 0, anchor: 'start' });
+  tw(task, { o: 1 }, m('task_assignment'));
+  
+  const taskDetail = T(p, '员工-项目，教师-课程', { x: 120, y: y + 30, size: 18, fill: DARK, o: 0, anchor: 'start' });
+  tw(taskDetail, { o: 1 }, m('examples'));
+  y += lineHeight;
+  
+  // 求职匹配
+  const job = T(p, '💼 求职匹配', { x: 100, y, size: 24, weight: 600, fill: SUCCESS, o: 0, anchor: 'start' });
+  tw(job, { o: 1 }, m('job_matching'));
+  
+  const jobDetail = T(p, '求职者和职位的双向匹配', { x: 120, y: y + 30, size: 18, fill: DARK, o: 0, anchor: 'start' });
+  tw(jobDetail, { o: 1 }, m('bidirectional'));
+  y += lineHeight;
+  
+  // 婚配问题
+  const marriage = T(p, '💑 婚配问题', { x: 100, y, size: 24, weight: 600, fill: DANGER, o: 0, anchor: 'start' });
+  tw(marriage, { o: 1 }, m('marriage_problem'));
+  
+  const marriageDetail = T(p, '稳定婚配的基础算法', { x: 120, y: y + 30, size: 18, fill: DARK, o: 0, anchor: 'start' });
+  tw(marriageDetail, { o: 1 }, m('stable_marriage'));
+  y += lineHeight;
+  
+  // 网络流
+  const flow = T(p, '🌊 网络流', { x: 100, y, size: 24, weight: 600, fill: CYAN, o: 0, anchor: 'start' });
+  tw(flow, { o: 1 }, m('network_flow'));
+  
+  const flowDetail = T(p, '最大流问题的特殊情况', { x: 120, y: y + 30, size: 18, fill: DARK, o: 0, anchor: 'start' });
+  tw(flowDetail, { o: 1 }, m('max_flow'));
+  y += lineHeight;
+  
+  // 图像识别
+  const image = T(p, '📸 图像识别', { x: 100, y, size: 24, weight: 600, fill: WARNING, o: 0, anchor: 'start' });
+  tw(image, { o: 1 }, m('image_recognition'));
+  
+  const imageDetail = T(p, '特征点匹配', { x: 120, y: y + 30, size: 18, fill: DARK, o: 0, anchor: 'start' });
+  tw(imageDetail, { o: 1 }, m('feature_matching'));
+  y += lineHeight;
+  
+  // 拼车系统
+  const rideshare = T(p, '🚗 拼车系统', { x: 100, y, size: 24, weight: 600, fill: PURPLE, o: 0, anchor: 'start' });
+  tw(rideshare, { o: 1 }, m('rideshare'));
+  
+  const rideshareDetail = T(p, '司机和乘客的匹配', { x: 120, y: y + 30, size: 18, fill: DARK, o: 0, anchor: 'start' });
+  tw(rideshareDetail, { o: 1 }, m('driver_passenger'));
+}, {}],
+
+['variants', '扩展问题', (m, dur) => {
+  const p = panel(0);
+  T(p, '扩展与变体', { x: 400, y: 50, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  
+  const variantsLabel = T(p, '更多匹配问题', { x: 400, y: 110, size: 22, fill: PURPLE, o: 0, anchor: 'middle' });
+  tw(variantsLabel, { o: 1 }, m('extensions'));
+  
+  let y = 170;
+  const lineHeight = 85;
+  
+  // 带权匹配
+  const weighted = T(p, '1. 带权二分图最大匹配', { x: 100, y, size: 22, weight: 600, fill: PRIMARY, o: 0, anchor: 'start' });
+  tw(weighted, { o: 1 }, m('weighted'));
+  
+  const weightedDetail = T(p, '每条边有权重，求权重和最大', { x: 120, y: y + 30, size: 18, fill: DARK, o: 0, anchor: 'start' });
+  tw(weightedDetail, { o: 1 }, m('max_weight'));
+  
+  const km = T(p, '→ KM算法 (Kuhn-Munkres)', { x: 120, y: y + 55, size: 18, fill: DANGER, o: 0, anchor: 'start' });
+  tw(km, { o: 1 }, m('km_algorithm'));
+  y += lineHeight;
+  
+  // 多重匹配
+  const multiple = T(p, '2. 多重匹配', { x: 100, y, size: 22, weight: 600, fill: SUCCESS, o: 0, anchor: 'start' });
+  tw(multiple, { o: 1 }, m('multiple_matching'));
+  
+  const multipleDetail = T(p, '右边顶点可被匹配多次', { x: 120, y: y + 30, size: 18, fill: DARK, o: 0, anchor: 'start' });
+  tw(multipleDetail, { o: 1 }, m('multi_match'));
+  
+  const flowReduction = T(p, '→ 转化为网络流问题', { x: 120, y: y + 55, size: 18, fill: CYAN, o: 0, anchor: 'start' });
+  tw(flowReduction, { o: 1 }, m('flow_reduction'));
+  y += lineHeight;
+  
+  // 在线匹配
+  const online = T(p, '3. 在线匹配', { x: 100, y, size: 22, weight: 600, fill: WARNING, o: 0, anchor: 'start' });
+  tw(online, { o: 1 }, m('online_matching'));
+  
+  const onlineDetail = T(p, '左边顶点逐个到达，实时决策', { x: 120, y: y + 30, size: 18, fill: DARK, o: 0, anchor: 'start' });
+  tw(onlineDetail, { o: 1 }, m('online'));
+  
+  const onlineAlgo = T(p, '→ 在线算法研究领域', { x: 120, y: y + 55, size: 18, fill: PURPLE, o: 0, anchor: 'start' });
+  tw(onlineAlgo, { o: 1 }, m('online_algorithms'));
+}, {}],
+
+['implementation', '代码实现', (m, dur) => {
+  const p = panel(0);
+  T(p, '代码实现', { x: 400, y: 40, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  
+  const codeLabel = T(p, 'Python 实现', { x: 400, y: 90, size: 22, weight: 600, fill: PURPLE, o: 0, anchor: 'middle' });
+  tw(codeLabel, { o: 1 }, m('code'));
+  
+  // 代码
+  const codeX = 80;
+  let codeY = 130;
+  const lineHeight = 28;
+  
+  let lines = [
+    { text: '# 邻接表表示', mark: 'adjacency_list' },
+    { text: 'left = [[1, 2], [1], [2, 3]]', mark: 'left_adj' },
+    { text: 'matchU = [-1] * 3', mark: 'match_u' },
+    { text: 'matchV = [-1] * 3', mark: 'match_v' },
+    { text: '', mark: 'init_negative' },
+    { text: 'def dfs(u):', mark: 'dfs_func' },
+    { text: '  for v in left[u]:', mark: 'iterate_v' },
+    { text: '    if visited[v]:', mark: 'skip_visited' },
+    { text: '      continue', mark: 'skip_visited' },
+    { text: '    visited[v] = True', mark: 'mark_true' },
+    { text: '    ', mark: 'recursive' },
+    { text: '    if matchV[v] == -1 or', mark: 'recursive' },
+    { text: '       dfs(matchV[v]):', mark: 'recursive' },
+    { text: '      matchU[u] = v', mark: 'set_u' },
+    { text: '      matchV[v] = u', mark: 'set_v' },
+    { text: '      return True', mark: 'ret_true' },
+    { text: '  return False', mark: 'ret_true' },
+    { text: '', mark: 'main_func' },
+    { text: 'for u in range(3):', mark: 'for_u' },
+    { text: '  visited = [False] * 3', mark: 'clear_visited' },
+    { text: '  dfs(u)', mark: 'call' },
+    { text: '', mark: 'count_matches' },
+    { text: 'result = sum(1 for m in matchU', mark: 'count_matches' },
+    { text: '             if m != -1)', mark: 'count_matches' },
+    { text: 'print(result)  # 3', mark: 'max_matching' }
+  ];
+  
+  lines.forEach(({ text, mark }) => {
+    if (text === '') {
+      codeY += 10;
+      return;
+    }
+    let line = T(p, text, {
+      x: codeX,
+      y: codeY,
+      size: 16,
+      font: 'monospace',
+      fill: DARK,
+      o: 0,
+      anchor: 'start'
+    });
+    tw(line, { o: 1 }, m(mark));
+    codeY += lineHeight;
+  });
+}, {}],
+
+['summary', '总结', (m, dur) => {
+  const p = panel(0);
+  T(p, '总结', { x: 400, y: 50, size: 42, weight: 700, fill: DARK, anchor: 'middle' });
+  
+  const summaryLabel = T(p, '二分图最大匹配', { x: 400, y: 120, size: 28, weight: 600, fill: PURPLE, o: 0, anchor: 'middle' });
+  tw(summaryLabel, { o: 1 }, m('summary'));
+  
+  let y = 180;
+  const lineHeight = 50;
+  
+  // 要点
+  const point1 = T(p, '• 二分图：顶点分两个集合', { x: 100, y, size: 20, fill: DARK, o: 0, anchor: 'start' });
+  tw(point1, { o: 1 }, m('two_parts'));
+  y += lineHeight;
+  
+  const point2 = T(p, '• 匹配：每个顶点最多一条边', { x: 100, y, size: 20, fill: DARK, o: 0, anchor: 'start' });
+  tw(point2, { o: 1 }, m('matching_def'));
+  y += lineHeight;
+  
+  const point3 = T(p, '• 核心：增广路', { x: 100, y, size: 20, weight: 600, fill: DANGER, o: 0, anchor: 'start' });
+  tw(point3, { o: 1 }, m('key'));
+  y += lineHeight;
+  
+  const point4 = T(p, '  起点终点未匹配的交替路', { x: 120, y, size: 18, fill: DARK, o: 0, anchor: 'start' });
+  tw(point4, { o: 1 }, m('aug_path_def'));
+  y += lineHeight;
+  
+  const point5 = T(p, '• 匈牙利算法：DFS找增广路', { x: 100, y, size: 20, fill: PRIMARY, o: 0, anchor: 'start' });
+  tw(point5, { o: 1 }, m('hungarian_dfs'));
+  y += lineHeight;
+  
+  const point6 = T(p, '• 每找到一条，匹配数+1', { x: 100, y, size: 20, fill: DARK, o: 0, anchor: 'start' });
+  tw(point6, { o: 1 }, m('increment'));
+  y += lineHeight;
+  
+  const point7 = T(p, '• 时间复杂度：O(VE)', { x: 100, y, size: 20, fill: CYAN, o: 0, anchor: 'start' });
+  tw(point7, { o: 1 }, m('time'));
+  y += lineHeight;
+  
+  const point8 = T(p, '• 应用：任务分配、求职、婚配', { x: 100, y, size: 20, fill: SUCCESS, o: 0, anchor: 'start' });
+  tw(point8, { o: 1 }, m('apps'));
+  y += lineHeight;
+  
+  const point9 = T(p, '• 扩展：带权、多重、在线匹配', { x: 100, y, size: 20, fill: WARNING, o: 0, anchor: 'start' });
+  tw(point9, { o: 1 }, m('extensions_summary'));
+  
+  // 结语
+  const classic = T(p, '匈牙利算法是图论的经典', { x: 400, y: 630, size: 22, weight: 600, fill: PURPLE, o: 0, anchor: 'middle' });
+  tw(classic, { o: 1 }, m('classic'));
+  
+  const masterLabel = T(p, '掌握它，就掌握了二分图匹配的核心', { x: 400, y: 670, size: 20, fill: DARK, o: 0, anchor: 'middle' });
+  tw(masterLabel, { o: 1 }, m('master'));
+}]
+
+];
+
+BEATS = BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+window.BEATS = BEATS;
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "intro": "今天我们学习二分图最大匹配。[[bipartite]]想象你是HR，要给员工分配任务。[[hr]]左边是五个员工，右边是五个任务。[[left_right]]每个员工只能胜任某些任务。[[skill]]比如Alice会Java和Python任务。[[alice]]Bob会数据库和测试。[[bob]]你的目标是最大化匹配数。[[maximize]]让尽可能多的员工都分配到合适的任务。[[assign]]这就是二分图最大匹配问题。[[problem]]匈牙利算法可以在多项式时间内解决它。[[hungarian]]",
+  
+  "bipartite_def": "先看二分图的定义。[[definition]]图的顶点可以分成两个集合。[[two_sets]]左边叫U集合，右边叫V集合。[[uv]]所有边都连接U和V之间的顶点。[[edges]]U内部没有边，V内部也没有边。[[no_internal]]这就是二分图。[[bipartite_graph]]匹配是边的一个子集。[[matching]]每个顶点最多被一条匹配边覆盖。[[at_most_one]]最大匹配就是边数最多的匹配。[[maximum]]如果所有顶点都被匹配了，叫完美匹配。[[perfect]]",
+  
+  "alternating_path": "关键概念是交替路和增广路。[[key_concept]]交替路是一条路径。[[alternating_path]]路径上的边交替出现在匹配内和匹配外。[[alternating]]比如第一条边不在匹配中，第二条在。[[example]]第三条不在，第四条在，依此类推。[[continue]]增广路是特殊的交替路。[[augmenting_path]]它的起点和终点都是未匹配顶点。[[unmatched_endpoints]]而且路径长度是奇数。[[odd_length]]这意味着匹配外的边比匹配内的边多一条。[[more_unmatched]]增广路是算法的核心。[[core]]",
+  
+  "augment_demo": "看增广路的动画演示。[[demo]]初始匹配为空，所有边都是灰色。[[empty]]左边有三个工人A、B、C。[[workers]]右边有三个任务1、2、3。[[tasks]]A可以做任务1和2。[[a_edges]]B可以做任务1。[[b_edges]]C可以做任务2和3。[[c_edges]]先从A开始找增广路。[[start_a]]A到1是未匹配边，可以走。[[a_to_1]]1是未匹配顶点，找到增广路！[[found_path]]把路径上的边取反。[[flip]]A到1变成匹配边，标红色。[[match_a1]]匹配数从0变成1。[[count_1]]",
+  
+  "augment_round2": "第二轮从B开始。[[round2]]B只能到任务1。[[b_to_1]]但1已经被A匹配了。[[occupied]]不过我们可以继续尝试。[[continue]]从1走匹配边回到A。[[back_to_a]]A可以走未匹配边到2。[[a_to_2]]2是未匹配顶点，找到增广路！[[found]]路径是B-1-A-2，长度为3。[[path_length]]取反：B到1变成匹配。[[b1_match]]A到1取消匹配。[[a1_unmatch]]A到2变成匹配。[[a2_match]]匹配数从1变成2。[[count_2]]这就是增广的魔力。[[magic]]通过重新分配，增加了匹配数。[[rearrange]]",
+  
+  "augment_round3": "第三轮从C开始。[[round3]]C可以到任务2或3。[[c_edges]]先试任务2。[[try_2]]但2已经被A匹配了。[[a_has_2]]从2走匹配边回到A。[[back_a]]A已经没有其他未匹配的出边了。[[no_more]]这条路走不通。[[dead_end]]回溯，试任务3。[[backtrack]]C到3是未匹配边。[[c_to_3]]3是未匹配顶点，找到增广路！[[found_3]]取反：C到3变成匹配。[[c3_match]]匹配数从2变成3。[[count_3]]现在所有顶点都被匹配了。[[all_matched]]这是完美匹配。[[perfect_matching]]",
+  
+  "hungarian_algo": "匈牙利算法的伪代码很简洁。[[pseudocode]]初始化匹配为空集。[[initialize]]对左边的每个顶点u。[[for_each_u]]调用DFS尝试找增广路。[[call_dfs]]DFS函数接收当前顶点u。[[dfs_function]]遍历u的所有邻接顶点v。[[for_neighbors]]如果v已经被访问过，跳过。[[visited_skip]]标记v为已访问。[[mark_visited]]如果v未匹配，或者v的匹配对象可以找到新路。[[condition]]那就把u匹配给v。[[match_uv]]返回true表示成功。[[return_true]]遍历完没找到，返回false。[[return_false]]主循环结束后，matchU和matchV记录了最大匹配。[[result]]",
+  
+  "complexity": "时间复杂度是O(VE)。[[complexity]]V是顶点数，E是边数。[[ve]]外层循环遍历左边的顶点，最多V次。[[outer_loop]]每次DFS最多访问所有边，O(E)。[[dfs_cost]]所以总共O(VE)。[[total]]如果用更高级的数据结构。[[advanced]]比如Hopcroft-Karp算法，可以优化到O(E根号V)。[[hopcroft]]但匈牙利算法实现简单，够用了。[[simple_enough]]空间复杂度是O(V)。[[space]]需要记录匹配关系和访问标记。[[bookkeeping]]",
+  
+  "applications": "二分图匹配有很多实际应用。[[applications]]任务分配。[[task_assignment]]把员工分配给项目，把教师分配给课程。[[examples]]求职匹配。[[job_matching]]求职者和职位的双向匹配。[[bidirectional]]婚配问题。[[marriage_problem]]这是经典的稳定婚配，匈牙利算法是基础。[[stable_marriage]]网络流。[[network_flow]]最大匹配是最大流问题的特殊情况。[[max_flow]]图像识别。[[image_recognition]]特征点匹配可以用二分图建模。[[feature_matching]]拼车系统。[[rideshare]]司机和乘客的匹配。[[driver_passenger]]",
+  
+  "variants": "还有一些扩展问题。[[extensions]]带权二分图最大匹配。[[weighted]]每条边有权重，求权重和最大的匹配。[[max_weight]]用KM算法，Kuhn-Munkres算法。[[km_algorithm]]也叫匈牙利算法的加权版。[[weighted_hungarian]]时间复杂度是O(V立方)。[[cubic]]多重匹配。[[multiple_matching]]允许右边的顶点被匹配多次。[[multi_match]]转化为网络流问题。[[flow_reduction]]在线匹配。[[online_matching]]左边的顶点一个个到达，要实时决策。[[online]]这是在线算法的研究领域。[[online_algorithms]]",
+  
+  "implementation": "看一个简单的代码实现。[[code]]定义邻接表存储二分图。[[adjacency_list]]leftU是左边顶点的邻接列表。[[left_adj]]matchU记录左边顶点的匹配对象。[[match_u]]matchV记录右边顶点的匹配对象。[[match_v]]初始化为负1表示未匹配。[[init_negative]]DFS函数。[[dfs_func]]参数是当前顶点u。[[param_u]]遍历u的邻接顶点v。[[iterate_v]]如果v已访问，continue。[[skip_visited]]标记visited[v]为true。[[mark_true]]如果matchV[v]等于负1，或者递归DFS(matchV[v])成功。[[recursive]]那么matchU[u]等于v。[[set_u]]matchV[v]等于u。[[set_v]]返回true。[[ret_true]]主函数。[[main_func]]对每个左边顶点u。[[for_u]]清空visited数组。[[clear_visited]]调用DFS(u)。[[call]]最后统计matchU中不等于负1的个数。[[count_matches]]这就是最大匹配数。[[max_matching]]",
+  
+  "summary": "总结一下二分图最大匹配。[[summary]]二分图的顶点分成两个集合。[[two_parts]]匹配是边的子集，每个顶点最多一条边。[[matching_def]]增广路是核心概念。[[key]]起点终点都未匹配的交替路。[[aug_path_def]]匈牙利算法用DFS找增广路。[[hungarian_dfs]]每找到一条，匹配数加一。[[increment]]时间复杂度O(VE)。[[time]]应用广泛：任务分配、求职匹配、稳定婚配。[[apps]]扩展有带权匹配、多重匹配、在线匹配。[[extensions_summary]]匈牙利算法是图论的经典算法。[[classic]]掌握它，就掌握了二分图匹配的核心。[[master]]"
+}

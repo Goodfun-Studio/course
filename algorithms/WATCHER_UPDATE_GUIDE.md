@@ -1,5 +1,10 @@
 # Line-Watcher 核验能力升级指引
 
+> ⚠️ **本文已被 `CHAPTER_QA_PLAYBOOK.md` 取代/收拢。**
+> 手册中包含 watcher 应执行的完整核验流程（含 `verify_ch.js` 的双指标口径、
+> 反作弊规则、测量前必须暂停播放器等）。本文保留作为背景说明。
+
+
 ## 问题
 
 之前 line-watcher 核验第七章时，`boruvka-demo` 和 `prim-demo` 两个 beat 只有静态图+文字，没有真正的动画演示，但 watcher 判定为合格。

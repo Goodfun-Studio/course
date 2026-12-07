@@ -32,7 +32,7 @@ const root = '/Users/ivywu/course/algorithms';
     const r = b.dur ? animEnd / b.dur : NaN;
 
     let lastChange = 0, prev = '';
-    for (let t = 0; t <= b.dur; t += Math.max(0.5, b.dur/40)) {
+    for (let t = 0; t <= b.dur; t += Math.max(0.4, b.dur/80)) {
       const sig = await page.evaluate((time) => {
         P.t = time; evalTo(time);
         const parts = [];

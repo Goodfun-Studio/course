@@ -31,7 +31,7 @@ const end = Math.max(pre + tm.dur, ...TW.map(w => w.t0 + w.dur)) + HOLD;
 
 ### 指标 2：内容覆盖
 
-采样间隔 `max(0.5, dur/40)` 秒，每个采样点对**每个可见元素**取签名：
+采样间隔 `max(0.4, dur/80)` 秒（长 beat 分辨率足够，否则靠近末尾的内容变化可能被跨过），每个采样点对**每个可见元素**取签名：
 
 ```
 signature = 完整 textContent + round(opacity×3) + fill + round(scale×20)/20

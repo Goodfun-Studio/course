@@ -23,15 +23,15 @@ const root = '/Users/ivywu/course/algorithms';
   if (!beats.length) { console.log(`${ch}: ❌ window.BEATS 为空`); await browser.close(); return; }
 
   console.log(`${ch} (标准B)  ${beats.length} beats`);
-  console.log('beat                       | ratio | 覆盖  | 判定');
-  let badR=0, badC=0;
+  console.log('beat                       | ratio | 覆盖  | 变色 | 判定');
+  let badR=0, badC=0, badK=0;
 
   for (const b of beats) {
     await page.evaluate((i)=>{ P.playing = false; P.i=i; P.t=0; runBeat(i); }, b.i);
     const animEnd = await page.evaluate(() => Math.max(0, ...TW.map(w=>w.t0+(typeof w.dur==='number'?w.dur:0))));
     const r = b.dur ? animEnd / b.dur : NaN;
 
-    let lastChange = 0, prev = '';
+    let lastChange = 0, prev = '', colorChanges = 0, prevColor = null;
     for (let t = 0; t <= b.dur; t += Math.max(0.4, b.dur/80)) {
       const sig = await page.evaluate((time) => {
         P.t = time; evalTo(time);
@@ -55,18 +55,28 @@ const root = '/Users/ivywu/course/algorithms';
         return parts.join('|');
       }, t);
       if (sig !== prev) { lastChange = t; prev = sig; }
+
+      const cSig = await page.evaluate(() => Array.from(
+        document.querySelectorAll('text,rect,circle,line,path,polygon')
+      ).map(e => (e.getAttribute('fill') || '') + '/' + (e.getAttribute('stroke') || '')).join(','));
+      if (prevColor !== null && cSig !== prevColor) colorChanges++;
+      prevColor = cSig;
     }
     const cov = b.dur ? lastChange / b.dur : 0;
     const EPS = 1e-9;
+    const isDemo = /demo|演示/i.test(b.id);
     const okR = r >= 0.8 - EPS && r <= 1.2 + EPS, okC = cov >= 0.7 - EPS;
+    // 第三项：demo beat 必须有颜色状态变化（防“裸 fill/stroke 导致动画空转”）
+    const okK = !isDemo || colorChanges > 0;
     if (b.ask) {
       console.log(`  ${b.id.padEnd(25)} |  —    |  —    | 随堂题(不适用, 引擎渲染)`);
       continue;
     }
     if (!okR) badR++;
     if (!okC) badC++;
-    console.log(`  ${b.id.padEnd(25)} | ${r.toFixed(2)} ${okR?'✓':'✗'} | ${cov.toFixed(3)} ${okC?'✓':'✗'} | ${okR&&okC?'合格':'不合格'}`);
+    if (!okK) badK++;
+    console.log(`  ${b.id.padEnd(25)} | ${r.toFixed(2)} ${okR?'✓':'✗'} | ${cov.toFixed(3)} ${okC?'✓':'✗'} | ${isDemo?String(colorChanges).padStart(3)+' ':'  - '} ${okK?'✓':'✗'} | ${okR&&okC&&okK?'合格':'不合格'}`);
   }
-  console.log(`→ 比值不达标 ${badR}, 覆盖不达标 ${badC} | JS错误: ${errors[0]||'无'}`);
+  console.log(`→ 比值不达标 ${badR}, 覆盖不达标 ${badC}, demo无变色 ${badK} | JS错误: ${errors[0]||'无'}`);
   await browser.close();
 })();

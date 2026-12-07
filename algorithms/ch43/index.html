@@ -437,10 +437,10 @@ let BEATS = [
   tw(ringP2, { o: 0 }, m('recolor') + 0.9, 0.4);
 
   /* 黑高检查：两条路径闪一下 */
-  tw(eGP, { stroke: GOOD, 'stroke-width': 5 }, m('check-bh'), 0.4);
-  tw(eGU, { stroke: GOOD, 'stroke-width': 5 }, m('check-bh') + 0.15, 0.4);
-  tw(eGP, { stroke: EDGE, 'stroke-width': 3 }, m('check-bh') + 2.4, 0.5);
-  tw(eGU, { stroke: EDGE, 'stroke-width': 3 }, m('check-bh') + 2.4, 0.5);
+  tw(eGP, { c_stroke: GOOD, 'stroke-width': 5 }, m('check-bh'), 0.4);
+  tw(eGU, { c_stroke: GOOD, 'stroke-width': 5 }, m('check-bh') + 0.15, 0.4);
+  tw(eGP, { c_stroke: EDGE, 'stroke-width': 3 }, m('check-bh') + 2.4, 0.5);
+  tw(eGU, { c_stroke: EDGE, 'stroke-width': 3 }, m('check-bh') + 2.4, 0.5);
 
   /* 上移 */
   const ringG = ring(p, 600, 185, 44, BAD);
@@ -493,7 +493,7 @@ let BEATS = [
   /* 三步高亮 */
   const ringB = ring(p, 660, 520, 56, C3);
   tw(ringB, { o: 1 }, m('left-1'), 0.4);
-  tw(eYB, { stroke: C3, 'stroke-width': 5 }, m('left-1'), 0.35);
+  tw(eYB, { c_stroke: C3, 'stroke-width': 5 }, m('left-1'), 0.35);
 
   const ringX = ring(p, 560, 220, 48, TASK);
   tw(ringX, { o: 1 }, m('left-2'), 0.4);
@@ -517,7 +517,7 @@ let BEATS = [
   tw(eYC, { a_x1: 560, a_y1: 220, a_x2: 800, a_y2: 370 }, mv, 0.95, io);
 
   [ringB, ringX, ringY].forEach(r => tw(r, { o: 0 }, mv + 0.1, 0.4));
-  tw(eYB, { stroke: EDGE, 'stroke-width': 3 }, mv + 1.0, 0.5);
+  tw(eYB, { c_stroke: EDGE, 'stroke-width': 3 }, mv + 1.0, 0.5);
 
   const before = T(p, '旋转前', { x: 560, y: 148, size: 18, fill: DIM, anchor: 'middle', o: 0 });
   tw(before, { o: 1 }, m('def') + 1.1, 0.4);

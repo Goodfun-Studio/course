@@ -306,14 +306,14 @@ let BEATS = [
   // Enqueue: node enters the queue (colour + pulse + queue text, all at t)
   function enqueueNode(name, t) {
     queueState.push(name);
-    tw(nodeElements[name], { fill: QUEUED }, t, 0.4);
+    tw(nodeElements[name], { c_fill: QUEUED }, t, 0.4);
     pulse(nodeElements[name], t, false);
     updateQueue(t);
   }
   
   // Visit complete: node turns green + pulse + joins the traversal order (all at t)
   function visitNode(name, t) {
-    tw(nodeElements[name], { fill: VISITED }, t, 0.5);
+    tw(nodeElements[name], { c_fill: VISITED }, t, 0.5);
     pulse(nodeElements[name], t, true);
     resultState.push(name);
     resultTexts.forEach(el => hide(el, t));
@@ -334,7 +334,7 @@ let BEATS = [
   // ---- Timeline driven by narration marks ----
   // [[init]] A 入队，标记为已访问。队列：A。
   const tInit = m('init');
-  tw(nodeElements['A'], { fill: QUEUED }, tInit, 0.4);
+  tw(nodeElements['A'], { c_fill: QUEUED }, tInit, 0.4);
   pulse(nodeElements['A'], tInit, false);
   queueState = ['A'];
   updateQueue(tInit);
@@ -342,7 +342,7 @@ let BEATS = [
   // [[step1]] 取出 A，处理它。访问 A 的邻居 B 和 C。
   const t1 = m('step1');
   dequeueNode('A', t1);
-  tw(nodeElements['A'], { fill: CURRENT }, t1, 0.4);
+  tw(nodeElements['A'], { c_fill: CURRENT }, t1, 0.4);
   visitNode('A', t1 + 1.0);
   flashEdge('A', 'B', t1 + 1.7);
   flashEdge('A', 'C', t1 + 1.9);
@@ -355,7 +355,7 @@ let BEATS = [
   // [[step2]] 取出 B，处理它。访问 B 的邻居 D 和 E。
   const t2 = m('step2');
   dequeueNode('B', t2);
-  tw(nodeElements['B'], { fill: CURRENT }, t2, 0.4);
+  tw(nodeElements['B'], { c_fill: CURRENT }, t2, 0.4);
   visitNode('B', t2 + 1.0);
   flashEdge('B', 'D', t2 + 1.7);
   flashEdge('B', 'E', t2 + 1.9);
@@ -368,7 +368,7 @@ let BEATS = [
   // [[step3]] 取出 C，处理它。访问 C 的邻居 F 和 G。
   const t3 = m('step3');
   dequeueNode('C', t3);
-  tw(nodeElements['C'], { fill: CURRENT }, t3, 0.4);
+  tw(nodeElements['C'], { c_fill: CURRENT }, t3, 0.4);
   visitNode('C', t3 + 1.0);
   flashEdge('C', 'F', t3 + 1.7);
   flashEdge('C', 'G', t3 + 1.9);
@@ -382,7 +382,7 @@ let BEATS = [
   ['D', 'E', 'F', 'G'].forEach((name, i) => {
     const t0 = m('step' + (4 + i));
     dequeueNode(name, t0);
-    tw(nodeElements[name], { fill: CURRENT }, t0, 0.4);
+    tw(nodeElements[name], { c_fill: CURRENT }, t0, 0.4);
     visitNode(name, t0 + 1.0);
   });
   

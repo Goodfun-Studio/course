@@ -481,7 +481,7 @@ let BEATS = [
   // 扫到A的左端点
   tw(sweepLine, { x1: 200, x2: 200 }, t, 0.6);
   tw(sweepLabel, { x: 200 }, t, 0.6);
-  tw(segEls.A, { stroke: ACTIVE_COLOR, 'stroke-width': 5 }, t + 0.38, 0.4);
+  tw(segEls.A, { c_stroke: ACTIVE_COLOR, 'stroke-width': 5 }, t + 0.38, 0.4);
   tw(activeSet, { o: 0 }, t + 0.38, 0.2);
   const activeSet1 = T(p, '{ A }', { x: 1050, y: 210, size: 32, fill: ACTIVE_COLOR, family: 'monospace', o: 0 });
   tw(activeSet1, { o: 1 }, t + 0.49, 0.4);
@@ -490,7 +490,7 @@ let BEATS = [
   // 扫到B的左端点
   tw(sweepLine, { x1: 250, x2: 250 }, t, 0.6);
   tw(sweepLabel, { x: 250 }, t, 0.6);
-  tw(segEls.B, { stroke: ACTIVE_COLOR, 'stroke-width': 5 }, t + 0.38, 0.4);
+  tw(segEls.B, { c_stroke: ACTIVE_COLOR, 'stroke-width': 5 }, t + 0.38, 0.4);
   tw(activeSet1, { o: 0 }, t + 0.38, 0.2);
   const activeSet2 = T(p, '{ A, B }', { x: 1050, y: 210, size: 32, fill: ACTIVE_COLOR, family: 'monospace', o: 0 });
   tw(activeSet2, { o: 1 }, t + 0.49, 0.4);
@@ -502,7 +502,7 @@ let BEATS = [
   // 扫到C的左端点
   tw(sweepLine, { x1: 350, x2: 350 }, t, 0.6);
   tw(sweepLabel, { x: 350 }, t, 0.6);
-  tw(segEls.C, { stroke: ACTIVE_COLOR, 'stroke-width': 5 }, t + 0.38, 0.4);
+  tw(segEls.C, { c_stroke: ACTIVE_COLOR, 'stroke-width': 5 }, t + 0.38, 0.4);
   tw(activeSet2, { o: 0 }, t + 0.38, 0.2);
   tw(checkAB, { o: 0 }, t + 0.38, 0.2);
   const activeSet3 = T(p, '{ A, B, C }', { x: 1050, y: 210, size: 30, fill: ACTIVE_COLOR, family: 'monospace', o: 0 });
@@ -519,7 +519,7 @@ let BEATS = [
   // 扫到D的左端点
   tw(sweepLine, { x1: 480, x2: 480 }, t, 0.6);
   tw(sweepLabel, { x: 480 }, t, 0.6);
-  tw(segEls.D, { stroke: ACTIVE_COLOR, 'stroke-width': 5 }, t + 0.38, 0.4);
+  tw(segEls.D, { c_stroke: ACTIVE_COLOR, 'stroke-width': 5 }, t + 0.38, 0.4);
   tw(activeSet3, { o: 0 }, t + 0.38, 0.2);
   tw(checkBC, { o: 0 }, t + 0.38, 0.2);
   const activeSet4 = T(p, '{ A, B, C, D }', { x: 1050, y: 210, size: 28, fill: ACTIVE_COLOR, family: 'monospace', o: 0 });
@@ -529,7 +529,7 @@ let BEATS = [
   // 扫到A的右端点
   tw(sweepLine, { x1: 500, x2: 500 }, t, 0.6);
   tw(sweepLabel, { x: 500 }, t, 0.6);
-  tw(segEls.A, { stroke: DIM_COLOR, 'stroke-width': 3 }, t + 0.38, 0.4);
+  tw(segEls.A, { c_stroke: DIM_COLOR, 'stroke-width': 3 }, t + 0.38, 0.4);
   tw(activeSet4, { o: 0 }, t + 0.38, 0.2);
   const activeSet5 = T(p, '{ B, C, D }', { x: 1050, y: 210, size: 30, fill: ACTIVE_COLOR, family: 'monospace', o: 0 });
   tw(activeSet5, { o: 1 }, t + 0.49, 0.4);

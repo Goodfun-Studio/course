@@ -223,8 +223,8 @@ function updateMatrixCell(cells, rowKey, colKey, newValue, t0, options = {}) {
   const { flashColor = CELL_CHECKING, finalColor = CELL_UPDATED } = options;
   
   // 高亮闪烁
-  tw(cell.rect, { fill: flashColor }, t0, 0.3);
-  tw(cell.rect, { fill: finalColor }, t0 + 0.3, 0.3);
+  tw(cell.rect, { c_fill: flashColor }, t0, 0.3);
+  tw(cell.rect, { c_fill: finalColor }, t0 + 0.3, 0.3);
   
   // 更新数值
   prog(q => {
@@ -619,36 +619,36 @@ let BEATS = [
   
   // m('k0')=4.19 → 高亮中转点A
   const nodeA = graph._nodeElements['A'];
-  tw(nodeA.circle, { fill: CURRENT }, m('k0'), 0.4);
+  tw(nodeA.circle, { c_fill: CURRENT }, m('k0'), 0.4);
   tw(nodeA.circle, { r: 35 }, m('k0'), 0.3, out);
   tw(nodeA.circle, { r: 30 }, m('k0', 0.3), 0.3, io);
 
   // m('check_all')=6.62 → 开始检查点对
   const cellBD = matrix._cells['B-D'];
-  tw(cellBD.rect, { fill: CELL_CHECKING }, m('check_all'), 0.3);
-  tw(cellBD.rect, { stroke: PRIMARY, 'stroke-width': 3 }, m('check_all'), 0.3);
+  tw(cellBD.rect, { c_fill: CELL_CHECKING }, m('check_all'), 0.3);
+  tw(cellBD.rect, { c_stroke: PRIMARY, 'stroke-width': 3 }, m('check_all'), 0.3);
 
   // m('via_a')=9.27 → 通过A的路径检查
   const cellDB = matrix._cells['D-B'];
-  tw(cellBD.rect, { fill: CELL_INIT }, m('via_a'), 0.3);
-  tw(cellBD.rect, { stroke: '#bdc3c7', 'stroke-width': 2 }, m('via_a'), 0.3);
-  tw(cellDB.rect, { fill: CELL_CHECKING }, m('via_a'), 0.3);
-  tw(cellDB.rect, { stroke: PRIMARY, 'stroke-width': 3 }, m('via_a'), 0.3);
+  tw(cellBD.rect, { c_fill: CELL_INIT }, m('via_a'), 0.3);
+  tw(cellBD.rect, { c_stroke: '#bdc3c7', 'stroke-width': 2 }, m('via_a'), 0.3);
+  tw(cellDB.rect, { c_fill: CELL_CHECKING }, m('via_a'), 0.3);
+  tw(cellDB.rect, { c_stroke: PRIMARY, 'stroke-width': 3 }, m('via_a'), 0.3);
 
   // m('b_to_d')=12.14 → B到D分析
   const cellBD2 = matrix._cells['B-D'];
-  tw(cellBD2.rect, { fill: CELL_CHECKING }, m('b_to_d'), 0.3);
-  tw(cellDB.rect, { fill: CELL_INIT }, m('b_to_d'), 0.3);
+  tw(cellBD2.rect, { c_fill: CELL_CHECKING }, m('b_to_d'), 0.3);
+  tw(cellDB.rect, { c_fill: CELL_INIT }, m('b_to_d'), 0.3);
 
   // m('calc')=16.99 → 计算过程
   // 通过A: B→A→D = 4+7=11，直接是3，不更新
-  tw(cellBD2.rect, { fill: CELL_INIT }, m('calc'), 0.3);
+  tw(cellBD2.rect, { c_fill: CELL_INIT }, m('calc'), 0.3);
 
   // m('update')=18.54 → 更新D→B (D→A→B = 7+4=11，原来∞)
   dist['D']['B'] = 11;
   updateMatrixCell(matrix._cells, 'D', 'B', 11, m('update'));
 
-  tw(nodeA.circle, { fill: VISITED }, m('update', 1.5), 0.5);
+  tw(nodeA.circle, { c_fill: VISITED }, m('update', 1.5), 0.5);
 
   const hint = T(p, '第一轮结束：部分距离通过 A 更新', {
     x: 800, y: 650, size: 20, fill: PRIMARY, anchor: 'middle', o: 0
@@ -689,7 +689,7 @@ let BEATS = [
   
   // m('k1')=3.69 → 高亮中转点B
   const nodeB = graph._nodeElements['B'];
-  tw(nodeB.circle, { fill: CURRENT }, m('k1'), 0.4);
+  tw(nodeB.circle, { c_fill: CURRENT }, m('k1'), 0.4);
   tw(nodeB.circle, { r: 35 }, m('k1'), 0.3, out);
   tw(nodeB.circle, { r: 30 }, m('k1', 0.3), 0.3, io);
 
@@ -709,19 +709,19 @@ let BEATS = [
     const key = `${u.i}-${u.j}`;
     const cell = matrix._cells[key];
 
-    tw(cell.rect, { fill: CELL_CHECKING }, t, 0.3);
-    tw(cell.rect, { stroke: PRIMARY, 'stroke-width': 3 }, t, 0.3);
+    tw(cell.rect, { c_fill: CELL_CHECKING }, t, 0.3);
+    tw(cell.rect, { c_stroke: PRIMARY, 'stroke-width': 3 }, t, 0.3);
 
     if (u.update && u.via < (u.old === Infinity ? Infinity : u.old)) {
       dist[u.i][u.j] = u.via;
       updateMatrixCell(matrix._cells, u.i, u.j, u.via, t + 0.5);
     } else {
-      tw(cell.rect, { fill: CELL_INIT }, t + 0.8, 0.3);
-      tw(cell.rect, { stroke: '#bdc3c7', 'stroke-width': 2 }, t + 0.8, 0.3);
+      tw(cell.rect, { c_fill: CELL_INIT }, t + 0.8, 0.3);
+      tw(cell.rect, { c_stroke: '#bdc3c7', 'stroke-width': 2 }, t + 0.8, 0.3);
     }
   });
 
-  tw(nodeB.circle, { fill: VISITED }, m('flash', 1.5), 0.5);
+  tw(nodeB.circle, { c_fill: VISITED }, m('flash', 1.5), 0.5);
 
   const hint = T(p, 'A→C 和 C→D 通过 B 找到路径', {
     x: 800, y: 650, size: 20, fill: PRIMARY, anchor: 'middle', o: 0
@@ -762,7 +762,7 @@ let BEATS = [
   
   // m('k2')=3.61 → 高亮中转点C
   const nodeC = graph._nodeElements['C'];
-  tw(nodeC.circle, { fill: CURRENT }, m('k2'), 0.4);
+  tw(nodeC.circle, { c_fill: CURRENT }, m('k2'), 0.4);
   tw(nodeC.circle, { r: 35 }, m('k2'), 0.3, out);
   tw(nodeC.circle, { r: 30 }, m('k2', 0.3), 0.3, io);
 
@@ -781,8 +781,8 @@ let BEATS = [
     const key = `${u.i}-${u.j}`;
     const cell = matrix._cells[key];
 
-    tw(cell.rect, { fill: CELL_CHECKING }, t0, 0.3);
-    tw(cell.rect, { stroke: PRIMARY, 'stroke-width': 3 }, t0, 0.3);
+    tw(cell.rect, { c_fill: CELL_CHECKING }, t0, 0.3);
+    tw(cell.rect, { c_stroke: PRIMARY, 'stroke-width': 3 }, t0, 0.3);
 
     if (u.update && u.via < (u.old === Infinity ? Infinity : u.old)) {
       dist[u.i][u.j] = u.via;
@@ -790,12 +790,12 @@ let BEATS = [
         flashColor: u.via < 0 || u.i === 'D' ? '#ffe5e5' : CELL_CHECKING
       });
     } else {
-      tw(cell.rect, { fill: CELL_INIT }, t0 + 0.8, 0.3);
-      tw(cell.rect, { stroke: '#bdc3c7', 'stroke-width': 2 }, t0 + 0.8, 0.3);
+      tw(cell.rect, { c_fill: CELL_INIT }, t0 + 0.8, 0.3);
+      tw(cell.rect, { c_stroke: '#bdc3c7', 'stroke-width': 2 }, t0 + 0.8, 0.3);
     }
   });
 
-  tw(nodeC.circle, { fill: VISITED }, m('negative', 1.5), 0.5);
+  tw(nodeC.circle, { c_fill: VISITED }, m('negative', 1.5), 0.5);
 
   const hint = T(p, '负权边 D→C 让 D→E 的距离优化为 1！', {
     x: 800, y: 650, size: 20, fill: EDGE_NEGATIVE, weight: 600, anchor: 'middle', o: 0
@@ -846,7 +846,7 @@ let BEATS = [
   
   // m('k3_k4')=1.65 → 开始k3
   const nodeD = graph._nodeElements['D'];
-  tw(nodeD.circle, { fill: CURRENT }, m('k3_k4'), 0.4);
+  tw(nodeD.circle, { c_fill: CURRENT }, m('k3_k4'), 0.4);
 
   // m('last_rounds')=4.13 → D和E的中转轮次
   // m('converge')=5.78 → 矩阵收敛
@@ -860,22 +860,22 @@ let BEATS = [
   criticalUpdates.forEach((u, idx) => {
     const cell = matrix._cells[`${u.i}-${u.j}`];
     const t0 = m('last_rounds') + idx * 0.55;
-    tw(cell.rect, { fill: CELL_UPDATED }, t0, 0.4);
+    tw(cell.rect, { c_fill: CELL_UPDATED }, t0, 0.4);
     tw(cell.text, { s: 1.2 }, t0, 0.3, out);
     tw(cell.text, { s: 1 }, t0 + 0.3, 0.3, io);
   });
 
-  tw(nodeD.circle, { fill: VISITED }, m('converge'), 0.4);
+  tw(nodeD.circle, { c_fill: VISITED }, m('converge'), 0.4);
 
   // k=4 快速过
   const nodeE = graph._nodeElements['E'];
-  tw(nodeE.circle, { fill: CURRENT }, m('converge', 0.6), 0.3);
-  tw(nodeE.circle, { fill: VISITED }, m('converge', 1.2), 0.3);
+  tw(nodeE.circle, { c_fill: CURRENT }, m('converge', 0.6), 0.3);
+  tw(nodeE.circle, { c_fill: VISITED }, m('converge', 1.2), 0.3);
 
   // m('final')=9.3 → 所有单元格变蓝
   Object.values(matrix._cells).forEach(cell => {
     if (cell.value !== Infinity && cell.value !== 0) {
-      tw(cell.rect, { fill: CELL_FINAL }, m('final'), 0.8);
+      tw(cell.rect, { c_fill: CELL_FINAL }, m('final'), 0.8);
     }
   });
 
@@ -1102,7 +1102,7 @@ let BEATS = [
     tw(text, { o: 1 }, t0, 0.7);
 
     if (idx === points.length - 1) {
-      tw(text, { fill: PRIMARY, s: 1.1 }, t0 + 1, 0.5, out);
+      tw(text, { c_fill: PRIMARY, s: 1.1 }, t0 + 1, 0.5, out);
     }
   });
 }]

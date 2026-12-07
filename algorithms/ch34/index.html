@@ -475,42 +475,42 @@ let BEATS = [
   
   // Step 0: u (no match, stay at root)
   tw(pointer, { x: 350 }, t, 0.3);
-  tw(chars[0], { fill: TEXT_COLOR }, t, 0.3);
+  tw(chars[0], { c_fill: TEXT_COLOR }, t, 0.3);
   tw(stateText, { o: 0 }, t, 0.1);
   const state0 = T(p, 'root', { x: 380, y: 250, size: 26, fill: STATE_COLOR, family: 'monospace', o: 0 });
   tw(state0, { o: 1 }, t, 0.3);
   t += 6.5;
-  tw(chars[0], { fill: DIM_COLOR }, t, 0.2);
+  tw(chars[0], { c_fill: DIM_COLOR }, t, 0.2);
   
   // Step 1: s
   tw(pointer, { x: 400 }, t, 0.3);
-  tw(chars[1], { fill: TEXT_COLOR }, t, 0.3);
+  tw(chars[1], { c_fill: TEXT_COLOR }, t, 0.3);
   tw(state0, { o: 0 }, t, 0.1);
   const state1 = T(p, 's', { x: 380, y: 250, size: 26, fill: STATE_COLOR, family: 'monospace', o: 0 });
   tw(state1, { o: 1 }, t, 0.3);
-  tw(nodeS, { fill: STATE_COLOR }, t, 0.3);
+  tw(nodeS, { c_fill: STATE_COLOR }, t, 0.3);
   t += 6.5;
-  tw(chars[1], { fill: DIM_COLOR }, t, 0.2);
-  tw(nodeS, { fill: TRIE_COLOR }, t, 0.2);
+  tw(chars[1], { c_fill: DIM_COLOR }, t, 0.2);
+  tw(nodeS, { c_fill: TRIE_COLOR }, t, 0.2);
   
   // Step 2: h
   tw(pointer, { x: 450 }, t, 0.3);
-  tw(chars[2], { fill: TEXT_COLOR }, t, 0.3);
+  tw(chars[2], { c_fill: TEXT_COLOR }, t, 0.3);
   tw(state1, { o: 0 }, t, 0.1);
   const state2 = T(p, 'sh', { x: 380, y: 250, size: 26, fill: STATE_COLOR, family: 'monospace', o: 0 });
   tw(state2, { o: 1 }, t, 0.3);
-  tw(nodeSH, { fill: STATE_COLOR }, t, 0.3);
+  tw(nodeSH, { c_fill: STATE_COLOR }, t, 0.3);
   t += 6.5;
-  tw(chars[2], { fill: DIM_COLOR }, t, 0.2);
-  tw(nodeSH, { fill: TRIE_COLOR }, t, 0.2);
+  tw(chars[2], { c_fill: DIM_COLOR }, t, 0.2);
+  tw(nodeSH, { c_fill: TRIE_COLOR }, t, 0.2);
   
   // Step 3: e (match "she" and "he")
   tw(pointer, { x: 500 }, t, 0.3);
-  tw(chars[3], { fill: TEXT_COLOR }, t, 0.3);
+  tw(chars[3], { c_fill: TEXT_COLOR }, t, 0.3);
   tw(state2, { o: 0 }, t, 0.1);
   const state3 = T(p, 'she', { x: 380, y: 250, size: 26, fill: MATCH_COLOR, family: 'monospace', o: 0 });
   tw(state3, { o: 1 }, t, 0.3);
-  tw(nodeSHE, { fill: MATCH_COLOR, stroke: MATCH_COLOR, 'stroke-width': 3 }, t, 0.4);
+  tw(nodeSHE, { c_fill: MATCH_COLOR, c_stroke: MATCH_COLOR, 'stroke-width': 3 }, t, 0.4);
   const match1 = T(p, '"she" (位置1-3)', { x: 380, y: logY + 30, size: 24, fill: MATCH_COLOR, o: 0 });
   tw(match1, { o: 1 }, t + 3.25, 0.5);
   t += 9.75;
@@ -518,35 +518,35 @@ let BEATS = [
   // Also report "he" via fail pointer
   const match2 = T(p, '"he" (位置2-3)', { x: 380, y: logY + 65, size: 24, fill: MATCH_COLOR, o: 0 });
   tw(match2, { o: 1 }, t, 0.5);
-  tw(nodeHE, { fill: MATCH_COLOR, stroke: MATCH_COLOR, 'stroke-width': 3 }, t, 0.4);
+  tw(nodeHE, { c_fill: MATCH_COLOR, c_stroke: MATCH_COLOR, 'stroke-width': 3 }, t, 0.4);
   t += 7.8;
-  tw(chars[3], { fill: DIM_COLOR }, t, 0.2);
-  tw(nodeSHE, { stroke: 'none' }, t, 0.2);
-  tw(nodeHE, { stroke: 'none' }, t, 0.2);
+  tw(chars[3], { c_fill: DIM_COLOR }, t, 0.2);
+  tw(nodeSHE, { c_stroke: 'none' }, t, 0.2);
+  tw(nodeHE, { c_stroke: 'none' }, t, 0.2);
   
   // Step 4: r (match "her")
   tw(pointer, { x: 550 }, t, 0.3);
-  tw(chars[4], { fill: TEXT_COLOR }, t, 0.3);
+  tw(chars[4], { c_fill: TEXT_COLOR }, t, 0.3);
   tw(state3, { o: 0 }, t, 0.1);
   const state4 = T(p, 'her', { x: 380, y: 250, size: 26, fill: MATCH_COLOR, family: 'monospace', o: 0 });
   tw(state4, { o: 1 }, t, 0.3);
-  tw(nodeHER, { fill: MATCH_COLOR, stroke: MATCH_COLOR, 'stroke-width': 3 }, t, 0.4);
+  tw(nodeHER, { c_fill: MATCH_COLOR, c_stroke: MATCH_COLOR, 'stroke-width': 3 }, t, 0.4);
   const match3 = T(p, '"her" (位置2-4)', { x: 380, y: logY + 100, size: 24, fill: MATCH_COLOR, o: 0 });
   tw(match3, { o: 1 }, t + 3.25, 0.5);
   t += 9.75;
-  tw(chars[4], { fill: DIM_COLOR }, t, 0.2);
-  tw(nodeHER, { stroke: 'none' }, t, 0.2);
+  tw(chars[4], { c_fill: DIM_COLOR }, t, 0.2);
+  tw(nodeHER, { c_stroke: 'none' }, t, 0.2);
   
   // Step 5: s (back to 's')
   tw(pointer, { x: 600 }, t, 0.3);
-  tw(chars[5], { fill: TEXT_COLOR }, t, 0.3);
+  tw(chars[5], { c_fill: TEXT_COLOR }, t, 0.3);
   tw(state4, { o: 0 }, t, 0.1);
   const state5 = T(p, 's', { x: 380, y: 250, size: 26, fill: STATE_COLOR, family: 'monospace', o: 0 });
   tw(state5, { o: 1 }, t, 0.3);
-  tw(nodeS, { fill: STATE_COLOR }, t, 0.3);
+  tw(nodeS, { c_fill: STATE_COLOR }, t, 0.3);
   t += 6.5;
-  tw(chars[5], { fill: DIM_COLOR }, t, 0.2);
-  tw(nodeS, { fill: TRIE_COLOR }, t, 0.2);
+  tw(chars[5], { c_fill: DIM_COLOR }, t, 0.2);
+  tw(nodeS, { c_fill: TRIE_COLOR }, t, 0.2);
   
   // Summary
   const summary = T(p, '✓ 一次扫描，找到3个匹配', { x: 800, y: 730, size: 32, fill: MATCH_COLOR, anchor: 'middle', weight: 600, o: 0 });

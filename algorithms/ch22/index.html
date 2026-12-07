@@ -272,8 +272,8 @@ let BEATS = [
   // [[step1]] 29.38s – 合并 F(5) + E(9) = 14
   const step1Label = T(p, 'Step 1：F(5) + E(9) = 14', { x: 400, y: 290, size: 26, weight: 600, fill: NODE_SELECTED, anchor: 'middle', o: 0 });
   tw(step1Label, { o: 1 }, m('step1'));
-  tw(nodes['F'].circle, { fill: NODE_SELECTED }, m('step1'));
-  tw(nodes['E'].circle, { fill: NODE_SELECTED }, m('step1') + 0.3);
+  tw(nodes['F'].circle, { c_fill: NODE_SELECTED }, m('step1'));
+  tw(nodes['E'].circle, { c_fill: NODE_SELECTED }, m('step1') + 0.3);
   const node_FE = drawNode(p, 640, 330, 'FE', 14, NODE_INTERNAL);
   tw(node_FE.g,  { o: 1 }, m('step1') + 0.6);
   const edge_F  = drawEdge(p, 700, 180, 665, 300, '0', CODE_0);
@@ -288,8 +288,8 @@ let BEATS = [
   // [[step2]] 37.89s – 合并 C(12) + B(13) = 25
   const step2Label = T(p, 'Step 2：C(12) + B(13) = 25', { x: 400, y: 355, size: 26, weight: 600, fill: NODE_SELECTED, anchor: 'middle', o: 0 });
   tw(step2Label, { o: 1 }, m('step2'));
-  tw(nodes['C'].circle, { fill: NODE_SELECTED }, m('step2'));
-  tw(nodes['B'].circle, { fill: NODE_SELECTED }, m('step2') + 0.3);
+  tw(nodes['C'].circle, { c_fill: NODE_SELECTED }, m('step2'));
+  tw(nodes['B'].circle, { c_fill: NODE_SELECTED }, m('step2') + 0.3);
   const node_CB = drawNode(p, 280, 330, 'CB', 25, NODE_INTERNAL);
   tw(node_CB.g,  { o: 1 }, m('step2') + 0.6);
   const edge_C  = drawEdge(p, 340, 180, 305, 300, '0', CODE_0);
@@ -300,8 +300,8 @@ let BEATS = [
   // [[step3]] 45.19s – 合并 FE(14) + D(16) = 30
   const step3Label = T(p, 'Step 3：FE(14) + D(16) = 30', { x: 400, y: 390, size: 26, weight: 600, fill: NODE_SELECTED, anchor: 'middle', o: 0 });
   tw(step3Label, { o: 1 }, m('step3'));
-  tw(node_FE.circle, { fill: NODE_SELECTED }, m('step3'));
-  tw(nodes['D'].circle, { fill: NODE_SELECTED }, m('step3') + 0.3);
+  tw(node_FE.circle, { c_fill: NODE_SELECTED }, m('step3'));
+  tw(nodes['D'].circle, { c_fill: NODE_SELECTED }, m('step3') + 0.3);
   const node_FED = drawNode(p, 550, 450, '30', 30, NODE_INTERNAL);
   tw(node_FED.g,  { o: 1 }, m('step3') + 0.6);
   const edge_FE = drawEdge(p, 640, 360, 575, 420, '0', CODE_0);
@@ -312,8 +312,8 @@ let BEATS = [
   // [[step4]] 53.3s – 合并 CB(25) + FED(30) = 55
   const step4Label = T(p, 'Step 4：CB(25) + FED(30) = 55', { x: 400, y: 425, size: 26, weight: 600, fill: NODE_SELECTED, anchor: 'middle', o: 0 });
   tw(step4Label, { o: 1 }, m('step4'));
-  tw(node_CB.circle,  { fill: NODE_SELECTED }, m('step4'));
-  tw(node_FED.circle, { fill: NODE_SELECTED }, m('step4') + 0.3);
+  tw(node_CB.circle,  { c_fill: NODE_SELECTED }, m('step4'));
+  tw(node_FED.circle, { c_fill: NODE_SELECTED }, m('step4') + 0.3);
   const node_CBFED = drawNode(p, 415, 530, '55', 55, NODE_INTERNAL);
   tw(node_CBFED.g,   { o: 1 }, m('step4') + 0.6);
   const edge_CB  = drawEdge(p, 280, 360, 390, 500, '0', CODE_0);
@@ -324,8 +324,8 @@ let BEATS = [
   // [[final]] 61.81s – 最终合并 A(45) + 55 = 100
   const finalLabel = T(p, 'Step 5：A(45) + 55 = 100（根节点）', { x: 400, y: 460, size: 26, weight: 600, fill: NODE_MERGED, anchor: 'middle', o: 0 });
   tw(finalLabel, { o: 1 }, m('final'));
-  tw(nodes['A'].circle,  { fill: NODE_MERGED }, m('final'));
-  tw(node_CBFED.circle,  { fill: NODE_MERGED }, m('final') + 0.3);
+  tw(nodes['A'].circle,  { c_fill: NODE_MERGED }, m('final'));
+  tw(node_CBFED.circle,  { c_fill: NODE_MERGED }, m('final') + 0.3);
   const root = drawNode(p, 250, 570, 'Root', 100, NODE_MERGED);
   tw(root.g,    { o: 1 }, m('final') + 0.6);
   const edge_A  = drawEdge(p, 100, 180, 225, 540, '0', CODE_0);

@@ -194,7 +194,7 @@ window.BEATS = [
   const arrText = T(p, '维度数组：p[0..n]，共 n+1 个元素', {
     x: 80, y: 252, size: 20, weight: 600, fill: PRIMARY, o: 0
   });
-  tw(arrBox,   { opacity: 1 }, m('array'), 0.4);
+  tw(arrBox,   { o: 1 }, m('array'), 0.4);
   tw(arrText,  { o: 1 },       m('array'), 0.4);
 
   // 示例 — m('example')
@@ -247,7 +247,7 @@ window.BEATS = [
   const defText = T(p, 'dp[i][j]  =  计算矩阵 Aᵢ 到 Aⱼ 所需的最小乘法次数', {
     x: 400, y: 178, size: 22, weight: 700, fill: PRIMARY, anchor: 'middle', o: 0
   });
-  tw(defBox,   { opacity: 1 }, m('definition'), 0.5);
+  tw(defBox,   { o: 1 }, m('definition'), 0.5);
   tw(defText,  { o: 1 },       m('definition'), 0.5);
 
   const range = T(p, '范围：1 ≤ i ≤ j ≤ n', {
@@ -268,7 +268,7 @@ window.BEATS = [
   const baseText = T(p, '基本情况：dp[i][i] = 0（单个矩阵无需乘法）', {
     x: 400, y: 368, size: 21, weight: 600, fill: SUCCESS, anchor: 'middle', o: 0
   });
-  tw(baseBox,  { opacity: 1 }, m('base'), 0.5);
+  tw(baseBox,  { o: 1 }, m('base'), 0.5);
   tw(baseText, { o: 1 },       m('base'), 0.5);
 
   // 关键问题 — m('question')
@@ -336,7 +336,7 @@ window.BEATS = [
   const fText = T(p, 'dp[i][j] = min{dp[i][k] + dp[k+1][j] + p[i-1]·p[k]·p[j]}，i≤k<j', {
     x: 400, y: 500, size: 19, weight: 700, fill: DARK, anchor: 'middle', o: 0
   });
-  tw(fBox,   { opacity: 1 }, m('formula') - 1.5, 0.6);
+  tw(fBox,   { o: 1 }, m('formula') - 1.5, 0.6);
   tw(fText,  { o: 1 },       m('formula') - 1.5, 0.6);
 }],
 
@@ -444,7 +444,7 @@ window.BEATS = [
   tw(info12, { o: 0 }, m('result_12'), 0.3);
   tw(calc12, { o: 0 }, m('result_12'), 0.3);
   c12.txt.textContent = '6000';
-  tw(c12.rect, { fill: SUCCESS }, m('result_12'), 0.4);
+  tw(c12.rect, { c_fill: SUCCESS }, m('result_12'), 0.4);
   const r12show = T(p, 'dp[1][2] = 6000 ✓', { x: infoX + 160, y: infoY + 70, size: 18, weight: 600, fill: SUCCESS, anchor: 'middle', o: 0 });
   tw(r12show, { o: 1 }, m('result_12'), 0.4);
 
@@ -461,7 +461,7 @@ window.BEATS = [
   tw(info23, { o: 0 }, m('result_23'), 0.3);
   tw(calc23, { o: 0 }, m('result_23'), 0.3);
   c23.txt.textContent = '24000';
-  tw(c23.rect, { fill: SUCCESS }, m('result_23'), 0.4);
+  tw(c23.rect, { c_fill: SUCCESS }, m('result_23'), 0.4);
   const r23show = T(p, 'dp[2][3] = 24000 ✓', { x: infoX + 160, y: infoY + 70, size: 18, weight: 600, fill: SUCCESS, anchor: 'middle', o: 0 });
   tw(r23show, { o: 1 }, m('result_23'), 0.4);
 
@@ -478,7 +478,7 @@ window.BEATS = [
   tw(info34, { o: 0 }, m('result_34'), 0.3);
   tw(calc34, { o: 0 }, m('result_34'), 0.3);
   c34.txt.textContent = '60000';
-  tw(c34.rect, { fill: SUCCESS }, m('result_34'), 0.4);
+  tw(c34.rect, { c_fill: SUCCESS }, m('result_34'), 0.4);
   const r34show = T(p, 'dp[3][4] = 60000 ✓', { x: infoX + 160, y: infoY + 70, size: 18, weight: 600, fill: SUCCESS, anchor: 'middle', o: 0 });
   tw(r34show, { o: 1 }, m('result_34'), 0.4);
 
@@ -507,7 +507,7 @@ window.BEATS = [
   tw(k1_13,  { o: 0 }, m('result_13'), 0.3);
   tw(k2_13,  { o: 0 }, m('result_13'), 0.3);
   c13.txt.textContent = '18000';
-  tw(c13.rect, { fill: SUCCESS }, m('result_13'), 0.4);
+  tw(c13.rect, { c_fill: SUCCESS }, m('result_13'), 0.4);
   const r13show = T(p, 'dp[1][3] = 18000 ✓ (k=2)', { x: infoX + 160, y: infoY + 70, size: 18, weight: 600, fill: SUCCESS, anchor: 'middle', o: 0 });
   tw(r13show, { o: 1 }, m('result_13'), 0.4);
 
@@ -531,7 +531,7 @@ window.BEATS = [
   tw(k2_24,  { o: 0 }, m('result_24'), 0.3);
   tw(k3_24,  { o: 0 }, m('result_24'), 0.3);
   c24.txt.textContent = '64000';
-  tw(c24.rect, { fill: SUCCESS }, m('result_24'), 0.4);
+  tw(c24.rect, { c_fill: SUCCESS }, m('result_24'), 0.4);
   const r24show = T(p, 'dp[2][4] = 64000 ✓ (k=3)', { x: infoX + 160, y: infoY + 70, size: 18, weight: 600, fill: SUCCESS, anchor: 'middle', o: 0 });
   tw(r24show, { o: 1 }, m('result_24'), 0.4);
 
@@ -565,7 +565,7 @@ window.BEATS = [
   tw(k2_14,  { o: 0 }, m('result_14'), 0.3);
   tw(k3_14,  { o: 0 }, m('result_14'), 0.3);
   c14.txt.textContent = '38000';
-  tw(c14.rect, { fill: SUCCESS }, m('result_14'), 0.4);
+  tw(c14.rect, { c_fill: SUCCESS }, m('result_14'), 0.4);
   const r14show = T(p, 'dp[1][4] = 38000 ✓ (k=3)', { x: infoX + 160, y: infoY + 70, size: 18, weight: 600, fill: SUCCESS, anchor: 'middle', o: 0 });
   tw(r14show, { o: 1 }, m('result_14'), 0.4);
 
@@ -684,7 +684,7 @@ window.BEATS = [
   const exText2 = T(p, '结果：((A₁×A₂)×A₃)×A₄', {
     x: 530, y: 420, size: 20, weight: 700, fill: SUCCESS, anchor: 'middle', o: 0
   });
-  tw(exBox,   { opacity: 1 }, m('result') - 2.5, 0.5);
+  tw(exBox,   { o: 1 }, m('result') - 2.5, 0.5);
   tw(exText1, { o: 1 },       m('result') - 2.5, 0.5);
   tw(exText2, { o: 1 },       m('result') - 1.5, 0.5);
 
@@ -729,7 +729,7 @@ window.BEATS = [
   const patternText = T(p, '共同特点：区间 DP + 枚举分割点', {
     x: 400, y: 495, size: 22, weight: 700, fill: HIGHLIGHT, anchor: 'middle', o: 0
   });
-  tw(patternBox,  { opacity: 1 }, m('pattern') - 1.5, 0.6);
+  tw(patternBox,  { o: 1 }, m('pattern') - 1.5, 0.6);
   tw(patternText, { o: 1 },       m('pattern') - 1.5, 0.6);
 }],
 
@@ -788,7 +788,7 @@ window.BEATS = [
   const remText = T(p, '记住：区间状态 · 分割转移 · 长度填表', {
     x: 400, y: 507, size: 22, weight: 700, fill: SUCCESS, anchor: 'middle', o: 0
   });
-  tw(remBox,  { opacity: 1 }, m('remember') - 2, 0.6);
+  tw(remBox,  { o: 1 }, m('remember') - 2, 0.6);
   tw(remText, { o: 1 },       m('remember') - 2, 0.6);
 }],
 
@@ -810,7 +810,7 @@ window.BEATS = [
   const timeTitle = T(p, '时间复杂度', { x: 220, y: 170, size: 22, weight: 600, fill: PRIMARY, anchor: 'middle', o: 0 });
   const timeLine1 = T(p, 'O(n³) 已是最优解', { x: 220, y: 205, size: 19, fill: DARK, anchor: 'middle', o: 0 });
   const timeLine2 = T(p, '需枚举所有 (i,j,k) 三元组', { x: 220, y: 237, size: 17, fill: DARK, anchor: 'middle', o: 0 });
-  tw(timeBox,   { opacity: 1 }, m('time_optimal'), 0.5);
+  tw(timeBox,   { o: 1 }, m('time_optimal'), 0.5);
   tw(timeTitle, { o: 1 },       m('time_optimal'), 0.5);
   tw(timeLine1, { o: 1 },       m('time_optimal') + 0.4, 0.4);
   tw(timeLine2, { o: 1 },       m('time_optimal') + 0.8, 0.4);
@@ -821,7 +821,7 @@ window.BEATS = [
   spaceBox.setAttribute('opacity', '0');
   const spaceTitle = T(p, '空间复杂度', { x: 220, y: 308, size: 22, weight: 600, fill: SUCCESS, anchor: 'middle', o: 0 });
   const spaceLine  = T(p, 'O(n²) 可优化至 O(n)，但不直观', { x: 220, y: 345, size: 17, fill: DARK, anchor: 'middle', o: 0 });
-  tw(spaceBox,   { opacity: 1 }, m('space_opt'), 0.5);
+  tw(spaceBox,   { o: 1 }, m('space_opt'), 0.5);
   tw(spaceTitle, { o: 1 },       m('space_opt'), 0.5);
   tw(spaceLine,  { o: 1 },       m('space_opt') + 0.5, 0.4);
 
@@ -887,7 +887,7 @@ window.BEATS = [
   const flexText = T(p, 'DP 框架灵活，可适应各种变体', {
     x: 400, y: 518, size: 22, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0
   });
-  tw(flexBox,  { opacity: 1 }, m('flexibility') - 1.5, 0.6);
+  tw(flexBox,  { o: 1 }, m('flexibility') - 1.5, 0.6);
   tw(flexText, { o: 1 },       m('flexibility') - 1.5, 0.6);
 }],
 
@@ -926,7 +926,7 @@ window.BEATS = [
   const keysText = T(p, '三个关键：区间状态  ·  分割转移  ·  长度填表', {
     x: 400, y: 380, size: 24, weight: 700, fill: DARK, anchor: 'middle', o: 0
   });
-  tw(keysBox,  { opacity: 1 }, m('keys') - 1.5, 0.6);
+  tw(keysBox,  { o: 1 }, m('keys') - 1.5, 0.6);
   tw(keysText, { o: 1 },       m('keys') - 1.5, 0.6);
 
   // 掌握精髓 — m('master')

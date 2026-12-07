@@ -283,14 +283,14 @@ let BEATS = [
   tw(example, { o: 1 }, m('example'), 0.6);
   
   // 高亮示例节点
-  tw(node1.circle, { fill: HEAPIFYING }, m('example') + 1.0, 0.4);
-  tw(node3.circle, { fill: COMPARING }, m('example') + 1.0, 0.4);
-  tw(node4.circle, { fill: COMPARING }, m('example') + 1.0, 0.4);
+  tw(node1.circle, { c_fill: HEAPIFYING }, m('example') + 1.0, 0.4);
+  tw(node3.circle, { c_fill: COMPARING }, m('example') + 1.0, 0.4);
+  tw(node4.circle, { c_fill: COMPARING }, m('example') + 1.0, 0.4);
   
   // 恢复颜色
-  tw(node1.circle, { fill: PRIMARY }, m('example') + 3.0, 0.4);
-  tw(node3.circle, { fill: PRIMARY }, m('example') + 3.0, 0.4);
-  tw(node4.circle, { fill: PRIMARY }, m('example') + 3.0, 0.4);
+  tw(node1.circle, { c_fill: PRIMARY }, m('example') + 3.0, 0.4);
+  tw(node3.circle, { c_fill: PRIMARY }, m('example') + 3.0, 0.4);
+  tw(node4.circle, { c_fill: PRIMARY }, m('example') + 3.0, 0.4);
   
   // 添加装饰元素
   const note = T(p, '数组存储让堆操作非常高效', { x: 800, y: 810, size: 20, fill: DIM, anchor: 'middle', o: 0 });
@@ -339,12 +339,12 @@ let BEATS = [
   });
   
   // 比较动画
-  tw(node1.circle, { fill: COMPARING }, 8.0, 0.3);
-  tw(node2.circle, { fill: COMPARING }, 8.0, 0.3);
+  tw(node1.circle, { c_fill: COMPARING }, 8.0, 0.3);
+  tw(node2.circle, { c_fill: COMPARING }, 8.0, 0.3);
   
   // 交换动画
-  tw(node0.circle, { fill: SWAPPING }, 12.0, 0.4);
-  tw(node1.circle, { fill: SWAPPING }, 12.0, 0.4);
+  tw(node0.circle, { c_fill: SWAPPING }, 12.0, 0.4);
+  tw(node1.circle, { c_fill: SWAPPING }, 12.0, 0.4);
   
   const complexity = T(p, '时间复杂度：O(log n)', 
     { x: 800, y: 780, size: 24, fill: SORTED, weight: 600, anchor: 'middle', o: 0 });
@@ -465,13 +465,13 @@ let BEATS = [
   ];
   
   // 堆化索引 2
-  tw(nodes[2].circle, { fill: HEAPIFYING }, t, 0.4);
-  tw(nodes[5].circle, { fill: COMPARING }, t, 0.4);
-  tw(nodes[6].circle, { fill: COMPARING }, t, 0.4);
+  tw(nodes[2].circle, { c_fill: HEAPIFYING }, t, 0.4);
+  tw(nodes[5].circle, { c_fill: COMPARING }, t, 0.4);
+  tw(nodes[6].circle, { c_fill: COMPARING }, t, 0.4);
   t += 2.0;
   
-  tw(nodes[2].circle, { fill: SWAPPING }, t, 0.3);
-  tw(nodes[5].circle, { fill: SWAPPING }, t, 0.3);
+  tw(nodes[2].circle, { c_fill: SWAPPING }, t, 0.3);
+  tw(nodes[5].circle, { c_fill: SWAPPING }, t, 0.3);
   tw(nodes[2].text, { o: 0 }, t, 0.2);
   tw(nodes[5].text, { o: 0 }, t, 0.2);
   t += 0.3;
@@ -482,29 +482,29 @@ let BEATS = [
   }, t, 0.01);
   tw(nodes[2].text, { o: 1 }, t, 0.3);
   tw(nodes[5].text, { o: 1 }, t, 0.3);
-  tw(nodes[2].circle, { fill: NORMAL }, t, 0.3);
-  tw(nodes[5].circle, { fill: NORMAL }, t, 0.3);
+  tw(nodes[2].circle, { c_fill: NORMAL }, t, 0.3);
+  tw(nodes[5].circle, { c_fill: NORMAL }, t, 0.3);
   t += 2.5;
   
   // 堆化索引 1
-  tw(nodes[1].circle, { fill: HEAPIFYING }, t, 0.4);
-  tw(nodes[3].circle, { fill: COMPARING }, t, 0.4);
-  tw(nodes[4].circle, { fill: COMPARING }, t, 0.4);
+  tw(nodes[1].circle, { c_fill: HEAPIFYING }, t, 0.4);
+  tw(nodes[3].circle, { c_fill: COMPARING }, t, 0.4);
+  tw(nodes[4].circle, { c_fill: COMPARING }, t, 0.4);
   t += 2.0;
   
-  tw(nodes[1].circle, { fill: NORMAL }, t, 0.3);
-  tw(nodes[3].circle, { fill: NORMAL }, t, 0.3);
-  tw(nodes[4].circle, { fill: NORMAL }, t, 0.3);
+  tw(nodes[1].circle, { c_fill: NORMAL }, t, 0.3);
+  tw(nodes[3].circle, { c_fill: NORMAL }, t, 0.3);
+  tw(nodes[4].circle, { c_fill: NORMAL }, t, 0.3);
   t += 2.5;
   
   // 堆化索引 0（第一次）
-  tw(nodes[0].circle, { fill: HEAPIFYING }, t, 0.4);
-  tw(nodes[1].circle, { fill: COMPARING }, t, 0.4);
-  tw(nodes[2].circle, { fill: COMPARING }, t, 0.4);
+  tw(nodes[0].circle, { c_fill: HEAPIFYING }, t, 0.4);
+  tw(nodes[1].circle, { c_fill: COMPARING }, t, 0.4);
+  tw(nodes[2].circle, { c_fill: COMPARING }, t, 0.4);
   t += 2.0;
   
-  tw(nodes[0].circle, { fill: SWAPPING }, t, 0.3);
-  tw(nodes[1].circle, { fill: SWAPPING }, t, 0.3);
+  tw(nodes[0].circle, { c_fill: SWAPPING }, t, 0.3);
+  tw(nodes[1].circle, { c_fill: SWAPPING }, t, 0.3);
   tw(nodes[0].text, { o: 0 }, t, 0.2);
   tw(nodes[1].text, { o: 0 }, t, 0.2);
   t += 0.3;
@@ -518,13 +518,13 @@ let BEATS = [
   t += 1.0;
   
   // 4 继续下沉
-  tw(nodes[1].circle, { fill: HEAPIFYING }, t, 0.3);
-  tw(nodes[3].circle, { fill: COMPARING }, t, 0.3);
-  tw(nodes[4].circle, { fill: COMPARING }, t, 0.3);
+  tw(nodes[1].circle, { c_fill: HEAPIFYING }, t, 0.3);
+  tw(nodes[3].circle, { c_fill: COMPARING }, t, 0.3);
+  tw(nodes[4].circle, { c_fill: COMPARING }, t, 0.3);
   t += 2.0;
   
-  tw(nodes[1].circle, { fill: SWAPPING }, t, 0.3);
-  tw(nodes[3].circle, { fill: SWAPPING }, t, 0.3);
+  tw(nodes[1].circle, { c_fill: SWAPPING }, t, 0.3);
+  tw(nodes[3].circle, { c_fill: SWAPPING }, t, 0.3);
   tw(nodes[1].text, { o: 0 }, t, 0.2);
   tw(nodes[3].text, { o: 0 }, t, 0.2);
   t += 0.3;
@@ -535,10 +535,10 @@ let BEATS = [
   }, t, 0.01);
   tw(nodes[1].text, { o: 1 }, t, 0.3);
   tw(nodes[3].text, { o: 1 }, t, 0.3);
-  tw(nodes[0].circle, { fill: PRIMARY }, t, 0.3);
-  tw(nodes[1].circle, { fill: NORMAL }, t, 0.3);
-  tw(nodes[2].circle, { fill: NORMAL }, t, 0.3);
-  tw(nodes[3].circle, { fill: NORMAL }, t, 0.3);
+  tw(nodes[0].circle, { c_fill: PRIMARY }, t, 0.3);
+  tw(nodes[1].circle, { c_fill: NORMAL }, t, 0.3);
+  tw(nodes[2].circle, { c_fill: NORMAL }, t, 0.3);
+  tw(nodes[3].circle, { c_fill: NORMAL }, t, 0.3);
   t += 2.0;
   
   const heapDone = T(p, '✓ 最大堆构建完成：[10, 5, 8, 4, 1, 3, 2]', 
@@ -552,8 +552,8 @@ let BEATS = [
   t += 3.0;
   
   // 第一次交换：10 和 2
-  tw(nodes[0].circle, { fill: SWAPPING }, t, 0.4);
-  tw(nodes[6].circle, { fill: SWAPPING }, t, 0.4);
+  tw(nodes[0].circle, { c_fill: SWAPPING }, t, 0.4);
+  tw(nodes[6].circle, { c_fill: SWAPPING }, t, 0.4);
   tw(nodes[0].text, { o: 0 }, t, 0.3);
   tw(nodes[6].text, { o: 0 }, t, 0.3);
   t += 0.4;
@@ -564,17 +564,17 @@ let BEATS = [
   }, t, 0.01);
   tw(nodes[0].text, { o: 1 }, t, 0.3);
   tw(nodes[6].text, { o: 1 }, t, 0.3);
-  tw(nodes[6].circle, { fill: SORTED }, t, 0.4);
+  tw(nodes[6].circle, { c_fill: SORTED }, t, 0.4);
   t += 2.0;
   
   // 堆化根节点
-  tw(nodes[0].circle, { fill: HEAPIFYING }, t, 0.4);
-  tw(nodes[1].circle, { fill: COMPARING }, t, 0.4);
-  tw(nodes[2].circle, { fill: COMPARING }, t, 0.4);
+  tw(nodes[0].circle, { c_fill: HEAPIFYING }, t, 0.4);
+  tw(nodes[1].circle, { c_fill: COMPARING }, t, 0.4);
+  tw(nodes[2].circle, { c_fill: COMPARING }, t, 0.4);
   t += 2.0;
   
-  tw(nodes[0].circle, { fill: SWAPPING }, t, 0.3);
-  tw(nodes[2].circle, { fill: SWAPPING }, t, 0.3);
+  tw(nodes[0].circle, { c_fill: SWAPPING }, t, 0.3);
+  tw(nodes[2].circle, { c_fill: SWAPPING }, t, 0.3);
   tw(nodes[0].text, { o: 0 }, t, 0.2);
   tw(nodes[2].text, { o: 0 }, t, 0.2);
   t += 0.3;
@@ -585,13 +585,13 @@ let BEATS = [
   }, t, 0.01);
   tw(nodes[0].text, { o: 1 }, t, 0.3);
   tw(nodes[2].text, { o: 1 }, t, 0.3);
-  tw(nodes[0].circle, { fill: PRIMARY }, t, 0.3);
-  tw(nodes[2].circle, { fill: NORMAL }, t, 0.3);
+  tw(nodes[0].circle, { c_fill: PRIMARY }, t, 0.3);
+  tw(nodes[2].circle, { c_fill: NORMAL }, t, 0.3);
   t += 2.5;
   
   // 第二次交换：8 和 2
-  tw(nodes[0].circle, { fill: SWAPPING }, t, 0.4);
-  tw(nodes[5].circle, { fill: SWAPPING }, t, 0.4);
+  tw(nodes[0].circle, { c_fill: SWAPPING }, t, 0.4);
+  tw(nodes[5].circle, { c_fill: SWAPPING }, t, 0.4);
   tw(nodes[0].text, { o: 0 }, t, 0.3);
   tw(nodes[5].text, { o: 0 }, t, 0.3);
   t += 0.4;
@@ -602,17 +602,17 @@ let BEATS = [
   }, t, 0.01);
   tw(nodes[0].text, { o: 1 }, t, 0.3);
   tw(nodes[5].text, { o: 1 }, t, 0.3);
-  tw(nodes[5].circle, { fill: SORTED }, t, 0.4);
+  tw(nodes[5].circle, { c_fill: SORTED }, t, 0.4);
   t += 2.0;
   
   // 继续堆化
-  tw(nodes[0].circle, { fill: HEAPIFYING }, t, 0.4);
-  tw(nodes[1].circle, { fill: COMPARING }, t, 0.4);
-  tw(nodes[2].circle, { fill: COMPARING }, t, 0.4);
+  tw(nodes[0].circle, { c_fill: HEAPIFYING }, t, 0.4);
+  tw(nodes[1].circle, { c_fill: COMPARING }, t, 0.4);
+  tw(nodes[2].circle, { c_fill: COMPARING }, t, 0.4);
   t += 2.0;
   
-  tw(nodes[0].circle, { fill: SWAPPING }, t, 0.3);
-  tw(nodes[1].circle, { fill: SWAPPING }, t, 0.3);
+  tw(nodes[0].circle, { c_fill: SWAPPING }, t, 0.3);
+  tw(nodes[1].circle, { c_fill: SWAPPING }, t, 0.3);
   tw(nodes[0].text, { o: 0 }, t, 0.2);
   tw(nodes[1].text, { o: 0 }, t, 0.2);
   t += 0.3;
@@ -623,23 +623,23 @@ let BEATS = [
   }, t, 0.01);
   tw(nodes[0].text, { o: 1 }, t, 0.3);
   tw(nodes[1].text, { o: 1 }, t, 0.3);
-  tw(nodes[0].circle, { fill: PRIMARY }, t, 0.3);
-  tw(nodes[1].circle, { fill: NORMAL }, t, 0.3);
+  tw(nodes[0].circle, { c_fill: PRIMARY }, t, 0.3);
+  tw(nodes[1].circle, { c_fill: NORMAL }, t, 0.3);
   t += 2.5;
   
   // 第三次交换
-  tw(nodes[0].circle, { fill: SWAPPING }, t, 0.4);
-  tw(nodes[4].circle, { fill: SWAPPING }, t, 0.4);
+  tw(nodes[0].circle, { c_fill: SWAPPING }, t, 0.4);
+  tw(nodes[4].circle, { c_fill: SWAPPING }, t, 0.4);
   t += 1.5;
   
-  tw(nodes[4].circle, { fill: SORTED }, t, 0.4);
-  tw(nodes[0].circle, { fill: PRIMARY }, t, 0.4);
+  tw(nodes[4].circle, { c_fill: SORTED }, t, 0.4);
+  tw(nodes[0].circle, { c_fill: PRIMARY }, t, 0.4);
   t += 2.0;
   
   // 继续排序剩余元素（简化显示）
   t = m('continue');  // 使用 continue 标记同步
   [nodes[3], nodes[2], nodes[1], nodes[0]].forEach((node, i) => {
-    tw(node.circle, { fill: SORTED }, t, 0.5);
+    tw(node.circle, { c_fill: SORTED }, t, 0.5);
     t += 0.6;
   });
   

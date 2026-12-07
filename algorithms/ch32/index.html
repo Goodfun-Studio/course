@@ -148,16 +148,16 @@ let BEATS = [
   
   // 2本身是素数
   const n2 = numbers.find(n => n.i === 2);
-  tw(n2.rect, { fill: PRIME_COLOR, o: 0.6 }, t, 0.3);
-  tw(n2.num, { fill: PRIME_COLOR, weight: 700 }, t, 0.3);
+  tw(n2.rect, { c_fill: PRIME_COLOR, o: 0.6 }, t, 0.3);
+  tw(n2.num, { c_fill: PRIME_COLOR, weight: 700 }, t, 0.3);
   t += 1.53;
   
   // 标记4,6,8...
   const multiples2 = [4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48, 50];
   for (const m of multiples2) {
     const n = numbers.find(n => n.i === m);
-    tw(n.rect, { fill: COMPOSITE_COLOR, o: 0.6 }, t, 0.2);
-    tw(n.num, { fill: '#ecf0f1', o: 0.5 }, t, 0.2);
+    tw(n.rect, { c_fill: COMPOSITE_COLOR, o: 0.6 }, t, 0.2);
+    tw(n.num, { c_fill: '#ecf0f1', o: 0.5 }, t, 0.2);
     t += 0.46;
   }
   tw(mark2, { o: 0 }, t, 0.3);
@@ -170,16 +170,16 @@ let BEATS = [
   
   // 3本身是素数
   const n3 = numbers.find(n => n.i === 3);
-  tw(n3.rect, { fill: PRIME_COLOR, o: 0.6 }, t, 0.3);
-  tw(n3.num, { fill: PRIME_COLOR, weight: 700 }, t, 0.3);
+  tw(n3.rect, { c_fill: PRIME_COLOR, o: 0.6 }, t, 0.3);
+  tw(n3.num, { c_fill: PRIME_COLOR, weight: 700 }, t, 0.3);
   t += 1.53;
   
   // 标记9,15,21... (6,12,18...已被标记)
   const multiples3 = [9, 15, 21, 27, 33, 39, 45];
   for (const m of multiples3) {
     const n = numbers.find(n => n.i === m);
-    tw(n.rect, { fill: COMPOSITE_COLOR, o: 0.6 }, t, 0.2);
-    tw(n.num, { fill: '#ecf0f1', o: 0.5 }, t, 0.2);
+    tw(n.rect, { c_fill: COMPOSITE_COLOR, o: 0.6 }, t, 0.2);
+    tw(n.num, { c_fill: '#ecf0f1', o: 0.5 }, t, 0.2);
     t += 0.46;
   }
   tw(mark3, { o: 0 }, t, 0.3);
@@ -192,16 +192,16 @@ let BEATS = [
   
   // 5本身是素数
   const n5 = numbers.find(n => n.i === 5);
-  tw(n5.rect, { fill: PRIME_COLOR, o: 0.6 }, t, 0.3);
-  tw(n5.num, { fill: PRIME_COLOR, weight: 700 }, t, 0.3);
+  tw(n5.rect, { c_fill: PRIME_COLOR, o: 0.6 }, t, 0.3);
+  tw(n5.num, { c_fill: PRIME_COLOR, weight: 700 }, t, 0.3);
   t += 1.53;
   
   // 标记25,35... (10,15,20,30...已被标记)
   const multiples5 = [25, 35];
   for (const m of multiples5) {
     const n = numbers.find(n => n.i === m);
-    tw(n.rect, { fill: COMPOSITE_COLOR, o: 0.6 }, t, 0.2);
-    tw(n.num, { fill: '#ecf0f1', o: 0.5 }, t, 0.2);
+    tw(n.rect, { c_fill: COMPOSITE_COLOR, o: 0.6 }, t, 0.2);
+    tw(n.num, { c_fill: '#ecf0f1', o: 0.5 }, t, 0.2);
     t += 0.46;
   }
   tw(mark5, { o: 0 }, t, 0.3);
@@ -214,16 +214,16 @@ let BEATS = [
   
   // 7本身是素数
   const n7 = numbers.find(n => n.i === 7);
-  tw(n7.rect, { fill: PRIME_COLOR, o: 0.6 }, t, 0.3);
-  tw(n7.num, { fill: PRIME_COLOR, weight: 700 }, t, 0.3);
+  tw(n7.rect, { c_fill: PRIME_COLOR, o: 0.6 }, t, 0.3);
+  tw(n7.num, { c_fill: PRIME_COLOR, weight: 700 }, t, 0.3);
   t += 1.53;
   
   // 标记49 (14,21,28,35,42已被标记)
   const multiples7 = [49];
   for (const m of multiples7) {
     const n = numbers.find(n => n.i === m);
-    tw(n.rect, { fill: COMPOSITE_COLOR, o: 0.6 }, t, 0.2);
-    tw(n.num, { fill: '#ecf0f1', o: 0.5 }, t, 0.2);
+    tw(n.rect, { c_fill: COMPOSITE_COLOR, o: 0.6 }, t, 0.2);
+    tw(n.num, { c_fill: '#ecf0f1', o: 0.5 }, t, 0.2);
     t += 0.46;
   }
   tw(mark7, { o: 0 }, t, 0.3);
@@ -237,8 +237,8 @@ let BEATS = [
   
   for (const m of remaining) {
     const n = numbers.find(n => n.i === m);
-    tw(n.rect, { fill: PRIME_COLOR, o: 0.6 }, t, 0.2);
-    tw(n.num, { fill: PRIME_COLOR, weight: 700 }, t, 0.2);
+    tw(n.rect, { c_fill: PRIME_COLOR, o: 0.6 }, t, 0.2);
+    tw(n.num, { c_fill: PRIME_COLOR, weight: 700 }, t, 0.2);
     t += 0.46;
   }
   

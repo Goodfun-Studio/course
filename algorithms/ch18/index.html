@@ -171,13 +171,13 @@ let BEATS = [
   tw(act3.g, { o: 1 }, m('example') + 0.9);
 
   // A1和A2冲突
-  tw(act2.rect, { fill: REJECTED }, m('overlap'));
+  tw(act2.rect, { c_fill: REJECTED }, m('overlap'));
   const overlapLabel = T(p, 'A₁和A₂时间重叠，不兼容', { x: 400, y: 640, size: 22, fill: REJECTED, anchor: 'middle', o: 0 });
   tw(overlapLabel, { o: 1 }, m('overlap'));
   // 恢复并显示兼容对
-  tw(act2.rect, { fill: CANDIDATE }, m('compatible_pair'));
-  tw(act1.rect, { fill: SELECTED }, m('compatible_pair'));
-  tw(act3.rect, { fill: SELECTED }, m('compatible_pair') + 0.3);
+  tw(act2.rect, { c_fill: CANDIDATE }, m('compatible_pair'));
+  tw(act1.rect, { c_fill: SELECTED }, m('compatible_pair'));
+  tw(act3.rect, { c_fill: SELECTED }, m('compatible_pair') + 0.3);
   tw(overlapLabel, { o: 0 }, m('compatible_pair'));
   const compatLabel = T(p, 'A₁和A₃兼容，可同时选择', { x: 400, y: 640, size: 22, fill: SELECTED, anchor: 'middle', o: 0 });
   tw(compatLabel, { o: 1 }, m('compatible_pair') + 0.3);
@@ -194,7 +194,7 @@ let BEATS = [
   // 局部最优 @ local
   const y0 = 180;
   const box0 = mk('rect', { x: 100, y: y0 - 30, width: 600, height: 90, fill: CANDIDATE, opacity: 0.2, stroke: CANDIDATE, 'stroke-width': 3, rx: 8 }, p);
-  tw(box0, { opacity: 0.3 }, m('local'));
+  tw(box0, { o: 0.3 }, m('local'));
   const t0a = T(p, '局部最优', { x: 400, y: y0, size: 32, weight: 700, fill: CANDIDATE, anchor: 'middle', o: 0 });
   tw(t0a, { o: 1 }, m('local'));
   const t0b = T(p, '每一步都做最优选择', { x: 400, y: y0 + 35, size: 24, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
@@ -203,7 +203,7 @@ let BEATS = [
   // 全局最优 @ forward
   const y1 = 300;
   const box1 = mk('rect', { x: 100, y: y1 - 30, width: 600, height: 90, fill: SELECTED, opacity: 0.2, stroke: SELECTED, 'stroke-width': 3, rx: 8 }, p);
-  tw(box1, { opacity: 0.3 }, m('forward'));
+  tw(box1, { o: 0.3 }, m('forward'));
   const t1a = T(p, '全局最优', { x: 400, y: y1, size: 32, weight: 700, fill: SELECTED, anchor: 'middle', o: 0 });
   tw(t1a, { o: 1 }, m('forward'));
   const t1b = T(p, '希望局部最优导致全局最优', { x: 400, y: y1 + 35, size: 24, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
@@ -212,7 +212,7 @@ let BEATS = [
   // 贪心选择性质 @ greedy_property
   const y2 = 420;
   const box2 = mk('rect', { x: 100, y: y2 - 30, width: 600, height: 90, fill: TIMELINE_BG, opacity: 0.2, stroke: TIMELINE_BG, 'stroke-width': 3, rx: 8 }, p);
-  tw(box2, { opacity: 0.3 }, m('greedy_property'));
+  tw(box2, { o: 0.3 }, m('greedy_property'));
   const t2a = T(p, '贪心选择性质', { x: 400, y: y2, size: 32, weight: 700, fill: TIMELINE_BG, anchor: 'middle', o: 0 });
   tw(t2a, { o: 1 }, m('greedy_property'));
   const t2b = T(p, '局部最优选择不影响子问题', { x: 400, y: y2 + 35, size: 24, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
@@ -243,10 +243,10 @@ let BEATS = [
   tw(act3.g, { o: 1 }, m('intuition') + 0.2);
   tw(act4.g, { o: 1 }, m('intuition') + 0.4);
 
-  tw(act1.rect, { fill: SELECTED }, m('counter'));
-  tw(act2.rect, { fill: REJECTED }, m('short'));
-  tw(act3.rect, { fill: REJECTED }, m('short') + 0.3);
-  tw(act4.rect, { fill: REJECTED }, m('short') + 0.6);
+  tw(act1.rect, { c_fill: SELECTED }, m('counter'));
+  tw(act2.rect, { c_fill: REJECTED }, m('short'));
+  tw(act3.rect, { c_fill: REJECTED }, m('short') + 0.3);
+  tw(act4.rect, { c_fill: REJECTED }, m('short') + 0.6);
 
   const result = T(p, '只选了1个活动', {
     x: 150, y: 540, size: 28, weight: 600, fill: REJECTED, anchor: 'start', o: 0
@@ -286,10 +286,10 @@ let BEATS = [
   tw(act3.g, { o: 1 }, m('fit_more') + 0.4);
   tw(act4.g, { o: 1 }, m('fit_more') + 0.6);
 
-  tw(act2.rect, { fill: SELECTED }, m('counter'));
-  tw(act4.rect, { fill: SELECTED }, m('counter') + 0.3);
-  tw(act1.rect, { fill: REJECTED }, m('durations'));
-  tw(act3.rect, { fill: REJECTED }, m('durations') + 0.3);
+  tw(act2.rect, { c_fill: SELECTED }, m('counter'));
+  tw(act4.rect, { c_fill: SELECTED }, m('counter') + 0.3);
+  tw(act1.rect, { c_fill: REJECTED }, m('durations'));
+  tw(act3.rect, { c_fill: REJECTED }, m('durations') + 0.3);
 
   const result = T(p, '选了2个活动', {
     x: 150, y: 540, size: 28, weight: 600, fill: CANDIDATE, anchor: 'start', o: 0
@@ -330,10 +330,10 @@ let BEATS = [
   tw(act4.g, { o: 1 }, m('space') + 0.4);
 
   // 按结束时间：A1(3) < A2(4) < A3(7) < A4(9)
-  tw(act1.rect, { fill: SELECTED }, m('example'));
-  tw(act2.rect, { fill: REJECTED }, m('first'));
-  tw(act3.rect, { fill: SELECTED }, m('select_next'));
-  tw(act4.rect, { fill: REJECTED }, m('skip'));
+  tw(act1.rect, { c_fill: SELECTED }, m('example'));
+  tw(act2.rect, { c_fill: REJECTED }, m('first'));
+  tw(act3.rect, { c_fill: SELECTED }, m('select_next'));
+  tw(act4.rect, { c_fill: REJECTED }, m('skip'));
 
   const result = T(p, '选了2个活动：A₁, A₃', {
     x: 400, y: 540, size: 28, weight: 600, fill: SELECTED, anchor: 'middle', o: 0
@@ -388,16 +388,16 @@ let BEATS = [
   let selectedCount = 0;
 
   sorted.forEach((act) => {
-    tw(actElements[act.id].rect, { fill: CANDIDATE, 'stroke-width': 4 }, time);
+    tw(actElements[act.id].rect, { c_fill: CANDIDATE, 'stroke-width': 4 }, time);
     time += 0.5;
 
     if (act.start >= lastEnd) {
-      tw(actElements[act.id].rect, { fill: SELECTED }, time);
+      tw(actElements[act.id].rect, { c_fill: SELECTED }, time);
       lastEnd = act.end;
       selectedCount++;
       time += 0.6;
     } else {
-      tw(actElements[act.id].rect, { fill: REJECTED }, time);
+      tw(actElements[act.id].rect, { c_fill: REJECTED }, time);
       time += 0.5;
     }
 
@@ -520,7 +520,7 @@ let BEATS = [
   // 会议室管理 @ meeting
   const y0 = 180;
   const box0 = mk('rect', { x: 80, y: y0 - 40, width: 640, height: 100, fill: SELECTED, opacity: 0.15, stroke: SELECTED, 'stroke-width': 3, rx: 8 }, p);
-  tw(box0, { opacity: 0.2 }, m('meeting'));
+  tw(box0, { o: 0.2 }, m('meeting'));
   const ic0 = T(p, '🏢', { x: 120, y: y0, size: 48, anchor: 'middle', o: 0 });
   tw(ic0, { o: 1 }, m('meeting'));
   const ti0 = T(p, '会议室管理', { x: 180, y: y0 - 10, size: 28, weight: 700, fill: SELECTED, anchor: 'start', o: 0 });
@@ -531,7 +531,7 @@ let BEATS = [
   // CPU任务调度 @ cpu
   const y1 = 300;
   const box1 = mk('rect', { x: 80, y: y1 - 40, width: 640, height: 100, fill: TIMELINE_BG, opacity: 0.15, stroke: TIMELINE_BG, 'stroke-width': 3, rx: 8 }, p);
-  tw(box1, { opacity: 0.2 }, m('cpu'));
+  tw(box1, { o: 0.2 }, m('cpu'));
   const ic1 = T(p, '💻', { x: 120, y: y1, size: 48, anchor: 'middle', o: 0 });
   tw(ic1, { o: 1 }, m('cpu'));
   const ti1 = T(p, 'CPU任务调度', { x: 180, y: y1 - 10, size: 28, weight: 700, fill: TIMELINE_BG, anchor: 'start', o: 0 });
@@ -542,7 +542,7 @@ let BEATS = [
   // 课程安排 @ course
   const y2 = 420;
   const box2 = mk('rect', { x: 80, y: y2 - 40, width: 640, height: 100, fill: CANDIDATE, opacity: 0.15, stroke: CANDIDATE, 'stroke-width': 3, rx: 8 }, p);
-  tw(box2, { opacity: 0.2 }, m('course'));
+  tw(box2, { o: 0.2 }, m('course'));
   const ic2 = T(p, '🎓', { x: 120, y: y2, size: 48, anchor: 'middle', o: 0 });
   tw(ic2, { o: 1 }, m('course'));
   const ti2 = T(p, '课程安排', { x: 180, y: y2 - 10, size: 28, weight: 700, fill: CANDIDATE, anchor: 'start', o: 0 });
@@ -553,7 +553,7 @@ let BEATS = [
   // 电视节目安排 @ tv
   const y3 = 540;
   const box3 = mk('rect', { x: 80, y: y3 - 40, width: 640, height: 100, fill: HIGHLIGHT, opacity: 0.15, stroke: HIGHLIGHT, 'stroke-width': 3, rx: 8 }, p);
-  tw(box3, { opacity: 0.2 }, m('tv'));
+  tw(box3, { o: 0.2 }, m('tv'));
   const ic3 = T(p, '📺', { x: 120, y: y3, size: 48, anchor: 'middle', o: 0 });
   tw(ic3, { o: 1 }, m('tv'));
   const ti3 = T(p, '电视节目安排', { x: 180, y: y3 - 10, size: 28, weight: 700, fill: HIGHLIGHT, anchor: 'start', o: 0 });
@@ -607,7 +607,7 @@ let BEATS = [
           stroke: TEXT_COLOR,
           'stroke-width': 1
         }, p);
-        tw(bg, { opacity: 0.15 }, m(mark));
+        tw(bg, { o: 0.15 }, m(mark));
       }
 
       const text = T(p, cell, {
@@ -638,7 +638,7 @@ let BEATS = [
   // 带权重的活动选择 @ weighted
   const y0 = 160;
   const box0 = mk('rect', { x: 60, y: y0 - 35, width: 680, height: 140, fill: REJECTED, opacity: 0.12, stroke: REJECTED, 'stroke-width': 3, rx: 10 }, p);
-  tw(box0, { opacity: 0.18 }, m('weighted'));
+  tw(box0, { o: 0.18 }, m('weighted'));
   const ti0 = T(p, '带权重的活动选择', { x: 400, y: y0, size: 30, weight: 700, fill: REJECTED, anchor: 'middle', o: 0 });
   tw(ti0, { o: 1 }, m('weighted'));
   const de0 = T(p, '每个活动有价值，选择总价值最大的子集', { x: 400, y: y0 + 40, size: 22, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
@@ -649,7 +649,7 @@ let BEATS = [
   // 多个会议室 @ multiple
   const y1 = 320;
   const box1 = mk('rect', { x: 60, y: y1 - 35, width: 680, height: 140, fill: SELECTED, opacity: 0.12, stroke: SELECTED, 'stroke-width': 3, rx: 10 }, p);
-  tw(box1, { opacity: 0.18 }, m('multiple'));
+  tw(box1, { o: 0.18 }, m('multiple'));
   const ti1 = T(p, '多个会议室', { x: 400, y: y1, size: 30, weight: 700, fill: SELECTED, anchor: 'middle', o: 0 });
   tw(ti1, { o: 1 }, m('multiple'));
   const de1 = T(p, '给定k个会议室，安排所有活动需要几个？', { x: 400, y: y1 + 40, size: 22, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
@@ -660,7 +660,7 @@ let BEATS = [
   // 活动有依赖 @ dependencies
   const y2 = 480;
   const box2 = mk('rect', { x: 60, y: y2 - 35, width: 680, height: 140, fill: CANDIDATE, opacity: 0.12, stroke: CANDIDATE, 'stroke-width': 3, rx: 10 }, p);
-  tw(box2, { opacity: 0.18 }, m('dependencies'));
+  tw(box2, { o: 0.18 }, m('dependencies'));
   const ti2 = T(p, '活动选择与任务调度', { x: 400, y: y2, size: 30, weight: 700, fill: CANDIDATE, anchor: 'middle', o: 0 });
   tw(ti2, { o: 1 }, m('dependencies'));
   const de2 = T(p, '活动有依赖关系，某些活动必须在其他活动之后', { x: 400, y: y2 + 40, size: 22, fill: TEXT_COLOR, anchor: 'middle', o: 0 });

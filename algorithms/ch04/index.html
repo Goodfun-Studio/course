@@ -157,11 +157,11 @@ let BEATS = [
   // 高亮共同字母 G
   const h1 = mk('rect', { x: 535, y: 239, width: 50, height: 60, 
     fill: 'none', stroke: MATCH, 'stroke-width': 3, opacity: 0 }, p);
-  tw(h1, { opacity: 0.8 }, 8.0, 0.5);
+  tw(h1, { o: 0.8 }, 8.0, 0.5);
   
   const h2 = mk('rect', { x: 435, y: 359, width: 50, height: 60, 
     fill: 'none', stroke: MATCH, 'stroke-width': 3, opacity: 0 }, p);
-  tw(h2, { opacity: 0.8 }, 8.5, 0.5);
+  tw(h2, { o: 0.8 }, 8.5, 0.5);
   
   // 提示文字
   const hint = T(p, '共同字母：G、T、A、B', 
@@ -198,7 +198,7 @@ let BEATS = [
   // 连接线
   const link = mk('line', { x1: 480, y1: 280, x2: 1120, y2: 280, 
     stroke: COL.dim, 'stroke-width': 2, 'stroke-dasharray': '5,5', opacity: 0 }, p);
-  tw(link, { opacity: 0.6 }, m('formula') - 2.0, 0.4);
+  tw(link, { o: 0.6 }, m('formula') - 2.0, 0.4);
   
   // 公式
   const formula = T(p, '编辑距离 = (m + n) − 2 × LCS', 
@@ -385,26 +385,26 @@ let BEATS = [
   
   // (1,1): A vs G，不同
   let hl = highlightCell(table, 1, 1, 50, HIGHLIGHT);
-  tw(hl, { opacity: 0.8 }, t, 0.3);
+  tw(hl, { o: 0.8 }, t, 0.3);
   let val = setCellValue(table, 1, 1, 0, 50);
   tw(val, { o: 1 }, t + 0.3, 0.3);
-  tw(hl, { opacity: 0 }, m('second') - 2.0, 0.3);
+  tw(hl, { o: 0 }, m('second') - 2.0, 0.3);
   t = m('first');
   
   // (1,2): A vs X，不同
   hl = highlightCell(table, 1, 2, 50, HIGHLIGHT);
-  tw(hl, { opacity: 0.8 }, t, 0.3);
+  tw(hl, { o: 0.8 }, t, 0.3);
   val = setCellValue(table, 1, 2, 0, 50);
   tw(val, { o: 1 }, t + 0.3, 0.3);
-  tw(hl, { opacity: 0 }, m('match') - 1.0, 0.3);
+  tw(hl, { o: 0 }, m('match') - 1.0, 0.3);
   
   // (2,1): G vs G，匹配！
   t = m('match');
   hl = highlightCell(table, 2, 1, 50, MATCH);
-  tw(hl, { opacity: 0.8 }, t, 0.3);
+  tw(hl, { o: 0.8 }, t, 0.3);
   val = setCellValue(table, 2, 1, 1, 50);
   tw(val, { o: 1 }, t + 0.3, 0.3);
-  tw(hl, { opacity: 0 }, m('inherit') + 1.0, 0.3);
+  tw(hl, { o: 0 }, m('inherit') + 1.0, 0.3);
   
   // 快速填充剩余部分（简化动画）
   const dpTable = [
@@ -430,7 +430,7 @@ let BEATS = [
   // 高亮最终答案
   t = m('highlight');
   const finalHL = highlightCell(table, 6, 7, 50, HIGHLIGHT);
-  tw(finalHL, { opacity: 0.9 }, t, 0.5);
+  tw(finalHL, { o: 0.9 }, t, 0.5);
   
   const answer = T(p, '答案：4', 
     { x: 800, y: 580, size: 40, fill: HIGHLIGHT, anchor: 'middle', o: 0, weight: 700 });
@@ -482,7 +482,7 @@ let BEATS = [
     
     // 高亮当前格子
     const hl = highlightCell(table, r1, c1, 50, PATH_COLOR);
-    tw(hl, { opacity: 0.8 }, t, 0.4);
+    tw(hl, { o: 0.8 }, t, 0.4);
     
     // 箭头
     const x1 = 350 + c1 * 50 + 25;
@@ -501,7 +501,7 @@ let BEATS = [
   // 最终高亡点
   t = m('path');
   const startHL = highlightCell(table, 0, 0, 50, PATH_COLOR);
-  tw(startHL, { opacity: 0.8 }, t, 0.4);
+  tw(startHL, { o: 0.8 }, t, 0.4);
   
   // 显示LCS
   const result = T(p, 'LCS = GTAB', 

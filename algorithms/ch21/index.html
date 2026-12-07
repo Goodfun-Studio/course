@@ -125,7 +125,7 @@ window.BEATS = [
     x: 500, y: 390, size: 24, weight: 600, fill: END_NODE_COLOR, anchor: 'start', o: 0 
   });
   tw(appLabel, { o: 1 }, m('second'));
-  tw(nodeP2.circle, { fill: END_NODE_COLOR }, m('second'));
+  tw(nodeP2.circle, { c_fill: END_NODE_COLOR }, m('second'));
   
   const appleLabel = T(p, '"apple"', { 
     x: 500, y: 550, size: 24, weight: 600, fill: END_NODE_COLOR, anchor: 'start', o: 0 
@@ -218,7 +218,7 @@ window.BEATS = [
   tw(ee1.g, { o: 1 }, m('apple') + 4);
   
   // "每个节点存储对应的字符，最后在 e 节点标记单词结尾。[[mark]]"
-  tw(e1.circle, { fill: END_NODE_COLOR }, m('mark'));
+  tw(e1.circle, { c_fill: END_NODE_COLOR }, m('mark'));
   
   // 插入 "app" - "再插入 app，前面的 a、p、p 已经存在，直接复用。[[reuse]]"
   tw(wordLabel, { o: 0 }, m('reuse'));
@@ -226,7 +226,7 @@ window.BEATS = [
   tw(word2Label, { o: 1 }, m('reuse'));
   
   // "只需要在第二个 p 节点标记单词结尾。[[app]]"
-  tw(p2.circle, { fill: END_NODE_COLOR }, m('app'));
+  tw(p2.circle, { c_fill: END_NODE_COLOR }, m('app'));
   const appMark = T(p, '标记结尾', { x: 200, y: 370, size: 16, fill: END_NODE_COLOR, anchor: 'middle', o: 0 });
   tw(appMark, { o: 1 }, m('app'));
   
@@ -354,11 +354,11 @@ window.BEATS = [
   tw(searchLabel, { o: 1 }, m('apple_search'));
   
   // 高亮路径
-  tw(ea.line, { stroke: SUCCESS, 'stroke-width': 4 }, m('apple_search'));
-  tw(ep1.line, { stroke: SUCCESS, 'stroke-width': 4 }, m('apple_search') + 0.5);
-  tw(ep2.line, { stroke: SUCCESS, 'stroke-width': 4 }, m('apple_search') + 1);
-  tw(el1.line, { stroke: SUCCESS, 'stroke-width': 4 }, m('apple_search') + 1.5);
-  tw(ee1.line, { stroke: SUCCESS, 'stroke-width': 4 }, m('apple_search') + 2);
+  tw(ea.line, { c_stroke: SUCCESS, 'stroke-width': 4 }, m('apple_search'));
+  tw(ep1.line, { c_stroke: SUCCESS, 'stroke-width': 4 }, m('apple_search') + 0.5);
+  tw(ep2.line, { c_stroke: SUCCESS, 'stroke-width': 4 }, m('apple_search') + 1);
+  tw(el1.line, { c_stroke: SUCCESS, 'stroke-width': 4 }, m('apple_search') + 1.5);
+  tw(ee1.line, { c_stroke: SUCCESS, 'stroke-width': 4 }, m('apple_search') + 2);
   
   // "每一步都成功，到达 e 节点，检查 isEnd 为 true，找到了。[[found]]"
   const result1 = T(p, '✓ 找到！isEnd = true', { 
@@ -369,17 +369,17 @@ window.BEATS = [
   // 搜索 "app" - 成功 - "再搜索 app，走 a → p → p，到达第二个 p 节点。[[app_search]]"
   tw(searchLabel, { o: 0 }, m('app_search'));
   tw(result1, { o: 0 }, m('app_search'));
-  tw(ea.line, { stroke: EDGE_COLOR, 'stroke-width': 2 }, m('app_search'));
-  tw(ep1.line, { stroke: EDGE_COLOR, 'stroke-width': 2 }, m('app_search'));
-  tw(ep2.line, { stroke: EDGE_COLOR, 'stroke-width': 2 }, m('app_search'));
-  tw(el1.line, { stroke: EDGE_COLOR, 'stroke-width': 2 }, m('app_search'));
-  tw(ee1.line, { stroke: EDGE_COLOR, 'stroke-width': 2 }, m('app_search'));
+  tw(ea.line, { c_stroke: EDGE_COLOR, 'stroke-width': 2 }, m('app_search'));
+  tw(ep1.line, { c_stroke: EDGE_COLOR, 'stroke-width': 2 }, m('app_search'));
+  tw(ep2.line, { c_stroke: EDGE_COLOR, 'stroke-width': 2 }, m('app_search'));
+  tw(el1.line, { c_stroke: EDGE_COLOR, 'stroke-width': 2 }, m('app_search'));
+  tw(ee1.line, { c_stroke: EDGE_COLOR, 'stroke-width': 2 }, m('app_search'));
   
   const searchLabel2 = T(p, '搜索: "app"', { x: 550, y: 150, size: 24, weight: 600, fill: HIGHLIGHT, o: 0 });
   tw(searchLabel2, { o: 1 }, m('app_search'));
   
-  tw(ep1.line, { stroke: PATH_COLOR, 'stroke-width': 4 }, m('app_search'));
-  tw(ep2.line, { stroke: PATH_COLOR, 'stroke-width': 4 }, m('app_search') + 0.5);
+  tw(ep1.line, { c_stroke: PATH_COLOR, 'stroke-width': 4 }, m('app_search'));
+  tw(ep2.line, { c_stroke: PATH_COLOR, 'stroke-width': 4 }, m('app_search') + 0.5);
   
   // "检查 isEnd 为 true，也找到了。[[app_found]]"
   const result2 = T(p, '✓ 找到！isEnd = true', { 
@@ -390,15 +390,15 @@ window.BEATS = [
   // 搜索 "appl" - 失败 - "搜索 appl，走 a → p → p → l，到达 l 节点。[[appl_search]]"
   tw(searchLabel2, { o: 0 }, m('appl_search'));
   tw(result2, { o: 0 }, m('appl_search'));
-  tw(ep1.line, { stroke: EDGE_COLOR, 'stroke-width': 2 }, m('appl_search'));
-  tw(ep2.line, { stroke: EDGE_COLOR, 'stroke-width': 2 }, m('appl_search'));
+  tw(ep1.line, { c_stroke: EDGE_COLOR, 'stroke-width': 2 }, m('appl_search'));
+  tw(ep2.line, { c_stroke: EDGE_COLOR, 'stroke-width': 2 }, m('appl_search'));
   
   const searchLabel3 = T(p, '搜索: "appl"', { x: 550, y: 150, size: 24, weight: 600, fill: HIGHLIGHT, o: 0 });
   tw(searchLabel3, { o: 1 }, m('appl_search'));
   
-  tw(ep1.line, { stroke: END_NODE_COLOR, 'stroke-width': 4 }, m('appl_search'));
-  tw(ep2.line, { stroke: END_NODE_COLOR, 'stroke-width': 4 }, m('appl_search') + 0.5);
-  tw(el1.line, { stroke: END_NODE_COLOR, 'stroke-width': 4 }, m('appl_search') + 1);
+  tw(ep1.line, { c_stroke: END_NODE_COLOR, 'stroke-width': 4 }, m('appl_search'));
+  tw(ep2.line, { c_stroke: END_NODE_COLOR, 'stroke-width': 4 }, m('appl_search') + 0.5);
+  tw(el1.line, { c_stroke: END_NODE_COLOR, 'stroke-width': 4 }, m('appl_search') + 1);
   
   // "检查 isEnd 为 false，虽然路径存在，但不是完整单词，返回 false。[[not_word]]"
   const result3 = T(p, '✗ 未找到！isEnd = false', { 
@@ -409,9 +409,9 @@ window.BEATS = [
   // 搜索 "orange" - 路径不存在 - "搜索 orange，第一个字符 o 就走不通，根节点没有 o 这条边。[[no_path]]"
   tw(searchLabel3, { o: 0 }, m('no_path'));
   tw(result3, { o: 0 }, m('no_path'));
-  tw(ep1.line, { stroke: EDGE_COLOR, 'stroke-width': 2 }, m('no_path'));
-  tw(ep2.line, { stroke: EDGE_COLOR, 'stroke-width': 2 }, m('no_path'));
-  tw(el1.line, { stroke: EDGE_COLOR, 'stroke-width': 2 }, m('no_path'));
+  tw(ep1.line, { c_stroke: EDGE_COLOR, 'stroke-width': 2 }, m('no_path'));
+  tw(ep2.line, { c_stroke: EDGE_COLOR, 'stroke-width': 2 }, m('no_path'));
+  tw(el1.line, { c_stroke: EDGE_COLOR, 'stroke-width': 2 }, m('no_path'));
   
   const searchLabel4 = T(p, '搜索: "orange"', { x: 550, y: 150, size: 24, weight: 600, fill: HIGHLIGHT, o: 0 });
   tw(searchLabel4, { o: 1 }, m('no_path'));
@@ -429,8 +429,8 @@ window.BEATS = [
   const searchLabel5 = T(p, 'startsWith: "app"', { x: 550, y: 150, size: 24, weight: 600, fill: HIGHLIGHT, o: 0 });
   tw(searchLabel5, { o: 1 }, m('prefix_search'));
   
-  tw(ep1.line, { stroke: NODE_COLOR, 'stroke-width': 4 }, m('prefix_search'));
-  tw(ep2.line, { stroke: NODE_COLOR, 'stroke-width': 4 }, m('prefix_search') + 0.5);
+  tw(ep1.line, { c_stroke: NODE_COLOR, 'stroke-width': 4 }, m('prefix_search'));
+  tw(ep2.line, { c_stroke: NODE_COLOR, 'stroke-width': 4 }, m('prefix_search') + 0.5);
   
   // "不需要检查 isEnd，只要路径通就行。[[prefix_ok]]"
   const result5 = T(p, '✓ 前缀存在！', { 

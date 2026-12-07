@@ -163,19 +163,19 @@ let BEATS = [
   // 10.7s: 高亮开头S和结尾DAY相同
   const highlight1 = mk('rect', { x: 485, y: 209, width: 50, height: 60, 
     fill: 'none', stroke: MATCH, 'stroke-width': 3, opacity: 0 }, p);
-  tw(highlight1, { opacity: 0.8 }, 10.7, 0.5);
+  tw(highlight1, { o: 0.8 }, 10.7, 0.5);
   
   const highlight2 = mk('rect', { x: 637, y: 209, width: 150, height: 60, 
     fill: 'none', stroke: MATCH, 'stroke-width': 3, opacity: 0 }, p);
-  tw(highlight2, { opacity: 0.8 }, 11.2, 0.5);
+  tw(highlight2, { o: 0.8 }, 11.2, 0.5);
   
   const highlight3 = mk('rect', { x: 435, y: 339, width: 50, height: 60, 
     fill: 'none', stroke: MATCH, 'stroke-width': 3, opacity: 0 }, p);
-  tw(highlight3, { opacity: 0.8 }, 11.7, 0.5);
+  tw(highlight3, { o: 0.8 }, 11.7, 0.5);
   
   const highlight4 = mk('rect', { x: 687, y: 339, width: 150, height: 60, 
     fill: 'none', stroke: MATCH, 'stroke-width': 3, opacity: 0 }, p);
-  tw(highlight4, { opacity: 0.8 }, 12.2, 0.5);
+  tw(highlight4, { o: 0.8 }, 12.2, 0.5);
   
   // 27s: 方案示意
   const plan = T(p, '方案一：插入 T 和 R　　方案二：…', 
@@ -280,15 +280,15 @@ let BEATS = [
   
   // 根节点
   const root = mk('circle', { cx: 0, cy: 0, r: 20, fill: PRIMARY, opacity: 0 }, tree);
-  tw(root, { opacity: 1 }, 2.7, 0.4);
+  tw(root, { o: 1 }, 2.7, 0.4);
   
   // 19.8s: 第一层分支生长
   const layer1 = [];
   [-150, 0, 150].forEach((dx, i) => {
     const line = mk('line', { x1: 0, y1: 20, x2: 0, y2: 20, stroke: COL.dim, 'stroke-width': 2, opacity: 0 }, tree);
-    tw(line, { opacity: 1, a_x2: dx, a_y2: 80 }, 19.8 + i * 0.3, 0.5);
+    tw(line, { o: 1, a_x2: dx, a_y2: 80 }, 19.8 + i * 0.3, 0.5);
     const circle = mk('circle', { cx: dx, cy: 100, r: 16, fill: SECONDARY, opacity: 0 }, tree);
-    tw(circle, { opacity: 1 }, 20.3 + i * 0.3, 0.4);
+    tw(circle, { o: 1 }, 20.3 + i * 0.3, 0.4);
     layer1.push({ dx, circle });
   });
   
@@ -297,9 +297,9 @@ let BEATS = [
     [-80, 0, 80].forEach((dx2, j) => {
       const x = dx1 + dx2 * 0.5;
       const line = mk('line', { x1: dx1, y1: 116, x2: dx1, y2: 116, stroke: COL.dim, 'stroke-width': 1.5, opacity: 0 }, tree);
-      tw(line, { opacity: 0.7, a_x2: x, a_y2: 170 }, 24.9 + j * 0.15, 0.4);
+      tw(line, { o: 0.7, a_x2: x, a_y2: 170 }, 24.9 + j * 0.15, 0.4);
       const circle = mk('circle', { cx: x, cy: 180, r: 12, fill: SECONDARY, opacity: 0 }, tree);
-      tw(circle, { opacity: 0.6 }, 25.4 + j * 0.15, 0.3);
+      tw(circle, { o: 0.6 }, 25.4 + j * 0.15, 0.3);
     });
   });
   
@@ -501,7 +501,7 @@ let BEATS = [
   
   // 36.6s: 右下角是答案 - 用箭头指示
   const answerBox = highlightCell(table, 3, 3, 60, HIGHLIGHT);
-  tw(answerBox, { opacity: 0.8 }, 36.6, 0.6);
+  tw(answerBox, { o: 0.8 }, 36.6, 0.6);
   
   const answerLabel = T(p, '← 最终答案', { x: 720, y: 410, size: 28, fill: HIGHLIGHT, weight: 600, o: 0 });
   tw(answerLabel, { o: 1 }, 37.2, 0.6);
@@ -522,7 +522,7 @@ let BEATS = [
   clockRun(t => {
     if (t > 37) {
       const blink = t % 1.2 < 0.6 ? 0.8 : 0.3;
-      put(answerBox, { opacity: blink });
+      put(answerBox, { o: blink });
     }
     if (t > 42) {
       timer.textContent = `填表完成后，从右下角读取答案 (${(dur - t).toFixed(0)}s)`;
@@ -560,8 +560,8 @@ let BEATS = [
     const val = setCellValue(table, 0, j, j, 60);
     tw(val, { o: 1 }, 7.6 + j * 1.5, 0.4);
     const hl = highlightCell(table, 0, j, 60, INSERT);
-    tw(hl, { opacity: 0.5 }, 7.6 + j * 1.5, 0.3);
-    tw(hl, { opacity: 0 }, 8.0 + j * 1.5, 0.3);
+    tw(hl, { o: 0.5 }, 7.6 + j * 1.5, 0.3);
+    tw(hl, { o: 0 }, 8.0 + j * 1.5, 0.3);
   }
   
   // 18.5s: 第一列逐个填充
@@ -569,8 +569,8 @@ let BEATS = [
     const val = setCellValue(table, i, 0, i, 60);
     tw(val, { o: 1 }, 18.5 + i * 1.5, 0.4);
     const hl = highlightCell(table, i, 0, 60, DELETE);
-    tw(hl, { opacity: 0.5 }, 18.5 + i * 1.5, 0.3);
-    tw(hl, { opacity: 0 }, 18.9 + i * 1.5, 0.3);
+    tw(hl, { o: 0.5 }, 18.5 + i * 1.5, 0.3);
+    tw(hl, { o: 0 }, 18.9 + i * 1.5, 0.3);
   }
   
   const explain1 = T(p, '第一行：空串 → SAT，需要插入 0/1/2/3 个字符', 
@@ -688,8 +688,8 @@ let BEATS = [
       );
       
       const highlight = highlightCell(table, i, j, 50);
-      tw(highlight, { opacity: 0.8 }, fillTime, 0.4);
-      tw(highlight, { opacity: 0 }, fillTime + 2.0, 0.4);
+      tw(highlight, { o: 0.8 }, fillTime, 0.4);
+      tw(highlight, { o: 0 }, fillTime + 2.0, 0.4);
       
       const val = setCellValue(table, i, j, dp[i][j], 50);
       tw(val, { o: 1 }, fillTime + 0.3, 0.5);
@@ -708,7 +708,7 @@ let BEATS = [
   
   // 75.8s: 右下角是二
   const finalBox = highlightCell(table, 3, 3, 50, HIGHLIGHT);
-  tw(finalBox, { opacity: 1 }, 75.8, 0.6);
+  tw(finalBox, { o: 1 }, 75.8, 0.6);
   
   const finalLabel = T(p, '右下角：答案 = 2', 
     { x: 550, y: 630, size: 26, fill: HIGHLIGHT, weight: 700, o: 0 });
@@ -726,7 +726,7 @@ let BEATS = [
   clockRun(t => {
     if (t > 76) {
       const pulse = 0.7 + Math.sin(t * 2.5) * 0.3;
-      put(finalBox, { opacity: pulse });
+      put(finalBox, { o: pulse });
     }
     if (t > 81) {
       status.textContent = `填表算法完成 (${Math.ceil(dur - t)}s)`;
@@ -814,7 +814,7 @@ let BEATS = [
   let traceTime = 9.9;
   path.forEach(([r, c], idx) => {
     const highlight = highlightCell(table, r, c, 60, INSERT);
-    tw(highlight, { opacity: 0.6 }, traceTime, 0.5);
+    tw(highlight, { o: 0.6 }, traceTime, 0.5);
     
     // 标注操作类型
     if (idx > 0 && idx < ops.length) {

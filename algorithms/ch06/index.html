@@ -67,7 +67,7 @@ function drawBars(parent, arr, { x = 300, y = 550, w = 1000, colors = null, labe
         'marker-end': 'url(#arrowhead)',
         opacity: 0
       });
-      tw(arrow, { opacity: 1 }, 0.1, 0.4);
+      tw(arrow, { o: 1 }, 0.1, 0.4);
       
       T(g, 'pivot', {
         x: bx + barW / 2,
@@ -160,7 +160,7 @@ const BEATS = [
       'stroke-width': 2,
       opacity: 0
     }, p);
-    tw(box, { opacity: 0.8 }, t0, 0.5);
+    tw(box, { o: 0.8 }, t0, 0.5);
     
     const numT = T(p, num, {
       x: 420,
@@ -312,7 +312,7 @@ const BEATS = [
   function movePointer(arrow, label, idx, t0) {
     const px = x0 + idx * barW + barW / 2;
     arrow.setAttribute('d', `M${px} ${y0 + 25} L${px} ${y0 + 5}`);
-    tw(arrow, { opacity: 1 }, t0, 0.3);
+    tw(arrow, { o: 1 }, t0, 0.3);
     tw(label, { x: px, o: 1 }, t0, 0.3);
   }
   
@@ -445,7 +445,7 @@ const BEATS = [
       'stroke-width': 2,
       opacity: 0
     }, p);
-    tw(box, { opacity: 0.7 }, t0, 0.4);
+    tw(box, { o: 0.7 }, t0, 0.4);
     
     const nameT = T(p, name, {
       x: 280,
@@ -529,7 +529,7 @@ const BEATS = [
       'stroke-width': 2,
       opacity: 0
     }, p);
-    tw(box, { opacity: 1 }, t0, 0.4, out);
+    tw(box, { o: 1 }, t0, 0.4, out);
     
     const text = T(p, node.arr, {
       x: node.x,
@@ -559,7 +559,7 @@ const BEATS = [
       'stroke-width': 2,
       opacity: 0
     });
-    tw(line, { opacity: 0.5 }, m('stack') + i * 0.2, 0.3);
+    tw(line, { o: 0.5 }, m('stack') + i * 0.2, 0.3);
   });
   
   const base = T(p, '递归边界：0 或 1 个元素时已有序', {
@@ -596,7 +596,7 @@ const BEATS = [
   
   // 第一层
   const root = mk('circle', { cx: 800, cy: treeY, r: 35, fill: '#4facfe', opacity: 0 }, p);
-  tw(root, { opacity: 1 }, m('best'), 0.4, out);
+  tw(root, { o: 1 }, m('best'), 0.4, out);
   T(p, 'n', { x: 800, y: treeY + 6, size: 24, fill: COL.board, anchor: 'middle', weight: 600 });
   
   // 第二层
@@ -606,10 +606,10 @@ const BEATS = [
       'stroke-width': 2,
       opacity: 0
     });
-    tw(line, { opacity: 0.6 }, m('first'), 0.3);
+    tw(line, { o: 0.6 }, m('first'), 0.3);
     
     const node = mk('circle', { cx: x, cy: treeY + levelGap, r: 32, fill: '#43e97b', opacity: 0 }, p);
-    tw(node, { opacity: 1 }, m('second') + i * 0.2, 0.4, out);
+    tw(node, { o: 1 }, m('second') + i * 0.2, 0.4, out);
     T(p, 'n/2', { x, y: treeY + levelGap + 6, size: 20, fill: COL.board, anchor: 'middle', weight: 600 });
   });
   
@@ -621,10 +621,10 @@ const BEATS = [
       'stroke-width': 2,
       opacity: 0
     });
-    tw(line, { opacity: 0.6 }, m('right') + i * 0.15, 0.3);
+    tw(line, { o: 0.6 }, m('right') + i * 0.15, 0.3);
     
     const node = mk('circle', { cx: x, cy: treeY + levelGap * 2, r: 28, fill: '#f093fb', opacity: 0 }, p);
-    tw(node, { opacity: 1 }, m('perfect') + i * 0.15, 0.4, out);
+    tw(node, { o: 1 }, m('perfect') + i * 0.15, 0.4, out);
     T(p, 'n/4', { x, y: treeY + levelGap * 2 + 5, size: 18, fill: COL.board, anchor: 'middle', weight: 600 });
   });
   
@@ -669,7 +669,7 @@ const BEATS = [
         'stroke-width': 2,
         opacity: 0
       });
-      tw(line, { opacity: 0.6 }, m('sorted') + i * 0.3, 0.3);
+      tw(line, { o: 0.6 }, m('sorted') + i * 0.3, 0.3);
     }
     
     const r = i === 4 ? 8 : 28;
@@ -680,7 +680,7 @@ const BEATS = [
       fill: i === 4 ? COL.dim : '#f5576c',
       opacity: 0
     }, p);
-    tw(node, { opacity: 1 }, m('example') + i * 0.3, 0.4, out);
+    tw(node, { o: 1 }, m('example') + i * 0.3, 0.4, out);
     
     if (i !== 4) {
       T(p, label, {
@@ -760,7 +760,7 @@ const BEATS = [
       fill: node.color,
       opacity: 0
     }, p);
-    tw(circle, { opacity: 1 }, m('good_enough') + i * 0.25, 0.4, out);
+    tw(circle, { o: 1 }, m('good_enough') + i * 0.25, 0.4, out);
     
     T(p, node.label, {
       x: node.x,
@@ -782,7 +782,7 @@ const BEATS = [
       'stroke-width': 2,
       opacity: 0
     });
-    tw(line, { opacity: 0.5 }, m('ratio') + i * 0.15, 0.3);
+    tw(line, { o: 0.5 }, m('ratio') + i * 0.15, 0.3);
   });
   
   const math = T(p, '数学期望：E[T(n)] = O(n log n)', {
@@ -945,7 +945,7 @@ const BEATS = [
     orient: 'auto'
   }, defs);
   mk('polygon', { points: '0 0, 10 3, 0 6', fill: COL.dim }, marker2);
-  tw(arrow, { opacity: 0.6 }, m('why'), 0.5);
+  tw(arrow, { o: 0.6 }, m('why'), 0.5);
   
   const when = T(p, '何时需要稳定性？', {
     x: 800,

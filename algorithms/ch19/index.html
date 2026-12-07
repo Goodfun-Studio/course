@@ -289,11 +289,11 @@ let BEATS = [
   tw(beforeLabel, { o: 1 }, m('climb'));
   
   // 高亮查找路径
-  tw(node5.circle, { stroke: HIGHLIGHT, 'stroke-width': 5 }, m('demo'));
-  tw(edge5to3, { stroke: HIGHLIGHT, 'stroke-width': 4 }, m('path'));
-  tw(node3.circle, { stroke: HIGHLIGHT, 'stroke-width': 5 }, m('path'));
-  tw(edge3to1, { stroke: HIGHLIGHT, 'stroke-width': 4 }, m('path'));
-  tw(node1.circle, { stroke: HIGHLIGHT, 'stroke-width': 6 }, m('path'));
+  tw(node5.circle, { c_stroke: HIGHLIGHT, 'stroke-width': 5 }, m('demo'));
+  tw(edge5to3, { c_stroke: HIGHLIGHT, 'stroke-width': 4 }, m('path'));
+  tw(node3.circle, { c_stroke: HIGHLIGHT, 'stroke-width': 5 }, m('path'));
+  tw(edge3to1, { c_stroke: HIGHLIGHT, 'stroke-width': 4 }, m('path'));
+  tw(node1.circle, { c_stroke: HIGHLIGHT, 'stroke-width': 6 }, m('path'));
   
   const foundLabel = T(p, '找到根节点 1', { x: 400, y: 470, size: 22, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
   tw(foundLabel, { o: 1 }, m('path'));
@@ -312,8 +312,8 @@ let BEATS = [
   const compressed = T(p, '压缩后：深度为 1', { x: 400, y: 430, size: 24, fill: SUCCESS, anchor: 'middle', o: 0 });
   tw(compressed, { o: 1 }, m('next'));
   
-  tw(node5.circle, { fill: SUCCESS }, m('fast'));
-  tw(node3.circle, { fill: SUCCESS }, m('fast'));
+  tw(node5.circle, { c_fill: SUCCESS }, m('fast'));
+  tw(node3.circle, { c_fill: SUCCESS }, m('fast'));
   
   const benefit = T(p, '下次查找只需一步！', { x: 400, y: 510, size: 26, weight: 600, fill: SUCCESS, anchor: 'middle', o: 0 });
   tw(benefit, { o: 1 }, m('fast'));
@@ -380,8 +380,8 @@ let BEATS = [
   tw(compareLabel, { o: 1 }, m('compare'));
   
   // 高亮小树
-  tw(rightRoot.circle, { stroke: HIGHLIGHT, 'stroke-width': 5 }, m('attach'));
-  tw(rightChild.circle, { stroke: HIGHLIGHT, 'stroke-width': 5 }, m('attach'));
+  tw(rightRoot.circle, { c_stroke: HIGHLIGHT, 'stroke-width': 5 }, m('attach'));
+  tw(rightChild.circle, { c_stroke: HIGHLIGHT, 'stroke-width': 5 }, m('attach'));
   
   const attachLabel = T(p, '把小树（秩1）接到大树（秩2）', { x: 400, y: 490, size: 22, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
   tw(attachLabel, { o: 1 }, m('attach'));
@@ -397,12 +397,12 @@ let BEATS = [
   tw(newEdge, { o: 1 }, m('height'));
   
   // 更新颜色
-  tw(rightRoot.circle, { fill: NODE_COLOR, stroke: TEXT_COLOR, 'stroke-width': 2 }, m('balance'));
-  tw(rightChild.circle, { fill: NODE_COLOR, stroke: TEXT_COLOR, 'stroke-width': 2 }, m('balance'));
-  tw(leftChild1.circle, { fill: SUCCESS }, m('balance'));
-  tw(leftChild2.circle, { fill: SUCCESS }, m('balance'));
-  tw(rightRoot.circle, { fill: SUCCESS }, m('balance'));
-  tw(rightChild.circle, { fill: SUCCESS }, m('balance'));
+  tw(rightRoot.circle, { c_fill: NODE_COLOR, c_stroke: TEXT_COLOR, 'stroke-width': 2 }, m('balance'));
+  tw(rightChild.circle, { c_fill: NODE_COLOR, c_stroke: TEXT_COLOR, 'stroke-width': 2 }, m('balance'));
+  tw(leftChild1.circle, { c_fill: SUCCESS }, m('balance'));
+  tw(leftChild2.circle, { c_fill: SUCCESS }, m('balance'));
+  tw(rightRoot.circle, { c_fill: SUCCESS }, m('balance'));
+  tw(rightChild.circle, { c_fill: SUCCESS }, m('balance'));
   
   // 秩不变
   const rankNote = T(p, '合并后秩仍为 2（高度没增加）', { 

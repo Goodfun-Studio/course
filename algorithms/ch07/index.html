@@ -242,7 +242,7 @@ let BEATS = [
     const key2 = `${edge.to}-${edge.from}`;
     const edgeEl = graph.edgeEls[key1] || graph.edgeEls[key2];
     if (edgeEl) {
-      tw(edgeEl, { stroke: EDGE_TRYING, 'stroke-width': 5 }, t, 0.47);
+      tw(edgeEl, { c_stroke: EDGE_TRYING, 'stroke-width': 5 }, t, 0.47);
     }
   });
   
@@ -255,7 +255,7 @@ let BEATS = [
     const key2 = `${b}-${a}`;
     const edgeEl = graph.edgeEls[key1] || graph.edgeEls[key2];
     if (edgeEl) {
-      tw(edgeEl, { stroke: EDGE_SELECTED, 'stroke-width': 4 }, t, 0.47);
+      tw(edgeEl, { c_stroke: EDGE_SELECTED, 'stroke-width': 4 }, t, 0.47);
     }
   });
   
@@ -271,8 +271,8 @@ let BEATS = [
   const [a, b] = key.split('-');
   const edgeEl = graph.edgeEls[`${a}-${b}`] || graph.edgeEls[`${b}-${a}`];
   if (edgeEl) {
-    tw(edgeEl, { stroke: EDGE_TRYING, 'stroke-width': 5 }, t, 0.47);
-    tw(edgeEl, { stroke: EDGE_SELECTED, 'stroke-width': 4 }, t + 0.63, 0.47);
+    tw(edgeEl, { c_stroke: EDGE_TRYING, 'stroke-width': 5 }, t, 0.47);
+    tw(edgeEl, { c_stroke: EDGE_SELECTED, 'stroke-width': 4 }, t + 0.63, 0.47);
   }
   
   t += 1.89;
@@ -320,7 +320,7 @@ let BEATS = [
   // Highlight starting node A
   const nodeA = graph.nodeEls['A'];
   if (nodeA) {
-    tw(nodeA, { fill: EDGE_SELECTED }, t, .3);
+    tw(nodeA, { c_fill: EDGE_SELECTED }, t, .3);
   }
   
   // Step-by-step edge selection (always pick lightest edge connecting tree to non-tree)
@@ -343,13 +343,13 @@ let BEATS = [
     
     if (edgeEl) {
       // Try edge (yellow)
-      tw(edgeEl, { stroke: EDGE_TRYING, 'stroke-width': 5 }, t, .2);
+      tw(edgeEl, { c_stroke: EDGE_TRYING, 'stroke-width': 5 }, t, .2);
       // Accept edge (green)
-      tw(edgeEl, { stroke: EDGE_SELECTED, 'stroke-width': 4 }, t + .3, .2);
+      tw(edgeEl, { c_stroke: EDGE_SELECTED, 'stroke-width': 4 }, t + .3, .2);
     }
     
     if (nodeEl && i > 0) {
-      tw(nodeEl, { fill: EDGE_SELECTED }, t + .3, .2);
+      tw(nodeEl, { c_fill: EDGE_SELECTED }, t + .3, .2);
     }
   });
   
@@ -406,7 +406,7 @@ let BEATS = [
     if (!edgeEl) return;
     
     // Trying this edge (yellow)
-    tw(edgeEl, { stroke: EDGE_TRYING, 'stroke-width': 5 }, t, .3);
+    tw(edgeEl, { c_stroke: EDGE_TRYING, 'stroke-width': 5 }, t, .3);
     
     // Union-Find logic (simplified): accept if it connects new components
     // For demo: accept first 6 edges (will form MST with 7 nodes)
@@ -416,13 +416,13 @@ let BEATS = [
     
     if (accept) {
       // Accept: turn green
-      tw(edgeEl, { stroke: EDGE_SELECTED, 'stroke-width': 4 }, t + .4, .3);
+      tw(edgeEl, { c_stroke: EDGE_SELECTED, 'stroke-width': 4 }, t + .4, .3);
       selected.push(key);
       t += .9;
     } else {
       // Reject: turn red then fade back
-      tw(edgeEl, { stroke: EDGE_REJECTED }, t + .4, .2);
-      tw(edgeEl, { stroke: EDGE_DEFAULT, 'stroke-width': 3 }, t + .8, .3);
+      tw(edgeEl, { c_stroke: EDGE_REJECTED }, t + .4, .2);
+      tw(edgeEl, { c_stroke: EDGE_DEFAULT, 'stroke-width': 3 }, t + .8, .3);
       t += 1.1;
     }
   });

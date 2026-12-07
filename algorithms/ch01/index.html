@@ -247,7 +247,7 @@ const BEATS = [
     const box = mk('rect', { x: 330, y: y - 32, width: 340, height: 54, rx: 12, fill: 'none', stroke: '#4facfe', 'stroke-width': 2, opacity: 0 }, p);
     tw(c1, { o: 1 }, .8 + i * .5, .4);
     tw(c2, { o: 1 }, 1.0 + i * .5, .4);
-    tw(box, { opacity: .8 }, 1.0 + i * .5, .4);
+    tw(box, { o: .8 }, 1.0 + i * .5, .4);
   });
   const tail = T(p, '每展开一层，问题规模减一 —— 这就是递归', { x: 800, y: 730, size: 26, fill: '#f5a623', anchor: 'middle', o: 0 });
   tw(tail, { o: 1 }, 7, .6);
@@ -297,7 +297,7 @@ const BEATS = [
   ];
   const x0 = 420, y0 = 240, lh = 58;
   const box = mk('rect', { x: x0 - 60, y: y0 - 46, width: 900, height: lines.length * lh + 44, rx: 14, fill: mix(COL.board, '#000', .35), opacity: 0 }, p);
-  tw(box, { opacity: .95 }, 0.7338, .5);
+  tw(box, { o: .95 }, 0.7338, .5);
   
   // highlight rectangles (create first so they appear behind text)
   const hl = [2, 4, 5];
@@ -344,7 +344,7 @@ const BEATS = [
         const px = levels[li - 1][1 + (j >> 1)];
         const py = 200 + (li - 1) * 105;
         const e = path(p, `M${px} ${py + 24} C${px} ${py + 65}, ${x} ${y - 65}, ${x} ${y - 24}`, { stroke: COL.dim, 'stroke-width': 2, fill: 'none', opacity: 0 }, { d: 0 });
-        tw(e, { d: 1, opacity: .6 }, 0.6134 + li * 0.7668 + j * 0.1074, .4);
+        tw(e, { d: 1, o: .6 }, 0.6134 + li * 0.7668 + j * 0.1074, .4);
       }
     });
   });

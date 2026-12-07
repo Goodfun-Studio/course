@@ -71,7 +71,7 @@ function drawDPTable(parent, x, y, nums, dp) {
 
 function highlightBox(box, color, duration = 0.5) {
   const rect = box.querySelector('rect');
-  tw(rect, { fill: color }, duration);
+  tw(rect, { c_fill: color }, duration);
 }
 
 function updateDPValue(box, value, t0, dur = 0.3) {
@@ -131,7 +131,7 @@ let BEATS = [
   tw(label1, { o: 1 }, m('one'));
   seq1Indices.forEach((idx) => {
     const box = arr.boxes[idx].querySelector('rect');
-    tw(box, { stroke: SUCCESS, 'stroke-width': 3 }, m('one'));
+    tw(box, { c_stroke: SUCCESS, 'stroke-width': 3 }, m('one'));
   });
   const seq1Text = T(p, `[${seq1.join(', ')}] 长度 = 4`, { 
     x: 300, y: 250, size: 22, weight: 600, fill: SUCCESS, anchor: 'start', o: 0 
@@ -146,7 +146,7 @@ let BEATS = [
   
   seq2Indices.forEach((idx) => {
     const box = arr.boxes[idx].querySelector('rect');
-    tw(box, { stroke: COMPARE, 'stroke-width': 3 }, m('another'));
+    tw(box, { c_stroke: COMPARE, 'stroke-width': 3 }, m('another'));
   });
   const seq2Text = T(p, `[${seq2.join(', ')}] 长度 = 4`, { 
     x: 300, y: 310, size: 22, weight: 600, fill: COMPARE, anchor: 'start', o: 0 

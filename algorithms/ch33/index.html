@@ -267,8 +267,8 @@ let BEATS = [
     // Highlight in left
     const leftItem = leftBoxes.find(item => item.i === i);
     if (leftItem) {
-      tw(leftItem.box, { fill: SORT_COLOR }, startTime, 0.3);
-      tw(leftItem.box, { fill: SUFFIX_COLOR }, startTime + 1.2, 0.3);
+      tw(leftItem.box, { c_fill: SORT_COLOR }, startTime, 0.3);
+      tw(leftItem.box, { c_fill: SUFFIX_COLOR }, startTime + 1.2, 0.3);
     }
     
     // Animated curve from left to right

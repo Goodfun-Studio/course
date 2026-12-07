@@ -366,14 +366,14 @@ window.BEATS = [
     x: 100, y: 480, size: 22, weight: 600, fill: PROCESS_COLOR, o: 0 
   });
   tw(step1, { o: 1 }, t, 0.4);
-  tw(nodes[2].rect, { fill: PROCESS_COLOR }, t, 0.3);
+  tw(nodes[2].rect, { c_fill: PROCESS_COLOR }, t, 0.3);
   tw(nodes[2].valueText, { o: 0 }, t + 1.7, 0.2);
   tw(step1, { o: 0 }, t + 11.0, 0.3);
   t += 3.3;
   
   nodes[2].valueText.textContent = '5';
   tw(nodes[2].valueText, { o: 1 }, t, 0.3);
-  tw(nodes[2].rect, { fill: SUCCESS_COLOR }, t + 1.7, 0.3);
+  tw(nodes[2].rect, { c_fill: SUCCESS_COLOR }, t + 1.7, 0.3);
   t += 6.6;
   
   // 箭头3 -> 4
@@ -386,14 +386,14 @@ window.BEATS = [
     x: 100, y: 480, size: 22, weight: 600, fill: PROCESS_COLOR, o: 0 
   });
   tw(step2, { o: 1 }, t, 0.4);
-  tw(nodes[3].rect, { fill: PROCESS_COLOR }, t, 0.3);
+  tw(nodes[3].rect, { c_fill: PROCESS_COLOR }, t, 0.3);
   tw(nodes[3].valueText, { o: 0 }, t + 1.7, 0.2);
   tw(step2, { o: 0 }, t + 11.0, 0.3);
   t += 3.3;
   
   nodes[3].valueText.textContent = '5';
   tw(nodes[3].valueText, { o: 1 }, t, 0.3);
-  tw(nodes[3].rect, { fill: SUCCESS_COLOR }, t + 1.7, 0.3);
+  tw(nodes[3].rect, { c_fill: SUCCESS_COLOR }, t + 1.7, 0.3);
   t += 6.6;
   
   // 箭头4 -> 8
@@ -406,14 +406,14 @@ window.BEATS = [
     x: 100, y: 480, size: 22, weight: 600, fill: PROCESS_COLOR, o: 0 
   });
   tw(step3, { o: 1 }, t, 0.4);
-  tw(nodes[7].rect, { fill: PROCESS_COLOR }, t, 0.3);
+  tw(nodes[7].rect, { c_fill: PROCESS_COLOR }, t, 0.3);
   tw(nodes[7].valueText, { o: 0 }, t + 1.7, 0.2);
   tw(step3, { o: 0 }, t + 11.0, 0.3);
   t += 3.3;
   
   nodes[7].valueText.textContent = '5';
   tw(nodes[7].valueText, { o: 1 }, t, 0.3);
-  tw(nodes[7].rect, { fill: SUCCESS_COLOR }, t + 1.7, 0.3);
+  tw(nodes[7].rect, { c_fill: SUCCESS_COLOR }, t + 1.7, 0.3);
   t += 6.6;
   
   const done = T(p, '完成：沿树向上更新所有受影响的节点', { 
@@ -511,7 +511,7 @@ window.BEATS = [
     x: 100, y: 500, size: 22, weight: 600, fill: PROCESS_COLOR, o: 0 
   });
   tw(step1, { o: 1 }, t, 0.4);
-  tw(nodes[6].rect, { fill: PROCESS_COLOR, 'stroke-width': 4 }, t, 0.3);
+  tw(nodes[6].rect, { c_fill: PROCESS_COLOR, 'stroke-width': 4 }, t, 0.3);
   tw(nodes[6].g, { x: positions[6].x, y: positions[6].y - 10 }, t + 0.8, 0.3);
   tw(nodes[6].g, { x: positions[6].x, y: positions[6].y }, t + 2.0, 0.3);
   t += 3.3;
@@ -520,7 +520,7 @@ window.BEATS = [
   sumValue.textContent = sum.toString();
   tw(sumValue, { o: 0 }, t, 0.2);
   tw(sumValue, { o: 1 }, t + 0.8, 0.2);
-  tw(nodes[6].rect, { fill: SUCCESS_COLOR, 'stroke-width': 2 }, t + 1.2, 0.3);
+  tw(nodes[6].rect, { c_fill: SUCCESS_COLOR, 'stroke-width': 2 }, t + 1.2, 0.3);
   tw(step1, { o: 0 }, t + 4.9, 0.3);
   t += 5.7;
   
@@ -536,7 +536,7 @@ window.BEATS = [
     x: 100, y: 500, size: 22, weight: 600, fill: PROCESS_COLOR, o: 0 
   });
   tw(step2, { o: 1 }, t, 0.4);
-  tw(nodes[5].rect, { fill: PROCESS_COLOR, 'stroke-width': 4 }, t, 0.3);
+  tw(nodes[5].rect, { c_fill: PROCESS_COLOR, 'stroke-width': 4 }, t, 0.3);
   tw(nodes[5].g, { x: positions[5].x, y: positions[5].y - 10 }, t + 0.8, 0.3);
   tw(nodes[5].g, { x: positions[5].x, y: positions[5].y }, t + 2.0, 0.3);
   t += 3.3;
@@ -545,7 +545,7 @@ window.BEATS = [
   sumValue.textContent = sum.toString();
   tw(sumValue, { o: 0 }, t, 0.2);
   tw(sumValue, { o: 1 }, t + 0.8, 0.2);
-  tw(nodes[5].rect, { fill: SUCCESS_COLOR, 'stroke-width': 2 }, t + 1.2, 0.3);
+  tw(nodes[5].rect, { c_fill: SUCCESS_COLOR, 'stroke-width': 2 }, t + 1.2, 0.3);
   tw(step2, { o: 0 }, t + 4.9, 0.3);
   t += 5.7;
   
@@ -561,7 +561,7 @@ window.BEATS = [
     x: 100, y: 500, size: 22, weight: 600, fill: PROCESS_COLOR, o: 0 
   });
   tw(step3, { o: 1 }, t, 0.4);
-  tw(nodes[3].rect, { fill: PROCESS_COLOR, 'stroke-width': 4 }, t, 0.3);
+  tw(nodes[3].rect, { c_fill: PROCESS_COLOR, 'stroke-width': 4 }, t, 0.3);
   tw(nodes[3].g, { x: positions[3].x, y: positions[3].y - 10 }, t + 0.8, 0.3);
   tw(nodes[3].g, { x: positions[3].x, y: positions[3].y }, t + 2.0, 0.3);
   t += 3.3;
@@ -570,7 +570,7 @@ window.BEATS = [
   sumValue.textContent = sum.toString();
   tw(sumValue, { o: 0 }, t, 0.2);
   tw(sumValue, { o: 1 }, t + 0.8, 0.2);
-  tw(nodes[3].rect, { fill: SUCCESS_COLOR, 'stroke-width': 2 }, t + 1.2, 0.3);
+  tw(nodes[3].rect, { c_fill: SUCCESS_COLOR, 'stroke-width': 2 }, t + 1.2, 0.3);
   tw(step3, { o: 0 }, t + 4.9, 0.3);
   t += 5.7;
   

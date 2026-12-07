@@ -276,7 +276,7 @@ let BEATS = [
   
   // Fill first row (i=0, all zeros)
   for (let w = 0; w <= W; w++) {
-    tw(cells[`0-${w}`], { fill: FILLED }, 3 + w * 0.1, 0.2);
+    tw(cells[`0-${w}`], { c_fill: FILLED }, 3 + w * 0.1, 0.2);
     tw(cellTexts[`0-${w}`], { o: 1 }, 3 + w * 0.1, 0.2);
   }
   
@@ -296,14 +296,14 @@ let BEATS = [
       dp[i][w] = Math.max(notTake, take);
       
       // Highlight current cell
-      tw(cells[`${i}-${w}`], { fill: CURRENT }, time, 0.2);
+      tw(cells[`${i}-${w}`], { c_fill: CURRENT }, time, 0.2);
       
       // Show dependencies
       if (i > 0) {
-        tw(cells[`${i-1}-${w}`], { fill: DEPEND }, time + 0.2, 0.2);
+        tw(cells[`${i-1}-${w}`], { c_fill: DEPEND }, time + 0.2, 0.2);
       }
       if (w >= item.weight) {
-        tw(cells[`${i-1}-${w-item.weight}`], { fill: DEPEND }, time + 0.3, 0.2);
+        tw(cells[`${i-1}-${w-item.weight}`], { c_fill: DEPEND }, time + 0.3, 0.2);
       }
       
       // Update value
@@ -313,18 +313,18 @@ let BEATS = [
         cellTexts[`${i}-${w}`].remove(); 
         cellTexts[`${i}-${w}`] = T(p, dp[i][w].toString(), { x: _x + 50 / 2, y: _y + 50 / 2,
         size: 18, fill: '#7f8c8d', anchor: 'middle', baseline: 'middle' });
-        tw(cellTexts[`${i}-${w}`], { o: 1, fill: '#2c3e50' }, 0.2);
+        tw(cellTexts[`${i}-${w}`], { o: 1, c_fill: '#2c3e50' }, 0.2);
       }, time + 0.4, 0.01);
       
       // Mark as filled
-      tw(cells[`${i}-${w}`], { fill: FILLED }, time + 0.6, 0.2);
+      tw(cells[`${i}-${w}`], { c_fill: FILLED }, time + 0.6, 0.2);
       
       // Reset dependencies
       if (i > 0) {
-        tw(cells[`${i-1}-${w}`], { fill: FILLED }, time + 0.7, 0.2);
+        tw(cells[`${i-1}-${w}`], { c_fill: FILLED }, time + 0.7, 0.2);
       }
       if (w >= item.weight) {
-        tw(cells[`${i-1}-${w-item.weight}`], { fill: FILLED }, time + 0.7, 0.2);
+        tw(cells[`${i-1}-${w-item.weight}`], { c_fill: FILLED }, time + 0.7, 0.2);
       }
       
       time += 0.5;
@@ -348,16 +348,16 @@ let BEATS = [
         cellTexts[`${i}-${w}`].remove(); 
         cellTexts[`${i}-${w}`] = T(p, dp[i][w].toString(), { x: _x + 50 / 2, y: _y + 50 / 2,
         size: 18, fill: '#7f8c8d', anchor: 'middle', baseline: 'middle' });
-        tw(cellTexts[`${i}-${w}`], { o: 1, fill: '#2c3e50' }, 0.2);
+        tw(cellTexts[`${i}-${w}`], { o: 1, c_fill: '#2c3e50' }, 0.2);
       }, time, 0.01);
-      tw(cells[`${i}-${w}`], { fill: FILLED }, time, 0.2);
+      tw(cells[`${i}-${w}`], { c_fill: FILLED }, time, 0.2);
       
       time += 0.05;
     }
   }
   
   // Highlight final answer
-  tw(cells[`4-${W}`], { fill: SELECTED }, time + 0.5, 0.3);
+  tw(cells[`4-${W}`], { c_fill: SELECTED }, time + 0.5, 0.3);
   
   const result = T(p, `最大价值：${dp[4][W]}`, { 
     x: 800, y: 700, size: 36, fill: SELECTED, anchor: 'middle', o: 0 

@@ -158,15 +158,15 @@ let BEATS = [
     x: 95, y: 150 + 4 * 32 - 5, width: 180, height: 30,
     fill: VISITING, opacity: 0, rx: 5
   }, p);
-  tw(highlight1, { opacity: 0.2 }, m('neighbors'));
-  tw(highlight1, { opacity: 0 }, m('neighbors') + 1);
+  tw(highlight1, { o: 0.2 }, m('neighbors'));
+  tw(highlight1, { o: 0 }, m('neighbors') + 1);
   
   const highlight2 = mk('rect', {
     x: 95, y: 150 + 7 * 32 - 5, width: 350, height: 30,
     fill: VISITING, opacity: 0, rx: 5
   }, p);
-  tw(highlight2, { opacity: 0.2 }, m('neighbors') + 0.5);
-  tw(highlight2, { opacity: 0 }, m('neighbors') + 1.5);
+  tw(highlight2, { o: 0.2 }, m('neighbors') + 0.5);
+  tw(highlight2, { o: 0 }, m('neighbors') + 1.5);
   
   const note = T(p, '简洁优雅，利用递归栈自动管理回溯', { 
     x: 400, y: 550, size: 28, weight: 600, fill: VISITING, anchor: 'middle', o: 0 
@@ -258,7 +258,7 @@ let BEATS = [
     const { x: x1, y: y1 } = nodes[from];
     const { x: x2, y: y2 } = nodes[to];
     edgeElements[`${from}-${to}`] = drawEdge(p, x1, y1, x2, y2);
-    tw(edgeElements[`${from}-${to}`], { opacity: 0.3 }, tStart + i * 0.05);
+    tw(edgeElements[`${from}-${to}`], { o: 0.3 }, tStart + i * 0.05);
   });
   
   // 创建节点
@@ -282,8 +282,8 @@ let BEATS = [
   // DFS 遍历动画序列
   const tA = m('a');
   // 访问 A
-  tw(nodeElements['A'].circle, { fill: VISITING }, tA);
-  tw(nodeElements['A'].circle, { fill: VISITED }, tA + 0.3);
+  tw(nodeElements['A'].circle, { c_fill: VISITING }, tA);
+  tw(nodeElements['A'].circle, { c_fill: VISITED }, tA + 0.3);
   prog(() => { orderText.remove(); orderText = T(p, 'A', { x: 520, y: 520, size: 24, fill: VISITED}); }, tA + 0.3, 0.01);
   
   // A 入栈
@@ -294,12 +294,12 @@ let BEATS = [
   
   const tB = m('b');
   // 高亮边 A-B
-  tw(edgeElements['A-B'], { stroke: EDGE_ACTIVE, 'stroke-width': 5, opacity: 1 }, tB - 0.3);
-  tw(edgeElements['A-B'], { stroke: TEXT_COLOR, 'stroke-width': 3, opacity: 0.5 }, tB);
+  tw(edgeElements['A-B'], { c_stroke: EDGE_ACTIVE, 'stroke-width': 5, o: 1 }, tB - 0.3);
+  tw(edgeElements['A-B'], { c_stroke: TEXT_COLOR, 'stroke-width': 3, o: 0.5 }, tB);
   
   // 访问 B
-  tw(nodeElements['B'].circle, { fill: VISITING }, tB);
-  tw(nodeElements['B'].circle, { fill: VISITED }, tB + 0.3);
+  tw(nodeElements['B'].circle, { c_fill: VISITING }, tB);
+  tw(nodeElements['B'].circle, { c_fill: VISITED }, tB + 0.3);
   prog(() => { orderText.remove(); orderText = T(p, 'A → B', { x: 520, y: 520, size: 24, fill: VISITED}); }, tB + 0.3, 0.01);
   
   // B 入栈
@@ -310,12 +310,12 @@ let BEATS = [
   
   const tD = m('d');
   // 高亮边 B-D
-  tw(edgeElements['B-D'], { stroke: EDGE_ACTIVE, 'stroke-width': 5, opacity: 1 }, tD - 0.3);
-  tw(edgeElements['B-D'], { stroke: TEXT_COLOR, 'stroke-width': 3, opacity: 0.5 }, tD);
+  tw(edgeElements['B-D'], { c_stroke: EDGE_ACTIVE, 'stroke-width': 5, o: 1 }, tD - 0.3);
+  tw(edgeElements['B-D'], { c_stroke: TEXT_COLOR, 'stroke-width': 3, o: 0.5 }, tD);
   
   // 访问 D
-  tw(nodeElements['D'].circle, { fill: VISITING }, tD);
-  tw(nodeElements['D'].circle, { fill: VISITED }, tD + 0.3);
+  tw(nodeElements['D'].circle, { c_fill: VISITING }, tD);
+  tw(nodeElements['D'].circle, { c_fill: VISITED }, tD + 0.3);
   prog(() => { orderText.remove(); orderText = T(p, 'A → B → D', { x: 520, y: 520, size: 24, fill: VISITED}); }, tD + 0.3, 0.01);
   
   // D 入栈
@@ -326,18 +326,18 @@ let BEATS = [
   
   const tBacktrackD = m('backtrack_d');
   // D 回溯
-  tw(nodeElements['D'].circle, { fill: BACKTRACK }, tBacktrackD);
-  tw(nodeElements['D'].circle, { fill: VISITED }, tBacktrackD + 0.3);
+  tw(nodeElements['D'].circle, { c_fill: BACKTRACK }, tBacktrackD);
+  tw(nodeElements['D'].circle, { c_fill: VISITED }, tBacktrackD + 0.3);
   tw(stackD.g, { o: 0 }, tBacktrackD + 0.3);
   
   const tE = m('e');
   // 高亮边 B-E
-  tw(edgeElements['B-E'], { stroke: EDGE_ACTIVE, 'stroke-width': 5, opacity: 1 }, tE - 0.3);
-  tw(edgeElements['B-E'], { stroke: TEXT_COLOR, 'stroke-width': 3, opacity: 0.5 }, tE);
+  tw(edgeElements['B-E'], { c_stroke: EDGE_ACTIVE, 'stroke-width': 5, o: 1 }, tE - 0.3);
+  tw(edgeElements['B-E'], { c_stroke: TEXT_COLOR, 'stroke-width': 3, o: 0.5 }, tE);
   
   // 访问 E
-  tw(nodeElements['E'].circle, { fill: VISITING }, tE);
-  tw(nodeElements['E'].circle, { fill: VISITED }, tE + 0.3);
+  tw(nodeElements['E'].circle, { c_fill: VISITING }, tE);
+  tw(nodeElements['E'].circle, { c_fill: VISITED }, tE + 0.3);
   prog(() => { orderText.remove(); orderText = T(p, 'A → B → D → E', { x: 520, y: 520, size: 24, fill: VISITED}); }, tE + 0.3, 0.01);
   
   // E 入栈
@@ -348,24 +348,24 @@ let BEATS = [
   
   const tBacktrackE = m('backtrack_e');
   // E 回溯
-  tw(nodeElements['E'].circle, { fill: BACKTRACK }, tBacktrackE);
-  tw(nodeElements['E'].circle, { fill: VISITED }, tBacktrackE + 0.3);
+  tw(nodeElements['E'].circle, { c_fill: BACKTRACK }, tBacktrackE);
+  tw(nodeElements['E'].circle, { c_fill: VISITED }, tBacktrackE + 0.3);
   tw(stackE.g, { o: 0 }, tBacktrackE + 0.3);
   
   const tBacktrackB = m('backtrack_b');
   // B 回溯
-  tw(nodeElements['B'].circle, { fill: BACKTRACK }, tBacktrackB);
-  tw(nodeElements['B'].circle, { fill: VISITED }, tBacktrackB + 0.3);
+  tw(nodeElements['B'].circle, { c_fill: BACKTRACK }, tBacktrackB);
+  tw(nodeElements['B'].circle, { c_fill: VISITED }, tBacktrackB + 0.3);
   tw(stackB.g, { o: 0 }, tBacktrackB + 0.3);
   
   const tC = m('c');
   // 高亮边 A-C
-  tw(edgeElements['A-C'], { stroke: EDGE_ACTIVE, 'stroke-width': 5, opacity: 1 }, tC - 0.3);
-  tw(edgeElements['A-C'], { stroke: TEXT_COLOR, 'stroke-width': 3, opacity: 0.5 }, tC);
+  tw(edgeElements['A-C'], { c_stroke: EDGE_ACTIVE, 'stroke-width': 5, o: 1 }, tC - 0.3);
+  tw(edgeElements['A-C'], { c_stroke: TEXT_COLOR, 'stroke-width': 3, o: 0.5 }, tC);
   
   // 访问 C
-  tw(nodeElements['C'].circle, { fill: VISITING }, tC);
-  tw(nodeElements['C'].circle, { fill: VISITED }, tC + 0.3);
+  tw(nodeElements['C'].circle, { c_fill: VISITING }, tC);
+  tw(nodeElements['C'].circle, { c_fill: VISITED }, tC + 0.3);
   prog(() => { orderText.remove(); orderText = T(p, 'A → B → D → E → C', { x: 520, y: 520, size: 24, fill: VISITED}); }, tC + 0.3, 0.01);
   
   // C 入栈
@@ -376,12 +376,12 @@ let BEATS = [
   
   const tF = m('f');
   // 高亮边 C-F
-  tw(edgeElements['C-F'], { stroke: EDGE_ACTIVE, 'stroke-width': 5, opacity: 1 }, tF - 0.3);
-  tw(edgeElements['C-F'], { stroke: TEXT_COLOR, 'stroke-width': 3, opacity: 0.5 }, tF);
+  tw(edgeElements['C-F'], { c_stroke: EDGE_ACTIVE, 'stroke-width': 5, o: 1 }, tF - 0.3);
+  tw(edgeElements['C-F'], { c_stroke: TEXT_COLOR, 'stroke-width': 3, o: 0.5 }, tF);
   
   // 访问 F
-  tw(nodeElements['F'].circle, { fill: VISITING }, tF);
-  tw(nodeElements['F'].circle, { fill: VISITED }, tF + 0.3);
+  tw(nodeElements['F'].circle, { c_fill: VISITING }, tF);
+  tw(nodeElements['F'].circle, { c_fill: VISITED }, tF + 0.3);
   prog(() => { orderText.remove(); orderText = T(p, 'A → B → D → E → C → F', { x: 520, y: 520, size: 24, fill: VISITED}); }, tF + 0.3, 0.01);
   
   // F 入栈
@@ -391,17 +391,17 @@ let BEATS = [
   tw(stackF.g, { o: 1 }, tF + 0.4);
   
   // F 回溯 (没有明确的 backtrack_f 标记，使用 tF + 偏移)
-  tw(nodeElements['F'].circle, { fill: BACKTRACK }, tF + 0.8);
-  tw(nodeElements['F'].circle, { fill: VISITED }, tF + 1.1);
+  tw(nodeElements['F'].circle, { c_fill: BACKTRACK }, tF + 0.8);
+  tw(nodeElements['F'].circle, { c_fill: VISITED }, tF + 1.1);
   tw(stackF.g, { o: 0 }, tF + 1.1);
   
   // 高亮边 C-G
-  tw(edgeElements['C-G'], { stroke: EDGE_ACTIVE, 'stroke-width': 5, opacity: 1 }, tF + 1.5);
-  tw(edgeElements['C-G'], { stroke: TEXT_COLOR, 'stroke-width': 3, opacity: 0.5 }, tF + 2.0);
+  tw(edgeElements['C-G'], { c_stroke: EDGE_ACTIVE, 'stroke-width': 5, o: 1 }, tF + 1.5);
+  tw(edgeElements['C-G'], { c_stroke: TEXT_COLOR, 'stroke-width': 3, o: 0.5 }, tF + 2.0);
   
   // 访问 G (旁白中 G 和 done 很接近)
-  tw(nodeElements['G'].circle, { fill: VISITING }, tF + 2.0);
-  tw(nodeElements['G'].circle, { fill: VISITED }, tF + 2.3);
+  tw(nodeElements['G'].circle, { c_fill: VISITING }, tF + 2.0);
+  tw(nodeElements['G'].circle, { c_fill: VISITED }, tF + 2.3);
   prog(() => { orderText.remove(); orderText = T(p, 'A → B → D → E → C → F → G', { x: 520, y: 520, size: 24, fill: VISITED}); }, tF + 2.3, 0.01);
   
   // G 入栈
@@ -412,18 +412,18 @@ let BEATS = [
   
   const tDone = m('done');
   // G 回溯
-  tw(nodeElements['G'].circle, { fill: BACKTRACK }, tDone);
-  tw(nodeElements['G'].circle, { fill: VISITED }, tDone + 0.3);
+  tw(nodeElements['G'].circle, { c_fill: BACKTRACK }, tDone);
+  tw(nodeElements['G'].circle, { c_fill: VISITED }, tDone + 0.3);
   tw(stackG.g, { o: 0 }, tDone + 0.3);
   
   // C 回溯
-  tw(nodeElements['C'].circle, { fill: BACKTRACK }, tDone + 0.5);
-  tw(nodeElements['C'].circle, { fill: VISITED }, tDone + 0.8);
+  tw(nodeElements['C'].circle, { c_fill: BACKTRACK }, tDone + 0.5);
+  tw(nodeElements['C'].circle, { c_fill: VISITED }, tDone + 0.8);
   tw(stackC.g, { o: 0 }, tDone + 0.8);
   
   // A 回溯
-  tw(nodeElements['A'].circle, { fill: BACKTRACK }, tDone + 1.0);
-  tw(nodeElements['A'].circle, { fill: VISITED }, tDone + 1.3);
+  tw(nodeElements['A'].circle, { c_fill: BACKTRACK }, tDone + 1.0);
+  tw(nodeElements['A'].circle, { c_fill: VISITED }, tDone + 1.3);
   tw(stackA.g, { o: 0 }, tDone + 1.3);
   
   // 最终状态
@@ -591,15 +591,15 @@ let BEATS = [
     x: 95, y: 150 + 4 * 28 - 5, width: 180, height: 26,
     fill: VISITING, opacity: 0, rx: 5
   }, p);
-  tw(highlight1, { opacity: 0.2 }, m('complete'));
-  tw(highlight1, { opacity: 0 }, m('complete') + 1);
+  tw(highlight1, { o: 0.2 }, m('complete'));
+  tw(highlight1, { o: 0 }, m('complete') + 1);
   
   const highlight2 = mk('rect', {
     x: 95, y: 150 + 11 * 28 - 5, width: 150, height: 26,
     fill: EDGE_ACTIVE, opacity: 0, rx: 5
   }, p);
-  tw(highlight2, { opacity: 0.2 }, m('count'));
-  tw(highlight2, { opacity: 0 }, m('count') + 1);
+  tw(highlight2, { o: 0.2 }, m('count'));
+  tw(highlight2, { o: 0 }, m('count') + 1);
   
   const note = T(p, '统计无向图中有多少个连通分量', { 
     x: 400, y: 540, size: 26, weight: 600, fill: VISITING, anchor: 'middle', o: 0 
@@ -643,7 +643,7 @@ let BEATS = [
       x: 100, y: y - 35, width: 620, height: 85,
       fill: VISITING, opacity: 0, rx: 10
     }, p);
-    tw(box, { opacity: 0.1 }, t);
+    tw(box, { o: 0.1 }, t);
     
     const titleText = T(p, title, { 
       x: 120, y, size: 30, weight: 700, fill: VISITING, o: 0 

@@ -199,7 +199,7 @@ let BEATS = [
   [1, 2, 3, 4].forEach((sccIdx, i) => {
     nodeObjs.forEach((obj, nodeIdx) => {
       if (nodes[nodeIdx].scc === sccIdx) {
-        tw(obj.circle, { fill: sccColors[sccIdx] }, m(sccMarks[i]), 0.5);
+        tw(obj.circle, { c_fill: sccColors[sccIdx] }, m(sccMarks[i]), 0.5);
       }
     });
   });
@@ -310,13 +310,13 @@ let BEATS = [
   
   // First DFS animation - visit 012
   [0, 1, 2].forEach((idx) => {
-    tw(nodeObjs[idx].circle, { fill: NODE_VISITED }, m('visit012'), 0.5);
+    tw(nodeObjs[idx].circle, { c_fill: NODE_VISITED }, m('visit012'), 0.5);
   });
   tw(timeTexts[2], { o: 1 }, m('finish2'), 0.3);
   
   // Visit 345
   [3, 4, 5].forEach((idx) => {
-    tw(nodeObjs[idx].circle, { fill: NODE_VISITED }, m('visit345'), 0.5);
+    tw(nodeObjs[idx].circle, { c_fill: NODE_VISITED }, m('visit345'), 0.5);
   });
   tw(timeTexts[5], { o: 1 }, m('finish5'), 0.3);
   tw(timeTexts[4], { o: 1 }, m('finish4'), 0.3);
@@ -325,9 +325,9 @@ let BEATS = [
   tw(timeTexts[0], { o: 1 }, m('finish0'), 0.3);
   
   // Visit 6 and 7
-  tw(nodeObjs[6].circle, { fill: NODE_VISITED }, m('finish6'), 0.5);
+  tw(nodeObjs[6].circle, { c_fill: NODE_VISITED }, m('finish6'), 0.5);
   tw(timeTexts[6], { o: 1 }, m('finish6'), 0.3);
-  tw(nodeObjs[7].circle, { fill: NODE_VISITED }, m('finish7'), 0.5);
+  tw(nodeObjs[7].circle, { c_fill: NODE_VISITED }, m('finish7'), 0.5);
   tw(timeTexts[7], { o: 1 }, m('finish7'), 0.3);
   
   // Done with first DFS
@@ -350,12 +350,12 @@ let BEATS = [
   tw(step3Label, { o: 1 }, m('step3'), 0.5);
   
   // Reset node colors for second DFS
-  nodeObjs.forEach(n => tw(n.circle, { fill: NODE_DEFAULT }, m('step3'), 0.3));
+  nodeObjs.forEach(n => tw(n.circle, { c_fill: NODE_DEFAULT }, m('step3'), 0.3));
   
   // Start from node 7 (highest finish time)
   const start7Label = T(p, '从f=8开始: 节点7', { x: 650, y: 390, size: 18, weight: 600, fill: NODE_CURRENT, anchor: 'middle', o: 0 });
   tw(start7Label, { o: 1 }, m('start7'), 0.5);
-  tw(nodeObjs[7].circle, { fill: NODE_SCC4 }, m('scc7'), 0.5);
+  tw(nodeObjs[7].circle, { c_fill: NODE_SCC4 }, m('scc7'), 0.5);
   const scc7Label = T(p, 'SCC: {7}', { x: 650, y: 420, size: 18, weight: 700, fill: NODE_SCC4, anchor: 'middle', o: 0 });
   tw(scc7Label, { o: 1 }, m('scc7'), 0.5);
   tw(start7Label, { o: 0 }, m('scc6'), 0.3);
@@ -363,7 +363,7 @@ let BEATS = [
   // Node 6
   const start6Label = T(p, '次高f=7: 节点6', { x: 650, y: 180, size: 18, weight: 600, fill: NODE_CURRENT, anchor: 'middle', o: 0 });
   tw(start6Label, { o: 1 }, m('scc6'), 0.5);
-  tw(nodeObjs[6].circle, { fill: NODE_SCC3 }, m('scc6'), 0.5);
+  tw(nodeObjs[6].circle, { c_fill: NODE_SCC3 }, m('scc6'), 0.5);
   const scc6Label = T(p, 'SCC: {6}', { x: 650, y: 270, size: 18, weight: 700, fill: NODE_SCC3, anchor: 'middle', o: 0 });
   tw(scc6Label, { o: 1 }, m('scc6') + 0.5, 0.5);
   tw(start6Label, { o: 0 }, m('visit012-rev'), 0.3);
@@ -372,7 +372,7 @@ let BEATS = [
   const start012Label = T(p, '访问 0,1,2', { x: 215, y: 330, size: 18, weight: 600, fill: NODE_CURRENT, anchor: 'middle', o: 0 });
   tw(start012Label, { o: 1 }, m('visit012-rev'), 0.5);
   [0, 1, 2].forEach((idx) => {
-    tw(nodeObjs[idx].circle, { fill: NODE_SCC1 }, m('visit012-rev'), 0.5);
+    tw(nodeObjs[idx].circle, { c_fill: NODE_SCC1 }, m('visit012-rev'), 0.5);
   });
   const scc012Label = T(p, 'SCC: {0,1,2}', { x: 215, y: 330, size: 18, weight: 700, fill: NODE_SCC1, anchor: 'middle', o: 0 });
   tw(scc012Label, { o: 1 }, m('scc012'), 0.5);
@@ -382,7 +382,7 @@ let BEATS = [
   const start345Label = T(p, '访问 3,4,5', { x: 485, y: 330, size: 18, weight: 600, fill: NODE_CURRENT, anchor: 'middle', o: 0 });
   tw(start345Label, { o: 1 }, m('visit345-rev'), 0.5);
   [3, 4, 5].forEach((idx) => {
-    tw(nodeObjs[idx].circle, { fill: NODE_SCC2 }, m('visit345-rev'), 0.5);
+    tw(nodeObjs[idx].circle, { c_fill: NODE_SCC2 }, m('visit345-rev'), 0.5);
   });
   const scc345Label = T(p, 'SCC: {3,4,5}', { x: 485, y: 330, size: 18, weight: 700, fill: NODE_SCC2, anchor: 'middle', o: 0 });
   tw(scc345Label, { o: 1 }, m('scc345'), 0.5);
@@ -552,75 +552,75 @@ let BEATS = [
   }
   
   // Visit 0
-  tw(nodeObjs[0].circle, { fill: NODE_VISITED }, m('start0'), 0.5);
+  tw(nodeObjs[0].circle, { c_fill: NODE_VISITED }, m('start0'), 0.5);
   tw(infoTexts[0].dfn, { o: 1 }, m('start0'), 0.3);
   tw(infoTexts[0].low, { o: 1 }, m('start0'), 0.3);
   tw(stackBoxes[0].g, { o: 1 }, m('push0'), 0.3);
   tw(stackBoxes[0].text, { text: '0' }, m('push0'), 0);
   
   // Visit 1
-  tw(nodeObjs[1].circle, { fill: NODE_VISITED }, m('visit1'), 0.5);
+  tw(nodeObjs[1].circle, { c_fill: NODE_VISITED }, m('visit1'), 0.5);
   tw(infoTexts[1].dfn, { o: 1 }, m('visit1'), 0.3);
   tw(infoTexts[1].low, { o: 1 }, m('visit1'), 0.3);
   tw(stackBoxes[1].g, { o: 1 }, m('push1'), 0.3);
   tw(stackBoxes[1].text, { text: '1' }, m('push1'), 0);
   
   // Visit 2
-  tw(nodeObjs[2].circle, { fill: NODE_VISITED }, m('visit2'), 0.5);
+  tw(nodeObjs[2].circle, { c_fill: NODE_VISITED }, m('visit2'), 0.5);
   tw(infoTexts[2].dfn, { o: 1 }, m('visit2'), 0.3);
   tw(infoTexts[2].low, { o: 1 }, m('visit2'), 0.3);
   tw(stackBoxes[2].g, { o: 1 }, m('push2'), 0.3);
   tw(stackBoxes[2].text, { text: '2' }, m('push2'), 0);
   
   // Back edge 2->0, update low[2]
-  tw(infoTexts[2].low, { fill: NODE_CURRENT }, m('back2'), 0.3);
+  tw(infoTexts[2].low, { c_fill: NODE_CURRENT }, m('back2'), 0.3);
   
   // not-root2: show it's not a root
   const note1 = T(p, 'low[2]=0 ≠ dfn[2]=2', { x: 210, y: 300, size: 14, weight: 600, fill: NODE_CURRENT, anchor: 'middle', o: 0 });
   tw(note1, { o: 1 }, m('not-root2'), 0.5);
   tw(note1, { o: 0 }, m('update1'), 0.3);
   
-  tw(infoTexts[1].low, { fill: NODE_CURRENT }, m('update1'), 0.3);
+  tw(infoTexts[1].low, { c_fill: NODE_CURRENT }, m('update1'), 0.3);
   
   // Visit 3
-  tw(nodeObjs[3].circle, { fill: NODE_VISITED }, m('visit3'), 0.5);
+  tw(nodeObjs[3].circle, { c_fill: NODE_VISITED }, m('visit3'), 0.5);
   tw(infoTexts[3].dfn, { o: 1 }, m('visit3'), 0.3);
   tw(infoTexts[3].low, { o: 1 }, m('visit3'), 0.3);
   tw(stackBoxes[3].g, { o: 1 }, m('push3'), 0.3);
   tw(stackBoxes[3].text, { text: '3' }, m('push3'), 0);
   
   // Visit 4
-  tw(nodeObjs[4].circle, { fill: NODE_VISITED }, m('visit4'), 0.5);
+  tw(nodeObjs[4].circle, { c_fill: NODE_VISITED }, m('visit4'), 0.5);
   tw(infoTexts[4].dfn, { o: 1 }, m('visit4'), 0.3);
   tw(infoTexts[4].low, { o: 1 }, m('visit4'), 0.3);
   tw(stackBoxes[4].g, { o: 1 }, m('push4'), 0.3);
   tw(stackBoxes[4].text, { text: '4' }, m('push4'), 0);
   
   // Visit 5
-  tw(nodeObjs[5].circle, { fill: NODE_VISITED }, m('visit5'), 0.5);
+  tw(nodeObjs[5].circle, { c_fill: NODE_VISITED }, m('visit5'), 0.5);
   tw(infoTexts[5].dfn, { o: 1 }, m('visit5'), 0.3);
   tw(infoTexts[5].low, { o: 1 }, m('visit5'), 0.3);
   tw(stackBoxes[5].g, { o: 1 }, m('push5'), 0.3);
   tw(stackBoxes[5].text, { text: '5' }, m('push5'), 0);
   
   // Back edge 5->3, update low[5]
-  tw(infoTexts[5].low, { fill: NODE_CURRENT }, m('back5'), 0.3);
+  tw(infoTexts[5].low, { c_fill: NODE_CURRENT }, m('back5'), 0.3);
   
   // not-root5: show it's not a root
   const note2 = T(p, 'low[5]=3 ≠ dfn[5]=5', { x: 460, y: 300, size: 14, weight: 600, fill: NODE_CURRENT, anchor: 'middle', o: 0 });
   tw(note2, { o: 1 }, m('not-root5'), 0.5);
   tw(note2, { o: 0 }, m('update4'), 0.3);
   
-  tw(infoTexts[4].low, { fill: NODE_CURRENT }, m('update4'), 0.3);
+  tw(infoTexts[4].low, { c_fill: NODE_CURRENT }, m('update4'), 0.3);
   
   // Root 3: highlight condition
   const root3note = T(p, 'low[3]=3 = dfn[3]=3 → 根！', { x: 400, y: 100, size: 18, weight: 700, fill: NODE_SCC2, anchor: 'middle', o: 0 });
   tw(root3note, { o: 1 }, m('root3'), 0.5);
   
   // Pop SCC {3,4,5}
-  tw(nodeObjs[3].circle, { fill: NODE_SCC2 }, m('root3'), 0.5);
-  tw(nodeObjs[4].circle, { fill: NODE_SCC2 }, m('root3'), 0.5);
-  tw(nodeObjs[5].circle, { fill: NODE_SCC2 }, m('root3'), 0.5);
+  tw(nodeObjs[3].circle, { c_fill: NODE_SCC2 }, m('root3'), 0.5);
+  tw(nodeObjs[4].circle, { c_fill: NODE_SCC2 }, m('root3'), 0.5);
+  tw(nodeObjs[5].circle, { c_fill: NODE_SCC2 }, m('root3'), 0.5);
   tw(stackBoxes[3].g, { o: 0 }, m('pop345'), 0.3);
   tw(stackBoxes[4].g, { o: 0 }, m('pop345'), 0.3);
   tw(stackBoxes[5].g, { o: 0 }, m('pop345'), 0.3);
@@ -630,14 +630,14 @@ let BEATS = [
   tw(root3note, { o: 0 }, m('update1-2'), 0.3);
   
   // Update low[1], root 0
-  tw(infoTexts[1].low, { fill: NODE_SCC3 }, m('update1-2'), 0.3);
+  tw(infoTexts[1].low, { c_fill: NODE_SCC3 }, m('update1-2'), 0.3);
   
   const root0note = T(p, 'low[0]=0 = dfn[0]=0 → 根！', { x: 210, y: 100, size: 18, weight: 700, fill: NODE_SCC1, anchor: 'middle', o: 0 });
   tw(root0note, { o: 1 }, m('root0'), 0.5);
   
-  tw(nodeObjs[0].circle, { fill: NODE_SCC1 }, m('root0'), 0.5);
-  tw(nodeObjs[1].circle, { fill: NODE_SCC1 }, m('root0'), 0.5);
-  tw(nodeObjs[2].circle, { fill: NODE_SCC1 }, m('root0'), 0.5);
+  tw(nodeObjs[0].circle, { c_fill: NODE_SCC1 }, m('root0'), 0.5);
+  tw(nodeObjs[1].circle, { c_fill: NODE_SCC1 }, m('root0'), 0.5);
+  tw(nodeObjs[2].circle, { c_fill: NODE_SCC1 }, m('root0'), 0.5);
   tw(stackBoxes[0].g, { o: 0 }, m('pop012'), 0.3);
   tw(stackBoxes[1].g, { o: 0 }, m('pop012'), 0.3);
   tw(stackBoxes[2].g, { o: 0 }, m('pop012'), 0.3);
@@ -647,27 +647,27 @@ let BEATS = [
   tw(root0note, { o: 0 }, m('scc6'), 0.3);
   
   // Visit 6 - add more detail
-  tw(nodeObjs[6].circle, { fill: NODE_VISITED }, m('scc6'), 0.5);
+  tw(nodeObjs[6].circle, { c_fill: NODE_VISITED }, m('scc6'), 0.5);
   tw(infoTexts[6].dfn, { o: 1 }, m('scc6'), 0.3);
   tw(infoTexts[6].low, { o: 1 }, m('scc6'), 0.3);
   
   const root6note = T(p, 'low[6]=6 = dfn[6]=6', { x: 640, y: 150, size: 16, weight: 600, fill: NODE_SCC3, anchor: 'middle', o: 0 });
   tw(root6note, { o: 1 }, m('scc6'), 0.5);
   
-  tw(nodeObjs[6].circle, { fill: NODE_SCC3 }, m('scc6') + 0.8, 0.5);
+  tw(nodeObjs[6].circle, { c_fill: NODE_SCC3 }, m('scc6') + 0.8, 0.5);
   const scc3label = T(p, 'SCC: {6}', { x: 640, y: 250, size: 20, weight: 700, fill: NODE_SCC3, anchor: 'middle', o: 0 });
   tw(scc3label, { o: 1 }, m('scc6') + 1.0, 0.5);
   tw(root6note, { o: 0 }, m('scc7'), 0.3);
   
   // Visit 7 - add more detail
-  tw(nodeObjs[7].circle, { fill: NODE_VISITED }, m('scc7'), 0.5);
+  tw(nodeObjs[7].circle, { c_fill: NODE_VISITED }, m('scc7'), 0.5);
   tw(infoTexts[7].dfn, { o: 1 }, m('scc7'), 0.3);
   tw(infoTexts[7].low, { o: 1 }, m('scc7'), 0.3);
   
   const root7note = T(p, 'low[7]=7 = dfn[7]=7', { x: 640, y: 380, size: 16, weight: 600, fill: NODE_SCC4, anchor: 'middle', o: 0 });
   tw(root7note, { o: 1 }, m('scc7'), 0.5);
   
-  tw(nodeObjs[7].circle, { fill: NODE_SCC4 }, m('scc7') + 0.8, 0.5);
+  tw(nodeObjs[7].circle, { c_fill: NODE_SCC4 }, m('scc7') + 0.8, 0.5);
   const scc4label = T(p, 'SCC: {7}', { x: 640, y: 420, size: 20, weight: 700, fill: NODE_SCC4, anchor: 'middle', o: 0 });
   tw(scc4label, { o: 1 }, m('scc7') + 1.0, 0.5);
   tw(root7note, { o: 0 }, m('done'), 0.3);

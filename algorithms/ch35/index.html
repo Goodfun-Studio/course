@@ -271,9 +271,9 @@ let BEATS = [
   tw(round1, { o: 1 }, 23.3, 0.6);
 
   // 高亮路径
-  tw(edgeLabels[0].t, { fill: PATH_COLOR }, 26.2, 0.3);
-  tw(edgeLabels[2].t, { fill: PATH_COLOR }, 29.1, 0.3);
-  tw(edgeLabels[5].t, { fill: PATH_COLOR }, 32.0, 0.3);
+  tw(edgeLabels[0].t, { c_fill: PATH_COLOR }, 26.2, 0.3);
+  tw(edgeLabels[2].t, { c_fill: PATH_COLOR }, 29.1, 0.3);
+  tw(edgeLabels[5].t, { c_fill: PATH_COLOR }, 32.0, 0.3);
 
   // 更新流量：增加2
   tw(edgeLabels[0].t, { text: '2/3(1)' }, 37.8, 0.4);
@@ -287,17 +287,17 @@ let BEATS = [
   tw(round1, { o: 0 }, 43.6, 0.3);
 
   // 恢复颜色
-  tw(edgeLabels[0].t, { fill: DIM_COLOR }, 46.6, 0.3);
-  tw(edgeLabels[2].t, { fill: DIM_COLOR }, 46.6, 0.3);
-  tw(edgeLabels[5].t, { fill: DIM_COLOR }, 46.6, 0.3);
+  tw(edgeLabels[0].t, { c_fill: DIM_COLOR }, 46.6, 0.3);
+  tw(edgeLabels[2].t, { c_fill: DIM_COLOR }, 46.6, 0.3);
+  tw(edgeLabels[5].t, { c_fill: DIM_COLOR }, 46.6, 0.3);
 
   // 第二轮增广：S -> B -> D -> T
   const round2 = T(p, '第2轮：S→B→D→T (费用5)', { x: 800, y: 650, size: 26, fill: PATH_COLOR, anchor: 'middle', weight: 600, o: 0 });
   tw(round2, { o: 1 }, 52.4, 0.6);
 
-  tw(edgeLabels[1].t, { fill: PATH_COLOR }, 55.3, 0.3);
-  tw(edgeLabels[4].t, { fill: PATH_COLOR }, 58.2, 0.3);
-  tw(edgeLabels[6].t, { fill: PATH_COLOR }, 61.1, 0.3);
+  tw(edgeLabels[1].t, { c_fill: PATH_COLOR }, 55.3, 0.3);
+  tw(edgeLabels[4].t, { c_fill: PATH_COLOR }, 58.2, 0.3);
+  tw(edgeLabels[6].t, { c_fill: PATH_COLOR }, 61.1, 0.3);
 
   // 更新流量：增加3
   tw(edgeLabels[1].t, { text: '3/4(2)' }, 67.0, 0.4);
@@ -310,18 +310,18 @@ let BEATS = [
   tw(status, { text: '流量：5，总费用：23' }, 69.8, 0.5);
   tw(round2, { o: 0 }, 72.7, 0.3);
 
-  tw(edgeLabels[1].t, { fill: DIM_COLOR }, 75.7, 0.3);
-  tw(edgeLabels[4].t, { fill: DIM_COLOR }, 75.7, 0.3);
-  tw(edgeLabels[6].t, { fill: DIM_COLOR }, 75.7, 0.3);
+  tw(edgeLabels[1].t, { c_fill: DIM_COLOR }, 75.7, 0.3);
+  tw(edgeLabels[4].t, { c_fill: DIM_COLOR }, 75.7, 0.3);
+  tw(edgeLabels[6].t, { c_fill: DIM_COLOR }, 75.7, 0.3);
 
   // 第三轮增广：S -> A -> B -> D -> T
   const round3 = T(p, '第3轮：S→A→B→D→T (费用6)', { x: 800, y: 650, size: 26, fill: PATH_COLOR, anchor: 'middle', weight: 600, o: 0 });
   tw(round3, { o: 1 }, 81.5, 0.6);
 
-  tw(edgeLabels[0].t, { fill: PATH_COLOR }, 84.3, 0.3);
-  tw(edgeLabels[3].t, { fill: PATH_COLOR }, 87.3, 0.3);
-  tw(edgeLabels[4].t, { fill: PATH_COLOR }, 90.1, 0.3);
-  tw(edgeLabels[6].t, { fill: PATH_COLOR }, 93.1, 0.3);
+  tw(edgeLabels[0].t, { c_fill: PATH_COLOR }, 84.3, 0.3);
+  tw(edgeLabels[3].t, { c_fill: PATH_COLOR }, 87.3, 0.3);
+  tw(edgeLabels[4].t, { c_fill: PATH_COLOR }, 90.1, 0.3);
+  tw(edgeLabels[6].t, { c_fill: PATH_COLOR }, 93.1, 0.3);
 
   // 更新流量：增加1
   tw(edgeLabels[0].t, { text: '3/3(1)' }, 98.9, 0.4);
@@ -334,9 +334,9 @@ let BEATS = [
   tw(status, { text: '流量：6，总费用：29' }, 101.8, 0.5);
   tw(round3, { o: 0 }, 104.7, 0.3);
 
-  tw(edgeLabels[0].t, { fill: DIM_COLOR }, 107.6, 0.3);
-  tw(edgeLabels[3].t, { fill: DIM_COLOR }, 107.6, 0.3);
-  tw(edgeLabels[6].t, { fill: DIM_COLOR }, 107.6, 0.3);
+  tw(edgeLabels[0].t, { c_fill: DIM_COLOR }, 107.6, 0.3);
+  tw(edgeLabels[3].t, { c_fill: DIM_COLOR }, 107.6, 0.3);
+  tw(edgeLabels[6].t, { c_fill: DIM_COLOR }, 107.6, 0.3);
 
   // 终止
   const done = T(p, '无更多增广路径，算法终止', { x: 800, y: 680, size: 28, fill: HIGHLIGHT_COLOR, anchor: 'middle', weight: 600, o: 0 });

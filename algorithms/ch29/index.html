@@ -267,7 +267,7 @@ let BEATS = [
   wave1Cells.forEach(([i, j], idx) => {
     const cellData = gridCells.find(c => c.i === i && c.j === j);
     if (cellData) {
-      tw(cellData.cell, { fill: FORWARD, o: 0.7 }, time + 0.5 + idx * 0.15, 0.3);
+      tw(cellData.cell, { c_fill: FORWARD, o: 0.7 }, time + 0.5 + idx * 0.15, 0.3);
     }
   });
   time = m('wave2');
@@ -280,7 +280,7 @@ let BEATS = [
   wave1Back.forEach(([i, j], idx) => {
     const cellData = gridCells.find(c => c.i === i && c.j === j);
     if (cellData) {
-      tw(cellData.cell, { fill: BACKWARD, o: 0.7 }, time + 0.5 + idx * 0.15, 0.3);
+      tw(cellData.cell, { c_fill: BACKWARD, o: 0.7 }, time + 0.5 + idx * 0.15, 0.3);
     }
   });
   time = m('alternate');
@@ -290,7 +290,7 @@ let BEATS = [
   wave2Cells.forEach(([i, j], idx) => {
     const cellData = gridCells.find(c => c.i === i && c.j === j);
     if (cellData) {
-      tw(cellData.cell, { fill: FORWARD, o: 0.7 }, time + idx * 0.12, 0.3);
+      tw(cellData.cell, { c_fill: FORWARD, o: 0.7 }, time + idx * 0.12, 0.3);
     }
   });
   time = m('expand');
@@ -300,7 +300,7 @@ let BEATS = [
   wave2Back.forEach(([i, j], idx) => {
     const cellData = gridCells.find(c => c.i === i && c.j === j);
     if (cellData) {
-      tw(cellData.cell, { fill: BACKWARD, o: 0.7 }, time + idx * 0.12, 0.3);
+      tw(cellData.cell, { c_fill: BACKWARD, o: 0.7 }, time + idx * 0.12, 0.3);
     }
   });
   
@@ -309,7 +309,7 @@ let BEATS = [
   wave3Cells.forEach(([i, j], idx) => {
     const cellData = gridCells.find(c => c.i === i && c.j === j);
     if (cellData) {
-      tw(cellData.cell, { fill: FORWARD, o: 0.7 }, time + 2 + idx * 0.1, 0.3);
+      tw(cellData.cell, { c_fill: FORWARD, o: 0.7 }, time + 2 + idx * 0.1, 0.3);
     }
   });
   
@@ -318,7 +318,7 @@ let BEATS = [
   wave3Back.forEach(([i, j], idx) => {
     const cellData = gridCells.find(c => c.i === i && c.j === j);
     if (cellData) {
-      tw(cellData.cell, { fill: BACKWARD, o: 0.7 }, time + 4 + idx * 0.1, 0.3);
+      tw(cellData.cell, { c_fill: BACKWARD, o: 0.7 }, time + 4 + idx * 0.1, 0.3);
     }
   });
   time = m('meet');
@@ -331,7 +331,7 @@ let BEATS = [
   meetCells.forEach(([i, j], idx) => {
     const cellData = gridCells.find(c => c.i === i && c.j === j);
     if (cellData) {
-      tw(cellData.cell, { fill: MEETING, o: 1 }, time + 0.5 + idx * 0.2, 0.4);
+      tw(cellData.cell, { c_fill: MEETING, o: 1 }, time + 0.5 + idx * 0.2, 0.4);
       const star = mk('circle', { cx: cellData.x, cy: cellData.y, r: 8, fill: '#fff', o: 0 }, p);
       tw(star, { o: 1 }, time + 0.8 + idx * 0.2, 0.3);
     }

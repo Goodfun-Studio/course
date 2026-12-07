@@ -203,7 +203,7 @@ function highlightEdge(edgeElements, fromKey, toKey, color, t0, duration = 0.4) 
   const key = `${fromKey}-${toKey}`;
   const edge = edgeElements[key];
   if (edge) {
-    tw(edge, { stroke: color, 'stroke-width': 5, opacity: 1 }, t0, duration, out);
+    tw(edge, { c_stroke: color, 'stroke-width': 5, o: 1 }, t0, duration, out);
   }
 }
 
@@ -211,7 +211,7 @@ function resetEdge(edgeElements, fromKey, toKey, t0) {
   const key = `${fromKey}-${toKey}`;
   const edge = edgeElements[key];
   if (edge) {
-    tw(edge, { stroke: EDGE_DEFAULT, 'stroke-width': 3, opacity: 0.7 }, t0, 0.3);
+    tw(edge, { c_stroke: EDGE_DEFAULT, 'stroke-width': 3, o: 0.7 }, t0, 0.3);
   }
 }
 

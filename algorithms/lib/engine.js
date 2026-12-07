@@ -594,12 +594,30 @@ function mix(a, b, q) {
   const A = h(a), B = h(b);
   return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * q).toString(16).padStart(2, '0')).join('');
 }
+// 是否为可解析的颜色（#rgb / #rrggbb / #rrggbbaa）；用于颜色 tween 的容错。
+const isColor = v => typeof v === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(v);
 // A colour or attribute tween with no starting value in the state starts from the element's attribute.
 const fromAttr = (e, k) => k.startsWith('c_') ? e.getAttribute(k.slice(2)) : k.startsWith('a_') ? parseFloat(e.getAttribute(k.slice(2))) : undefined;
 function evalTo(t, list = TW) {
   for (const w of list) {
     if (w.done || t < w.t0) continue;
-    if (!w.go) { w.go = 1; if (w.e) { const s = st(w.e); w.from = {}; for (const k in w.to) w.from[k] = s[k] ?? fromAttr(w.e, k); } }
+    if (!w.go) {
+      w.go = 1;
+      if (w.e) {
+        const s = st(w.e);
+        w.from = {};
+        for (const k in w.to) {
+          const v = s[k] ?? fromAttr(w.e, k);
+          // 有些元素根本没有该属性（典型：给 <g> 或 <line> 做 c_fill）。
+          // 取不到起点时直接采用目标值，避免 mix(null, …) 抛错把整章弄崩。
+          w.from[k] = (v === null || v === undefined) ? w.to[k] : v;
+        }
+        // 目标或起点不是合法颜色时，退化为不插值（直接给终值），同样只为容错
+        for (const k in w.to) {
+          if (k.startsWith('c_') && !isColor(w.from[k])) w.from[k] = w.to[k];
+        }
+      }
+    }
     const p = w.dur ? Math.min(1, (t - w.t0) / w.dur) : 1, q = w.ease(p);
     if (w.e) {
       const s = st(w.e);

@@ -468,14 +468,14 @@ let BEATS = [
   let t = 22.0;
   
   // Round 1: 处理"数学"
-  tw(nodeElems['数学'].circle, { fill: CURRENT }, t, 0.4);
+  tw(nodeElems['数学'].circle, { c_fill: CURRENT }, t, 0.4);
   t += 0.5;
   
   // 删除数学的出边
-  tw(edgeElems['数学-数据结构'].line, { stroke: EDGE_DELETED }, t, 0.5);
-  tw(edgeElems['数学-数据结构'].arrow, { fill: EDGE_DELETED }, t, 0.5);
-  tw(edgeElems['数学-算法'].line, { stroke: EDGE_DELETED }, t, 0.5);
-  tw(edgeElems['数学-算法'].arrow, { fill: EDGE_DELETED }, t, 0.5);
+  tw(edgeElems['数学-数据结构'].line, { c_stroke: EDGE_DELETED }, t, 0.5);
+  tw(edgeElems['数学-数据结构'].arrow, { c_fill: EDGE_DELETED }, t, 0.5);
+  tw(edgeElems['数学-算法'].line, { c_stroke: EDGE_DELETED }, t, 0.5);
+  tw(edgeElems['数学-算法'].arrow, { c_fill: EDGE_DELETED }, t, 0.5);
   t += 0.6;
   
   // 更新入度
@@ -485,7 +485,7 @@ let BEATS = [
   }, t, 0.01);
   t += 0.5;
   
-  tw(nodeElems['数学'].circle, { fill: VISITED }, t, 0.4);
+  tw(nodeElems['数学'].circle, { c_fill: VISITED }, t, 0.4);
   prog(() => { resultText.remove(); resultText = T(p, '数学', {  x: 320, y: 650, size: 20, fill: '#2ecc71', weight: 600, anchor: 'start' }); }, t, 0.01);
   t += 1.0;
   
@@ -494,18 +494,18 @@ let BEATS = [
   t += 0.5;
   
   // Round 2: 处理"编程"
-  tw(nodeElems['编程'].circle, { fill: CURRENT }, t, 0.4);
+  tw(nodeElems['编程'].circle, { c_fill: CURRENT }, t, 0.4);
   t += 0.5;
   
-  tw(edgeElems['编程-数据结构'].line, { stroke: EDGE_DELETED }, t, 0.5);
-  tw(edgeElems['编程-数据结构'].arrow, { fill: EDGE_DELETED }, t, 0.5);
+  tw(edgeElems['编程-数据结构'].line, { c_stroke: EDGE_DELETED }, t, 0.5);
+  tw(edgeElems['编程-数据结构'].arrow, { c_fill: EDGE_DELETED }, t, 0.5);
   t += 0.6;
   
   prog(() => { degreeElems['数据结构'].text.textContent = '0'; }, t, 0.01);
   tw(degreeElems['数据结构'].g, { o: 0 }, t, 0.3);
   t += 0.5;
   
-  tw(nodeElems['编程'].circle, { fill: VISITED }, t, 0.4);
+  tw(nodeElems['编程'].circle, { c_fill: VISITED }, t, 0.4);
   prog(() => { resultText.remove(); resultText = T(p, '数学 → 编程', {  x: 320, y: 650, size: 20, fill: '#2ecc71', weight: 600, anchor: 'start' }); }, t, 0.01);
   t += 1.0;
   
@@ -513,13 +513,13 @@ let BEATS = [
   t += 0.5;
   
   // Round 3: 处理"数据结构"
-  tw(nodeElems['数据结构'].circle, { fill: CURRENT }, t, 0.4);
+  tw(nodeElems['数据结构'].circle, { c_fill: CURRENT }, t, 0.4);
   t += 0.5;
   
-  tw(edgeElems['数据结构-算法'].line, { stroke: EDGE_DELETED }, t, 0.5);
-  tw(edgeElems['数据结构-算法'].arrow, { fill: EDGE_DELETED }, t, 0.5);
-  tw(edgeElems['数据结构-操作系统'].line, { stroke: EDGE_DELETED }, t, 0.5);
-  tw(edgeElems['数据结构-操作系统'].arrow, { fill: EDGE_DELETED }, t, 0.5);
+  tw(edgeElems['数据结构-算法'].line, { c_stroke: EDGE_DELETED }, t, 0.5);
+  tw(edgeElems['数据结构-算法'].arrow, { c_fill: EDGE_DELETED }, t, 0.5);
+  tw(edgeElems['数据结构-操作系统'].line, { c_stroke: EDGE_DELETED }, t, 0.5);
+  tw(edgeElems['数据结构-操作系统'].arrow, { c_fill: EDGE_DELETED }, t, 0.5);
   t += 0.6;
   
   prog(() => {
@@ -530,7 +530,7 @@ let BEATS = [
   tw(degreeElems['操作系统'].g, { o: 0 }, t, 0.3);
   t += 0.5;
   
-  tw(nodeElems['数据结构'].circle, { fill: VISITED }, t, 0.4);
+  tw(nodeElems['数据结构'].circle, { c_fill: VISITED }, t, 0.4);
   prog(() => { resultText.remove(); resultText = T(p, '数学 → 编程 → 数据结构', {  x: 320, y: 650, size: 20, fill: '#2ecc71', weight: 600, anchor: 'start' }); }, t, 0.01);
   t += 1.0;
   
@@ -538,13 +538,13 @@ let BEATS = [
   t += 0.5;
   
   // Round 4: 处理"算法"
-  tw(nodeElems['算法'].circle, { fill: CURRENT }, t, 0.4);
+  tw(nodeElems['算法'].circle, { c_fill: CURRENT }, t, 0.4);
   t += 0.5;
   
-  tw(edgeElems['算法-编译原理'].line, { stroke: EDGE_DELETED }, t, 0.5);
-  tw(edgeElems['算法-编译原理'].arrow, { fill: EDGE_DELETED }, t, 0.5);
-  tw(edgeElems['算法-高级算法'].line, { stroke: EDGE_DELETED }, t, 0.5);
-  tw(edgeElems['算法-高级算法'].arrow, { fill: EDGE_DELETED }, t, 0.5);
+  tw(edgeElems['算法-编译原理'].line, { c_stroke: EDGE_DELETED }, t, 0.5);
+  tw(edgeElems['算法-编译原理'].arrow, { c_fill: EDGE_DELETED }, t, 0.5);
+  tw(edgeElems['算法-高级算法'].line, { c_stroke: EDGE_DELETED }, t, 0.5);
+  tw(edgeElems['算法-高级算法'].arrow, { c_fill: EDGE_DELETED }, t, 0.5);
   t += 0.6;
   
   prog(() => {
@@ -555,7 +555,7 @@ let BEATS = [
   tw(degreeElems['高级算法'].g, { o: 0 }, t, 0.3);
   t += 0.5;
   
-  tw(nodeElems['算法'].circle, { fill: VISITED }, t, 0.4);
+  tw(nodeElems['算法'].circle, { c_fill: VISITED }, t, 0.4);
   prog(() => { resultText.remove(); resultText = T(p, '数学 → 编程 → 数据结构 → 算法', {  x: 320, y: 650, size: 20, fill: '#2ecc71', weight: 600, anchor: 'start' }); }, t, 0.01);
   t += 1.0;
   
@@ -563,19 +563,19 @@ let BEATS = [
   t += 0.5;
   
   // Round 5-7: 处理剩余节点
-  tw(nodeElems['操作系统'].circle, { fill: CURRENT }, t, 0.3);
+  tw(nodeElems['操作系统'].circle, { c_fill: CURRENT }, t, 0.3);
   t += 0.4;
-  tw(nodeElems['操作系统'].circle, { fill: VISITED }, t, 0.3);
+  tw(nodeElems['操作系统'].circle, { c_fill: VISITED }, t, 0.3);
   t += 0.5;
   
-  tw(nodeElems['编译原理'].circle, { fill: CURRENT }, t, 0.3);
+  tw(nodeElems['编译原理'].circle, { c_fill: CURRENT }, t, 0.3);
   t += 0.4;
-  tw(nodeElems['编译原理'].circle, { fill: VISITED }, t, 0.3);
+  tw(nodeElems['编译原理'].circle, { c_fill: VISITED }, t, 0.3);
   t += 0.5;
   
-  tw(nodeElems['高级算法'].circle, { fill: CURRENT }, t, 0.3);
+  tw(nodeElems['高级算法'].circle, { c_fill: CURRENT }, t, 0.3);
   t += 0.4;
-  tw(nodeElems['高级算法'].circle, { fill: VISITED }, t, 0.3);
+  tw(nodeElems['高级算法'].circle, { c_fill: VISITED }, t, 0.3);
   
   prog(() => {
     resultText.remove(); resultText = T(p, '数学 → 编程 → 数据结构 → 算法 → 操作系统 → 编译原理 → 高级算法', {  x: 320, y: 650, size: 20, fill: '#2ecc71', weight: 600, anchor: 'start' });

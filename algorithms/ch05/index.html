@@ -159,7 +159,7 @@ function updateNodeColor(nodeGroup, nodeKey, color, t0) {
   const node = nodeGroup.querySelector(`[data-node="${nodeKey}"]`);
   if (node) {
     const circle = node.querySelector('circle');
-    tw(circle, { fill: color }, t0, 0.5, out);
+    tw(circle, { c_fill: color }, t0, 0.5, out);
   }
 }
 
@@ -191,7 +191,7 @@ function highlightEdge(edgeGroup, from, to, color, t0) {
     const ef = edge.dataset.from;
     const et = edge.dataset.to;
     if ((ef === from && et === to) || (ef === to && et === from)) {
-      tw(edge, { stroke: color, 'stroke-width': 5, opacity: 1 }, t0, 0.4, out);
+      tw(edge, { c_stroke: color, 'stroke-width': 5, o: 1 }, t0, 0.4, out);
     }
   }
 }
@@ -366,7 +366,7 @@ let BEATS = [
   
   const arrow = mk('line', { x1: 430, y1: 520, x2: 570, y2: 520, 
     stroke: EDGE_ACTIVE, 'stroke-width': 3, opacity: 0 }, p);
-  tw(arrow, { opacity: 1 }, 14.0, 0.4);
+  tw(arrow, { o: 1 }, 14.0, 0.4);
   T(p, '3', { x: 500, y: 500, size: 18, fill: '#e74c3c', weight: 600, anchor: 'middle', o: 0 });
   
   const exampleV = G(p, { x: 600, y: 520, o: 0 });

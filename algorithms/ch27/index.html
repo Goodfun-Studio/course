@@ -160,7 +160,7 @@ window.BEATS = [
     layer.forEach(pos => {
       const cell = grid.find(c => c.i === pos.i && c.j === pos.j);
       if (cell) {
-        tw(cell.cell.rect, { fill: BFS_COLOR }, 0.3, layerTimes[idx]);
+        tw(cell.cell.rect, { c_fill: BFS_COLOR }, 0.3, layerTimes[idx]);
       }
     });
   });
@@ -293,8 +293,8 @@ window.BEATS = [
   const startRow = 0, startCol = 0;
   const endRow = 7, endCol = 7;
   
-  tw(grid[startRow][startCol].rect, { fill: START_COLOR }, 0.5, m('grid'));
-  tw(grid[endRow][endCol].rect, { fill: END_COLOR }, 0.5, m('obstacles'));
+  tw(grid[startRow][startCol].rect, { c_fill: START_COLOR }, 0.5, m('grid'));
+  tw(grid[endRow][endCol].rect, { c_fill: END_COLOR }, 0.5, m('obstacles'));
   
   // 图例
   const legend = G(p, { x: 560, y: 150, o: 0 });
@@ -366,7 +366,7 @@ window.BEATS = [
     const nodeTime = timeStart + progress * (timeEnd - timeStart);
     
     // 标记为待访问（黄色）
-    tw(grid[row][col].rect, { fill: OPEN_COLOR }, 0.15, nodeTime);
+    tw(grid[row][col].rect, { c_fill: OPEN_COLOR }, 0.15, nodeTime);
     
     // 显示g, h, f值
     const values = drawNodeValues(p, 
@@ -378,7 +378,7 @@ window.BEATS = [
     valueGroups.push({ node, values });
     
     // 标记为已访问（蓝色）
-    tw(grid[row][col].rect, { fill: VISITED_COLOR }, 0.2, nodeTime + 0.2);
+    tw(grid[row][col].rect, { c_fill: VISITED_COLOR }, 0.2, nodeTime + 0.2);
   });
   
   // 回溯最优路径
@@ -392,7 +392,7 @@ window.BEATS = [
   optimalPath.forEach(([row, col], idx) => {
     if (idx === 0 || idx === optimalPath.length - 1) return;
     const t = pathStart + (idx / optimalPath.length) * pathDur;
-    tw(grid[row][col].rect, { fill: PATH_COLOR }, 0.2, t);
+    tw(grid[row][col].rect, { c_fill: PATH_COLOR }, 0.2, t);
   });
   
   const result = T(p, '找到最短路径！', { 

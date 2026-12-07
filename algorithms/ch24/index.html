@@ -130,14 +130,14 @@ function updateEdgeLabel(edge, flow, capacity) {
 function highlightPath(network, path, duration = 0.5) {
   path.forEach(edgeId => {
     const edge = network.edges[edgeId];
-    tw(edge.line, { stroke: PATH, 'stroke-width': 5 }, duration);
+    tw(edge.line, { c_stroke: PATH, 'stroke-width': 5 }, duration);
   });
 }
 
 function resetPath(network, path, duration = 0.5) {
   path.forEach(edgeId => {
     const edge = network.edges[edgeId];
-    tw(edge.line, { stroke: TEXT_COLOR, 'stroke-width': 3 }, duration);
+    tw(edge.line, { c_stroke: TEXT_COLOR, 'stroke-width': 3 }, duration);
   });
 }
 
@@ -330,7 +330,7 @@ let BEATS = [
   // 高亮路径1
   const path1Edges = ['SA', 'AD', 'DT'];
   path1Edges.forEach(edgeId => {
-    tw(network.edges[edgeId].line, { stroke: PATH, 'stroke-width': 5 }, t * factor);
+    tw(network.edges[edgeId].line, { c_stroke: PATH, 'stroke-width': 5 }, t * factor);
   });
   
   const bottleneck1 = T(p, '瓶颈容量: 3', { x: 100, y: 540, size: 18, weight: 600, fill: HIGHLIGHT, o: 0 });
@@ -350,7 +350,7 @@ let BEATS = [
   
   // 重置路径1高亮
   path1Edges.forEach(edgeId => {
-    tw(network.edges[edgeId].line, { stroke: TEXT_COLOR, 'stroke-width': 3 }, t * factor);
+    tw(network.edges[edgeId].line, { c_stroke: TEXT_COLOR, 'stroke-width': 3 }, t * factor);
   });
   tw(aug1Title, { o: 0 }, t * factor);
   tw(path1Text, { o: 0 }, t * factor);
@@ -372,7 +372,7 @@ let BEATS = [
   // 高亮路径2
   const path2Edges = ['SB', 'BD', 'DT'];
   path2Edges.forEach(edgeId => {
-    tw(network.edges[edgeId].line, { stroke: PATH, 'stroke-width': 5 }, t * factor);
+    tw(network.edges[edgeId].line, { c_stroke: PATH, 'stroke-width': 5 }, t * factor);
   });
   
   const bottleneck2 = T(p, '瓶颈容量: 2', { x: 100, y: 540, size: 18, weight: 600, fill: HIGHLIGHT, o: 0 });
@@ -390,7 +390,7 @@ let BEATS = [
   
   // 重置路径2
   path2Edges.forEach(edgeId => {
-    tw(network.edges[edgeId].line, { stroke: TEXT_COLOR, 'stroke-width': 3 }, t * factor);
+    tw(network.edges[edgeId].line, { c_stroke: TEXT_COLOR, 'stroke-width': 3 }, t * factor);
   });
   tw(aug2Title, { o: 0 }, t * factor);
   tw(path2Text, { o: 0 }, t * factor);
@@ -410,7 +410,7 @@ let BEATS = [
   // 高亮路径3
   const path3Edges = ['SA', 'AC', 'CT'];
   path3Edges.forEach(edgeId => {
-    tw(network.edges[edgeId].line, { stroke: PATH, 'stroke-width': 5 }, t * factor);
+    tw(network.edges[edgeId].line, { c_stroke: PATH, 'stroke-width': 5 }, t * factor);
   });
   
   const bottleneck3 = T(p, '瓶颈容量: 4', { x: 100, y: 540, size: 18, weight: 600, fill: HIGHLIGHT, o: 0 });
@@ -428,7 +428,7 @@ let BEATS = [
   
   // 重置路径3
   path3Edges.forEach(edgeId => {
-    tw(network.edges[edgeId].line, { stroke: TEXT_COLOR, 'stroke-width': 3 }, t * factor);
+    tw(network.edges[edgeId].line, { c_stroke: TEXT_COLOR, 'stroke-width': 3 }, t * factor);
   });
   tw(aug3Title, { o: 0 }, t * factor);
   tw(path3Text, { o: 0 }, t * factor);
@@ -448,7 +448,7 @@ let BEATS = [
   // 高亮路径4
   const path4Edges = ['SB', 'BC', 'CT'];
   path4Edges.forEach(edgeId => {
-    tw(network.edges[edgeId].line, { stroke: PATH, 'stroke-width': 5 }, t * factor);
+    tw(network.edges[edgeId].line, { c_stroke: PATH, 'stroke-width': 5 }, t * factor);
   });
   
   const bottleneck4 = T(p, '瓶颈容量: 1', { x: 100, y: 540, size: 18, weight: 600, fill: HIGHLIGHT, o: 0 });
@@ -467,7 +467,7 @@ let BEATS = [
   
   // 重置路径4
   path4Edges.forEach(edgeId => {
-    tw(network.edges[edgeId].line, { stroke: TEXT_COLOR, 'stroke-width': 3 }, t * factor);
+    tw(network.edges[edgeId].line, { c_stroke: TEXT_COLOR, 'stroke-width': 3 }, t * factor);
   });
   tw(aug4Title, { o: 0 }, t * factor);
   tw(path4Text, { o: 0 }, t * factor);

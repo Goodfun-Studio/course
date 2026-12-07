@@ -137,12 +137,12 @@ let BEATS = [
   // 匹配过程：前4个匹配，第5个失配
   const compareTime = m('compare');
   [0, 1, 2, 3].forEach((i, idx) => {
-    tw(textChars[i].box, { fill: MATCH_COLOR }, compareTime + idx * 0.8);
-    tw(patternChars[i].box, { fill: MATCH_COLOR }, compareTime + idx * 0.8);
+    tw(textChars[i].box, { c_fill: MATCH_COLOR }, compareTime + idx * 0.8);
+    tw(patternChars[i].box, { c_fill: MATCH_COLOR }, compareTime + idx * 0.8);
   });
   
-  tw(textChars[4].box, { fill: MISMATCH_COLOR }, m('fail'));
-  tw(patternChars[4].box, { fill: MISMATCH_COLOR }, m('fail'));
+  tw(textChars[4].box, { c_fill: MISMATCH_COLOR }, m('fail'));
+  tw(patternChars[4].box, { c_fill: MISMATCH_COLOR }, m('fail'));
   
   // 回溯说明
   const backtrack = G(p, { x: 400, y: 400, o: 0 });
@@ -320,9 +320,9 @@ let BEATS = [
     tw(jPtr.g, { x: 100 + j * 45 }, time);
     
     // 高亮当前比较的字符
-    tw(patternChars[i].box, { fill: CURRENT_COLOR }, time);
+    tw(patternChars[i].box, { c_fill: CURRENT_COLOR }, time);
     if (j < pattern.length) {
-      tw(patternChars[j].box, { fill: CURRENT_COLOR }, time);
+      tw(patternChars[j].box, { c_fill: CURRENT_COLOR }, time);
     }
     
     // 更新 next 值
@@ -333,18 +333,18 @@ let BEATS = [
       nextCells[i].text = newText;
     }, time + 0.3, 0.01);
     tw(nextCells[i].g, { o: 1 }, time + 0.3);
-    tw(nextCells[i].box, { fill: MATCH_COLOR }, time + 0.3);
+    tw(nextCells[i].box, { c_fill: MATCH_COLOR }, time + 0.3);
     
     // 更新说明
     prog(() => { explain.textContent = desc; }, time + 0.3, 0.01);
     tw(explain, { o: 1 }, time + 0.3);
     
     // 恢复颜色
-    tw(patternChars[i].box, { fill: PATTERN_COLOR }, time + 1);
+    tw(patternChars[i].box, { c_fill: PATTERN_COLOR }, time + 1);
     if (j < pattern.length && j !== i) {
-      tw(patternChars[j].box, { fill: PATTERN_COLOR }, time + 1);
+      tw(patternChars[j].box, { c_fill: PATTERN_COLOR }, time + 1);
     }
-    tw(nextCells[i].box, { fill: NEXT_BG }, time + 1);
+    tw(nextCells[i].box, { c_fill: NEXT_BG }, time + 1);
   });
   
   // 最终结果
@@ -430,8 +430,8 @@ let BEATS = [
   for (let i = 0; i < 4; i++) {
     tw(iPtr.g, { x: 70 + i * 28 }, matchTime + i * 0.5);
     tw(jPtr.g, { x: 70 + i * 28 }, matchTime + i * 0.5);
-    tw(textChars[i].box, { fill: MATCH_COLOR }, matchTime + i * 0.5);
-    tw(patternChars[i].box, { fill: MATCH_COLOR }, matchTime + i * 0.5);
+    tw(textChars[i].box, { c_fill: MATCH_COLOR }, matchTime + i * 0.5);
+    tw(patternChars[i].box, { c_fill: MATCH_COLOR }, matchTime + i * 0.5);
   }
   prog(() => { explain.textContent = '前 4 个字符匹配成功'; }, matchTime + 3, 0.01);
   tw(explain, { o: 1 }, matchTime + 3);
@@ -440,14 +440,14 @@ let BEATS = [
   const failTime = m('fail');
   tw(iPtr.g, { x: 70 + 4 * 28 }, failTime);
   tw(jPtr.g, { x: 70 + 4 * 28 }, failTime);
-  tw(textChars[4].box, { fill: MISMATCH_COLOR }, failTime);
-  tw(patternChars[4].box, { fill: MISMATCH_COLOR }, failTime);
+  tw(textChars[4].box, { c_fill: MISMATCH_COLOR }, failTime);
+  tw(patternChars[4].box, { c_fill: MISMATCH_COLOR }, failTime);
   prog(() => { explain.textContent = '失配：D ≠ C'; }, failTime, 0.01);
   
   // j 跳到 next[3] = 2
   const jumpTime = m('jump');
-  tw(textChars[4].box, { fill: BG_GRAY }, jumpTime);
-  tw(patternChars[4].box, { fill: PATTERN_COLOR }, jumpTime);
+  tw(textChars[4].box, { c_fill: BG_GRAY }, jumpTime);
+  tw(patternChars[4].box, { c_fill: PATTERN_COLOR }, jumpTime);
   const offset1 = 2 * 28;
   patternChars.forEach((char, idx) => {
     tw(char.g, { x: 70 + idx * 28 + offset1 }, jumpTime);
@@ -457,14 +457,14 @@ let BEATS = [
   
   // 还是不匹配 (i=4, j=2, D ≠ A)
   const stillTime = m('still');
-  tw(textChars[4].box, { fill: MISMATCH_COLOR }, stillTime);
-  tw(patternChars[2].box, { fill: MISMATCH_COLOR }, stillTime);
+  tw(textChars[4].box, { c_fill: MISMATCH_COLOR }, stillTime);
+  tw(patternChars[2].box, { c_fill: MISMATCH_COLOR }, stillTime);
   prog(() => { explain.textContent = '还是不匹配：D ≠ A'; }, stillTime, 0.01);
   
   // j 跳到 next[1] = 0
   const jump2Time = m('jump_again');
-  tw(textChars[4].box, { fill: BG_GRAY }, jump2Time);
-  tw(patternChars[2].box, { fill: PATTERN_COLOR }, jump2Time);
+  tw(textChars[4].box, { c_fill: BG_GRAY }, jump2Time);
+  tw(patternChars[2].box, { c_fill: PATTERN_COLOR }, jump2Time);
   const offset2 = 4 * 28;
   patternChars.forEach((char, idx) => {
     tw(char.g, { x: 70 + idx * 28 + offset2 }, jump2Time);
@@ -476,8 +476,8 @@ let BEATS = [
   const foundTime = m('found');
   // 恢复颜色
   for (let i = 0; i < 4; i++) {
-    tw(textChars[i].box, { fill: BG_GRAY }, foundTime);
-    tw(patternChars[i].box, { fill: PATTERN_COLOR }, foundTime);
+    tw(textChars[i].box, { c_fill: BG_GRAY }, foundTime);
+    tw(patternChars[i].box, { c_fill: PATTERN_COLOR }, foundTime);
   }
   // 高亮匹配位置
   const matchPos = 10;
@@ -489,11 +489,11 @@ let BEATS = [
   tw(iPtr.g, { x: 70 + matchPos * 28 }, foundTime);
   
   for (let i = 0; i < pattern.length; i++) {
-    tw(textChars[matchPos + i].box, { fill: MATCH_COLOR }, foundTime + 0.5 + i * 0.1);
-    tw(patternChars[i].box, { fill: MATCH_COLOR }, foundTime + 0.5 + i * 0.1);
+    tw(textChars[matchPos + i].box, { c_fill: MATCH_COLOR }, foundTime + 0.5 + i * 0.1);
+    tw(patternChars[i].box, { c_fill: MATCH_COLOR }, foundTime + 0.5 + i * 0.1);
   }
   prog(() => { explain.textContent = `找到匹配！位置 ${matchPos}`; }, foundTime + 1, 0.01);
-  tw(explain, { fill: MATCH_COLOR }, foundTime + 1);
+  tw(explain, { c_fill: MATCH_COLOR }, foundTime + 1);
   
   // 总结
   const summary = T(p, '文本指针 i 从头到尾只遍历一次 → O(n) 时间', { 

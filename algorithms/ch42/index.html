@@ -540,6 +540,10 @@ let BEATS = [
   lineT(only, '带内 4 个点', 560, 706, 19, YELLOW, 'middle', 600);
   tw(only, { o: 1 }, m('only') + 0.4, 0.5);
 
+  const pruneTxt = G(p, { o: 0 });
+  lineT(pruneTxt, '一次剪枝：候选 8 → 4', 500, 208, 21, GREEN, 'middle', 700);
+  tw(pruneTxt, { o: 1 }, m('prune'), 0.6);
+
   // 带内点变色 / 带外点变暗
   [2, 3, 4, 5].forEach(function (i) { tw(pts[i].c, { c_fill: YELLOW }, m('only') + 0.2, 0.4); });
   [0, 1, 6, 7].forEach(function (i) { tw(pts[i].g, { o: 0.22 }, m('outside'), 0.5); });
@@ -623,6 +627,10 @@ let BEATS = [
   const dirT = G(p, { o: 0 });
   lineT(dirT, '↑ 向上扫', 300, 452, 19, YELLOW, 'middle', 600);
   tw(dirT, { o: 1 }, m('direction'), 0.6);
+
+  const curT = G(p, { o: 0 });
+  lineT(curT, '当前点 p', 596, 398, 18, CURRENT, 'start', 600);
+  tw(curT, { o: 1 }, m('current'), 0.6);
 
   // 窗口
   const win = mk('rect', { x: 344, y: 390, width: 312, height: 156, fill: CURRENT, 'fill-opacity': 0.1, stroke: CURRENT, 'stroke-width': 2, 'stroke-dasharray': '8 6' }, p);

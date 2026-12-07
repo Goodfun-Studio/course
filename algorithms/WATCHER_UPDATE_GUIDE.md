@@ -168,3 +168,29 @@ node scripts/check-animation-quality.js algorithms/ch07/index.html
 
 - `algorithms/ANIMATION_STANDARDS.md` - 完整标准定义
 - `scripts/check-animation-quality.js` - 检测工具源码
+
+4. 加入目录：`algorithms/index.html` 对应分类追加一行
+
+## 🔴 交付物先查真资产（2026-12 追加，ch39/ch41 均栽在此）
+
+指标全绿不代表能听。新章节连续两次出现"比值/覆盖都过、`audio/zh/` 里 0 个 mp3"：
+`generate_timings.py` 按文本长度**估算**时长，从未合成音频。
+
+```bash
+ls algorithms/chNN/audio/zh/*.mp3 | wc -l   # 必须 == beat 数
+```
+`generate_timings.py` 里出现"估算/预计时长"就是没合成音频，直接打回。
+
+## 验收项修订（静态检测器降级）
+
+`check-animation-quality.js` 是**辅助诊断，不是门禁**：它靠正则读源码，对
+`m('mark')` 驱动、动态构造的 `tw` 调用会产生假阴性（实测 ch16/ch39/ch41 被误判，
+ch42 还因此被迫加了装饰性硬编码补间）。
+
+**唯一门禁是 `verify_ch.js`**：
+- `max(tw.t0+tw.dur)/dur ∈ [0.8,1.2]`
+- 内容覆盖 ≥ 0.7
+- 无 JS 错误
+- 连续 3 次结果一致
+
+"静态图冒充动画"这种情形，内容覆盖率会直接掉下来，不需要静态检查器也能抓住。

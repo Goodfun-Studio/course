@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第四十三章 红黑树</title>
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/math.js"></script>
+<script src="audio/zh/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 43, title: '红黑树', language: 'zh', minutes: 13 };
+
+/* ---------- 颜色 ---------- */
+const RED   = '#e0575f';     // 红节点
+const BLK   = '#39444e';     // 黑节点
+const EDGE  = '#5d7068';     // 树边
+const TASK  = '#f0b45a';     // 强调 / 当前步骤
+const GOOD  = '#8fd6b0';     // 合规
+const BAD   = '#f08c7a';     // 违规
+const DIM   = '#9aaba3';
+const CHALK = '#ece8dc';
+const C1    = '#86c9e8';     // 情况一
+const C2    = '#e8a0c8';     // 情况二
+const C3    = '#f3c95c';     // 情况三
+const PANEL = '#1b2621';
+
+/* ---------- 图元 ---------- */
+
+// 红黑树节点：圆 + 键值。返回 { g, c, t }，颜色走 c_fill。
+function rb(p, key, x, y, red, r) {
+  r = r || 30;
+  const g = G(p, { x, y, o: 0 });
+  const c = mk('circle', { r, fill: red ? RED : BLK, stroke: '#cdd6d0', 'stroke-width': 2.5 }, g);
+  const t = T(g, String(key), { x: 0, y: 0, size: Math.round(r * 0.95), fill: '#fdf3f4', anchor: 'middle', weight: 700 });
+  t.setAttribute('dominant-baseline', 'central');
+  return { g, c, t, red };
+}
+
+// NIL 叶子
+function nil(p, x, y) {
+  const g = G(p, { x, y, o: 0 });
+  mk('rect', { x: -26, y: -13, width: 52, height: 26, rx: 5, fill: '#161f1b', stroke: '#68786f', 'stroke-width': 2 }, g);
+  const t = T(g, 'NIL', { x: 0, y: 0, size: 14, fill: '#8ba095', anchor: 'middle' });
+  t.setAttribute('dominant-baseline', 'central');
+  return g;
+}
+
+// 子树（希腊字母盒子）
+function sub(p, ch, x, y) {
+  const g = G(p, { x, y, o: 0 });
+  mk('rect', { x: -42, y: -22, width: 84, height: 44, rx: 8, fill: '#222f29', stroke: '#6f8178', 'stroke-width': 2 }, g);
+  return { g, ch, x, y, t: T(g, ch, { x: 0, y: 0, size: 24, fill: CHALK, anchor: 'middle' }) };
+}
+
+// 边（端点可补间：a_x1 / a_y1 / a_x2 / a_y2）。总是插到最底层，让节点盖住边。
+function ln(p, x1, y1, x2, y2, w) {
+  const e = mk('line', { x1, y1, x2, y2, stroke: EDGE, 'stroke-width': w || 3, 'stroke-linecap': 'round' }, p);
+  p.insertBefore(e, p.firstChild);
+  return e;
+}
+
+// 卡片（整组淡入）；g._r 是底板 rect，可用于改描边颜色
+function card(p, cx, cy, w, h, stroke, fill) {
+  const g = G(p, { o: 0 });
+  g._r = mk('rect', { x: cx - w / 2, y: cy - h / 2, width: w, height: h, rx: 12, fill: fill || PANEL, stroke: stroke || COL.faint, 'stroke-width': 2.5 }, g);
+  return g;
+}
+
+// 高亮环
+function ring(p, x, y, r, colr) {
+  const g = G(p, { x, y, o: 0 });
+  mk('circle', { r: r || 44, fill: 'none', stroke: colr || TASK, 'stroke-width': 3.5 }, g);
+  return g;
+}
+
+// 改色（红/黑）
+function recolor(n, red, t0, d) {
+  tw(n.c, { c_fill: red ? RED : BLK }, t0, d || 0.5);
+  tw(n.t, { c_fill: '#fdf3f4' }, t0, d || 0.5);
+  n.red = red;
+}
+
+// 行程日志的一行
+function logRow(p, x, y, str, colr, t0, size) {
+  const dot = mk('circle', { cx: 0, cy: -8, r: 5, fill: colr || DIM }, G(p, { x: x - 18, y, o: 0 }));
+  tw(dot.parentNode, { o: 1 }, t0, 0.4);
+  const t = T(p, str, { x, y, size: size || 22, fill: colr || CHALK, o: 0 });
+  tw(t, { o: 1 }, t0, 0.5, out);
+  return t;
+}
+
+let BEATS = [
+
+/* ============================================================
+   0. 引入
+   ============================================================ */
+['intro', '引入：用一点高度换常数次调整', (m, dur) => {
+  const p = panel(0);
+
+  const kick = T(p, '第 43 章', { x: 800, y: 92, size: 24, fill: DIM, anchor: 'middle', weight: 600, o: 0 });
+  tw(kick, { o: 1 }, m('title'), 0.5);
+  const title = T(p, '红黑树', { x: 800, y: 162, size: 62, weight: 700, fill: CHALK, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, m('title'), 0.8, out);
+  const sub = T(p, '用一点高度，换回常数次的调整', { x: 800, y: 218, size: 28, fill: TASK, anchor: 'middle', o: 0 });
+  tw(sub, { o: 1 }, m('title') + 0.5, 0.6);
+
+  /* --- AVL --- */
+  const avl = card(p, 390, 385, 660, 240, COL.faint);
+  T(avl, 'AVL 树 · 严格平衡', { x: 390, y: 305, size: 30, fill: C1, anchor: 'middle', weight: 700 });
+  T(avl, '树高 ≤ 1.44 log₂ n', { x: 390, y: 355, size: 24, fill: CHALK, anchor: 'middle' });
+  T(avl, '插入 / 删除：最坏 O(log n) 次旋转', { x: 390, y: 400, size: 21, fill: BAD, anchor: 'middle' });
+  T(avl, '查找最快，写代价大', { x: 390, y: 445, size: 21, fill: DIM, anchor: 'middle' });
+  tw(avl, { o: 1 }, m('avl'), 0.7);
+
+  const avlNote = T(p, '一次插入可能一路转到根', { x: 390, y: 542, size: 20, fill: BAD, anchor: 'middle', o: 0 });
+  tw(avlNote, { o: 1 }, m('avl-cost'), 0.6);
+
+  /* --- 红黑树 --- */
+  const rbt = card(p, 1160, 385, 660, 240, COL.faint);
+  T(rbt, '红黑树 · 弱平衡', { x: 1160, y: 305, size: 30, fill: C3, anchor: 'middle', weight: 700 });
+  T(rbt, '树高 ≤ 2 log₂(n+1)', { x: 1160, y: 355, size: 24, fill: CHALK, anchor: 'middle' });
+  T(rbt, '插入 ≤ 2 次旋转，删除 ≤ 3 次', { x: 1160, y: 400, size: 21, fill: GOOD, anchor: 'middle' });
+  T(rbt, '查找稍慢，写代价 O(1)', { x: 1160, y: 445, size: 21, fill: DIM, anchor: 'middle' });
+  tw(rbt, { o: 1 }, m('rb-cost'), 0.8);
+
+  const vs = T(p, 'vs', { x: 775, y: 400, size: 26, fill: DIM, anchor: 'middle', weight: 700, o: 0 });
+  tw(vs, { o: 1 }, m('avl') + 0.6, 0.5);
+
+  /* --- 思路 --- */
+  const ideaG = card(p, 800, 620, 1360, 74, TASK, '#232f28');
+  const ideaT = T(ideaG, '思路：不追求每层都平衡，只要求每条路径上黑节点数量一致', { x: 800, y: 620, size: 24, fill: TASK, anchor: 'middle' });
+  ideaT.setAttribute('dominant-baseline', 'central');
+  tw(ideaG, { o: 1 }, m('idea'), 0.7);
+
+  const whyUsed = T(p, '写操作越频繁，O(1) 调整越值钱 —— 这是工程里选它的理由', { x: 800, y: 700, size: 22, fill: DIM, anchor: 'middle', o: 0 });
+  tw(whyUsed, { o: 1 }, m('why-used'), 0.6);
+
+  /* --- 大纲 --- */
+  const chips = ['① 五条性质', '② 黑高 → 高度上界', '③ 插入修复三情况'];
+  chips.forEach((s, i) => {
+    const cx = 400 + i * 400;
+    const g = card(p, cx, 790, 340, 56, COL.faint);
+    const t = T(g, s, { x: cx, y: 790, size: 23, fill: CHALK, anchor: 'middle' });
+    t.setAttribute('dominant-baseline', 'central');
+    tw(g, { o: 1 }, m('outline') + i * 0.35, 0.55);
+  });
+
+  /* --- 工程地位 --- */
+  const eng = T(p, '标准库、内核、事件循环，到处都有它', { x: 800, y: 862, size: 20, fill: DIM, anchor: 'middle', o: 0 });
+  tw(eng, { o: 1 }, m('outline') + 1.3, 0.6);
+
+}, { audio: 'intro' }],
+
+/* ============================================================
+   1. 五条性质
+   ============================================================ */
+['properties', '五条性质', (m, dur) => {
+  const p = panel(0);
+
+  const title = T(p, '五条性质', { x: 800, y: 74, size: 44, weight: 700, fill: CHALK, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, m('title'), 0.7);
+  const sub = T(p, '后面所有结论都从这里长出来', { x: 800, y: 118, size: 22, fill: DIM, anchor: 'middle', o: 0 });
+  tw(sub, { o: 1 }, m('title') + 0.5, 0.5);
+
+  const rows = [
+    ['p1', '每个节点要么红，要么黑', '只有这两种颜色', C1],
+    ['p2', '根节点必须是黑色', '', C1],
+    ['p3', '所有叶子（NIL）都是黑色', '空节点不存数据，只为计数方便', C1],
+    ['p4', '红节点的两个孩子必须都是黑色', '等价于：树里不允许连续两个红节点', RED],
+    ['p5', '任一节点到其每个叶子的黑节点数相同', '这个数叫黑高（black height）', C3],
+  ];
+  rows.forEach(([mk, main, note, colr], i) => {
+    const cy = 198 + i * 88;
+    const g = card(p, 515, cy, 910, 72, colr, '#1b2621');
+    T(g, String(i + 1), { x: 88, y: cy, size: 26, fill: colr, anchor: 'middle', weight: 700 }).setAttribute('dominant-baseline', 'central');
+    const t = T(g, main, { x: 132, y: cy + (note ? -12 : 0), size: 25, fill: CHALK, weight: 600 });
+    if (note) T(g, note, { x: 132, y: cy + 18, size: 18, fill: colr });
+    void t;
+    tw(g, { o: 1 }, m(mk), 0.55);
+  });
+
+  /* --- 示意图 --- */
+  const n30 = rb(p, 30, 1300, 180, false);
+  const n15 = rb(p, 15, 1180, 292, true);
+  const n45 = rb(p, 45, 1430, 292, false);
+  const n8  = rb(p, 8, 1105, 402, false);
+  const l1  = nil(p, 1245, 402);
+  const l2  = nil(p, 1372, 402);
+  const l3  = nil(p, 1492, 402);
+
+  const edges = [
+    ln(p, 1300, 180, 1180, 292), ln(p, 1300, 180, 1430, 292),
+    ln(p, 1180, 292, 1105, 402), ln(p, 1180, 292, 1245, 402),
+    ln(p, 1430, 292, 1372, 402), ln(p, 1430, 292, 1492, 402),
+  ];
+  edges.forEach(e => { e.setAttribute('opacity', 0); tw(e, { o: 0.9 }, m('p1'), 0.6); });
+
+  tw(n30.g, { o: 1 }, m('p2'), 0.5);
+  tw(n15.g, { o: 1 }, m('p4'), 0.5);
+  tw(n45.g, { o: 1 }, m('p3'), 0.5);
+  tw(n8.g,  { o: 1 }, m('p4') + 0.4, 0.5);
+  tw(l1, { o: 1 }, m('p3') + 0.3, 0.4);
+  tw(l2, { o: 1 }, m('p3') + 0.5, 0.4);
+  tw(l3, { o: 1 }, m('p3') + 0.7, 0.4);
+
+  const ring15 = ring(p, 1180, 292, 44, RED);
+  tw(ring15, { o: 1 }, m('p4'), 0.4);
+  tw(ring15, { o: 0 }, m('p4') + 2.2, 0.4);
+
+  const ring30 = ring(p, 1300, 180, 44, C3);
+  tw(ring30, { o: 1 }, m('p2'), 0.4);
+  tw(ring30, { o: 0 }, m('p2') + 2.0, 0.4);
+
+  const bhLbl = T(p, 'bh = 2', { x: 1300, y: 232, size: 18, fill: C3, anchor: 'middle', o: 0 });
+  tw(bhLbl, { o: 1 }, m('p5'), 0.5);
+  const bhNote = T(p, '2 条路都经过 1 个黑节点', { x: 1300, y: 452, size: 17, fill: DIM, anchor: 'middle', o: 0 });
+  tw(bhNote, { o: 1 }, m('p5') + 0.8, 0.5);
+
+  /* --- 小结 --- */
+  const ess = card(p, 800, 668, 1400, 76, COL.faint);
+  T(ess, '前四条管颜色 · 第五条管平衡 · 五条合起来把树高锁死', { x: 800, y: 668, size: 26, fill: TASK, anchor: 'middle' }).setAttribute('dominant-baseline', 'central');
+  tw(ess, { o: 1 }, m('essence'), 0.7);
+
+  const warn = T(p, '任何一条被破坏，红黑树的保证就不再成立', { x: 800, y: 760, size: 21, fill: BAD, anchor: 'middle', o: 0 });
+  tw(warn, { o: 1 }, m('essence') + 1.1, 0.6);
+
+}, { audio: 'properties' }],
+
+/* ============================================================
+   2. 黑高与高度上界
+   ============================================================ */
+['black-height', '黑高与高度上界', (m, dur) => {
+  const p = panel(0);
+
+  const title = T(p, '黑高：红黑树的平衡杠杆', { x: 800, y: 70, size: 42, weight: 700, fill: CHALK, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, m('title'), 0.7);
+
+  /* --- 三级推导 --- */
+  const s1 = card(p, 470, 215, 820, 118, C1);
+  T(s1, 'bh(x) = 从 x 走到叶子的黑节点数（不算 x 自己）', { x: 470, y: 195, size: 23, fill: CHALK, anchor: 'middle' });
+  T(s1, 'bh(NIL) = 0', { x: 470, y: 238, size: 22, fill: C1, anchor: 'middle', weight: 700 });
+  tw(s1, { o: 1 }, m('bh-def'), 0.6);
+
+  const s2 = card(p, 470, 400, 820, 118, RED);
+  T(s2, '红节点不能连排 → 红色个数 ≤ 黑色个数', { x: 470, y: 380, size: 23, fill: CHALK, anchor: 'middle' });
+  T(s2, '所以：路径长度 ≤ 2 · bh(x)', { x: 470, y: 424, size: 22, fill: RED, anchor: 'middle', weight: 700 });
+  tw(s2, { o: 1 }, m('two-x'), 0.6);
+
+  const s3 = card(p, 470, 585, 820, 118, C3);
+  T(s3, '黑高为 h 的子树，至少 2ʰ − 1 个内部节点', { x: 470, y: 565, size: 23, fill: CHALK, anchor: 'middle' });
+  T(s3, '每一层至少塞一个黑节点', { x: 470, y: 609, size: 20, fill: C3, anchor: 'middle' });
+  tw(s3, { o: 1 }, m('lemma'), 0.6);
+
+  const whyNote = T(p, '红色不带来高度惩罚，是因为它不能扎堆', { x: 470, y: 322, size: 19, fill: DIM, anchor: 'middle', o: 0 });
+  tw(whyNote, { o: 1 }, m('why'), 0.6);
+
+  /* --- 右侧示意树 --- */
+  const nodes = [
+    ['40', 1255, 175, false], ['20', 1085, 290, true], ['60', 1435, 290, false],
+    ['10', 1005, 400, false], ['30', 1165, 400, false], ['50', 1355, 400, false], ['70', 1515, 400, false],
+  ];
+  const gn = nodes.map(([k, x, y, r], i) => {
+    const n = rb(p, k, x, y, r, 27);
+    tw(n.g, { o: 1 }, m('title') + 0.7 + i * 0.09, 0.45);
+    return n;
+  });
+  const links = [
+    [1255, 175, 1085, 290], [1255, 175, 1435, 290],
+    [1085, 290, 1005, 400], [1085, 290, 1165, 400],
+    [1435, 290, 1355, 400], [1435, 290, 1515, 400],
+  ];
+  links.forEach(([x1, y1, x2, y2], i) => {
+    const e = ln(p, x1, y1, x2, y2);
+    e.setAttribute('opacity', 0);
+    tw(e, { o: 0.9 }, m('title') + 0.75 + i * 0.09, 0.45);
+  });
+  const bhRoot = T(p, 'bh = 2', { x: 1255, y: 130, size: 19, fill: C3, anchor: 'middle', o: 0 });
+  tw(bhRoot, { o: 1 }, m('why'), 0.5);
+  const bhLeaf = T(p, 'bh = 0', { x: 1165, y: 452, size: 17, fill: DIM, anchor: 'middle', o: 0 });
+  tw(bhLeaf, { o: 1 }, m('why') + 0.6, 0.5);
+
+  /* --- 结论 --- */
+  const c1 = card(p, 800, 706, 1320, 74, C3);
+  T(c1, '2ʰ − 1 ≤ n  ⇒  h ≤ log₂(n + 1)', { x: 800, y: 706, size: 27, fill: C3, anchor: 'middle', weight: 700 }).setAttribute('dominant-baseline', 'central');
+  tw(c1, { o: 1 }, m('h-bound'), 0.65);
+
+  const c2 = card(p, 800, 792, 1320, 74, GOOD);
+  T(c2, '树高 ≤ 2 · bh ≤ 2 log₂(n + 1)', { x: 800, y: 792, size: 27, fill: GOOD, anchor: 'middle', weight: 700 }).setAttribute('dominant-baseline', 'central');
+  tw(c2, { o: 1 }, m('bound'), 0.65);
+
+  const thm = T(p, '∴ 查找 / 插入 / 删除 = O(log n)，常数比 AVL 略大', { x: 800, y: 862, size: 22, fill: CHALK, anchor: 'middle', o: 0 });
+  tw(thm, { o: 1 }, m('theorem'), 0.6);
+
+}, { audio: 'black-height' }],
+
+/* ============================================================
+   3. 插入流程概览
+   ============================================================ */
+['insert-overview', '插入修复：三种情况', (m, dur) => {
+  const p = panel(0);
+
+  const title = T(p, '插入：先插，再染色，再判断', { x: 800, y: 66, size: 42, weight: 700, fill: CHALK, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, m('title'), 0.7);
+
+  const steps = [
+    ['①', 'BST 插入', '按大小走到空位', C1],
+    ['②', '新节点染红', '只可能违反第 4 条', RED],
+    ['③', '检查红红相邻', '父亲黑 → 直接收工', C3],
+    ['④', '三种情况修复', '看叔叔的颜色', GOOD],
+  ];
+  const stepG = [];
+  steps.forEach(([no, h, note, colr], i) => {
+    const cx = 220 + i * 380;
+    const g = card(p, cx, 186, 340, 116, colr);
+    T(g, no, { x: cx - 132, y: 168, size: 30, fill: colr, weight: 700 }).setAttribute('dominant-baseline', 'central');
+    T(g, h, { x: cx - 96, y: 160, size: 25, fill: CHALK, weight: 600 });
+    T(g, note, { x: cx - 96, y: 196, size: 18, fill: colr });
+    tw(g, { o: 1 }, m(i === 0 ? 'title' : 'bst-insert') + i * 0.25, 0.5);
+    stepG.push(g);
+  });
+
+  /* 为什么染红 */
+  const why = card(p, 800, 348, 1400, 92, BAD, '#2a2220');
+  T(why, '染黑 → 该路径黑高变了，第 5 条全线失衡', { x: 800, y: 328, size: 22, fill: BAD, anchor: 'middle' });
+  T(why, '染红 → 最多只违反第 4 条，代价最小', { x: 800, y: 366, size: 22, fill: GOOD, anchor: 'middle', weight: 600 });
+  tw(why, { o: 1 }, m('why-red'), 0.7);
+
+  const pai = T(p, '新节点一律先染红', { x: 800, y: 272, size: 21, fill: RED, anchor: 'middle', weight: 600, o: 0 });
+  tw(pai, { o: 1 }, m('red'), 0.5);
+
+  /* 父亲黑 → 免修（③ 转绿） */
+  const okMark = T(p, '✓ 父亲黑 → 免修', { x: 800, y: 272, size: 21, fill: GOOD, anchor: 'middle', weight: 700, o: 0 });
+  tw(pai, { o: 0 }, m('father-black') - 0.15, 0.3);
+  tw(okMark, { o: 1 }, m('father-black'), 0.5);
+  tw(stepG[2]._r, { c_stroke: GOOD }, m('father-black'), 0.5);
+
+  /* 父亲红 → 红红相邻（③ 转红） */
+  const prob = T(p, '✗ 红红相邻，必须修复', { x: 800, y: 272, size: 21, fill: BAD, anchor: 'middle', weight: 700, o: 0 });
+  tw(okMark, { o: 0 }, m('violation') - 0.15, 0.3);
+  tw(prob, { o: 1 }, m('violation'), 0.5);
+  tw(stepG[2]._r, { c_stroke: BAD }, m('violation'), 0.5);
+  tw(stepG[2]._r, { a_stroke_width: 5 }, m('violation') + 0.5, 0.3);
+  tw(stepG[2]._r, { a_stroke_width: 2.5 }, m('violation') + 0.9, 0.4);
+
+  /* 三种情况 */
+  const cases = [
+    ['情况一', '叔叔红', '变色 + 把祖父上移', C1, 360],
+    ['情况二', '叔叔黑 · 折线', '先旋转，退化成情况三', C2, 800],
+    ['情况三', '叔叔黑 · 直线', '染色 + 一次旋转', C3, 1240],
+  ];
+  cases.forEach(([no, h, note, colr, cx], i) => {
+    const g = card(p, cx, 528, 400, 150, colr);
+    T(g, no, { x: cx, y: 478, size: 20, fill: colr, anchor: 'middle', weight: 600 });
+    T(g, h, { x: cx, y: 522, size: 27, fill: CHALK, anchor: 'middle', weight: 700 });
+    T(g, note, { x: cx, y: 566, size: 19, fill: colr, anchor: 'middle' });
+    tw(g, { o: 1 }, m('three-cases') + i * 0.5, 0.55);
+  });
+
+  const inv = T(p, '所有修复只改颜色和形状，不改变中序 —— 搜索树性质始终成立', { x: 800, y: 660, size: 22, fill: DIM, anchor: 'middle', o: 0 });
+  tw(inv, { o: 1 }, m('invariant'), 0.6);
+
+}, { audio: 'insert-overview' }],
+
+/* ============================================================
+   4. 情况一：叔叔红
+   ============================================================ */
+['case1-uncle-red', '情况一：叔叔红', (m, dur) => {
+  const p = panel(0);
+
+  const title = T(p, '情况一：叔叔是红色', { x: 560, y: 70, size: 38, weight: 700, fill: C1, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, m('title'), 0.6);
+
+  /* --- 树 --- */
+  const G = rb(p, 20, 600, 185, false);
+  const P = rb(p, 10, 420, 325, true);
+  const U = rb(p, 30, 780, 325, true);
+  const X = rb(p, 5,  290, 465, true);
+  const n1 = nil(p, 530, 465);
+  const n2 = nil(p, 670, 465);
+  const n3 = nil(p, 880, 465);
+  const n4 = nil(p, 215, 600);
+  const n5 = nil(p, 365, 600);
+
+  const eGP = ln(p, 600, 185, 420, 325);
+  const eGU = ln(p, 600, 185, 780, 325);
+  const ePX = ln(p, 420, 325, 290, 465);
+  const ePN = ln(p, 420, 325, 530, 465);
+  const eUN = ln(p, 780, 325, 670, 465);
+  const eUN2 = ln(p, 780, 325, 880, 465);
+  const eXN = ln(p, 290, 465, 215, 600);
+  const eXN2 = ln(p, 290, 465, 365, 600);
+
+  const treeEls = [eGP, eGU, ePX, ePN, eUN, eUN2, eXN, eXN2];
+  const tr0 = m('title') + 0.5;          // 树先立起来，注释随后跟上
+  tw(G.g, { o: 1 }, tr0, 0.5);
+  tw(P.g, { o: 1 }, tr0 + 0.1, 0.5);
+  tw(U.g, { o: 1 }, tr0 + 0.2, 0.5);
+  tw(X.g, { o: 1 }, tr0 + 0.35, 0.5);
+  treeEls.forEach((e, i) => { e.setAttribute('opacity', 0); tw(e, { o: 0.9 }, tr0 + 0.05 + i * 0.08, 0.45); });
+  [n1, n2, n3, n4, n5].forEach((n, i) => tw(n, { o: 1 }, tr0 + 0.5 + i * 0.08, 0.4));
+
+  const lG = T(p, 'G 祖父', { x: 600, y: 132, size: 17, fill: DIM, anchor: 'middle', o: 0 });
+  const lP = T(p, 'P 父', { x: 420, y: 272, size: 17, fill: RED, anchor: 'middle', o: 0 });
+  const lU = T(p, 'U 叔', { x: 780, y: 272, size: 17, fill: RED, anchor: 'middle', o: 0 });
+  const lX = T(p, 'X 新', { x: 290, y: 412, size: 17, fill: CHALK, anchor: 'middle', o: 0 });
+  [lG, lP, lU, lX].forEach((t, i) => tw(t, { o: 1 }, m('setup') + 0.4 + i * 0.15, 0.4));
+
+  /* 红红相邻 */
+  const ringX = ring(p, 290, 465, 44, BAD);
+  const ringP2 = ring(p, 420, 325, 44, BAD);
+  tw(ringX, { o: 1 }, m('violation'), 0.35);
+  tw(ringP2, { o: 1 }, m('violation') + 0.2, 0.35);
+
+  /* --- 右侧流程栏 --- */
+  const hdr = T(p, '修复流程', { x: 1080, y: 165, size: 24, fill: TASK, weight: 700, o: 0 });
+  tw(hdr, { o: 1 }, m('setup') + 0.5, 0.5);
+
+  logRow(p, 1100, 222, '祖父 20 黑 · 父 10 红 · 叔 30 红 · 新节点 5 红', CHALK, m('setup') + 0.7, 19);
+  logRow(p, 1100, 285, '5 与 10 红红相邻 → 违反第 4 条', BAD, m('violation'), 20);
+  logRow(p, 1100, 348, '叔叔红 → 这一层黑节点够用，不动形状', C1, m('why'), 19);
+  logRow(p, 1100, 411, '父 → 黑，叔 → 黑，祖父 → 红', TASK, m('recolor'), 20);
+  logRow(p, 1100, 474, '黑高不变：两条路径各 1 个黑节点', GOOD, m('check-bh'), 19);
+  logRow(p, 1100, 537, '新问题：20 变红，可能与它的父冲突', BAD, m('new-problem'), 19);
+  logRow(p, 1100, 600, '把 20 当新节点，向上两层继续', C3, m('move-up'), 19);
+
+  /* --- 变色动画 --- */
+  recolor(P, false, m('recolor'), 0.55);
+  recolor(U, false, m('recolor') + 0.25, 0.55);
+  recolor(G, true, m('recolor') + 0.5, 0.55);
+
+  tw(ringX, { o: 0 }, m('recolor') + 0.9, 0.4);
+  tw(ringP2, { o: 0 }, m('recolor') + 0.9, 0.4);
+
+  /* 黑高检查：两条路径闪一下 */
+  tw(eGP, { stroke: GOOD, 'stroke-width': 5 }, m('check-bh'), 0.4);
+  tw(eGU, { stroke: GOOD, 'stroke-width': 5 }, m('check-bh') + 0.15, 0.4);
+  tw(eGP, { stroke: EDGE, 'stroke-width': 3 }, m('check-bh') + 2.4, 0.5);
+  tw(eGU, { stroke: EDGE, 'stroke-width': 3 }, m('check-bh') + 2.4, 0.5);
+
+  /* 上移 */
+  const ringG = ring(p, 600, 185, 44, BAD);
+  tw(ringG, { o: 1 }, m('new-problem'), 0.4);
+  tw(ringG, { s: 1.16 }, m('move-up'), 0.35, out);
+  tw(ringG, { s: 1 }, m('move-up') + 0.45, 0.5);
+  const upTxt = T(p, '↑ 20 当作新节点，继续往上', { x: 466, y: 150, size: 20, fill: TASK, anchor: 'end', o: 0 });
+  tw(upTxt, { o: 1 }, m('move-up') + 0.3, 0.5);
+
+  const tail = T(p, '情况一 = 变色 + 上移，最坏一路到根（根强制黑）', { x: 480, y: 712, size: 23, fill: GOOD, anchor: 'middle', o: 0 });
+  tw(tail, { o: 1 }, m('loop-end'), 0.6);
+
+}, { audio: 'case1-uncle-red' }],
+
+/* ============================================================
+   5. 左旋 / 右旋
+   ============================================================ */
+['rotation', '左旋与右旋', (m, dur) => {
+  const p = panel(0);
+
+  const title = T(p, '先看清旋转：左旋与右旋', { x: 800, y: 66, size: 40, weight: 700, fill: CHALK, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, m('title'), 0.7);
+
+  /* 节点（before 位置） */
+  const X  = rb(p, 'x', 560, 220, false, 34);
+  const Y  = rb(p, 'y', 800, 370, false, 34);
+  const A  = sub(p, 'α', 370, 370);
+  const B  = sub(p, 'β', 660, 520);
+  const Cc = sub(p, 'γ', 960, 520);
+
+  const eAX = ln(p, 560, 220, 370, 370);
+  const eXY = ln(p, 560, 220, 800, 370);
+  const eYB = ln(p, 800, 370, 660, 520);
+  const eYC = ln(p, 800, 370, 960, 520);
+  const es = [eAX, eXY, eYB, eYC];
+
+  const d0 = m('title') + 0.5;           // 图先出，定义随后
+  tw(X.g, { o: 1 }, d0, 0.5);
+  tw(A.g, { o: 1 }, d0 + 0.1, 0.5);
+  tw(Y.g, { o: 1 }, d0 + 0.25, 0.5);
+  tw(B.g, { o: 1 }, d0 + 0.4, 0.5);
+  tw(Cc.g, { o: 1 }, d0 + 0.55, 0.5);
+  es.forEach((e, i) => { e.setAttribute('opacity', 0); tw(e, { o: 0.9 }, d0 + 0.05 + i * 0.15, 0.45); });
+
+  const capL = T(p, '左旋（left rotate）', { x: 1320, y: 210, size: 30, fill: C1, anchor: 'middle', weight: 700, o: 0 });
+  tw(capL, { o: 1 }, m('def'), 0.6);
+  const capL2 = T(p, '以 x 为轴：y 升上来，x 降下去', { x: 1320, y: 256, size: 20, fill: DIM, anchor: 'middle', o: 0 });
+  tw(capL2, { o: 1 }, m('def') + 0.6, 0.5);
+
+  /* 三步高亮 */
+  const ringB = ring(p, 660, 520, 56, C3);
+  tw(ringB, { o: 1 }, m('left-1'), 0.4);
+  tw(eYB, { stroke: C3, 'stroke-width': 5 }, m('left-1'), 0.35);
+
+  const ringX = ring(p, 560, 220, 48, TASK);
+  tw(ringX, { o: 1 }, m('left-2'), 0.4);
+  tw(ringB, { o: 0 }, m('left-2'), 0.35);
+
+  const ringY = ring(p, 800, 370, 48, TASK);
+  tw(ringY, { o: 1 }, m('left-3'), 0.4);
+  tw(ringX, { o: 0 }, m('left-3'), 0.35);
+
+  /* 变形 */
+  const mv = m('moved');
+  tw(X.g, { x: 370, y: 370 }, mv, 0.95, io);
+  tw(Y.g, { x: 560, y: 220 }, mv, 0.95, io);
+  tw(A.g, { x: 180, y: 520 }, mv, 0.95, io);
+  tw(B.g, { x: 560, y: 520 }, mv, 0.95, io);
+  tw(Cc.g, { x: 800, y: 370 }, mv, 0.95, io);
+
+  tw(eAX, { a_x1: 370, a_y1: 370, a_x2: 180, a_y2: 520 }, mv, 0.95, io);
+  tw(eXY, { a_x1: 560, a_y1: 220, a_x2: 370, a_y2: 370 }, mv, 0.95, io);
+  tw(eYB, { a_x1: 370, a_y1: 370, a_x2: 560, a_y2: 520 }, mv, 0.95, io);
+  tw(eYC, { a_x1: 560, a_y1: 220, a_x2: 800, a_y2: 370 }, mv, 0.95, io);
+
+  [ringB, ringX, ringY].forEach(r => tw(r, { o: 0 }, mv + 0.1, 0.4));
+  tw(eYB, { stroke: EDGE, 'stroke-width': 3 }, mv + 1.0, 0.5);
+
+  const before = T(p, '旋转前', { x: 560, y: 148, size: 18, fill: DIM, anchor: 'middle', o: 0 });
+  tw(before, { o: 1 }, m('def') + 1.1, 0.4);
+  tw(before, { o: 0 }, mv - 0.2, 0.3);
+  const after = T(p, '旋转后', { x: 560, y: 148, size: 18, fill: GOOD, anchor: 'middle', o: 0 });
+  tw(after, { o: 1 }, mv + 0.9, 0.4);
+
+  /* 三步说明 */
+  const steps = [
+    ['① y 的左子树 β 改挂到 x 的右边', m('left-1')],
+    ['② x 变成 y 的左孩子', m('left-2')],
+    ['③ y 接替 x 的位置，挂到 x 的老父亲下', m('left-3')],
+  ];
+  steps.forEach(([s, t], i) => {
+    const e = T(p, s, { x: 130, y: 636 + i * 52, size: 22, fill: i === 2 ? TASK : CHALK, o: 0 });
+    tw(e, { o: 1 }, t, 0.5);
+  });
+
+  /* 中序不变 */
+  const invG = card(p, 800, 800, 1240, 68, GOOD);
+  T(invG, '中序遍历不变：α · x · β · y · γ  —— 只改形状，不改顺序', { x: 800, y: 800, size: 23, fill: GOOD, anchor: 'middle' }).setAttribute('dominant-baseline', 'central');
+  tw(invG, { o: 1 }, m('invariant'), 0.7);
+
+  const capR = T(p, '右旋 = 镜像：提左孩子，它的右子树挂到根的左边', { x: 1320, y: 322, size: 19, fill: C2, anchor: 'middle', o: 0 });
+  tw(capR, { o: 1 }, m('right'), 0.55);
+
+  const capCost = T(p, '每次只动 3 条指针 → O(1)', { x: 1320, y: 386, size: 21, fill: TASK, anchor: 'middle', o: 0 });
+  tw(capCost, { o: 1 }, m('cost'), 0.55);
+
+}, { audio: 'rotation' }],
+
+/* ============================================================
+   6. 情况二：折线
+   ============================================================ */
+['case2-zigzag', '情况二：叔叔黑 · 折线', (m, dur) => {
+  const p = panel(0);
+
+  const title = T(p, '情况二：叔叔黑 · 折线（左-右）', { x: 560, y: 70, size: 34, weight: 700, fill: C2, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, m('title'), 0.6);
+
+  /* 树 */
+  const G = rb(p, 20, 700, 180, false);
+  const P = rb(p, 10, 500, 322, true);
+  const X = rb(p, 15, 640, 462, true);
+  const U = nil(p, 900, 322);
+
+  const eGP = ln(p, 700, 180, 500, 322);
+  const eGU = ln(p, 700, 180, 900, 322);
+  const ePX = ln(p, 500, 322, 640, 462);
+  const es = [eGP, eGU, ePX];
+
+  const s0 = m('title') + 0.5;
+  tw(G.g, { o: 1 }, s0, 0.5);
+  tw(P.g, { o: 1 }, s0 + 0.12, 0.5);
+  tw(X.g, { o: 1 }, s0 + 0.3, 0.5);
+  tw(U, { o: 1 }, s0 + 0.45, 0.5);
+  es.forEach((e, i) => { e.setAttribute('opacity', 0); tw(e, { o: 0.9 }, s0 + 0.08 + i * 0.12, 0.45); });
+
+  const zig = T(p, '之字形：左-右', { x: 330, y: 246, size: 21, fill: C2, anchor: 'middle', o: 0 });
+  tw(zig, { o: 1 }, m('shape'), 0.5);
+  const zigPath = ln(p, 500, 322, 640, 462, 6);
+  zigPath.setAttribute('stroke', C2);
+  zigPath.setAttribute('opacity', 0);
+  tw(zigPath, { o: 1 }, m('shape') + 0.2, 0.4);
+
+  const noRot = T(p, '✗ 直接右旋：X 会被推到祖父左边，还是红的', { x: 560, y: 600, size: 21, fill: BAD, anchor: 'middle', o: 0 });
+  tw(noRot, { o: 1 }, m('why-not'), 0.5);
+
+  /* 左旋 P */
+  const sr = m('step1');
+  const ringP = ring(p, 500, 322, 44, TASK);
+  tw(ringP, { o: 1 }, sr, 0.4);
+  tw(P.g, { x: 380, y: 462 }, sr + 0.3, 0.9, io);
+  tw(X.g, { x: 500, y: 322 }, sr + 0.3, 0.9, io);
+  tw(ePX, { a_x1: 500, a_y1: 322, a_x2: 640, a_y2: 462 }, sr + 0.3, 0.9, io);
+  tw(eGP, { a_x2: 500, a_y2: 322 }, sr + 0.3, 0.9, io);
+  tw(ringP, { o: 0 }, sr + 1.3, 0.4);
+
+  const newEdge = ln(p, 500, 322, 380, 462);
+  newEdge.setAttribute('opacity', 0);
+  tw(newEdge, { o: 0.9 }, sr + 1.1, 0.45);
+
+  const straight = T(p, '✓ 拉直：现在是左-左', { x: 560, y: 600, size: 22, fill: GOOD, anchor: 'middle', o: 0 });
+  tw(straight, { o: 1 }, m('after-rotate'), 0.55);
+  tw(noRot, { o: 0 }, m('after-rotate') - 0.1, 0.3);
+  tw(zig, { o: 0 }, m('after-rotate') - 0.1, 0.35);
+  tw(zigPath, { o: 0 }, m('after-rotate') - 0.1, 0.35);
+
+  const case3Tag = T(p, '→ 退化成情况三', { x: 560, y: 654, size: 24, fill: C3, anchor: 'middle', weight: 700, o: 0 });
+  tw(case3Tag, { o: 1 }, m('step2'), 0.55);
+
+  /* 右侧流程 */
+  const hdr = T(p, '怎么修', { x: 1080, y: 165, size: 24, fill: TASK, weight: 700, o: 0 });
+  tw(hdr, { o: 1 }, m('setup') + 0.4, 0.5);
+  logRow(p, 1100, 224, 'G=20 黑 · P=10 红 · X=15 挂在 P 右边', CHALK, m('setup') + 0.6, 19);
+  logRow(p, 1100, 288, '叔 = NIL，黑的', DIM, m('setup') + 1.4, 20);
+  logRow(p, 1100, 352, '父在祖左，子在父右 → 左-右型', C2, m('shape'), 20);
+  logRow(p, 1100, 416, '第一步：对 P 左旋', TASK, m('step1'), 21);
+  logRow(p, 1100, 480, 'X 上位，P 变成 X 的左孩子', GOOD, m('step2') - 4.5, 19);
+  logRow(p, 1100, 544, '第二步：按情况三处理', C3, m('step2'), 21);
+
+  const rule = T(p, '口诀：折线先旋转，直线再染色加旋转', { x: 560, y: 790, size: 24, fill: TASK, anchor: 'middle', weight: 600, o: 0 });
+  tw(rule, { o: 1 }, m('rule'), 0.6);
+
+}, { audio: 'case2-zigzag' }],
+
+/* ============================================================
+   7. 情况三：直线
+   ============================================================ */
+['case3-straight', '情况三：叔叔黑 · 直线', (m, dur) => {
+  const p = panel(0);
+
+  const title = T(p, '情况三：叔叔黑 · 直线（左-左）', { x: 620, y: 70, size: 34, weight: 700, fill: C3, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, m('title'), 0.6);
+
+  const G = rb(p, 20, 760, 175, false);
+  const P = rb(p, 10, 540, 320, true);
+  const X = rb(p, 5,  400, 460, true);
+  const B = nil(p, 660, 460);
+  const U = nil(p, 980, 320);
+  const N1 = nil(p, 300, 590);
+  const N2 = nil(p, 500, 590);
+
+  const eGP = ln(p, 760, 175, 540, 320);
+  const eGU = ln(p, 760, 175, 980, 320);
+  const ePX = ln(p, 540, 320, 400, 460);
+  const ePB = ln(p, 540, 320, 660, 460);
+  const eN1 = ln(p, 400, 460, 300, 590);
+  const eN2 = ln(p, 400, 460, 500, 590);
+  const es = [eGP, eGU, ePX, ePB, eN1, eN2];
+
+  const t0 = m('title') + 0.5;
+  tw(G.g, { o: 1 }, t0, 0.5);
+  tw(P.g, { o: 1 }, t0 + 0.12, 0.5);
+  tw(X.g, { o: 1 }, t0 + 0.3, 0.5);
+  tw(U, { o: 1 }, t0 + 0.45, 0.4);
+  tw(B, { o: 1 }, t0 + 0.55, 0.4);
+  es.forEach((e, i) => { e.setAttribute('opacity', 0); tw(e, { o: 0.9 }, t0 + 0.08 + i * 0.1, 0.45); });
+  tw(N1, { o: 1 }, t0 + 0.65, 0.4);
+  tw(N2, { o: 1 }, t0 + 0.75, 0.4);
+
+  const shape = T(p, '直线：左-左（父在祖左，子在父左）', { x: 620, y: 254, size: 20, fill: C3, anchor: 'middle', o: 0 });
+  tw(shape, { o: 1 }, m('setup') + 1.0, 0.5);
+  tw(shape, { o: 0 }, m('rotate') - 0.2, 0.35);
+
+  /* 三步 */
+  recolor(P, false, m('step1'), 0.5);
+  recolor(G, true, m('step2'), 0.5);
+  const tag1 = T(p, '① 父 → 黑', { x: 1120, y: 210, size: 22, fill: GOOD, o: 0 });
+  tw(tag1, { o: 1 }, m('step1'), 0.5);
+  const tag2 = T(p, '② 祖父 → 红', { x: 1120, y: 258, size: 22, fill: RED, o: 0 });
+  tw(tag2, { o: 1 }, m('step2') - 0.2, 0.5);
+  const tag3 = T(p, '③ 对祖父右旋', { x: 1120, y: 306, size: 22, fill: TASK, o: 0 });
+  tw(tag3, { o: 1 }, m('rotate') - 0.2, 0.5);
+
+  /* 右旋变形 */
+  const rt = m('rotate');
+  tw(P.g, { x: 760, y: 175 }, rt, 1.0, io);
+  tw(X.g, { x: 560, y: 320 }, rt, 1.0, io);
+  tw(B, { x: 860, y: 460 }, rt, 1.0, io);
+  tw(G.g, { x: 980, y: 320 }, rt, 1.0, io);
+  tw(U, { x: 1120, y: 460 }, rt, 1.0, io);
+  tw(N1, { x: 480, y: 460 }, rt, 1.0, io);
+  tw(N2, { x: 640, y: 460 }, rt, 1.0, io);
+
+  tw(eGP, { a_x2: 760, a_y2: 175 }, rt, 1.0, io);
+  tw(eGU, { a_x1: 980, a_y1: 320, a_x2: 1120, a_y2: 460 }, rt, 1.0, io);
+  tw(ePX, { a_x1: 760, a_y1: 175, a_x2: 560, a_y2: 320 }, rt, 1.0, io);
+  tw(ePB, { a_x1: 760, a_y1: 175, a_x2: 860, a_y2: 460 }, rt, 1.0, io);
+  tw(eN1, { a_x1: 560, a_y1: 320, a_x2: 480, a_y2: 460 }, rt, 1.0, io);
+  tw(eN2, { a_x1: 560, a_y1: 320, a_x2: 640, a_y2: 460 }, rt, 1.0, io);
+
+  const ringP = ring(p, 540, 320, 44, TASK);
+  tw(ringP, { o: 1 }, m('step2'), 0.4);
+  tw(ringP, { o: 0 }, rt + 0.2, 0.4);
+
+  /* 结果 */
+  const res = T(p, '✓ 10 黑根 · 5 红 · 20 红，分列两边', { x: 620, y: 754, size: 23, fill: GOOD, anchor: 'middle', o: 0 });
+  tw(res, { o: 1 }, m('result'), 0.55);
+
+  /* 两条检查 */
+  const ck1 = T(p, '✓ 没有连续红节点', { x: 130, y: 806, size: 21, fill: GOOD, o: 0 });
+  tw(ck1, { o: 1 }, m('check'), 0.5);
+  const ck2 = T(p, '✓ 每条路径仍是 1 个黑节点', { x: 560, y: 806, size: 21, fill: GOOD, o: 0 });
+  tw(ck2, { o: 1 }, m('check') + 0.9, 0.5);
+  const ck3 = T(p, '✓ 只花了 1 次旋转', { x: 1010, y: 806, size: 21, fill: TASK, o: 0 });
+  tw(ck3, { o: 1 }, m('check') + 1.8, 0.5);
+
+  const mirror = T(p, '右-右型：把右旋换成左旋，颜色规则完全一样', { x: 620, y: 852, size: 21, fill: DIM, anchor: 'middle', o: 0 });
+  tw(mirror, { o: 1 }, m('mirror'), 0.6);
+
+}, { audio: 'case3-straight' }],
+
+/* ============================================================
+   8. 综合演示（demo）
+   ============================================================ */
+['insert-demo', '插入全流程演示', (m, dur) => {
+  const p = panel(0);
+
+  const title = T(p, '完整演示：四次插入', { x: 620, y: 62, size: 38, weight: 700, fill: CHALK, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.2 + m('title'), 0.7);
+
+  /* ---- 节点 ---- */
+  const N20 = rb(p, 20, 600, 170, false);
+  const N10 = rb(p, 10, 360, 300, false);
+  const N30 = rb(p, 30, 900, 300, false);
+  const N25 = rb(p, 25, 760, 430, true);
+  const N22 = rb(p, 22, 620, 560, true);
+  const N27 = rb(p, 27, 940, 560, true);
+
+  /* ---- 边 ---- */
+  const e2010 = ln(p, 600, 170, 360, 300);
+  const e2030 = ln(p, 600, 170, 900, 300);
+  const e3025 = ln(p, 900, 300, 760, 430);
+  const e2522 = ln(p, 760, 430, 620, 560);
+  const e2530 = ln(p, 900, 300, 1020, 430);
+  const e3027 = ln(p, 1020, 430, 940, 560);
+  [e3025, e2522, e2530, e3027].forEach(e => e.setAttribute('opacity', 0));
+
+  const ini = m('title') + 0.7;
+  tw(N20.g, { o: 1 }, 0.3 + ini, 0.5);
+  tw(N10.g, { o: 1 }, 0.5 + ini, 0.5);
+  tw(N30.g, { o: 1 }, 0.7 + ini, 0.5);
+  e2010.setAttribute('opacity', 0); e2030.setAttribute('opacity', 0);
+  tw(e2010, { o: 0.9 }, 0.4 + ini, 0.45);
+  tw(e2030, { o: 0.9 }, 0.6 + ini, 0.45);
+
+  /* 插入 25 */
+  tw(N25.g, { o: 1, s: 1 }, 0.2 + m('insert-25'), 0.5, back);
+  tw(e3025, { o: 0.9 }, 0.5 + m('insert-25'), 0.45);
+
+  /* 插入 22 */
+  tw(N22.g, { o: 1, s: 1 }, 0.2 + m('insert-22'), 0.5, back);
+  tw(e2522, { o: 0.9 }, 0.5 + m('insert-22'), 0.45);
+
+  /* 情况三：25 上位，30 降，22 跟着走 */
+  const c3 = m('case3-do');
+  tw(N25.g, { x: 900, y: 300 }, 0.2 + c3, 1.0, io);
+  tw(N30.g, { x: 1020, y: 430 }, 0.2 + c3, 1.0, io);
+  tw(N22.g, { x: 760, y: 430 }, 0.2 + c3, 1.0, io);
+  /* 旧边 25–22 消失（同一条线由 e3025 接管），新边 25–30 出现 */
+  tw(e2522, { o: 0 }, 0.2 + c3, 0.35);
+  tw(e2530, { o: 0.9 }, 0.9 + c3, 0.5);
+  tw(e2530, { a_x1: 900, a_y1: 300, a_x2: 1020, a_y2: 430 }, 0.2 + c3, 1.0, io);
+
+  /* 情况三的染色 */
+  tw(N25.c, { c_fill: '#39444e' }, 0.2 + c3, 0.5);
+  tw(N25.t, { c_fill: '#fdf3f4' }, 0.2 + c3, 0.5);
+  tw(N30.c, { c_fill: '#e0575f' }, 0.6 + c3, 0.5);
+  tw(N30.t, { c_fill: '#fdf3f4' }, 0.6 + c3, 0.5);
+
+  /* 插入 27 */
+  tw(N27.g, { o: 1, s: 1 }, 0.2 + m('insert-27'), 0.5, back);
+  tw(e3027, { o: 0.9 }, 0.5 + m('insert-27'), 0.45);
+
+  /* 情况一：30 黑、22 黑、25 红 */
+  const c1 = m('case1-do');
+  tw(N30.c, { c_fill: '#39444e' }, 0.2 + c1, 0.5);
+  tw(N30.t, { c_fill: '#fdf3f4' }, 0.2 + c1, 0.5);
+  tw(N22.c, { c_fill: '#39444e' }, 0.55 + c1, 0.5);
+  tw(N22.t, { c_fill: '#fdf3f4' }, 0.55 + c1, 0.5);
+  tw(N25.c, { c_fill: '#e0575f' }, 0.9 + c1, 0.5);
+  tw(N25.t, { c_fill: '#fdf3f4' }, 0.9 + c1, 0.5);
+
+  /* ---- 步骤条 ---- */
+  const rail = ln(p, 1150, 200, 1150, 640, 3);
+  rail.setAttribute('stroke', '#3d4a44');
+  rail.setAttribute('opacity', 0);
+  tw(rail, { o: 1 }, 0.4 + m('initial'), 0.5);
+
+  const hdr = T(p, '调整记录', { x: 1180, y: 165, size: 23, fill: TASK, weight: 700, o: 0 });
+  tw(hdr, { o: 1 }, 0.4 + m('title'), 0.5);
+
+  const rows = [
+    ['插入 25 · 父 30 黑 → 免修', GOOD, m('case0')],
+    ['插入 22 · 叔 NIL 黑 · 左-左 → 情况三', C3, m('case3-detect')],
+    ['25 黑 / 30 红 / 右旋 30', TASK, m('case3-result')],
+    ['插入 27 · 父 30 红 · 叔 22 红 → 情况一', C1, m('case1-detect')],
+    ['30 黑 / 22 黑 / 25 红', TASK, m('case1-do')],
+    ['25 的父 20 是黑 → 停', GOOD, m('stop')],
+  ];
+  rows.forEach(([s, colr, t], i) => {
+    logRow(p, 1180, 232 + i * 74, s, colr, t, 18);
+  });
+
+  /* ---- 单行说明（同一时刻只显示一条）---- */
+  const caps = [
+    ['25 < 30 → 挂在 30 的左边', m('walk-25')],
+    ['父 30 是黑 → 不违规', m('case0')],
+    ['22 < 25 → 挂在 25 的左边', m('walk-22')],
+    ['父 25 红 ✗ 叔 = NIL 黑', m('violation')],
+    ['25 黑 · 22 红 · 30 红 ✓', m('case3-result')],
+    ['27 < 30 → 挂在 30 的左边', m('walk-27')],
+    ['30 黑 · 22 黑 · 25 红 ✓', m('case1-do')],
+  ];
+  caps.forEach(([s, t], i) => {
+    const el = T(p, s, { x: 620, y: 790, size: 24, fill: CHALK, anchor: 'middle', o: 0 });
+    tw(el, { o: 1 }, t, 0.45);
+    if (i + 1 < caps.length) tw(el, { o: 0 }, caps[i + 1][1] - 0.15, 0.3);
+  });
+
+  const total = T(p, '4 次插入 · 1 次变色 + 1 次旋转 · 其余免修', { x: 620, y: 850, size: 24, fill: GOOD, anchor: 'middle', weight: 600, o: 0 });
+  tw(total, { o: 1 }, m('total') - 1.6, 0.6);
+
+}, { audio: 'insert-demo' }],
+
+/* ============================================================
+   9. 删除简介
+   ============================================================ */
+['delete-intro', '删除：四种情况概要', (m, dur) => {
+  const p = panel(0);
+
+  const title = T(p, '删除：只说结论', { x: 800, y: 62, size: 40, weight: 700, fill: CHALK, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, m('title'), 0.7);
+  const sub = T(p, '比插入复杂，但代价一样可控', { x: 800, y: 106, size: 22, fill: DIM, anchor: 'middle', o: 0 });
+  tw(sub, { o: 1 }, m('title') + 0.5, 0.5);
+
+  const s1 = card(p, 400, 190, 740, 96, C1);
+  T(s1, '① 按 BST 删除', { x: 400, y: 172, size: 24, fill: C1, anchor: 'middle', weight: 700 });
+  T(s1, '用后继或前驱填补空位', { x: 400, y: 208, size: 20, fill: CHALK, anchor: 'middle' });
+  tw(s1, { o: 1 }, m('title') + 0.9, 0.6);
+
+  const s2 = card(p, 1200, 190, 740, 96, C3);
+  T(s2, '② 看被真正摘掉节点的颜色', { x: 1200, y: 172, size: 24, fill: C3, anchor: 'middle', weight: 700 });
+  T(s2, '颜色决定要不要补偿', { x: 1200, y: 208, size: 20, fill: CHALK, anchor: 'middle' });
+  tw(s2, { o: 1 }, m('check-color'), 0.6);
+
+  /* 红 / 黑 */
+  const redOK = card(p, 400, 350, 740, 138, GOOD, '#1f2b23');
+  T(redOK, '摘掉红色节点', { x: 400, y: 322, size: 27, fill: CHALK, anchor: 'middle', weight: 700 });
+  T(redOK, '黑高不变 → 什么都不用做 ✓', { x: 400, y: 368, size: 23, fill: GOOD, anchor: 'middle' });
+  tw(redOK, { o: 1 }, m('red-ok'), 0.6);
+
+  const blackBad = card(p, 1200, 350, 740, 138, BAD, '#2a2220');
+  T(blackBad, '摘掉黑色节点', { x: 1200, y: 322, size: 27, fill: CHALK, anchor: 'middle', weight: 700 });
+  T(blackBad, '该路径黑高 −1 → 必须补偿', { x: 1200, y: 368, size: 23, fill: BAD, anchor: 'middle' });
+  tw(blackBad, { o: 1 }, m('black-bad'), 0.6);
+
+  /* 四种情况 */
+  const four = [
+    ['兄弟红', '先转成兄弟黑的局面', C1],
+    ['兄弟黑 · 两侄黑', '兄弟变红，父当新起点', C2],
+    ['兄弟黑 · 近侄红', '先转成远侄红，再处理', C3],
+    ['兄弟黑 · 远侄红', '旋转 + 染色，一次收工', GOOD],
+  ];
+  four.forEach(([h, note, colr], i) => {
+    const cx = 250 + i * 360;
+    const g = card(p, cx, 552, 330, 148, colr);
+    T(g, h, { x: cx, y: 522, size: 23, fill: colr, anchor: 'middle', weight: 700 });
+    T(g, note, { x: cx, y: 566, size: 18, fill: CHALK, anchor: 'middle' });
+    T(g, String(i + 1), { x: cx - 138, y: 500, size: 16, fill: DIM }).setAttribute('dominant-baseline', 'central');
+    tw(g, { o: 1 }, m('four-cases') + i * 0.45, 0.55);
+  });
+
+  const tools = T(p, '手段还是那几招：变色 · 旋转 · 向上递归', { x: 800, y: 682, size: 24, fill: TASK, anchor: 'middle', o: 0 });
+  tw(tools, { o: 1 }, m('tools'), 0.6);
+
+  const bound = card(p, 800, 772, 1200, 70, GOOD);
+  T(bound, '旋转最多 3 次，颜色调整可能到根，均摊 O(1)', { x: 800, y: 772, size: 24, fill: GOOD, anchor: 'middle' }).setAttribute('dominant-baseline', 'central');
+  tw(bound, { o: 1 }, m('bound'), 0.65);
+
+}, { audio: 'delete-intro' }],
+
+/* ============================================================
+   10. 与 AVL 对比
+   ============================================================ */
+['vs-avl', '红黑树 vs AVL 树', (m, dur) => {
+  const p = panel(0);
+
+  const title = T(p, '红黑树 vs AVL 树', { x: 800, y: 66, size: 42, weight: 700, fill: CHALK, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, m('title'), 0.7);
+
+  const cxDim = 210, cxAvl = 660, cxRb = 1180;
+  const headY = 150;
+  const h1 = T(p, '维度', { x: cxDim, y: headY, size: 22, fill: DIM, weight: 700, o: 0 });
+  const h2 = T(p, 'AVL 树', { x: cxAvl, y: headY, size: 26, fill: C1, anchor: 'middle', weight: 700, o: 0 });
+  const h3 = T(p, '红黑树', { x: cxRb, y: headY, size: 26, fill: C3, anchor: 'middle', weight: 700, o: 0 });
+  const div = ln(p, 70, 176, 1530, 176, 2);
+  div.setAttribute('stroke', DIM);
+  div.setAttribute('opacity', 0);
+  [h1, h2, h3].forEach((e, i) => tw(e, { o: 1 }, m('title') + 0.3 + i * 0.15, 0.5));
+  tw(div, { o: 0.6 }, m('title') + 0.8, 0.5);
+
+  const rows = [
+    ['高度', '最坏 1.44 log₂ n', '最坏 2 log₂(n+1)', 'avl', m('height')],
+    ['旋转次数', '插入 / 删除最坏 O(log n) 次', '插入 ≤ 2 次 · 删除 ≤ 3 次', 'rb', m('rotate')],
+    ['实现难度', '维护高度或平衡因子', '维护颜色，删除分支更多', 'none', m('difficulty')],
+    ['适用场景', '读远多于写（缓存、索引）', '读写混合、写操作频繁', 'none', m('scenario')],
+  ];
+  rows.forEach(([dim, a, b, win, t], i) => {
+    const cy = 258 + i * 112;
+    const g = card(p, 800, cy, 1460, 96, '#3d4a44', '#1b2621');
+    T(g, dim, { x: cxDim, y: cy, size: 22, fill: TASK, weight: 700 }).setAttribute('dominant-baseline', 'central');
+    const ta = T(g, a, { x: cxAvl, y: cy, size: 21, fill: win === 'avl' ? GOOD : CHALK, anchor: 'middle' });
+    ta.setAttribute('dominant-baseline', 'central');
+    const tb = T(g, b, { x: cxRb, y: cy, size: 21, fill: win === 'rb' ? GOOD : CHALK, anchor: 'middle' });
+    tb.setAttribute('dominant-baseline', 'central');
+    tw(g, { o: 1 }, t, 0.6);
+    if (win !== 'none') {
+      const badge = T(g, '✓', { x: win === 'avl' ? 960 : 1480, y: cy, size: 24, fill: GOOD, anchor: 'middle', weight: 700, o: 0 });
+      badge.setAttribute('dominant-baseline', 'central');
+      tw(badge, { o: 1 }, t + 0.8, 0.4);
+    }
+  });
+
+  const sum = card(p, 800, 706, 1340, 74, TASK);
+  T(sum, 'AVL 把高度压到极致 · 红黑树把调整次数压到常数', { x: 800, y: 706, size: 25, fill: TASK, anchor: 'middle' }).setAttribute('dominant-baseline', 'central');
+  tw(sum, { o: 1 }, m('summary'), 0.7);
+
+  const note = T(p, '可预测的写代价，通常比极限的读性能更值钱', { x: 800, y: 790, size: 21, fill: DIM, anchor: 'middle', o: 0 });
+  tw(note, { o: 1 }, m('summary') + 0.9, 0.6);
+
+}, { audio: 'vs-avl' }],
+
+/* ============================================================
+   11. 工程应用
+   ============================================================ */
+['applications', '它藏在哪些地方', (m, dur) => {
+  const p = panel(0);
+
+  const title = T(p, '红黑树藏在哪儿', { x: 800, y: 70, size: 42, weight: 700, fill: CHALK, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, m('title'), 0.7);
+
+  const cards = [
+    ['Java', 'TreeMap / TreeSet 底层', C1, 380, 300, m('java')],
+    ['C++', 'std::map / std::set 主流实现', C2, 1220, 300, m('cpp')],
+    ['Linux 内核', 'rbtree：进程调度、VMA 管理', C3, 380, 530, m('kernel')],
+    ['epoll', '红黑树管理所有被监听的 fd', GOOD, 1220, 530, m('epoll')],
+  ];
+  cards.forEach(([name, note, colr, cx, cy, t]) => {
+    const g = card(p, cx, cy, 760, 170, colr);
+    T(g, name, { x: cx - 340, y: cy - 34, size: 30, fill: colr, weight: 700 });
+    T(g, note, { x: cx - 340, y: cy + 22, size: 21, fill: CHALK });
+    tw(g, { o: 1 }, t, 0.6);
+  });
+
+  const nginx = T(p, 'Nginx 用它管理定时器：O(log n) 找到最早的到期事件', { x: 800, y: 660, size: 22, fill: C2, anchor: 'middle', o: 0 });
+  tw(nginx, { o: 1 }, m('nginx'), 0.6);
+
+  const why = card(p, 800, 754, 1320, 74, TASK);
+  T(why, '选择理由：最坏 O(log n) 查找 + 最坏常数次调整 —— 行为可预测', { x: 800, y: 754, size: 23, fill: TASK, anchor: 'middle' }).setAttribute('dominant-baseline', 'central');
+  tw(why, { o: 1 }, m('why'), 0.65);
+
+  const tail = T(p, '你写的每一行 map 操作，背后都在这棵树上走', { x: 800, y: 842, size: 21, fill: DIM, anchor: 'middle', o: 0 });
+  tw(tail, { o: 1 }, dur - 1.4, 0.6);
+
+}, { audio: 'applications' }],
+
+/* ============================================================
+   12. 总结
+   ============================================================ */
+['summary', '回顾', (m, dur) => {
+  const p = panel(0);
+
+  const title = T(p, '一分钟回顾', { x: 800, y: 96, size: 46, weight: 700, fill: CHALK, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, m('title'), 0.7);
+
+  const items = [
+    ['one', '五条颜色性质', '换来树高 ≤ 2log₂(n+1)', C1],
+    ['two', '插入修复看叔叔颜色', '变色上移 · 折线先转 · 直线染色加旋转', C3],
+    ['three', '插入 ≤ 2 次旋转，删除 ≤ 3 次', '结构调整均摊 O(1)', GOOD],
+    ['four', '比 AVL 高一点，写代价稳定可预测', '所以标准库和内核内层都选它', C2],
+  ];
+  items.forEach(([mk, main, note, colr], i) => {
+    const cy = 216 + i * 118;
+    const g = card(p, 800, cy, 1360, 96, colr);
+    T(g, String(i + 1), { x: 175, y: cy, size: 30, fill: colr, anchor: 'middle', weight: 700 }).setAttribute('dominant-baseline', 'central');
+    T(g, main, { x: 230, y: cy - 12, size: 25, fill: CHALK, weight: 600 });
+    T(g, note, { x: 230, y: cy + 24, size: 20, fill: colr });
+    tw(g, { o: 1 }, m(mk), 0.6);
+  });
+
+  const next = card(p, 800, 740, 1360, 76, TASK);
+  T(next, '下一步：B 树和 B+ 树 —— 同样的思路，更大的扇出', { x: 800, y: 740, size: 24, fill: TASK, anchor: 'middle' }).setAttribute('dominant-baseline', 'central');
+  tw(next, { o: 1 }, m('next'), 0.7);
+
+  const end = T(p, '第 43 章 · 结束', { x: 800, y: 842, size: 22, fill: DIM, anchor: 'middle', o: 0 });
+  tw(end, { o: 1 }, m('next') + 1.2, 0.6);
+
+}, { audio: 'summary' }],
+
+];
+
+/* ---------- boot ---------- */
+BEATS = BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+window.BEATS = BEATS;
+boot();
+
+if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
+</script>
+</body>
+</html>

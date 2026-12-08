@@ -180,6 +180,8 @@ let BEATS = [
   // 先手操作
   const move1 = T(p, '先手：从第三堆取5个', { x: 800, y: 700, size: 30, fill: PLAYER2_COLOR, anchor: 'middle', weight: 600, o: 0 });
   tw(move1, { o: 1 }, 8.96, 0.6);
+  // 「后手…」那一行占的是同一行位置：让它随先手这句旁白说完就退场，而不是叠上去
+  tw(move1, { o: 0 }, 15.06, 0.3);
   
   // 移除5个石子：先染成“被取走”的颜色再淡出（原来看不出发生了什么）
   for (let i = 0; i < 5; i++) {
@@ -195,6 +197,8 @@ let BEATS = [
   // 局面变化
   const state1 = T(p, '局面：(3, 5, 2)', { x: 800, y: 730, size: 28, fill: XOR_COLOR, anchor: 'middle', o: 0 });
   tw(state1, { o: 1 }, 13.44, 0.5);
+  // 新局面上场前让旧局面先退场（同样只占一行位置）
+  tw(state1, { o: 0 }, 18.90, 0.3);
   
   // 后手操作
   const move2 = T(p, '后手：从第二堆取4个', { x: 800, y: 700, size: 30, fill: PLAYER1_COLOR, anchor: 'middle', weight: 600, o: 0 });
@@ -246,19 +250,20 @@ let BEATS = [
   const nim_title = T(p, 'Nim和示例：3 ⊕ 5 ⊕ 7', { x: 800, y: 620, size: 36, fill: WIN_COLOR, anchor: 'middle', weight: 600, o: 0 });
   tw(nim_title, { o: 1 }, 11.78, 0.6);
   
-  const bin3 = T(p, '3 = 011', { x: 700, y: 690, size: 30, fill: PLAYER1_COLOR, family: 'monospace', o: 0 });
+  // 竖式：行距 40，横线与结果行各留 >=10px 净空；整块上移，免得结果贴到画布底边
+  const bin3 = T(p, '3 = 011', { x: 700, y: 670, size: 30, fill: PLAYER1_COLOR, family: 'monospace', o: 0 });
   tw(bin3, { o: 1 }, 14.14, 0.4);
   
-  const bin5 = T(p, '5 = 101', { x: 700, y: 730, size: 30, fill: PLAYER1_COLOR, family: 'monospace', o: 0 });
+  const bin5 = T(p, '5 = 101', { x: 700, y: 710, size: 30, fill: PLAYER1_COLOR, family: 'monospace', o: 0 });
   tw(bin5, { o: 1 }, 14.92, 0.4);
   
-  const bin7 = T(p, '7 = 111', { x: 700, y: 770, size: 30, fill: PLAYER1_COLOR, family: 'monospace', o: 0 });
+  const bin7 = T(p, '7 = 111', { x: 700, y: 750, size: 30, fill: PLAYER1_COLOR, family: 'monospace', o: 0 });
   tw(bin7, { o: 1 }, 15.71, 0.4);
   
   const line = T(p, '─────', { x: 700, y: 790, size: 30, fill: COL.dim, family: 'monospace', o: 0 });
   tw(line, { o: 1 }, 16.97, 0.3);
   
-  const result = T(p, '⊕ = 001 = 1', { x: 700, y: 820, size: 30, fill: XOR_COLOR, family: 'monospace', weight: 600, o: 0 });
+  const result = T(p, '⊕ = 001 = 1', { x: 700, y: 834, size: 30, fill: XOR_COLOR, family: 'monospace', weight: 600, o: 0 });
   tw(result, { o: 1 }, 18.07, 0.6);
 }],
 
@@ -317,13 +322,14 @@ let BEATS = [
   const reason3 = T(p, '• 使异或和变为非零', { x: 350, y: 490, size: 32, fill: PLAYER2_COLOR, weight: 600, o: 0 });
   tw(reason3, { o: 1 }, 9.03, 0.6);
   
-  const counter = T(p, '后手策略', { x: 300, y: 640, size: 36, fill: WIN_COLOR, weight: 600, o: 0 });
+  // 「后手策略」是小标题，原先与它下面的正文挤在同一行（x 300/350, y 640/650）
+  const counter = T(p, '后手策略', { x: 300, y: 618, size: 36, fill: WIN_COLOR, weight: 600, o: 0 });
   tw(counter, { o: 1 }, 11.61, 0.5);
   
-  const c1 = T(p, '每次都把异或和恢复为0', { x: 350, y: 650, size: 32, fill: COL.chalk, o: 0 });
+  const c1 = T(p, '每次都把异或和恢复为0', { x: 350, y: 674, size: 32, fill: COL.chalk, o: 0 });
   tw(c1, { o: 1 }, 12.90, 0.6);
   
-  const c2 = T(p, '最终让先手无子可取', { x: 350, y: 710, size: 32, fill: WIN_COLOR, weight: 600, o: 0 });
+  const c2 = T(p, '最终让先手无子可取', { x: 350, y: 728, size: 32, fill: WIN_COLOR, weight: 600, o: 0 });
   tw(c2, { o: 1 }, 14.84, 0.6);
   
   const essence = T(p, '这就是Nim游戏的数学本质', { x: 800, y: 780, size: 30, fill: COL.dim, anchor: 'middle', o: 0 });

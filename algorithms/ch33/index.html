@@ -528,7 +528,7 @@ let BEATS = [
       tw(highlight, { o: 0 }, startTime + 1.6, 0.3);
     }
     
-    rowY += 349.20;
+    rowY += 65;   // 6 行 × 65 = 230…555，整表落在 1600×900 画布内
   });
   
   // Summary
@@ -639,7 +639,7 @@ let BEATS = [
     const descText = T(p, desc, { x: 700, y: appY, size: 26, fill: COL.chalk, o: 0 });
     tw(descText, { o: 1 }, t + 0.4, 0.5);
     
-    appY += 375.70;
+    appY += 85;   // 6 行 × 85 = 200…625，右下角留给收束八字句
   });
   
   const powerful = T(p, '强大而通用的字符串工具', { x: 800, y: 745, size: 32, fill: STRING_COLOR, anchor: 'middle', weight: 600, o: 0 });

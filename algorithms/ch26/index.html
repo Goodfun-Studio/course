@@ -23,6 +23,8 @@ const PURPLE_COLOR = '#9b59b6';       // 紫色（辅助）
 const DARK_COLOR = '#2c3e50';         // 深色（描边/浅色卡片上的字）
 const TEXT_INK = '#ece8dc';           // 深色板上的正文墨色
 const LIGHT_BG = '#ecf0f1';           // 浅灰（背景）
+const SUCCESS_DARK = '#1e8449';       // 深绿（浅色卡片上的字）—— 亮绿 #2ecc71 在 #ecf0f1 上只有 1.83
+const WARNING_DARK = '#b9770e';       // 深橙（浅色卡片上的字）—— 亮橙 #f39c12 在 #ecf0f1 上只有 1.91
 const PROCESS_COLOR = '#f1c40f';      // 黄色（处理中）
 
 /* ---------- 辅助函数 ---------- */
@@ -187,7 +189,7 @@ window.BEATS = [
       T(cellG, cell, { 
         x: colWidths[ci] / 2, y: rowHeight / 2 + 5, 
         size: 18, weight: isLast ? 700 : 400, 
-        fill: isLast ? '#fff' : TEXT_INK, anchor: 'middle' 
+        fill: isLast ? '#fff' : DARK_COLOR, anchor: 'middle' 
       });
       tw(cellG, { o: 1 }, 24.1 + ri * 2.4 + ci * 1.0, 0.4);
       x += colWidths[ci];
@@ -218,7 +220,7 @@ window.BEATS = [
     const g = G(p, { x: 100, y, o: 0 });
     
     mk('rect', { x: 0, y: 0, width: 600, height: 80, fill: LIGHT_BG, stroke: PRIMARY_COLOR, 'stroke-width': 2, rx: 8 }, g);
-    T(g, icon, { x: 40, y: 45, size: 40, anchor: 'middle' });
+    T(g, icon, { x: 40, y: 45, size: 40, anchor: 'middle', fill: DARK_COLOR });
     T(g, title, { x: 100, y: 30, size: 24, weight: 700, fill: DARK_COLOR });
     T(g, desc, { x: 100, y: 58, size: 18, fill: DARK_COLOR });
     
@@ -643,7 +645,8 @@ window.BEATS = [
         '初始化（优化）：O(n)'
       ],
       y: 130,
-      color: SUCCESS_COLOR
+      color: SUCCESS_COLOR,
+      ink: SUCCESS_DARK          // 标题压在 #ecf0f1 浅卡上：亮绿只有 1.83，深绿 4.11；描边/边框仍用亮绿
     },
     { 
       title: '空间复杂度', 
@@ -662,7 +665,7 @@ window.BEATS = [
     const sectionG = G(p, { x: 100, y: section.y, o: 0 });
     
     mk('rect', { x: 0, y: 0, width: 600, height: 180, fill: LIGHT_BG, stroke: section.color, 'stroke-width': 3, rx: 8 }, sectionG);
-    T(sectionG, section.title, { x: 20, y: 35, size: 28, weight: 700, fill: section.color });
+    T(sectionG, section.title, { x: 20, y: 35, size: 28, weight: 700, fill: section.ink || section.color });
     
     section.items.forEach((item, i) => {
       T(sectionG, `• ${item}`, { x: 40, y: 75 + i * 28, size: 20, fill: DARK_COLOR });
@@ -686,19 +689,19 @@ window.BEATS = [
   T(method1G, 'for (let i = 1; i <= n; i++) {', { x: 40, y: 70, size: 18, fill: DARK_COLOR, family: 'Monaco, monospace' });
   T(method1G, '  update(i, arr[i]);', { x: 40, y: 98, size: 18, fill: DARK_COLOR, family: 'Monaco, monospace' });
   T(method1G, '}', { x: 40, y: 126, size: 18, fill: DARK_COLOR, family: 'Monaco, monospace' });
-  T(method1G, '复杂度：O(n log n)', { x: 400, y: 145, size: 18, weight: 600, fill: WARNING_COLOR });
+  T(method1G, '复杂度：O(n log n)', { x: 400, y: 145, size: 18, weight: 600, fill: WARNING_DARK });
   tw(method1G, { o: 1 }, 18.0, 0.8);
   
   // 方法2
   const method2G = G(p, { x: 100, y: 320, o: 0 });
   mk('rect', { x: 0, y: 0, width: 600, height: 200, fill: LIGHT_BG, stroke: SUCCESS_COLOR, 'stroke-width': 2, rx: 8 }, method2G);
-  T(method2G, '方法二：利用父子关系（优化）', { x: 20, y: 30, size: 24, weight: 700, fill: SUCCESS_COLOR });
+  T(method2G, '方法二：利用父子关系（优化）', { x: 20, y: 30, size: 24, weight: 700, fill: SUCCESS_DARK });
   T(method2G, 'for (let i = 1; i <= n; i++) {', { x: 40, y: 70, size: 18, fill: DARK_COLOR, family: 'Monaco, monospace' });
   T(method2G, '  tree[i] = arr[i];', { x: 40, y: 98, size: 18, fill: DARK_COLOR, family: 'Monaco, monospace' });
   T(method2G, '  let j = i + lowbit(i);', { x: 40, y: 126, size: 18, fill: DARK_COLOR, family: 'Monaco, monospace' });
   T(method2G, '  if (j <= n) tree[j] += tree[i];', { x: 40, y: 154, size: 18, fill: DARK_COLOR, family: 'Monaco, monospace' });
   T(method2G, '}', { x: 40, y: 182, size: 18, fill: DARK_COLOR, family: 'Monaco, monospace' });
-  T(method2G, '复杂度：O(n) ✓', { x: 440, y: 165, size: 18, weight: 600, fill: SUCCESS_COLOR });
+  T(method2G, '复杂度：O(n) ✓', { x: 440, y: 165, size: 18, weight: 600, fill: SUCCESS_DARK });
   tw(method2G, { o: 1 }, 42.0, 0.8);
 }],
 
@@ -744,10 +747,10 @@ window.BEATS = [
     const g = G(p, { x: 100, y: app.y, o: 0 });
     
     mk('rect', { x: 0, y: 0, width: 600, height: 80, fill: LIGHT_BG, stroke: PRIMARY_COLOR, 'stroke-width': 2, rx: 8 }, g);
-    T(g, app.icon, { x: 40, y: 45, size: 40, anchor: 'middle' });
+    T(g, app.icon, { x: 40, y: 45, size: 40, anchor: 'middle', fill: DARK_COLOR });
     T(g, app.title, { x: 100, y: 25, size: 24, weight: 700, fill: DARK_COLOR });
     T(g, app.desc, { x: 100, y: 52, size: 18, fill: DARK_COLOR });
-    T(g, app.complexity, { x: 480, y: 45, size: 16, weight: 600, fill: SUCCESS_COLOR, anchor: 'middle' });
+    T(g, app.complexity, { x: 480, y: 45, size: 16, weight: 600, fill: SUCCESS_DARK, anchor: 'middle' });
     
     tw(g, { o: 1 }, 17.2 + i * 9.3, 0.6);
   });

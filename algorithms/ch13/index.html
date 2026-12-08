@@ -742,8 +742,8 @@ let BEATS = [
   const kahnBox = G(p, { x: 400, y: 350, o: 0 });
   mk('rect', { x: -180, y: -100, width: 360, height: 200, fill: '#e8f4f8', stroke: READY, 'stroke-width': 2, rx: 8 }, kahnBox);
   T(kahnBox, 'Kahn 算法', { x: 0, y: -70, size: 26, weight: 600, anchor: 'middle', fill: READY });
-  T(kahnBox, '每个节点入队出队一次', { x: 0, y: -30, size: 20, anchor: 'middle' });
-  T(kahnBox, '每条边检查一次', { x: 0, y: 5, size: 20, anchor: 'middle' });
+  T(kahnBox, '每个节点入队出队一次', { x: 0, y: -30, size: 20, anchor: 'middle', fill: READY_DARK });
+  T(kahnBox, '每条边检查一次', { x: 0, y: 5, size: 20, anchor: 'middle', fill: READY_DARK });
   T(kahnBox, '时间: O(V + E)', { x: 0, y: 50, size: 24, weight: 600, anchor: 'middle', fill: READY });
   T(kahnBox, '空间: O(V)', { x: 0, y: 85, size: 22, anchor: 'middle', fill: READY_DARK });
   
@@ -753,8 +753,8 @@ let BEATS = [
   const dfsBox = G(p, { x: 1200, y: 350, o: 0 });
   mk('rect', { x: -180, y: -100, width: 360, height: 200, fill: '#fef5e7', stroke: PROCESSING, 'stroke-width': 2, rx: 8 }, dfsBox);
   T(dfsBox, 'DFS 方法', { x: 0, y: -70, size: 26, weight: 600, anchor: 'middle', fill: PROCESSING });
-  T(dfsBox, '每个节点访问一次', { x: 0, y: -30, size: 20, anchor: 'middle' });
-  T(dfsBox, '每条边遍历一次', { x: 0, y: 5, size: 20, anchor: 'middle' });
+  T(dfsBox, '每个节点访问一次', { x: 0, y: -30, size: 20, anchor: 'middle', fill: READY_DARK });
+  T(dfsBox, '每条边遍历一次', { x: 0, y: 5, size: 20, anchor: 'middle', fill: READY_DARK });
   T(dfsBox, '时间: O(V + E)', { x: 0, y: 50, size: 24, weight: 600, anchor: 'middle', fill: PROCESSING });
   T(dfsBox, '空间: O(V)', { x: 0, y: 85, size: 22, anchor: 'middle', fill: READY_DARK });
   

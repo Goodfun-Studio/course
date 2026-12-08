@@ -131,7 +131,9 @@ let BEATS = [
   
   // 答案
   const answer = G(p, { x: 800, y: 640, o: 0 });
-  const answerBg = mk('rect', { x: -150, y: -30, width: 300, height: 70, fill: SORTED, rx: 8, o: 0.2 }, answer);
+  // o: 0.2 是无效属性（mk() 只写 attribute，不认动画态），块实际是实色 #2ecc71，字压上去 1.72。
+  // 作者的意图是深色板上一层 20% 的绿，白字压在上面——改成 fill-opacity 还原这个意图。
+  const answerBg = mk('rect', { x: -150, y: -30, width: 300, height: 70, fill: SORTED, rx: 8, 'fill-opacity': 0.2 }, answer);
   T(answer, '答案：堆排序', { x: 0, y: 0, size: 36, weight: 700, anchor: 'middle', fill: '#ecf0f1' });  // 白色文字
   tw(answer, { o: 1 }, m('answer'), 0.8, back);
 }, { audio: 'motivation' }],
@@ -657,7 +659,8 @@ let BEATS = [
   
   // 步骤一
   const step1Box = G(p, { x: 800, y: 240, o: 0 });
-  const box1 = mk('rect', { x: -300, y: -50, width: 600, height: 120, fill: PRIMARY, rx: 8, o: 0.15 }, step1Box);
+  // 同上：o: 0.15 不生效 → 实色 #3498db；改成 fill-opacity 才是“深色板上 15% 蓝卡片”的原设计。
+  const box1 = mk('rect', { x: -300, y: -50, width: 600, height: 120, fill: PRIMARY, rx: 8, 'fill-opacity': 0.15 }, step1Box);
   T(step1Box, '步骤一：构建最大堆', { x: 0, y: -20, size: 28, weight: 600, anchor: 'middle' });
   T(step1Box, '从最后一个非叶子节点开始', { x: 0, y: 15, size: 20, fill: DIM, anchor: 'middle' });
   T(step1Box, '逐个向前堆化 → O(n)', { x: 0, y: 45, size: 22, anchor: 'middle', fill: SORTED, weight: 600 });
@@ -665,7 +668,7 @@ let BEATS = [
   
   // 步骤二
   const step2Box = G(p, { x: 800, y: 420, o: 0 });
-  const box2 = mk('rect', { x: -300, y: -50, width: 600, height: 180, fill: HEAPIFYING, rx: 8, o: 0.15 }, step2Box);
+  const box2 = mk('rect', { x: -300, y: -50, width: 600, height: 180, fill: HEAPIFYING, rx: 8, 'fill-opacity': 0.15 }, step2Box);
   T(step2Box, '步骤二：逐个取出最大元素', { x: 0, y: -20, size: 28, weight: 600, anchor: 'middle' });
   T(step2Box, '① 交换根节点和最后元素', { x: 0, y: 15, size: 20, fill: DIM, anchor: 'middle' });
   T(step2Box, '② 缩小堆的大小', { x: 0, y: 45, size: 20, fill: DIM, anchor: 'middle' });

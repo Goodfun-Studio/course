@@ -278,23 +278,21 @@ window.BEATS = [
     const arrow = drawArrow(p, funcX, funcY + 30, 100 + idx * 35 + 17, bitArrayY - 10, color);
     tw(arrow, { o: 1 }, m(marks[i]));
     const cellX = 100 + idx * 35;
+    // 强调框：只描边、不填色。它画在格子文字之上，填色会把 0.8 的色块盖在「1」上，
+    // 把白字洗成淡色（原先靠旁边多画一个「1」盖在上面遮住，才又造成「1」压「1」）。
+    // 格子本体的颜色已经由 cell.rect 的 c_fill 补间改完，这里只用白描边做强调。
     const highlight = mk('rect', {
       x: cellX, y: bitArrayY, width: 33, height: 40,
-      fill: color, stroke: DARK, 'stroke-width': 3, rx: 3, o: 0
+      fill: 'none', stroke: '#ffffff', 'stroke-width': 3, rx: 3, o: 0
     }, p);
-    tw(highlight, { o: 0.8 }, m(marks[i]));
+    tw(highlight, { o: 0.9 }, m(marks[i]));
     // 格子本身也要变：底色转成该哈希函数的颜色、数字 0→1
+    // （不再另画一个 '1' 文字——它和 cell.text 在不完全同一坐标，导致「1」压「1」）
     const cell = bitArray._cells && bitArray._cells[idx];
     if (cell) {
       tw(cell.rect, { c_fill: color }, m(marks[i]), 0.35);
       tw(cell.text, { _text: '1', c_fill: '#ffffff' }, m(marks[i]), 0.35);
     }
-    const bitText = T(p, '1', {
-      x: cellX + 16, y: bitArrayY + 20, size: 20, weight: 700,
-      fill: '#fff', anchor: 'middle', o: 0
-    });
-    bitText.setAttribute('dominant-baseline', 'central');
-    tw(bitText, { o: 1 }, m(marks[i]));
   });
   
   const summary = T(p, '将 3 个位置设为 1', { 
@@ -426,10 +424,11 @@ window.BEATS = [
 ['parameters', '参数选择示例', (m, dur) => {
   const p = panel(0);
   T(p, '参数配置示例', { x: 400, y: 50, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  // 每组自身高约 110px（标题 + 4 行），原间距 130 会让下一组标题压住上一组的尾行 → 拉到 150
   const examples = [
-    { title: '示例1：1亿URL，1%误判率', n: '100,000,000', fpr: '1%', m: '≈ 120 MB', k: '7', y: 130, color: PRIMARY, mark: 'example1' },
-    { title: '示例2：1000万用户，0.1%误判率', n: '10,000,000', fpr: '0.1%', m: '≈ 18 MB', k: '10', y: 260, color: SUCCESS, mark: 'example2' },
-    { title: '示例3：100万商品，5%误判率', n: '1,000,000', fpr: '5%', m: '≈ 800 KB', k: '4', y: 390, color: WARNING, mark: 'example3' }
+    { title: '示例1：1亿URL，1%误判率', n: '100,000,000', fpr: '1%', m: '≈ 120 MB', k: '7', y: 115, color: PRIMARY, mark: 'example1' },
+    { title: '示例2：1000万用户，0.1%误判率', n: '10,000,000', fpr: '0.1%', m: '≈ 18 MB', k: '10', y: 265, color: SUCCESS, mark: 'example2' },
+    { title: '示例3：100万商品，5%误判率', n: '1,000,000', fpr: '5%', m: '≈ 800 KB', k: '4', y: 415, color: WARNING, mark: 'example3' }
   ];
   
   examples.forEach(({ title, n, fpr, m: mem, k, y, color, mark }) => {
@@ -443,7 +442,7 @@ window.BEATS = [
   });
   
   const note = T(p, '误判率越低，需要的空间越大', {
-    x: 400, y: 540, size: 24, weight: 600, fill: PURPLE, anchor: 'middle', o: 0 });
+    x: 400, y: 585, size: 24, weight: 600, fill: PURPLE, anchor: 'middle', o: 0 });
   tw(note, { o: 1 }, m('tradeoff'));
 }],
 

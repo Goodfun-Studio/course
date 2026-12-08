@@ -266,9 +266,11 @@ let BEATS = [
       
       cells[`${i}-${w}`] = cell;
       
+      // 占位 0 会一直留在行 0 的格子里，而这一行随即被填成 FILLED 绿（#2ecc71）：
+      // 原先的 #7f8c8d 压在绿上只有 1.65。改成和后面重新生成的真实值同一墨色 #2c3e50（绿上 5.23、浅灰格上 9.57）。
       const text = T(p, '0', {
         x: x + cellSize / 2, y: y + cellSize / 2,
-        size: 18, fill: '#7f8c8d', anchor: 'middle', baseline: 'middle', o: 0
+        size: 18, fill: '#2c3e50', anchor: 'middle', baseline: 'middle', o: 0
       });
       cellTexts[`${i}-${w}`] = text;
     }

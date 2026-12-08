@@ -63,21 +63,23 @@ window.TIMINGS = {
     "cues": []
   },
   "demo_middle": {
-    "dur": 21.31,
+    "dur": 21.48,
     "marks": {
-      "first_step": 3.81,
-      "pick_c": 6.06,
-      "update_d": 12.34,
-      "update_b": 18.62
+      "first_step": 4.7,
+      "pick_c": 7.24,
+      "update_d": 12.85,
+      "update_b": 18.43
     },
     "cues": []
   },
   "demo_end": {
-    "dur": 16.58,
+    "dur": 26.45,
     "marks": {
-      "pick_b": 4.38,
-      "pick_d": 8.06,
-      "final": 11.97
+      "pick_b": 3.14,
+      "relax_d": 7.31,
+      "pick_d": 13.71,
+      "relax_f": 18.46,
+      "final": 21.66
     },
     "cues": []
   },

@@ -1,4 +1,4 @@
-const TIMINGS = {
+window.TIMINGS = {
   "intro": {
     "dur": 14.664,
     "marks": {
@@ -227,7 +227,7 @@ const TIMINGS = {
     "marks": {
       "fast": 3.0,
       "tree": 7.8,
-      "first": 13.8
+      "first": 12.2
     },
     "cues": [
       [

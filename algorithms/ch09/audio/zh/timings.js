@@ -76,14 +76,14 @@ window.TIMINGS = {
     "cues": []
   },
   "demo_k0": {
-    "dur": 22.73,
+    "dur": 33.43,
     "marks": {
-      "k0": 4.19,
-      "check_all": 6.62,
-      "via_a": 9.27,
-      "b_to_d": 12.14,
-      "calc": 16.99,
-      "update": 18.54
+      "k0": 4.33,
+      "check_all": 9.09,
+      "via_a": 16.3,
+      "b_to_d": 21.94,
+      "calc": 25.61,
+      "update": 29.44
     },
     "cues": []
   },

@@ -520,3 +520,72 @@ ch01/ch02 的 [8] 是 38 章返工之前的老写法：引擎能容忍，但**�
   与 `window.TIMINGS` 实测一致**（容差 1%）。
 - 文档与实际不符 = 不合格。文档写「13 个 beat」，实际 14 个，就是在骗验收方。
 - 已有模板：`algorithms/DESIGN_TEMPLATE.md`；样板章：`algorithms/ch43/DESIGN.md`。
+
+---
+
+## 十四、第七类缺陷：演示算错（五道门禁全抓不到，2026-12-09）
+
+前面六类（重叠 / 对比度 / 死元素 / 补间参数 / 卡片外的元素 / 静默丢弃的键）都是**形式**缺陷：
+元素在不在、看得见看不见、动不动。**「屏幕上那个数字对不对」不在它们的射程内。**
+
+这一轮六章各暴露一处，全部是「画面/旁白讲的东西与真实数据不符」：
+
+| 章 | beat | 修前屏上/旁白 | 真值 | 为什么门禁抓不到 |
+|---|---|---|---|---|
+| ch05 | `demo_middle` `demo_end` | D=**7**（旁白念「2 加 5 等于 7」），E=**9** | D=8（A-C-B-D=2+1+5）、E=10（8+2）、F 14→13 | 数字变了、动画在动、无重叠 |
+| ch07 | `kruskal-demo` | 选中 **B–C(8)**：成环且 **G 点孤立** | 应为 A-D5 C-E5 D-F6 A-B7 B-E7 **E-G8** | 两棵树总权都是 38 |
+| ch08 | `demo_iteration` | 「B→D 跳过（B 还是无穷）」「**3 个**节点被更新」 | B 已是 4 → D=7；被更新的是 **5 个** | 最终距离一模一样，只是中间态和结论错了 |
+| ch09 | `demo_k0` `demo_k1` `demo_k2` | 矩阵按**无向图**算：`d[B][D]=11`、`d[C][D]=11` | 有向图：`d[B][D]=3`、`d[C][D]=∞` | 格子照样翻色、矩阵照样"收敛" |
+| ch11 | `demo` | 「查 20」只演示 **3** 次比较 | **4** 次（mid=5→2→3→4） | 指针确实在动，区间确实在缩 |
+| ch12 | `heap-sort-demo` | 第 3 次提取**只改颜色不改值**（根上还是 5，索引 4 还是 1，却都标"已排序"） | 5 应换到索引 4 | 颜色确实在变 |
+
+### 两个新脚本（都只读，不改课程）
+
+```bash
+# 1) 把「这道题的真值」独立算一遍（读各章 index.html 里的数据结构，不信演示逻辑）
+node algorithms/scripts/demo-truth.js               # 六章
+node algorithms/scripts/demo-truth.js ch07 ch11
+
+# 2) 把「屏幕上真正显示的数字」按时间点读回来，与真值逐项对账（Playwright）
+node algorithms/scripts/demo-screen-check.js        # 六章，当前 79 项断言
+node algorithms/scripts/demo-screen-check.js --verbose
+
+# 3) 随手看某一刻画面（调试用）
+node algorithms/scripts/beat-dump.js ch07 kruskal-demo 9.6 --edges
+```
+
+`demo-truth.js` 会**自己实现**一遍 Kruskal / Dijkstra / Bellman-Ford / Floyd-Warshall / 二分 / 堆排序，
+从 `index.html` 里抠出节点、边、数组字面量当输入，然后把演示代码声明的每个数字逐个比一遍。
+`demo-screen-check.js` 则把 `P.i/P.t` 定到某个 mark，`evalTo(t)` 之后读 `<text>`，
+再与 `demo-truth.js` 同一套真值比对——**「代码里的数」和「屏上的数」都要对**。
+
+### 一条纪律：先算，再改
+
+本轮最省事的错误是「看着代码觉得对就改」。正确顺序是：
+
+1. 把该 beat 的**数据**（边集 / 数组 / 目标）从源码抠出来；
+2. 用一个**独立实现**算出每一步的真值（别复用演示代码，它可能就错在这里）；
+3. 把屏上读数与真值列成表，逐项标 ✗；
+4. 只改**展示逻辑**，不改题目数据（数据本身错除外）；
+5. 改完再跑一遍第 2、3 步，并留下断言（本轮的断言就是 `demo-screen-check.js`）。
+
+### 改旁白就会动时间轴：用 `resynth_beat.py` 只重做被点名的 beat
+
+`audio_generator.py chNN` 会把整章重新合成，**所有 beat 的时长都可能漂移**，
+而各章动画里大量 `tw` 时间点是照着当时的时长手调的——一动就是几十处错位。改一句旁白时用：
+
+```bash
+python3 algorithms/scripts/resynth_beat.py ch05 demo_middle demo_end            # 只重做这两个
+python3 algorithms/scripts/resynth_beat.py ch05 demo_middle --reuse            # 缓存命中时不走网络
+```
+
+它做三件 `audio_generator.py` 不做的事：只碰点名的 beat；**沿用本章自己的 tail 约定**
+（先算全章 `dur − mp3` 的中位数，ch05 是 0、ch45 是 1.0 —— 混用会被门禁 [6] 当场抓出来）；
+保留其他 beat 的 `dur/marks/cues` 原样。
+
+### 改完旁白，动画必须跟着 mark 走
+
+ch11 的 `demo` 修前是 159 个硬编码 `t0`，这一轮补了一轮比较（旁白变长 20 s），
+如果还是硬编码，就要手改十几处。改成 `for (const r of rounds)` + `m('s1'|'s2'|…)` 之后，
+**旁白改了、mark 平移了，画面一处都不用动**。同理 ch07 `kruskal-demo` 现在用真并查集，
+7 次考察就结束，不再需要 `Math.min(t, dur−1.2)` 这类抢救。

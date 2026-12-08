@@ -63,9 +63,23 @@ window.TIMINGS = {
   "heap-sort-demo": {
     "dur": 85.78,
     "marks": {
-      "array": 1.04,
-      "continue": 76.91,
-      "complete": 79.52
+      "array": 1.77,
+      "build-start": 9.19,
+      "last-parent": 11.97,
+      "heapify-1": 15.89,
+      "heapify-2": 20.84,
+      "heapify-3": 27.89,
+      "heapify-4": 35.15,
+      "heap-done": 40.15,
+      "sort-start": 49.08,
+      "swap-1": 51.64,
+      "heapify-root-1": 57.19,
+      "swap-2": 61.09,
+      "heapify-root-2": 65.64,
+      "swap-3": 68.78,
+      "heapify-root-3": 72.9,
+      "continue": 75.16,
+      "complete": 76.97
     },
     "cues": []
   },

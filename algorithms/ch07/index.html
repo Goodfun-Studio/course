@@ -403,48 +403,77 @@ let BEATS = [
   put(graph.g, { o: 0 });
   tw(graph.g, { o: 1 }, .5, .6, out);
   
-  // Sort edges by weight
+  // 排序 + 真的并查集。
+  // 旧版这里是 `selected.length < 6 && edge.weight !== 15` —— 既没有并查集，也没有"成环"
+  // 这个概念，只是"收够 6 条就停"。用本章真实边集跑出来：前 6 条轻边里 B-C(8) 与
+  // B-E(7)、C-E(5) 已成环（B、C 本来就通过 E 连通），而真正该进的 E-G(8) 被挤掉，
+  // 于是 G 点孤立——屏上写着"最小生成树"却是一棵带环、还漏点的图。
+  // 两棵树总权都是 38（B-C 与 E-G 同权），所以只核总重的检查也照样通过。
   const sortedEdges = [...EDGES].sort((a, b) => a.weight - b.weight);
+  const parent = {};
+  NODES.forEach(n => { parent[n.id] = n.id; });
+  const find = x => (parent[x] === x ? x : (parent[x] = find(parent[x])));
   
-  // Animate edge selection
-  let t = 1.5;
-  const selected = [];
+  // 右栏：逐边判定记录（颜色只能表达"选/不选"，成环的理由要写出来）
+  const log = G(p, { x: 1150, y: 150, o: 0 });
+  T(log, '按权重依次考察', { x: 0, y: 0, size: 22, fill: COL.dim, anchor: 'start' });
+  tw(log, { o: 1 }, 1.1, .5);
   
-  sortedEdges.forEach((edge, i) => {
+  let t = 1.6;
+  let row = 0;
+  const picked = [], rejected = [];
+  
+  for (const edge of sortedEdges) {
+    if (picked.length === NODES.length - 1) break;   // n-1 条边 = 生成树已完整
     const key = `${edge.from}-${edge.to}`;
     const edgeEl = graph.edgeEls[key];
-    if (!edgeEl) return;
+    if (!edgeEl) continue;
+    
+    const ra = find(edge.from), rb = find(edge.to);
+    const cycle = ra === rb;
     
     // Trying this edge (yellow)
     tw(edgeEl, { c_stroke: EDGE_TRYING, 'stroke-width': 5 }, t, .3);
     
-    // Union-Find logic (simplified): accept if it connects new components
-    // For demo: accept first 6 edges (will form MST with 7 nodes)
-    const accept = selected.length < 6 && 
-                   (selected.length === 0 || 
-                    edge.weight !== 15); // reject the heavy D-E edge
+    const rowY = 46 + row * 50;
+    const line = T(log, `${edge.from}-${edge.to}`, { x: 0, y: rowY, size: 21, fill: COL.chalk, anchor: 'start', o: 0 });
+    const wgt = T(log, `w=${edge.weight}`, { x: 92, y: rowY, size: 21, fill: COL.dim, anchor: 'start', o: 0 });
+    tw(line, { o: 1 }, t + .05, .3);
+    tw(wgt, { o: 1 }, t + .05, .3);
     
-    if (accept) {
-      // Accept: turn green
-      tw(edgeEl, { c_stroke: EDGE_SELECTED, 'stroke-width': 4 }, t + .4, .3);
-      selected.push(key);
-      t += .9;
+    if (cycle) {
+      rejected.push(edge);
+      tw(edgeEl, { c_stroke: EDGE_REJECTED }, t + .35, .2);
+      tw(edgeEl, { c_stroke: EDGE_DEFAULT, 'stroke-width': 3 }, t + .7, .3);
+      const mark = T(log, '✗ 成环', { x: 168, y: rowY, size: 21, fill: EDGE_REJECTED, anchor: 'start', o: 0 });
+      tw(mark, { o: 1 }, t + .35, .3);
     } else {
-      // Reject: turn red then fade back
-      tw(edgeEl, { c_stroke: EDGE_REJECTED }, t + .4, .2);
-      tw(edgeEl, { c_stroke: EDGE_DEFAULT, 'stroke-width': 3 }, t + .8, .3);
-      t += 1.1;
+      parent[ra] = rb;
+      picked.push(edge);
+      tw(edgeEl, { c_stroke: EDGE_SELECTED, 'stroke-width': 4 }, t + .35, .3);
+      const mark = T(log, '✓ 加入', { x: 168, y: rowY, size: 21, fill: EDGE_SELECTED, anchor: 'start', o: 0 });
+      tw(mark, { o: 1 }, t + .35, .3);
     }
-  });
+    row++;
+    t += 1.0;
+  }
   
-  const result = T(p, `选中 ${selected.length} 条边，总权重最小`, { 
-    x: 800, y: 720, size: 28, fill: '#43e97b', 
+  // 结论：边数与总权都从实际选中的边算出来，不写死。
+  const total = picked.reduce((s, e) => s + e.weight, 0);
+  const result = T(p, `最小生成树：${picked.length} 条边，总权重 ${total}`, { 
+    x: 800, y: 700, size: 30, fill: '#43e97b', 
     weight: 600, anchor: 'middle', o: 0 
+  });
+  const cyc = rejected.map(e => `${e.from}-${e.to}`).join('、');
+  const why = T(p, `${cyc} 成环被跳过；E-G 把最后孤立的 G 接进来`, { 
+    x: 800, y: 748, size: 24, fill: COL.dim, anchor: 'middle', o: 0 
   });
   // 同 prim-demo：t 是累加器，可能超过 beat 时长（本 beat 10.46s），
   // 那样这句结论的补间落在 beat 结束之后，永远不出现。
   const _durK = (window.TIMINGS && TIMINGS['kruskal-demo'] && TIMINGS['kruskal-demo'].dur) || 10;
-  tw(result, { o: 1 }, Math.min(t, _durK - 1.2), .5);
+  const _tR = Math.min(t + .2, _durK - 1.9);
+  tw(result, { o: 1 }, _tR, .5);
+  tw(why, { o: 1 }, _tR + .35, .5);
 }],
 
 ['comparison', '三种算法比较', () => {

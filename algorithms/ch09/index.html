@@ -641,37 +641,49 @@ let BEATS = [
   tw(nodeA.circle, { r: 35 }, m('k0'), 0.3, out);
   tw(nodeA.circle, { r: 30 }, m('k0', 0.3), 0.3, io);
 
-  // m('check_all')=6.62 → 开始检查点对
-  const cellBD = matrix._cells['B-D'];
-  tw(cellBD.rect, { c_fill: CELL_CHECKING }, m('check_all'), 0.3);
-  tw(cellBD.rect, { c_stroke: PRIMARY, 'stroke-width': 3 }, m('check_all'), 0.3);
-
-  // m('via_a')=9.27 → 通过A的路径检查
-  const cellDB = matrix._cells['D-B'];
-  tw(cellBD.rect, { c_fill: CELL_INIT }, m('via_a'), 0.3);
-  tw(cellBD.rect, { c_stroke: '#bdc3c7', 'stroke-width': 2 }, m('via_a'), 0.3);
-  tw(cellDB.rect, { c_fill: CELL_CHECKING }, m('via_a'), 0.3);
-  tw(cellDB.rect, { c_stroke: PRIMARY, 'stroke-width': 3 }, m('via_a'), 0.3);
-
-  // m('b_to_d')=12.14 → B到D分析
-  const cellBD2 = matrix._cells['B-D'];
-  tw(cellBD2.rect, { c_fill: CELL_CHECKING }, m('b_to_d'), 0.3);
-  tw(cellDB.rect, { c_fill: CELL_INIT }, m('b_to_d'), 0.3);
-
-  // m('calc')=16.99 → 计算过程
-  // 通过A: B→A→D = 4+7=11，直接是3，不更新
-  tw(cellBD2.rect, { c_fill: CELL_INIT }, m('calc'), 0.3);
-
-  // m('update')=18.54 → 更新D→B (D→A→B = 7+4=11，原来∞)
-  dist['D']['B'] = 11;
-  updateMatrixCell(matrix._cells, 'D', 'B', 11, m('update'));
-
-  tw(nodeA.circle, { c_fill: VISITED }, m('update', 1.5), 0.5);
-
-  const hint = T(p, '第一轮结束：部分距离通过 A 更新', {
+  // m('check_all') → 检查「经过 A」的前提：各点到 A 的距离
+  //
+  // 旧版这一段是错的：它把 B 到 D 先高亮、再拿 D→B 当成「经过 A 更新为 11」，
+  // 也就是把图当成无向图在算（B→A→D = 4+7、D→A→B = 7+4），但本章图是**有向**的：
+  // A→B、A→D、B→C、B→D、C→E、D→C、D→E，没有任何一条边指向 A。
+  // 所以 d[i][A] 对所有 i≠A 都是 ∞，k=0 这一轮**不可能**产生任何更新（真值由 demo-truth.js 算）。
+  // 逗号反了、结论也就反了：旁白还是照实讲，这里改成把「A 列全是 ∞」摆出来。
+  const colA = ['B-A', 'C-A', 'D-A', 'E-A'];
+  colA.forEach(k => {
+    const c = matrix._cells[k];
+    if (!c) return;
+    tw(c.rect, { c_fill: CELL_CHECKING }, m('check_all'), 0.3);
+    tw(c.rect, { c_stroke: PRIMARY, 'stroke-width': 3 }, m('check_all'), 0.3);
+  });
+  
+  const note = T(p, '看第 A 列：除了 A 自己，d[i][A] 全是 ∞', {
     x: 800, y: 650, size: 20, fill: PRIMARY, anchor: 'middle', o: 0
   });
-  tw(hint, { o: 1 }, m('update', 1.5), 0.7);
+  tw(note, { o: 1 }, m('check_all') + 0.5, 0.6);
+  
+  // m('via_a') → A 列维持「走不通」的红底
+  colA.forEach(k => tw(matrix._cells[k].rect, { c_fill: '#f8d7da' }, m('via_a'), 0.3));
+  tw(note, { _text: 'B→A 没有边，B 经 A 到 D 走不通' }, m('via_a'), 0.3);
+  
+  // m('b_to_d') → 回到本题的 B 到 D：直连就是 3，本来更短
+  const cellBD = matrix._cells['B-D'];
+  tw(cellBD.rect, { c_fill: CELL_CHECKING }, m('b_to_d'), 0.3);
+  tw(cellBD.rect, { c_stroke: PRIMARY, 'stroke-width': 3 }, m('b_to_d'), 0.3);
+  tw(note, { _text: '直连 B→D = 3，比「绕 A」更短' }, m('b_to_d'), 0.3);
+  
+  // m('calc') → 检查结束，B-D 恢复原样
+  tw(cellBD.rect, { c_fill: CELL_INIT }, m('calc'), 0.3);
+  tw(cellBD.rect, { c_stroke: '#bdc3c7', 'stroke-width': 2 }, m('calc'), 0.3);
+  tw(note, { _text: '中转点得先能走到，才有资格当中转' }, m('calc'), 0.3);
+  
+  // m('update') → 本轮结论：一个格子都没变（旧版在这里把 D→B 写成 11）
+  tw(note, { _text: '第 1 轮结束：整张矩阵没有任何更新' }, m('update'), 0.3);
+  colA.forEach(k => {
+    tw(matrix._cells[k].rect, { c_fill: CELL_INIT }, m('update'), 0.4);
+    tw(matrix._cells[k].rect, { c_stroke: '#bdc3c7', 'stroke-width': 2 }, m('update'), 0.4);
+  });
+  
+  tw(nodeA.circle, { c_fill: VISITED }, m('update', 1.5), 0.5);
 }],
 
 ['demo_k1', 'Floyd-Warshall 演示：k = 1 (B)', (m, dur) => {
@@ -699,8 +711,9 @@ let BEATS = [
       }
     });
   });
-  // 应用 k=0 的更新
-  dist['B']['D'] = 11;
+  // 应用 k=0 的更新 —— 没有。k=0（中转点 A）能改的只有 d[i][j] = d[i][A]+d[A][j]，
+  // 而本章有向图里没有任何边指向 A，d[i][A] 全是 ∞，所以这里就是初始矩阵。
+  // 旧版这里写的是 dist['B']['D'] = 11（把 B→A→D 当成 4+7），真值是直连的 3。
   
   const matrix = drawDistanceMatrix(p, dist);
   tw(matrix, { o: 1 }, 0.5, 0.5);
@@ -711,17 +724,17 @@ let BEATS = [
   tw(nodeB.circle, { r: 35 }, m('k1'), 0.3, out);
   tw(nodeB.circle, { r: 30 }, m('k1', 0.3), 0.3, io);
 
-  // 通过 B 优化的关键更新
+  // 通过 B 优化的关键更新（k=1 的真值：只有 A→C 变小）
+  // 旧版还多了一条「C→D 经 B = 8+3 = 11」，那是把 B→C 当成双向的：d[C][B] = ∞，走不通。
   const updates = [
-    { i: 'A', j: 'C', old: Infinity, via: 4 + 8, update: true },
-    { i: 'A', j: 'D', old: 7, via: 4 + 3, update: false },
-    { i: 'D', j: 'C', old: -5, via: Infinity, update: false },
-    { i: 'C', j: 'D', old: Infinity, via: 8 + 3, update: true }
+    { i: 'A', j: 'D', old: 7, via: 4 + 3, update: false },        // 7 = 7，不变（并列不算变短）
+    { i: 'A', j: 'C', old: Infinity, via: 4 + 8, update: true },  // 12
+    { i: 'D', j: 'C', old: -5, via: Infinity, update: false }     // d[D][B] = ∞
   ];
 
   let t = m('highlight');
-  // m('check_via_b')=8.77 → A→D检查; m('no_change')=14.08 → A→C更新; m('update_ac')=19.38 → C→D更新; m('flash')=22.15 → 闪烁
-  const updateMarks = [m('check_via_b'), m('no_change'), m('update_ac'), m('flash')];
+  // m('check_via_b') → A→D 检查; m('no_change') → A→C 更新; m('update_ac') → D→C 检查
+  const updateMarks = [m('check_via_b'), m('no_change'), m('update_ac')];
   updates.forEach((u, idx) => {
     t = updateMarks[idx];
     const key = `${u.i}-${u.j}`;
@@ -741,7 +754,7 @@ let BEATS = [
 
   tw(nodeB.circle, { c_fill: VISITED }, m('flash', 1.5), 0.5);
 
-  const hint = T(p, 'A→C 和 C→D 通过 B 找到路径', {
+  const hint = T(p, 'A→C 通过 B 找到路径：4 + 8 = 12', {
     x: 800, y: 650, size: 20, fill: PRIMARY, anchor: 'middle', o: 0
   });
   tw(hint, { o: 1 }, m('flash', 1.5), 0.7);
@@ -771,9 +784,9 @@ let BEATS = [
       }
     });
   });
-  dist['B']['D'] = 11;
+  dist['B']['D'] = 3;          // 直连，k=B 也没改它（旧版写成 11）
   dist['A']['C'] = 12;
-  dist['C']['D'] = 11;
+  dist['C']['D'] = Infinity;   // C→B 没有边，经 B 走不到 D（旧版写成 11）
   
   const matrix = drawDistanceMatrix(p, dist);
   tw(matrix, { o: 1 }, 0.5, 0.5);
@@ -845,19 +858,16 @@ let BEATS = [
       }
     });
   });
-  // 应用前面的更新
-  dist['B']['D'] = 11;
+  // k=2 结束时的真值：A→C 由 B 中转降为 12；B→E=14、A→E=18（经 C）、D→E=1（负权边起作用）
+  // 旧版这里把 B→D 写成 11、C→D 写成 11（无向图乘法），真值是 B→D = 3（直连）、C→D = ∞。
   dist['A']['C'] = 12;
-  dist['C']['D'] = 11;
   dist['B']['E'] = 14;
   dist['A']['E'] = 18;
   dist['D']['E'] = 1;
   
-  // k=3 (D) 的关键更新
-  dist['A']['E'] = 7 + 1; // A→D→E = 8
-  dist['B']['E'] = 3 + 1; // B→D→E = 4
-  dist['A']['C'] = 7 + (-5); // A→D→C = 2
-  dist['B']['C'] = 3 + (-5); // B→D→C = -2
+  // k=3 (D) 会把四个值再降一次：8 / 4 / 2 / -2。
+  // 这四个值不预先写进 dist —— 留给下面的 updateMatrixCell 真的把格子里的数字改小，
+  // 否则「更新」就只剩一闪烁，数字从一开始就已经是终值了。
   
   const matrix = drawDistanceMatrix(p, dist);
   tw(matrix, { o: 1 }, 0.5, 0.5);
@@ -876,11 +886,9 @@ let BEATS = [
   ];
 
   criticalUpdates.forEach((u, idx) => {
-    const cell = matrix._cells[`${u.i}-${u.j}`];
-    const t0 = m('last_rounds') + idx * 0.55;
-    tw(cell.rect, { c_fill: CELL_UPDATED }, t0, 0.4);
-    tw(cell.text, { s: 1.2 }, t0, 0.3, out);
-    tw(cell.text, { s: 1 }, t0 + 0.3, 0.3, io);
+    // 用 updateMatrixCell：先闪烁再把数字换成新值（旧版只做了 tw(cell.text, {s:1.2})，
+    // 数字早就是新值了，等于“更新”了什么也没变）
+    updateMatrixCell(matrix._cells, u.i, u.j, u.val, m('last_rounds') + idx * 0.55);
   });
 
   tw(nodeD.circle, { c_fill: VISITED }, m('converge'), 0.4);

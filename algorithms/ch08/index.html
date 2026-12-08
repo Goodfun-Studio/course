@@ -459,7 +459,7 @@ let BEATS = [
     { x: 800, y: 750, size: 26, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
   tw(initNote, { o: 1 }, m('init'), 0.6);
   
-  const roundNote = T(p, '共需 4 轮松弛（n-1 = 5）', 
+  const roundNote = T(p, '最多 5 轮松弛（n-1，n = 6 个节点）', 
     { x: 800, y: 790, size: 24, fill: COL.dim, anchor: 'middle', o: 0 });
   tw(roundNote, { o: 1 }, m('rounds'), 0.5);
 }],
@@ -482,66 +482,39 @@ let BEATS = [
   
   const edgeEls = graph._edgeElements;
   
-  // 第一轮松弛演示（遍历所有边）
-  let t = m('round_1_start');
+  // 第一轮松弛：按 EDGES 的顺序把**每一条边**都真的检查一遍。
+  //
+  // 旧版把 B→D 和 B→E 当成「B 还是无穷，不更新」轻轻放过了，于是整段只演示了
+  // A→B、A→C、C→D、D→E、D→F、E→F 六条边；而真实边序里，B 在它自己出边之前
+  // 就已经是 4（A→B 排在第一个），所以 B→D 把 D 从∞降到 7、B→E 把 E 从∞降到 6，
+  // 两者都是真的更新。结论句「3 个节点被更新」因此也是错的：真值是 5 个
+  // （B、C、D、E、F），A 是起点不在此列。
+  //
+  // 第一轮的逐边真值（demo-truth.js 独立算过）：
+  //   A→B 4  → B=4    A→C 2  → C=2    B→D 3  → D=7    C→D -5 → D=-3
+  //   B→E 2  → E=6    D→E 1  → E=-2   D→F 4  → F=1    E→F -1 → F=-3
+  // 八条边在这一轮**全都**改小了距离，没有一条是空跑的。
+  const steps = [
+    { e: ['A', 'B'], mark: 'update_b',       to: ['B', 4]  },
+    { e: ['A', 'C'], mark: 'update_c',       to: ['C', 2]  },
+    { e: ['B', 'D'], mark: 'update_bd',      to: ['D', 7]  },
+    { e: ['C', 'D'], mark: 'negative_edge',  to: ['D', -3] },
+    { e: ['B', 'E'], mark: 'update_be',      to: ['E', 6]  },
+    { e: ['D', 'E'], mark: 'update_de',      to: ['E', -2] },
+    { e: ['D', 'F'], mark: 'update_df',      to: ['F', 1]  },
+    { e: ['E', 'F'], mark: 'update_ef',      to: ['F', -3] }
+  ];
+  steps.forEach(s => {
+    const t = m(s.mark) - 0.6;   // mark 落在旁白念到这条边的时候，提前 0.6s 起色
+    highlightEdge(edgeEls, s.e[0], s.e[1], EDGE_TRYING, t, 0.4);
+    updateDistance(labels, s.to[0], s.to[1], t + 0.4);
+    highlightEdge(edgeEls, s.e[0], s.e[1], EDGE_SELECTED, t + 0.8, 0.3);
+  });
+  let t = m('update_ef') + 1.2;
   
-  // 边1: A -> B (权重4)
-  highlightEdge(edgeEls, 'A', 'B', EDGE_TRYING, t, 0.4);
-  updateDistance(labels, 'B', 4, t + 0.5);
-  highlightEdge(edgeEls, 'A', 'B', EDGE_SELECTED, t + 0.9, 0.3);
-  t += 1.4;
-  
-  // 边2: A -> C (权重2)
-  highlightEdge(edgeEls, 'A', 'C', EDGE_TRYING, t, 0.4);
-  updateDistance(labels, 'C', 2, t + 0.5);
-  highlightEdge(edgeEls, 'A', 'C', EDGE_SELECTED, t + 0.9, 0.3);
-  
-  // update_b 标记后继续动画
-  t = m('update_b');
-  
-  // 边3: B -> D (权重3，但B还是无穷，不更新)
-  highlightEdge(edgeEls, 'B', 'D', EDGE_TRYING, t, 0.4);
-  resetEdge(edgeEls, 'B', 'D', t + 0.6);
-  t += 1.0;
-  
-  // update_c 标记后继续动画
-  t = m('update_c');
-  
-  // 边4: C -> D (权重-5，负权边！)
-  highlightEdge(edgeEls, 'C', 'D', EDGE_TRYING, t, 0.4);
-  updateDistance(labels, 'D', -3, t + 0.5);
-  highlightEdge(edgeEls, 'C', 'D', EDGE_SELECTED, t + 0.9, 0.3);
-  t += 1.5;
-  
-  // 边5: B -> E
-  highlightEdge(edgeEls, 'B', 'E', EDGE_TRYING, t, 0.4);
-  resetEdge(edgeEls, 'B', 'E', t + 0.6);
-  t += 1.0;
-  
-  // negative_edge 标记附近的动画
-  t = m('negative_edge') - 2.0;
-  
-  // 边6: D -> E
-  highlightEdge(edgeEls, 'D', 'E', EDGE_TRYING, t, 0.4);
-  updateDistance(labels, 'E', -2, t + 0.5);
-  highlightEdge(edgeEls, 'D', 'E', EDGE_SELECTED, t + 0.9, 0.3);
-  t += 1.4;
-  
-  // 边7: D -> F
-  highlightEdge(edgeEls, 'D', 'F', EDGE_TRYING, t, 0.4);
-  updateDistance(labels, 'F', 1, t + 0.5);
-  highlightEdge(edgeEls, 'D', 'F', EDGE_SELECTED, t + 0.9, 0.3);
-  t += 1.4;
-  
-  // 边8: E -> F (权重-1)
-  highlightEdge(edgeEls, 'E', 'F', EDGE_TRYING, t, 0.4);
-  updateDistance(labels, 'F', -3, t + 0.5);
-  highlightEdge(edgeEls, 'E', 'F', EDGE_SELECTED, t + 0.9, 0.3);
-  t += 1.4;
-  
-  const roundEnd = T(p, '第 1 轮结束，3 个节点被更新', 
+  const roundEnd = T(p, '第 1 轮结束：B、C、D、E、F 五个节点被更新', 
     { x: 800, y: 750, size: 26, fill: VISITED, anchor: 'middle', o: 0, weight: 600 });
-  tw(roundEnd, { o: 1 }, m('negative_edge') + 2.0, 0.7);
+  tw(roundEnd, { o: 1 }, Math.min(t, dur - 1.2), 0.7);
 }],
 
 // beat 8: demo_convergence
@@ -565,17 +538,25 @@ let BEATS = [
   updateDistance(labels, 'E', -2, 0.5);
   updateDistance(labels, 'F', -3, 0.5);
   
-  const round2 = T(p, '第 2 轮：继续优化', 
+  // 本图第 1 轮之后就已经收敛：把八条边再扫一遍，没有任何候选值比现有距离更小。
+  // 旧版屏上写「第 2 轮：继续优化 / 第 3 轮：距离继续优化」，旁白也说「通过 B 更新 E、
+  // 通过 D 更新 F」—— 其实第 2 轮一个值也不会变（E 已是 -2、F 已是 -3）。
+  // n-1 = 5 轮是保险上界，不是“每轮都会变”。
+  const round2 = T(p, '第 2 轮：把所有边再扫一遍', 
     { x: 800, y: 680, size: 28, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
-  tw(round2, { o: 1 }, 5.0, 0.6);
+  tw(round2, { o: 1 }, m('round_2'), 0.6);
   
-  const round3 = T(p, '第 3 轮：距离继续优化', 
+  const round3 = T(p, '候选值都不更小，一个距离也没变', 
     { x: 800, y: 730, size: 28, fill: SECONDARY, anchor: 'middle', o: 0, weight: 600 });
-  tw(round3, { o: 1 }, 9.0, 0.6);
+  tw(round3, { o: 1 }, m('round_3'), 0.6);
   
-  const converge = T(p, '第 4 轮：距离不再变化！', 
+  const converge = T(p, '跑到第 5 轮依旧不变 → 算法收敛！', 
     { x: 800, y: 780, size: 30, fill: VISITED, anchor: 'middle', o: 0, weight: 700 });
-  tw(converge, { o: 1 }, 13.0, 0.7);
+  tw(converge, { o: 1 }, m('converge'), 0.7);
+  
+  const finalDist = T(p, '最短距离：A=0  B=4  C=2  D=-3  E=-2  F=-3', 
+    { x: 800, y: 830, size: 26, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
+  tw(finalDist, { o: 1 }, m('final_result'), 0.7);
   
   clockRun(t => {
     if (t > 10) {

@@ -413,238 +413,149 @@ let BEATS = [
   const title = T(p, '堆排序完整演示', { x: 800, y: 80, size: 38, weight: 700, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0.1, 0.6);
   
-  let t = m('array');
-  
-  // 初始数组
-  const arrayLabel = T(p, '初始数组', { x: 250, y: 150, size: 22, weight: 600, o: 0 });
-  tw(arrayLabel, { o: 1 }, t, 0.5);
-  
+  // ── 演示的“真相” ──────────────────────────────────────────────────
+  // 这个 beat 以前是把每一步的时间写死（t += 3.0、t += 2.0…），而堆化的下沉链
+  // 只做了一层：交换根节点后不再继续下坠，于是第二轮/第三轮的「堆」其实不满足
+  // 堆性质（ch12 的第三次交换更彻底 —— 只改了颜色，节点上的数字根本没换）。
+  // 现在改成：值放在 val 里，画面只负责把它显示出来；每次交换都从 val 取值，
+  // 下沉链一次不漏。初值 [4,10,3,5,1,8,2] 的真值序列（demo-truth.js 独立算过）：
+  //   建堆   → [10,5,8,4,1,3,2]
+  //   抽取6次 → 10, 8, 5, 4, 3, 2 依次归位，最终 [1,2,3,4,5,8,10]
   const initialArray = [4, 10, 3, 5, 1, 8, 2];
+  const val = initialArray.slice();
+  
+  const arrayLabel = T(p, '初始数组', { x: 250, y: 150, size: 22, weight: 600, o: 0 });
+  tw(arrayLabel, { o: 1 }, m('array'), 0.5);
+  
   const arrayG = G(p, { x: 500, y: 140, o: 0 });
-  initialArray.forEach((val, i) => {
-    const elem = drawArrayElement(arrayG, val, i * 50, 0, 45, 45);
-    tw(elem.g, { o: 1 }, t, 0.5);
+  initialArray.forEach((v, i) => {
+    const elem = drawArrayElement(arrayG, v, i * 50, 0, 45, 45);
+    tw(elem.g, { o: 1 }, m('array'), 0.5);
   });
-  tw(arrayG, { o: 1 }, t, 0.5);
-  t += 3.0;
+  tw(arrayG, { o: 1 }, m('array'), 0.5);
   
-  // 阶段一：构建最大堆
   const phase1 = T(p, '阶段一：构建最大堆', { x: 800, y: 240, size: 28, weight: 600, fill: HEAPIFYING, anchor: 'middle', o: 0 });
-  tw(phase1, { o: 1 }, t, 0.6);
-  t += 3.0;
+  tw(phase1, { o: 1 }, m('build-start'), 0.6);
   
-  // 树形结构可视化（构建过程）
+  // 树形结构
   const treeG = G(p, { x: 800, y: 400, o: 0 });
+  drawTreeEdge(treeG, 0, 0, -120, 85);
+  drawTreeEdge(treeG, 0, 0, 120, 85);
+  drawTreeEdge(treeG, -120, 85, -180, 170);
+  drawTreeEdge(treeG, -120, 85, -60, 170);
+  drawTreeEdge(treeG, 120, 85, 60, 170);
+  drawTreeEdge(treeG, 120, 85, 180, 170);
   
-  // 连线
-  const edges = [];
-  edges.push(drawTreeEdge(treeG, 0, 0, -120, 85));
-  edges.push(drawTreeEdge(treeG, 0, 0, 120, 85));
-  edges.push(drawTreeEdge(treeG, -120, 85, -180, 170));
-  edges.push(drawTreeEdge(treeG, -120, 85, -60, 170));
-  edges.push(drawTreeEdge(treeG, 120, 85, 60, 170));
-  edges.push(drawTreeEdge(treeG, 120, 85, 180, 170));
-  // edges.push(drawTreeEdge(treeG, 180, 170, 150, 255)); // 删除：节点6是叶子，没有子节点
-  
-  // 初始节点（索引与值对应）
   const nodes = [];
-  nodes.push(drawTreeNode(treeG, 4, 0, 0, 28, NORMAL));       // [0]
-  nodes.push(drawTreeNode(treeG, 10, -120, 85, 28, NORMAL));  // [1]
-  nodes.push(drawTreeNode(treeG, 3, 120, 85, 28, NORMAL));    // [2]
-  nodes.push(drawTreeNode(treeG, 5, -180, 170, 28, NORMAL));  // [3]
-  nodes.push(drawTreeNode(treeG, 1, -60, 170, 28, NORMAL));   // [4]
-  nodes.push(drawTreeNode(treeG, 8, 60, 170, 28, NORMAL));    // [5]
-  nodes.push(drawTreeNode(treeG, 2, 180, 170, 28, NORMAL));   // [6]
+  nodes.push(drawTreeNode(treeG, val[0], 0, 0, 28, NORMAL));      // [0]
+  nodes.push(drawTreeNode(treeG, val[1], -120, 85, 28, NORMAL));  // [1]
+  nodes.push(drawTreeNode(treeG, val[2], 120, 85, 28, NORMAL));   // [2]
+  nodes.push(drawTreeNode(treeG, val[3], -180, 170, 28, NORMAL)); // [3]
+  nodes.push(drawTreeNode(treeG, val[4], -60, 170, 28, NORMAL));  // [4]
+  nodes.push(drawTreeNode(treeG, val[5], 60, 170, 28, NORMAL));   // [5]
+  nodes.push(drawTreeNode(treeG, val[6], 180, 170, 28, NORMAL));  // [6]
+  tw(treeG, { o: 1 }, m('last-parent') - 1.2, 0.7);
   
-  tw(treeG, { o: 1 }, t, 0.7);
-  t += 3.0;
+  /* ── 画面动作 ──────────────────────────────────────────────────── */
+  // 交换两个节点里的值（值的真相在 val，画面只是显示）
+  const doSwap = (i, j, t) => {
+    [val[i], val[j]] = [val[j], val[i]];
+    const vi = val[i], vj = val[j];   // 快照：prog 回调执行时 val 早已被后续交换改写
+    tw(nodes[i].circle, { c_fill: SWAPPING }, t, 0.25);
+    tw(nodes[j].circle, { c_fill: SWAPPING }, t, 0.25);
+    tw(nodes[i].text, { o: 0 }, t, 0.18);
+    tw(nodes[j].text, { o: 0 }, t, 0.18);
+    prog(() => {
+      nodes[i].text.textContent = String(vi);
+      nodes[j].text.textContent = String(vj);
+    }, t + 0.2, 0.01);
+    tw(nodes[i].text, { o: 1 }, t + 0.2, 0.2);
+    tw(nodes[j].text, { o: 1 }, t + 0.2, 0.2);
+    tw(nodes[i].circle, { c_fill: NORMAL }, t + 0.5, 0.25);
+    tw(nodes[j].circle, { c_fill: NORMAL }, t + 0.5, 0.25);
+  };
+  // 比较：父节点橙色、子节点蓝色
+  const cmp = (i, kids, t) => {
+    tw(nodes[i].circle, { c_fill: HEAPIFYING }, t, 0.4);
+    kids.forEach(k => tw(nodes[k].circle, { c_fill: COMPARING }, t, 0.4));
+  };
+  const cmpOff = (i, kids, t) => {
+    tw(nodes[i].circle, { c_fill: NORMAL }, t, 0.3);
+    kids.forEach(k => tw(nodes[k].circle, { c_fill: NORMAL }, t, 0.3));
+  };
+  const markSorted = (i, t) => tw(nodes[i].circle, { c_fill: SORTED }, t, 0.4);
   
-  // 构建堆过程
-  const buildSteps = [
-    { idx: 2, newVal: 8, children: [5, 6], desc: '堆化索引 2：3 与 8 交换' },
-    { idx: 1, newVal: 10, children: [3, 4], desc: '堆化索引 1：10 已是最大' },
-    { idx: 0, newVal: 10, children: [1, 2], desc: '堆化索引 0：4 与 10 交换' }
-  ];
+  /* ── 阶段一：建堆（每个非叶子节点下沉到底）─────────────────────── */
+  // 索引 2（值 3）：子节点 8 > 3 → 交换
+  cmp(2, [5, 6], m('heapify-1'));
+  doSwap(2, 5, m('heapify-1') + 1.9);
   
-  // 堆化索引 2
-  tw(nodes[2].circle, { c_fill: HEAPIFYING }, t, 0.4);
-  tw(nodes[5].circle, { c_fill: COMPARING }, t, 0.4);
-  tw(nodes[6].circle, { c_fill: COMPARING }, t, 0.4);
-  t += 2.0;
+  // 索引 1（值 10）：子节点 5、1，10 最大 → 不动
+  cmp(1, [3, 4], m('heapify-2'));
+  cmpOff(1, [3, 4], m('heapify-2') + 2.4);
   
-  tw(nodes[2].circle, { c_fill: SWAPPING }, t, 0.3);
-  tw(nodes[5].circle, { c_fill: SWAPPING }, t, 0.3);
-  tw(nodes[2].text, { o: 0 }, t, 0.2);
-  tw(nodes[5].text, { o: 0 }, t, 0.2);
-  t += 0.3;
-  
-  prog(() => {
-    nodes[2].text.textContent = '8';
-    nodes[5].text.textContent = '3';
-  }, t, 0.01);
-  tw(nodes[2].text, { o: 1 }, t, 0.3);
-  tw(nodes[5].text, { o: 1 }, t, 0.3);
-  tw(nodes[2].circle, { c_fill: NORMAL }, t, 0.3);
-  tw(nodes[5].circle, { c_fill: NORMAL }, t, 0.3);
-  t += 2.5;
-  
-  // 堆化索引 1
-  tw(nodes[1].circle, { c_fill: HEAPIFYING }, t, 0.4);
-  tw(nodes[3].circle, { c_fill: COMPARING }, t, 0.4);
-  tw(nodes[4].circle, { c_fill: COMPARING }, t, 0.4);
-  t += 2.0;
-  
-  tw(nodes[1].circle, { c_fill: NORMAL }, t, 0.3);
-  tw(nodes[3].circle, { c_fill: NORMAL }, t, 0.3);
-  tw(nodes[4].circle, { c_fill: NORMAL }, t, 0.3);
-  t += 2.5;
-  
-  // 堆化索引 0（第一次）
-  tw(nodes[0].circle, { c_fill: HEAPIFYING }, t, 0.4);
-  tw(nodes[1].circle, { c_fill: COMPARING }, t, 0.4);
-  tw(nodes[2].circle, { c_fill: COMPARING }, t, 0.4);
-  t += 2.0;
-  
-  tw(nodes[0].circle, { c_fill: SWAPPING }, t, 0.3);
-  tw(nodes[1].circle, { c_fill: SWAPPING }, t, 0.3);
-  tw(nodes[0].text, { o: 0 }, t, 0.2);
-  tw(nodes[1].text, { o: 0 }, t, 0.2);
-  t += 0.3;
-  
-  prog(() => {
-    nodes[0].text.textContent = '10';
-    nodes[1].text.textContent = '4';
-  }, t, 0.01);
-  tw(nodes[0].text, { o: 1 }, t, 0.3);
-  tw(nodes[1].text, { o: 1 }, t, 0.3);
-  t += 1.0;
-  
-  // 4 继续下沉
-  tw(nodes[1].circle, { c_fill: HEAPIFYING }, t, 0.3);
-  tw(nodes[3].circle, { c_fill: COMPARING }, t, 0.3);
-  tw(nodes[4].circle, { c_fill: COMPARING }, t, 0.3);
-  t += 2.0;
-  
-  tw(nodes[1].circle, { c_fill: SWAPPING }, t, 0.3);
-  tw(nodes[3].circle, { c_fill: SWAPPING }, t, 0.3);
-  tw(nodes[1].text, { o: 0 }, t, 0.2);
-  tw(nodes[3].text, { o: 0 }, t, 0.2);
-  t += 0.3;
-  
-  prog(() => {
-    nodes[1].text.textContent = '5';
-    nodes[3].text.textContent = '4';
-  }, t, 0.01);
-  tw(nodes[1].text, { o: 1 }, t, 0.3);
-  tw(nodes[3].text, { o: 1 }, t, 0.3);
-  tw(nodes[0].circle, { c_fill: PRIMARY }, t, 0.3);
-  tw(nodes[1].circle, { c_fill: NORMAL }, t, 0.3);
-  tw(nodes[2].circle, { c_fill: NORMAL }, t, 0.3);
-  tw(nodes[3].circle, { c_fill: NORMAL }, t, 0.3);
-  t += 2.0;
+  // 索引 0（值 4）：子节点 10、8 → 与 10 交换，再让 4 继续下沉
+  cmp(0, [1, 2], m('heapify-3'));
+  doSwap(0, 1, m('heapify-3') + 2.0);
+  cmp(1, [3, 4], m('heapify-4'));
+  doSwap(1, 3, m('heapify-4') + 1.0);
   
   const heapDone = T(p, '✓ 最大堆构建完成：[10, 5, 8, 4, 1, 3, 2]', 
     { x: 800, y: 690, size: 22, fill: SORTED, weight: 600, anchor: 'middle', o: 0 });
-  tw(heapDone, { o: 1 }, t, 0.7);
-  t += 3.0;
+  tw(heapDone, { o: 1 }, m('heap-done'), 0.7);
   
-  // 阶段二：排序
+  /* ── 阶段二：排序（6 次「换根 → 下沉」，一次不省）────────────────── */
   const phase2 = T(p, '阶段二：排序过程', { x: 800, y: 730, size: 28, weight: 600, fill: HEAPIFYING, anchor: 'middle', o: 0 });
-  tw(phase2, { o: 1 }, t, 0.6);
-  t += 3.0;
+  tw(phase2, { o: 1 }, m('sort-start') - 1.2, 0.6);
+  tw(phase1, { o: 0 }, m('sort-start') - 1.2, 0.5);   // 阶段一标题退场，别和「阶段二」同屏挂着
   
-  // 第一次交换：10 和 2
-  tw(nodes[0].circle, { c_fill: SWAPPING }, t, 0.4);
-  tw(nodes[6].circle, { c_fill: SWAPPING }, t, 0.4);
-  tw(nodes[0].text, { o: 0 }, t, 0.3);
-  tw(nodes[6].text, { o: 0 }, t, 0.3);
-  t += 0.4;
+  // 第 1 次：10 归位，2 到根，堆大小 6
+  doSwap(0, 6, m('swap-1'));                 // → [2,5,8,4,1,3 | 10]
+  markSorted(6, m('swap-1') + 0.5);
+  cmp(0, [1, 2], m('heapify-root-1'));
+  doSwap(0, 2, m('heapify-root-1') + 0.9);   // → [8,5,2,4,1,3]
+  doSwap(2, 5, m('heapify-root-1') + 2.2);   // → [8,5,3,4,1,2]（继续下沉，旧版漏了这一步）
   
-  prog(() => {
-    nodes[0].text.textContent = '2';
-    nodes[6].text.textContent = '10';
-  }, t, 0.01);
-  tw(nodes[0].text, { o: 1 }, t, 0.3);
-  tw(nodes[6].text, { o: 1 }, t, 0.3);
-  tw(nodes[6].circle, { c_fill: SORTED }, t, 0.4);
-  t += 2.0;
+  // 第 2 次：8 归位，堆大小 5
+  doSwap(0, 5, m('swap-2'));                 // → [2,5,3,4,1 | 8,10]
+  markSorted(5, m('swap-2') + 0.5);
+  cmp(0, [1, 2], m('heapify-root-2'));
+  doSwap(0, 1, m('heapify-root-2') + 0.9);   // → [5,2,3,4,1]
+  doSwap(1, 3, m('heapify-root-2') + 2.1);   // → [5,4,3,2,1]
   
-  // 堆化根节点
-  tw(nodes[0].circle, { c_fill: HEAPIFYING }, t, 0.4);
-  tw(nodes[1].circle, { c_fill: COMPARING }, t, 0.4);
-  tw(nodes[2].circle, { c_fill: COMPARING }, t, 0.4);
-  t += 2.0;
+  // 第 3 次：5 归位，堆大小 4（旧版到这里只把颜色换了，数字没换）
+  doSwap(0, 4, m('swap-3'));                 // → [1,4,3,2 | 5,8,10]
+  markSorted(4, m('swap-3') + 0.5);
+  cmp(0, [1, 2], m('heapify-root-3'));
+  doSwap(0, 1, m('heapify-root-3') + 0.7);   // → [4,1,3,2]
+  doSwap(1, 3, m('heapify-root-3') + 1.9);   // → [4,2,3,1]
   
-  tw(nodes[0].circle, { c_fill: SWAPPING }, t, 0.3);
-  tw(nodes[2].circle, { c_fill: SWAPPING }, t, 0.3);
-  tw(nodes[0].text, { o: 0 }, t, 0.2);
-  tw(nodes[2].text, { o: 0 }, t, 0.2);
-  t += 0.3;
+  // 剩下的 3 次抽取：旁白只说「重复这个过程」，这里按每次抽取后的**真实状态**
+  // 快速刷新（不再一步步画下沉，但每个快照都是算法真走过的一帧）。
+  const ffNote = T(p, '快进：剩下的元素按同样的规则归位', 
+    { x: 800, y: 650, size: 20, fill: DIM, anchor: 'middle', o: 0 });
+  tw(ffNote, { o: 1 }, m('continue'), 0.5);
   
-  prog(() => {
-    nodes[0].text.textContent = '8';
-    nodes[2].text.textContent = '2';
-  }, t, 0.01);
-  tw(nodes[0].text, { o: 1 }, t, 0.3);
-  tw(nodes[2].text, { o: 1 }, t, 0.3);
-  tw(nodes[0].circle, { c_fill: PRIMARY }, t, 0.3);
-  tw(nodes[2].circle, { c_fill: NORMAL }, t, 0.3);
-  t += 2.5;
+  const snap = (idxVals, t) => {
+    const pairs = idxVals.map(([i, v]) => [i, v]);
+    pairs.forEach(([i]) => tw(nodes[i].text, { o: 0 }, t, 0.15));
+    prog(() => pairs.forEach(([i, v]) => { nodes[i].text.textContent = String(v); }), t + 0.17, 0.01);
+    pairs.forEach(([i]) => tw(nodes[i].text, { o: 1 }, t + 0.17, 0.18));
+  };
+  // 第 4 次：[4,2,3,1] → 换根 1/4、下沉 0↔2 之后 → [3,2,1 | 4,5,8,10]
+  snap([[0, 3], [1, 2], [2, 1], [3, 4]], m('continue'));
+  markSorted(3, m('continue') + 0.3);
+  // 第 5 次：[2,1 | 3,...]
+  snap([[0, 2], [1, 1], [2, 3]], m('continue') + 0.55);
+  markSorted(2, m('continue') + 0.8);
+  // 第 6 次：[1,2,3,...] 全部归位
+  snap([[0, 1], [1, 2]], m('continue') + 1.1);
+  markSorted(1, m('continue') + 1.3);
+  markSorted(0, m('continue') + 1.45);
   
-  // 第二次交换：8 和 2
-  tw(nodes[0].circle, { c_fill: SWAPPING }, t, 0.4);
-  tw(nodes[5].circle, { c_fill: SWAPPING }, t, 0.4);
-  tw(nodes[0].text, { o: 0 }, t, 0.3);
-  tw(nodes[5].text, { o: 0 }, t, 0.3);
-  t += 0.4;
-  
-  prog(() => {
-    nodes[0].text.textContent = '3';
-    nodes[5].text.textContent = '8';
-  }, t, 0.01);
-  tw(nodes[0].text, { o: 1 }, t, 0.3);
-  tw(nodes[5].text, { o: 1 }, t, 0.3);
-  tw(nodes[5].circle, { c_fill: SORTED }, t, 0.4);
-  t += 2.0;
-  
-  // 继续堆化
-  tw(nodes[0].circle, { c_fill: HEAPIFYING }, t, 0.4);
-  tw(nodes[1].circle, { c_fill: COMPARING }, t, 0.4);
-  tw(nodes[2].circle, { c_fill: COMPARING }, t, 0.4);
-  t += 2.0;
-  
-  tw(nodes[0].circle, { c_fill: SWAPPING }, t, 0.3);
-  tw(nodes[1].circle, { c_fill: SWAPPING }, t, 0.3);
-  tw(nodes[0].text, { o: 0 }, t, 0.2);
-  tw(nodes[1].text, { o: 0 }, t, 0.2);
-  t += 0.3;
-  
-  prog(() => {
-    nodes[0].text.textContent = '5';
-    nodes[1].text.textContent = '3';
-  }, t, 0.01);
-  tw(nodes[0].text, { o: 1 }, t, 0.3);
-  tw(nodes[1].text, { o: 1 }, t, 0.3);
-  tw(nodes[0].circle, { c_fill: PRIMARY }, t, 0.3);
-  tw(nodes[1].circle, { c_fill: NORMAL }, t, 0.3);
-  t += 2.5;
-  
-  // 第三次交换
-  tw(nodes[0].circle, { c_fill: SWAPPING }, t, 0.4);
-  tw(nodes[4].circle, { c_fill: SWAPPING }, t, 0.4);
-  t += 1.5;
-  
-  tw(nodes[4].circle, { c_fill: SORTED }, t, 0.4);
-  tw(nodes[0].circle, { c_fill: PRIMARY }, t, 0.4);
-  t += 2.0;
-  
-  // 继续排序剩余元素（简化显示）
-  t = m('continue');  // 使用 continue 标记同步
-  [nodes[3], nodes[2], nodes[1], nodes[0]].forEach((node, i) => {
-    tw(node.circle, { c_fill: SORTED }, t, 0.5);
-    t += 0.6;
-  });
-  
+  const done = T(p, '归位结果：[1, 2, 3, 4, 5, 8, 10]', 
+    { x: 800, y: 810, size: 20, fill: DIM, anchor: 'middle', o: 0 });
+  tw(done, { o: 1 }, m('complete') - 0.5, 0.5);
   const complete = T(p, '✓ 排序完成！', 
     { x: 800, y: 770, size: 28, fill: SORTED, weight: 700, anchor: 'middle', o: 0 });
   tw(complete, { o: 1 }, m('complete'), 0.8, back);

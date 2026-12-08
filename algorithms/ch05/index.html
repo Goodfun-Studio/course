@@ -367,8 +367,9 @@ let BEATS = [
   const arrow = mk('line', { x1: 430, y1: 520, x2: 570, y2: 520, 
     stroke: EDGE_ACTIVE, 'stroke-width': 3, opacity: 0 }, p);
   tw(arrow, { o: 1 }, 14.0, 0.4);
-  /* 边权 w(u,v) = 3：旁白讲「dist[u] + w(u,v) 小于 dist[v]」时，
-     这道算式就是 5 + 3 = 8，箭头出来了但权重一直停在 o:0，等于让人对着 5 和 9 猜。 */
+  /* 这两个节点是**独立的小例子**，与本章那张六城图无关（图上没有权重 3 的边，
+     所以别把这个 3 当作某条边的引用）。小例子内部自洽：dist[u]=5、w(u,v)=3、dist[v]=9，
+     5 + 3 = 8 < 9 所以 v 被松弛成 8，就是右边那个数字变色的动作。 */
   const w3 = T(p, '3', { x: 500, y: 500, size: 18, fill: '#e74c3c', weight: 600, anchor: 'middle', o: 0 });
   tw(w3, { o: 1 }, 14.2, 0.4);
   
@@ -504,9 +505,15 @@ let BEATS = [
   updateNodeColor(graph._nodes, 'A', VISITED, m('pick_c'));
   updateNodeColor(graph._nodes, 'C', CURRENT, m('pick_c') + 0.5);
   
-  // C 的邻居
+  // C 的邻居。
+  // 旧版这里写的是 updateDistance(labels, 'D', 7, m('update_d'))，旁白也念「2加5等于7」。
+  // 两个数都不对：经 C 走 C-D 的边权是 8（2+8=10），而 D 最终的真值是 8（A-C-B-D = 2+1+5）。
+  // 7 既不是松弛值也不是最终值 —— 学生记住的是这道错的算式。真值用 demo-truth.js 算过。
   highlightEdge(graph._edges, 'C', 'D', EDGE_ACTIVE, m('update_d') - 0.5);
-  updateDistance(labels, 'D', 7, m('update_d'));
+  const noteD = T(p, 'D 更新：∞ → 10（通过 C：2 + 8）', {
+    x: 800, y: 700, size: 26, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
+  tw(noteD, { o: 1 }, m('update_d'), 0.5);
+  updateDistance(labels, 'D', 10, m('update_d'));
   
   highlightEdge(graph._edges, 'C', 'B', EDGE_ACTIVE, m('update_b') - 0.5);
   updateDistance(labels, 'B', 3, m('update_b'));
@@ -529,32 +536,48 @@ let BEATS = [
   const labels = drawDistanceLabels(p);
   tw(labels, { o: 1 }, 0.3, 0.3);
   
-  // 显示中间状态
+  // 上一步（处理完 C）的状态：A=0 C=2 B=3，D 经 C 松弛为 2+8=10。
+  // 旧版写 D=7 —— 既不是松弛值 10，也不是最终值 8（A-C-B-D = 2+1+5）；
+  // 随后 E=9 / F=13 也跟着错：D 的真值是 8，E=8+2=10，F=8+6=14，再由 E 招低到 10+3=13。
   updateDistance(labels, 'A', 0, 0.5);
   updateDistance(labels, 'B', 3, 0.5);
   updateDistance(labels, 'C', 2, 0.5);
-  updateDistance(labels, 'D', 7, 0.5);
+  updateDistance(labels, 'D', 10, 0.5);
   
   updateNodeColor(graph._nodes, 'A', VISITED, 0.5);
   updateNodeColor(graph._nodes, 'C', VISITED, 0.5);
   updateNodeColor(graph._nodes, 'B', CURRENT, 0.5);
   
-  // 处理 B
-  updateNodeColor(graph._nodes, 'B', VISITED, 5.0);
-  updateNodeColor(graph._nodes, 'D', CURRENT, 5.5);
+  // 取出 B（距离 3）：松弛 B-D，3+5=8 比 10 更近
+  const note = T(p, 'D 更新：10 → 8（通过 B：3 + 5）', {
+    x: 800, y: 700, size: 26, fill: VISITED, anchor: 'middle', o: 0, weight: 600 });
+  updateNodeColor(graph._nodes, 'B', VISITED, m('pick_b'));
+  highlightEdge(graph._edges, 'B', 'D', EDGE_ACTIVE, m('pick_b') + 0.4);
+  tw(note, { o: 1 }, m('relax_d'), 0.4);
+  updateDistance(labels, 'D', 8, m('relax_d') + 0.3);
   
-  // 处理 D
-  updateDistance(labels, 'E', 9, 8.0);
-  updateDistance(labels, 'F', 13, 8.5);
+  // 取出 D（距离 8）：松弛 E、8+2=10；松弛 F、8+6=14
+  updateNodeColor(graph._nodes, 'D', CURRENT, m('pick_d'));
+  highlightEdge(graph._edges, 'D', 'E', EDGE_ACTIVE, m('pick_d') + 0.3);
+  updateDistance(labels, 'E', 10, m('pick_d') + 0.7);
+  highlightEdge(graph._edges, 'D', 'F', EDGE_ACTIVE, m('pick_d') + 1.4);
+  updateDistance(labels, 'F', 14, m('pick_d') + 1.8);
+  updateNodeColor(graph._nodes, 'D', VISITED, m('pick_d') + 2.4);
+  
+  // 取出 E（距离 10）：再把 F 从 14 松弛到 10+3=13
+  updateNodeColor(graph._nodes, 'E', CURRENT, m('relax_f'));
+  highlightEdge(graph._edges, 'E', 'F', EDGE_ACTIVE, m('relax_f') + 0.2);
+  tw(note, { _text: 'F 更新：14 → 13（通过 E：10 + 3）' }, m('relax_f') + 0.4, 0.2);
+  updateDistance(labels, 'F', 13, m('relax_f') + 0.7);
   
   // 最终结果
-  updateNodeColor(graph._nodes, 'D', VISITED, 12.0);
-  updateNodeColor(graph._nodes, 'E', VISITED, 12.5);
-  updateNodeColor(graph._nodes, 'F', VISITED, 13.0);
+  updateNodeColor(graph._nodes, 'E', VISITED, m('final') - 0.6);
+  updateNodeColor(graph._nodes, 'F', VISITED, m('final') - 0.2);
+  tw(note, { o: 0 }, m('final'), 0.3);
   
   const result = T(p, '所有节点确定最短距离！', 
     { x: 800, y: 750, size: 30, fill: VISITED, anchor: 'middle', o: 0, weight: 700 });
-  tw(result, { o: 1 }, 14.0, 0.7);
+  tw(result, { o: 1 }, m('final') + 0.2, 0.7);
 }],
 
 // beat 9: complexity

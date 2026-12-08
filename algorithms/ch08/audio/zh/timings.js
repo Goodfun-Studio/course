@@ -59,32 +59,37 @@ window.TIMINGS = {
     "cues": []
   },
   "demo_setup": {
-    "dur": 17.04,
+    "dur": 18.5,
     "marks": {
-      "demo": 1.51,
-      "graph": 4.96,
-      "init": 9.71,
-      "rounds": 13.8
+      "demo": 1.94,
+      "graph": 5.2,
+      "init": 9.88,
+      "rounds": 15.28
     },
     "cues": []
   },
   "demo_iteration": {
-    "dur": 23.3,
+    "dur": 49.01,
     "marks": {
-      "round_1_start": 1.41,
-      "update_b": 5.88,
-      "update_c": 10.36,
-      "negative_edge": 19.06
+      "round_1_start": 1.69,
+      "update_b": 8.49,
+      "update_c": 12.76,
+      "update_bd": 19.32,
+      "negative_edge": 26.62,
+      "update_be": 29.91,
+      "update_de": 34.58,
+      "update_df": 37.81,
+      "update_ef": 42.38
     },
     "cues": []
   },
   "demo_convergence": {
-    "dur": 17.38,
+    "dur": 22.68,
     "marks": {
-      "round_2": 4.01,
-      "round_3": 6.68,
-      "converge": 11.14,
-      "final_result": 14.93
+      "round_2": 3.1,
+      "round_3": 8.15,
+      "converge": 12.21,
+      "final_result": 16.44
     },
     "cues": []
   },

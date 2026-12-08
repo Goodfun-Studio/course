@@ -239,25 +239,27 @@ let BEATS = [
   const n2 = drawNode(origG, 300, 50, 'v', '#fff');
   const e1 = drawEdge(origG, 100, 50, 300, 50, 10, 7);
   
-  T(original, 'capacity = 10, flow = 7', { x: 250, y: 120, size: 18, weight: 600, fill: TEXT_COLOR, anchor: 'middle' });
+  T(original, 'capacity = 10, flow = 7', { x: 250, y: 170, size: 18, weight: 600, fill: TEXT_COLOR, anchor: 'middle' });
   
   tw(original, { o: 1 }, 0.5 * factor);
   
   // 残余边
-  const residual = G(p, { x: 0, y: 380, o: 0 });
-  T(residual, '残余网络', { x: 250, y: 0, size: 24, weight: 700, fill: RESIDUAL, anchor: 'middle' });
+  const residual = G(p, { x: 0, y: 430, o: 0 });
+  T(residual, '残余网络', { x: 250, y: -25, size: 24, weight: 700, fill: RESIDUAL, anchor: 'middle' });
   
   const resG = G(residual, { x: 50, y: 50 });
-  const rn1 = drawNode(resG, 100, 50, 'u', '#fff');
-  const rn2 = drawNode(resG, 300, 50, 'v', '#fff');
+  const rn1 = drawNode(resG, 100, 40, 'u', '#fff');
+  const rn2 = drawNode(resG, 300, 40, 'v', '#fff');
   
-  // 前向边（剩余容量）
-  const forward = drawEdge(resG, 100, 35, 300, 35, 3, 0);
-  T(resG, '前向: 10-7=3', { x: 200, y: 0, size: 16, weight: 600, fill: RESIDUAL, anchor: 'middle' });
+  // 前向边（剩余容量）—— 标注抬到边的上方，否则它会压在节点行和下面那条反向后边上
+  const forward = drawEdge(resG, 100, 20, 300, 20, 3, 0);
+  forward.label.setAttribute('y', -20);
+  T(resG, '前向: 10-7=3', { x: 200, y: -24, size: 16, weight: 600, fill: RESIDUAL, anchor: 'middle' });
   
-  // 反向边（已用流量）
-  const backward = drawEdge(resG, 300, 65, 100, 65, 7, 0);
-  T(resG, '反向: 7（撤销）', { x: 200, y: 100, size: 16, weight: 600, fill: PATH, anchor: 'middle' });
+  // 反向边（已用流量）—— 标注压到边的下方，与前向的 0/3 拉开
+  const backward = drawEdge(resG, 300, 60, 100, 60, 7, 0);
+  backward.label.setAttribute('y', 49);
+  T(resG, '反向: 7（撤销）', { x: 200, y: 128, size: 16, weight: 600, fill: PATH, anchor: 'middle' });
   
   tw(residual, { o: 1 }, 1.0 * factor);
   
@@ -477,14 +479,14 @@ let BEATS = [
   tw(flow3, { o: 0 }, t * factor);
   tw(flow4, { o: 1 }, t * factor);
   
-  // === 算法结束 ===
-  const noPath = T(p, '无法找到更多增广路径', { x: 400, y: 480, size: 22, weight: 700, fill: HIGHLIGHT, o: 0, anchor: 'middle' });
+  // === 算法结束（收尾四行依次下移，别压在网络最下面那条边的 0/4 与上面的“当前流量”行上） ===
+  const noPath = T(p, '无法找到更多增广路径', { x: 400, y: 602, size: 22, weight: 700, fill: HIGHLIGHT, o: 0, anchor: 'middle' });
   tw(noPath, { o: 1 }, (t += 1.0) * factor);
   
-  const done = T(p, '✓ 算法结束', { x: 400, y: 510, size: 24, weight: 700, fill: SINK, o: 0, anchor: 'middle' });
+  const done = T(p, '✓ 算法结束', { x: 400, y: 655, size: 24, weight: 700, fill: SINK, o: 0, anchor: 'middle' });
   tw(done, { o: 1 }, (t += 1.0) * factor);
   
-  const finalFlow = T(p, '总流量: 10', { x: 400, y: 540, size: 20, weight: 600, fill: FLOW, o: 0, anchor: 'middle' });
+  const finalFlow = T(p, '总流量: 10', { x: 400, y: 710, size: 20, weight: 600, fill: FLOW, o: 0, anchor: 'middle' });
   tw(finalFlow, { o: 1 }, (t += 1.0) * factor);
 }],
 

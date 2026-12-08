@@ -473,22 +473,22 @@ window.BEATS = [
   tw(calc, { o: 1 }, 0.5, m('formula'));
   
   const note = T(p, '网格移动的最短距离下界', { 
-    x: 400, y: 520, size: 24, fill: TEXT_COLOR, anchor: 'middle', o: 0 
+    x: 400, y: 575, size: 24, fill: TEXT_COLOR, anchor: 'middle', o: 0 
   });
   tw(note, { o: 1 }, 0.5, m('lower_bound'));
   
   // 添加更多解释延伸到 choose
   const euclidNote = T(p, '如果能斜走，用欧几里得距离', { 
-    x: 400, y: 480, size: 20, fill: TEXT_COLOR, anchor: 'middle', o: 0 
+    x: 400, y: 525, size: 20, fill: TEXT_COLOR, anchor: 'middle', o: 0 
   });
   tw(euclidNote, { o: 1 }, 0.5, m('euclidean'));
   tw(euclidNote, { o: 0.7 }, 1.0, m('pythagoras'));
   tw(euclidNote, { o: 1 }, 1.0, m('diagonal'));
   tw(euclidNote, { o: 0.8 }, 1.0, m('choose') - 0.5);
 
-  // Real visible content extending to dur*0.8+
+  // 最优路径下界说明：单独一行，避免与下一行“最优路径必经的最短距离”叠在一起
   const reminder = T(p, '最优路径必经的最短距离', { 
-    x: 400, y: 520, size: 20, fill: HIGHLIGHT, anchor: 'middle', o: 0 
+    x: 400, y: 625, size: 20, fill: HIGHLIGHT, anchor: 'middle', o: 0 
   });
   tw(reminder, { o: 1 }, m('lower_bound') + 2, 1.5);
   tw(reminder, { o: 0.85 }, m('choose') - 6, 3.0);
@@ -550,7 +550,7 @@ window.BEATS = [
 
   // Real visible content extending coverage
   const guarantee = T(p, '可接纳性保证最优解', { 
-    x: 400, y: 540, size: 24, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 
+    x: 400, y: 600, size: 24, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 
   });
   tw(guarantee, { o: 1 }, m('optimal') + 3, 1.5);
   tw(guarantee, { o: 0.85 }, m('design') - 4, 3.0);
@@ -725,7 +725,7 @@ window.BEATS = [
   tw(arrow, { o: 1 }, 0.5, m('add_h'));
   
   const note = T(p, '当 h(n) = 0 时，A* 退化为 Dijkstra', { 
-    x: 400, y: 500, size: 22, fill: TEXT_COLOR, anchor: 'middle', o: 0 
+    x: 400, y: 535, size: 22, fill: TEXT_COLOR, anchor: 'middle', o: 0 
   });
   tw(note, { o: 1 }, 0.5, m('degenerate'));
   
@@ -748,7 +748,7 @@ window.BEATS = [
 
   // Much stronger coverage extension
   const evolution = T(p, 'Dijkstra → A*', { 
-    x: 400, y: 520, size: 28, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 
+    x: 400, y: 595, size: 28, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 
   });
   tw(evolution, { o: 1 }, m('add_h') + 2, 2.0);
   tw(evolution, { o: 0.85 }, m('optimal') - 8, 5.0);
@@ -759,7 +759,7 @@ window.BEATS = [
 
   // Extra continuous animations to push coverage past 70%
   const reminder = T(p, 'h=0 时 A*=Dijkstra', { 
-    x: 400, y: 550, size: 18, fill: TEXT_COLOR, anchor: 'middle', o: 0 
+    x: 400, y: 650, size: 18, fill: TEXT_COLOR, anchor: 'middle', o: 0 
   });
   tw(reminder, { o: 1 }, m('degenerate') + 2, 2.0);
   tw(reminder, { o: 0.85 }, m('optimal') - 3, 5.0);
@@ -837,7 +837,7 @@ window.BEATS = [
   
   // 添加总结性文字延伸到 classic
   const summary = T(p, 'A* 是最经典的启发式搜索算法', { 
-    x: 400, y: 520, size: 24, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 
+    x: 400, y: 555, size: 24, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 
   });
   tw(summary, { o: 1 }, 0.5, m('puzzle'));
   tw(summary, { o: 0.8 }, 1.0, m('classic') - 1);
@@ -845,7 +845,7 @@ window.BEATS = [
 
   // Real visible content extending to dur*0.8+
   const highlight = T(p, '✓ 广泛应用', { 
-    x: 400, y: 530, size: 28, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 
+    x: 400, y: 610, size: 28, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 
   });
   tw(highlight, { o: 1 }, m('gps') + 2, 1.0);
   tw(highlight, { o: 0.85 }, m('classic') - 4, 3.0);
@@ -855,7 +855,7 @@ window.BEATS = [
 
   // Stronger real visible content
   const examples = T(p, '游戏·导航·机器人', { 
-    x: 400, y: 560, size: 20, fill: TEXT_COLOR, anchor: 'middle', o: 0 
+    x: 400, y: 660, size: 20, fill: TEXT_COLOR, anchor: 'middle', o: 0 
   });
   tw(examples, { o: 1 }, m('puzzle') - 2, 1.0);
   tw(examples, { o: 0.85 }, m('classic') - 4, 2.5);

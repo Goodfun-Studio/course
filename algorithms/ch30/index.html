@@ -443,8 +443,9 @@ window.BEATS = [
   tw(h3, { o: 1 }, m('fourth'));
   tw(h3, { o: 0 }, m('right'));
   
-  // 弹出p2
+  // 弹出p2（旁白：把 p2 弹出栈 —— 栈里那一行要跟着退场，否则 p3 压进来时两行叠在一起）
   tw(hullLines[1], { o: 0 }, m('pop'));
+  tw(stack2, { o: 0 }, m('pop'));
   hullLines.pop();
   stack.pop();
   const removeP2 = T(p, 'p2 ✗', { x: stackX + 60, y: stackY + 90, size: 18, fill: START_COLOR, o: 0 });

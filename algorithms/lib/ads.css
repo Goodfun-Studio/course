@@ -1,0 +1,35 @@
+/* ads.css —— Google AdSense 广告位样式
+ *
+ * 关键约定：默认（未配置 ca-pub 时）广告位必须**零占位**——
+ * 既不留白边、也不留 min-height，保证加广告前后页面布局逐像素一致。
+ * 只有在 ads.js 确认该位已配置单元 ID、把 hidden 去掉之后，才长出高度。
+ */
+
+.ad-slot {
+  display: block;
+  margin: 28px auto 8px;
+  max-width: 970px;
+  padding: 0 max(16px, calc(50% - 590px));
+  text-align: center;
+}
+
+/* 未配置 / 未填充时彻底消失，不参与布局 */
+.ad-slot[hidden] {
+  display: none !important;
+}
+
+/* AdSense 未回填内容时，ins 高度为 0；这里不设 min-height，避免出现空白块 */
+.ad-slot ins.adsbygoogle {
+  display: block;
+  width: 100%;
+}
+
+/* 目录页顶部那个位紧贴 sticky 标题，不要太大间距 */
+#contents > .ad-slot[data-ad='catalog-top'] {
+  margin: 18px auto 4px;
+}
+
+/* 底部那个位后面已经有 main 的 80px 内边距，这里收一点 */
+#contents > .ad-slot[data-ad='catalog-bottom'] {
+  margin: 36px auto 0;
+}

@@ -218,10 +218,22 @@ let BEATS = [
   const t2b = T(p, '局部最优选择不影响子问题', { x: 400, y: y2 + 35, size: 24, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
   tw(t2b, { o: 1 }, m('greedy_property') + 0.2);
 
-  const compare = T(p, '与动态规划的区别：不需要考虑所有子问题', {
-    x: 400, y: 540, size: 28, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0
+  // 旁白在 [[subproblem]] / [[accumulate]] 处各讲一句，原先这两段画面上没有对应内容
+  const subNote = T(p, '局部最优不影响剩余子问题的最优解', {
+    x: 400, y: 420, size: 26, fill: TEXT_COLOR, anchor: 'middle', o: 0
   });
-  tw(compare, { o: 1 }, m('satisfies'));
+  tw(subNote, { o: 1 }, m('subproblem'), 0.6);
+
+  const accNote = T(p, '局部最优 → 累积成全局最优', {
+    x: 400, y: 480, size: 26, fill: SELECTED, anchor: 'middle', o: 0
+  });
+  tw(accNote, { o: 1 }, m('accumulate'), 0.6);
+
+  const compare = T(p, '与动态规划的区别：不需要考虑所有子问题', {
+    x: 400, y: 560, size: 28, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0
+  });
+  // m('satisfies') 正好等于 beat 时长，等于结束时才开始淡入、永远显示不出来；提前一点
+  tw(compare, { o: 1 }, m('satisfies') - 3.2, 0.7);
 }, { audio: 'greedy-concept' }],
 
 ['wrong-strategy-1', '错误策略1：按开始时间', (m, dur) => {

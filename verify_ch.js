@@ -32,7 +32,14 @@ const root = '/Users/ivywu/course/algorithms';
     const r = b.dur ? animEnd / b.dur : NaN;
 
     let lastChange = 0, prev = '', colorChanges = 0, prevColor = null;
-    for (let t = 0; t <= b.dur; t += Math.max(0.4, b.dur/80)) {
+    // 采样序列：等步长采样后再补一个 t = dur 的收尾点。
+    // 否则最后一个采样点落在 dur 之前，末尾淡入的内容会被判成“没发生”
+    // （ch36 intro 就是因为变化发生在 10.92s、最后一个采样点是 10.8s 而判覆盖不足）。
+    const step = Math.max(0.4, b.dur / 80);
+    const samples = [];
+    for (let t = 0; t < b.dur; t += step) samples.push(t);
+    samples.push(b.dur);
+    for (const t of samples) {
       const sig = await page.evaluate((time) => {
         P.t = time; evalTo(time);
         const parts = [];

@@ -488,7 +488,10 @@ let BEATS = [
   tw(msg3, { o: 1 }, 5.00, 0.80);
   
   // Draw final graph with MST highlighted (no weights to avoid invisible text)
-  const graph = drawGraph(p, { showWeights: false, nodeOpacity: 0, edgeOpacity: 0, offsetY: 80 });
+  // 原来传 nodeOpacity:0 + edgeOpacity:0，子元素本身就是 0，再把组淡入也只是 0×组=0，
+  // 整张图从头到尾不显示（覆盖只有 0.686 就是这个原因）。改成子元素正常、由组控透明度。
+  const graph = drawGraph(p, { showWeights: false, nodeOpacity: 1, edgeOpacity: 1, offsetY: 80 });
+  put(graph.g, { o: 0 });
   tw(graph.g, { o: 1 }, 6.12, 1.22, out);
 }]
 

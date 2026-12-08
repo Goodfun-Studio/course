@@ -103,7 +103,9 @@ let BEATS = [
   T(problem, '→', { x: 0, y: 0, size: 32, fill: TEXT_COLOR, anchor: 'middle' });
   T(problem, 'KMP 算法：O(n + m)', { x: 120, y: 0, size: 28, fill: MATCH_COLOR, anchor: 'middle' });
   tw(problem, { o: 1 }, m('need'));
-  tw(problem, { o: 1 }, m('kmp'));
+  // m('kmp') 处补一句总结（原先写的是 o:1→o:1，等于没有变化）
+  const kmpNote = T(p, 'KMP：O(n + m)，线性时间', { x: 400, y: 600, size: 28, fill: MATCH_COLOR, anchor: 'middle', o: 0 });
+  tw(kmpNote, { o: 1 }, m('kmp'), 0.6);
 }, { audio: 'intro' }],
 
 ['naive', '朴素算法的问题', (m, dur) => {
@@ -253,7 +255,9 @@ let BEATS = [
     x: 400, y: 500, size: 26, fill: POINTER_COLOR, anchor: 'middle', o: 0 
   });
   tw(purpose, { o: 1 }, m('self'));
-  tw(purpose, { o: 1 }, m('build'));
+  // m('build') 处补一句过渡（原先写的是 o:1→o:1，等于没有变化）
+  const buildNote = T(p, '接下来：一步步构建 next 数组', { x: 400, y: 570, size: 26, fill: CURRENT_COLOR, anchor: 'middle', o: 0 });
+  tw(buildNote, { o: 1 }, m('build'), 0.6);
 }, { audio: 'next-intro' }],
 
 ['next-build', 'next 数组构建动画', (m, dur) => {

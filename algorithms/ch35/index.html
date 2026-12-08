@@ -150,7 +150,7 @@ let BEATS = [
   const notation = T(p, '边 u → v: 容量/费用', { x: 450, y: 290, size: 32, fill: COL.chalk, o: 0 });
   tw(notation, { o: 1 }, 6.2, 0.5);
 
-  const ex1 = T(p, '例如：10/2', { x: 500, y: 360, size: 30, fill: EDGE_COLOR, family: 'monospace', o: 0 });
+  const ex1 = T(p, '例如：10/2', { x: 500, y: 360, size: 30, fill: COL.chalk, family: 'monospace', o: 0 });
   tw(ex1, { o: 1 }, 7.9, 0.4);
 
   const ex1_explain = T(p, '→ 容量10，单位费用2', { x: 670, y: 360, size: 28, fill: COL.dim, o: 0 });
@@ -390,7 +390,7 @@ let BEATS = [
   const title = T(p, '算法实现', { x: 800, y: 100, size: 52, weight: 600, fill: COL.chalk, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0.1, 0.6, out);
 
-  const phase1 = T(p, '第一步：建图', { x: 400, y: 200, size: 36, fill: EDGE_COLOR, weight: 600, o: 0 });
+  const phase1 = T(p, '第一步：建图', { x: 400, y: 200, size: 36, fill: COL.chalk, weight: 600, o: 0 });
   tw(phase1, { o: 1 }, 13.2, 0.5);
 
   const build = T(p, '存储容量和费用', { x: 450, y: 270, size: 28, fill: COL.chalk, o: 0 });

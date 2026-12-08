@@ -447,10 +447,10 @@ window.BEATS = [
 
   // 稳定性说明
   const stableBox = G(p, { x: 800, y: 540, o: 0 });
-  mk('rect', { x: -380, y: -40, width: 760, height: 95, fill: DARK, rx: 10, stroke: HIGHLIGHT, 'stroke-width': 2 }, stableBox);
-  T(stableBox, '为什么必须稳定？', { x: -350, y: -10, size: 22, fill: HIGHLIGHT, weight: 700 });
-  T(stableBox, '个位排好后，十位排序若不稳定 → 相同十位的元素个位顺序乱了', { x: 0, y: -10, size: 18, fill: LIGHT, anchor: 'middle' });
-  T(stableBox, '稳定性确保高位排序不破坏低位已排好的结果', { x: 0, y: 25, size: 18, fill: SUCCESS, anchor: 'middle', weight: 600 });
+  mk('rect', { x: -380, y: -50, width: 760, height: 125, fill: DARK, rx: 10, stroke: HIGHLIGHT, 'stroke-width': 2 }, stableBox);
+  T(stableBox, '为什么必须稳定？', { x: -350, y: -20, size: 22, fill: HIGHLIGHT, weight: 700 });
+  T(stableBox, '个位排好后，十位排序若不稳定 → 相同十位的元素个位顺序乱了', { x: 0, y: 22, size: 18, fill: LIGHT, anchor: 'middle' });
+  T(stableBox, '稳定性确保高位排序不破坏低位已排好的结果', { x: 0, y: 58, size: 18, fill: SUCCESS, anchor: 'middle', weight: 600 });
   tw(stableBox, { o: 1 }, mk_('stable_key'), 0.7);
 
   const whyStableDetail = T(p, '实践：每轮用计数排序（稳定）来实现基数排序', { x: 800, y: 680, size: 20, fill: RADIX_CLR, anchor: 'middle', o: 0 });

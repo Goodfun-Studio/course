@@ -86,7 +86,7 @@ function drawGraph(parent, showWeights = true) {
       T(edgeGroup, String(edge.weight), {
         x: mx + ox, y: my + oy,
         size: 20,
-        fill: '#34495e',
+        fill: COL.dim,          // 深色板上的权重标签要用浅色
         weight: 600,
         anchor: 'middle'
       });

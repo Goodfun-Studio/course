@@ -23,7 +23,8 @@ const HIGHLIGHT = '#f39c12';        // 橙色（高亮）
 const PURPLE = '#9b59b6';           // 紫色
 const CYAN = '#1abc9c';             // 青色
 const BACKGROUND = '#ecf0f1';       // 浅灰（背景）
-const TEXT_COLOR = '#2c3e50';       // 深色文字
+const TEXT_COLOR = '#2c3e50';       // 深色（形状描边）
+const TEXT_LIGHT = '#ece8dc';       // 浅色文字（深色板上）
 const STACK_COLOR = '#e67e22';      // 棕橙色（栈）
 
 /* ---------- 辅助函数 ---------- */
@@ -75,7 +76,7 @@ window.BEATS = [
 ['intro', '问题引入', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '凸包算法', { x: 400, y: 80, size: 48, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '凸包算法', { x: 400, y: 80, size: 48, weight: 700, fill: TEXT_LIGHT, o: 0 });
   const subtitle = T(p, 'Convex Hull - Graham Scan', { x: 400, y: 130, size: 24, fill: PURPLE, o: 0, anchor: 'middle' });
   tw(title, { o: 1 }, 0);
   tw(subtitle, { o: 1 }, 0);
@@ -91,7 +92,7 @@ window.BEATS = [
   scenarios.forEach(({ icon, text, y, mark }) => {
     const g = G(p, { x: 100, y, o: 0 });
     T(g, icon, { x: 0, y: 0, size: 32, anchor: 'middle' });
-    T(g, text, { x: 70, y: 0, size: 22, fill: TEXT_COLOR, anchor: 'start' });
+    T(g, text, { x: 70, y: 0, size: 22, fill: TEXT_LIGHT, anchor: 'start' });
     tw(g, { o: 1 }, m(mark));
   });
 }],
@@ -99,7 +100,7 @@ window.BEATS = [
 ['definition', '凸包定义', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, '什么是凸包？', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_COLOR });
+  const title = T(p, '什么是凸包？', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_LIGHT });
   tw(title, { o: 1 }, 0);
   
   // 左侧：一组点
@@ -159,7 +160,7 @@ window.BEATS = [
     { text: '• 最小周长', y: 500, mark: 'math' }
   ];
   notes.forEach(({ text, y, mark }) => {
-    const label = T(p, text, { x: 100, y, size: 20, fill: TEXT_COLOR, o: 0 });
+    const label = T(p, text, { x: 100, y, size: 20, fill: TEXT_LIGHT, o: 0 });
     tw(label, { o: 1 }, m(mark));
   });
 }],
@@ -167,7 +168,7 @@ window.BEATS = [
 ['algorithm', 'Graham扫描算法', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, 'Graham 扫描算法', { x: 400, y: 50, size: 36, weight: 700, fill: TEXT_COLOR });
+  const title = T(p, 'Graham 扫描算法', { x: 400, y: 50, size: 36, weight: 700, fill: TEXT_LIGHT });
   tw(title, { o: 1 }, 0);
   
   const steps = [
@@ -206,7 +207,7 @@ window.BEATS = [
     
     // 标题和描述
     T(g, title, { x: 60, y: -10, size: 26, weight: 700, fill: color, anchor: 'start' });
-    T(g, desc, { x: 60, y: 20, size: 20, fill: TEXT_COLOR, anchor: 'start' });
+    T(g, desc, { x: 60, y: 20, size: 20, fill: TEXT_LIGHT, anchor: 'start' });
     
     tw(g, { o: 1 }, m(mark));
   });
@@ -218,7 +219,7 @@ window.BEATS = [
   tw(complexity, { o: 1 }, m('push'));
   
   const note = T(p, '主要由排序决定', { 
-    x: 400, y: 520, size: 20, fill: TEXT_COLOR, anchor: 'middle', o: 0 
+    x: 400, y: 520, size: 20, fill: TEXT_LIGHT, anchor: 'middle', o: 0 
   });
   tw(note, { o: 1 }, m('result'));
 }],
@@ -226,7 +227,7 @@ window.BEATS = [
 ['cross_product', '叉积判断转向', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, '向量叉积：判断转向', { x: 400, y: 50, size: 36, weight: 700, fill: TEXT_COLOR });
+  const title = T(p, '向量叉积：判断转向', { x: 400, y: 50, size: 36, weight: 700, fill: TEXT_LIGHT });
   tw(title, { o: 1 }, 0);
   
   // 左侧：左转示例
@@ -277,7 +278,7 @@ window.BEATS = [
   
   // 公式
   const formula = T(p, '(p₁ - p₀) × (p₂ - p₀) = (x₁-x₀)(y₂-y₀) - (y₁-y₀)(x₂-x₀)', { 
-    x: 400, y: 450, size: 20, family: 'monospace', fill: TEXT_COLOR, anchor: 'middle', o: 0 
+    x: 400, y: 450, size: 20, family: 'monospace', fill: TEXT_LIGHT, anchor: 'middle', o: 0 
   });
   tw(formula, { o: 1 }, m('formula'));
   
@@ -298,7 +299,7 @@ window.BEATS = [
   tw(cwNote, { o: 1 }, m('cw'));
   
   const collinearNote = T(p, '共线情况：按距离处理', { 
-    x: 300, y: 570, size: 18, fill: TEXT_COLOR, anchor: 'middle', o: 0 
+    x: 300, y: 570, size: 18, fill: TEXT_LIGHT, anchor: 'middle', o: 0 
   });
   tw(collinearNote, { o: 1 }, m('collinear'));
 }],
@@ -306,7 +307,7 @@ window.BEATS = [
 ['polar_sort', '极角排序动画', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, '步骤1：极角排序', { x: 400, y: 50, size: 36, weight: 700, fill: TEXT_COLOR });
+  const title = T(p, '步骤1：极角排序', { x: 400, y: 50, size: 36, weight: 700, fill: TEXT_LIGHT });
   tw(title, { o: 1 }, 0);
   
   // 12个随机点
@@ -381,7 +382,7 @@ window.BEATS = [
 ['build_hull', '凸包构建动画', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, '步骤2：栈维护凸包', { x: 400, y: 50, size: 36, weight: 700, fill: TEXT_COLOR });
+  const title = T(p, '步骤2：栈维护凸包', { x: 400, y: 50, size: 36, weight: 700, fill: TEXT_LIGHT });
   tw(title, { o: 1 }, 0);
   
   // 使用排序后的点
@@ -504,7 +505,7 @@ window.BEATS = [
 ['implementation', '代码实现', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, '代码实现', { x: 400, y: 50, size: 36, weight: 700, fill: TEXT_COLOR });
+  const title = T(p, '代码实现', { x: 400, y: 50, size: 36, weight: 700, fill: TEXT_LIGHT });
   tw(title, { o: 1 }, 0);
   
   const code = `function grahamScan(points) {
@@ -540,7 +541,7 @@ window.BEATS = [
 }`;
   
   const codeElem = T(p, code, { 
-    x: 50, y: 120, size: 14, family: 'monospace', fill: TEXT_COLOR, o: 0 
+    x: 50, y: 120, size: 14, family: 'monospace', fill: TEXT_LIGHT, o: 0 
   });
   codeElem.setAttribute('white-space', 'pre');
   tw(codeElem, { o: 1 }, m('code'));
@@ -558,7 +559,7 @@ window.BEATS = [
 ['cross_calculation', '叉积的几何意义', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, '叉积的几何意义', { x: 400, y: 50, size: 36, weight: 700, fill: TEXT_COLOR });
+  const title = T(p, '叉积的几何意义', { x: 400, y: 50, size: 36, weight: 700, fill: TEXT_LIGHT });
   tw(title, { o: 1 }, 0);
   
   // 中心：两个向量
@@ -568,6 +569,7 @@ window.BEATS = [
   
   // 原点
   const originPt = drawPoint(p, origin.x, origin.y, 'O', TEXT_COLOR, 8);
+  originPt.g.querySelector('text').setAttribute('fill', TEXT_LIGHT);   // 深色板上的标签要用浅色
   tw(originPt.g, { o: 1 }, m('geometry'));
   
   // 向量v1
@@ -606,14 +608,14 @@ window.BEATS = [
   
   // 公式和说明
   const formula = T(p, 'v₁ × v₂ = x₁y₂ - y₁x₂', { 
-    x: 550, y: 250, size: 24, family: 'monospace', fill: TEXT_COLOR, o: 0 
+    x: 550, y: 250, size: 24, family: 'monospace', fill: TEXT_LIGHT, o: 0 
   });
   tw(formula, { o: 1 }, m('formula'));
   
   const explanations = [
     { text: '> 0：逆时针（左转）', y: 300, color: HULL_COLOR, mark: 'positive' },
     { text: '< 0：顺时针（右转）', y: 340, color: START_COLOR, mark: 'negative' },
-    { text: '= 0：共线', y: 380, color: TEXT_COLOR, mark: 'left' }
+    { text: '= 0：共线', y: 380, color: TEXT_LIGHT, mark: 'left' }
   ];
   explanations.forEach(({ text, y, color, mark }) => {
     const note = T(p, text, { x: 550, y, size: 20, fill: color, o: 0 });
@@ -640,7 +642,7 @@ window.BEATS = [
 ['complexity', '复杂度分析', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, '时间复杂度分析', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_COLOR });
+  const title = T(p, '时间复杂度分析', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_LIGHT });
   tw(title, { o: 1 }, 0);
   
   const steps = [
@@ -655,7 +657,7 @@ window.BEATS = [
     
     T(g, step, { x: 0, y: 0, size: 24, weight: 700, fill: color, anchor: 'start' });
     T(g, time, { x: 250, y: 0, size: 26, weight: 700, fill: color, anchor: 'start', family: 'monospace' });
-    T(g, desc, { x: 0, y: 35, size: 18, fill: TEXT_COLOR, anchor: 'start' });
+    T(g, desc, { x: 0, y: 35, size: 18, fill: TEXT_LIGHT, anchor: 'start' });
     
     tw(g, { o: 1 }, m(mark));
   });
@@ -667,7 +669,7 @@ window.BEATS = [
   tw(space, { o: 1 }, m('space'));
   
   const spaceNote = T(p, '需要存储栈和排序后的点', { 
-    x: 100, y: 535, size: 18, fill: TEXT_COLOR, o: 0 
+    x: 100, y: 535, size: 18, fill: TEXT_LIGHT, o: 0 
   });
   tw(spaceNote, { o: 1 }, m('efficient'));
 }],
@@ -675,7 +677,7 @@ window.BEATS = [
 ['applications', '实际应用', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, '凸包的实际应用', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_COLOR });
+  const title = T(p, '凸包的实际应用', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_LIGHT });
   tw(title, { o: 1 }, 0);
   
   const applications = [
@@ -726,7 +728,7 @@ window.BEATS = [
     
     T(g, icon, { x: 0, y: 0, size: 36, anchor: 'middle' });
     T(g, title, { x: 70, y: -5, size: 24, weight: 700, fill: color, anchor: 'start' });
-    T(g, desc, { x: 70, y: 25, size: 18, fill: TEXT_COLOR, anchor: 'start' });
+    T(g, desc, { x: 70, y: 25, size: 18, fill: TEXT_LIGHT, anchor: 'start' });
     
     tw(g, { o: 1 }, m(mark));
   });
@@ -735,7 +737,7 @@ window.BEATS = [
 ['variants', '其他凸包算法', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, '其他凸包算法', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_COLOR });
+  const title = T(p, '其他凸包算法', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_LIGHT });
   tw(title, { o: 1 }, 0);
   
   const algorithms = [
@@ -781,9 +783,9 @@ window.BEATS = [
     const g = G(p, { x: 80, y, o: 0 });
     
     T(g, name, { x: 0, y: 0, size: 24, weight: 700, fill: color, anchor: 'start' });
-    T(g, aka, { x: 240, y: 0, size: 18, fill: TEXT_COLOR, anchor: 'start' });
+    T(g, aka, { x: 240, y: 0, size: 18, fill: TEXT_LIGHT, anchor: 'start' });
     T(g, time, { x: 0, y: 30, size: 18, family: 'monospace', fill: color, anchor: 'start' });
-    T(g, desc, { x: 0, y: 55, size: 16, fill: TEXT_COLOR, anchor: 'start' });
+    T(g, desc, { x: 0, y: 55, size: 16, fill: TEXT_LIGHT, anchor: 'start' });
     
     tw(g, { o: 1 }, m(mark));
   });
@@ -797,7 +799,7 @@ window.BEATS = [
 ['summary', '总结', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, '凸包算法总结', { x: 400, y: 60, size: 40, weight: 700, fill: TEXT_COLOR, anchor: 'middle' });
+  const title = T(p, '凸包算法总结', { x: 400, y: 60, size: 40, weight: 700, fill: TEXT_LIGHT, anchor: 'middle' });
   tw(title, { o: 1 }, 0);
   
   const points = [
@@ -821,7 +823,7 @@ window.BEATS = [
   tw(core, { o: 1 }, m('core'));
   
   const footer = T(p, '计算几何的基石算法', { 
-    x: 400, y: 540, size: 22, fill: TEXT_COLOR, anchor: 'middle', o: 0 
+    x: 400, y: 540, size: 22, fill: TEXT_LIGHT, anchor: 'middle', o: 0 
   });
   tw(footer, { o: 1 }, m('rule'));
 }],

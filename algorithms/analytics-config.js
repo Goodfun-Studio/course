@@ -13,7 +13,7 @@
  *  2. GA4 会写入 _ga 与 _ga_<id> cookie。欧盟/英国访客按 GDPR/ePrivacy 要求
  *     在写入前取得同意；若面向这些地区，需要配同意横幅或把 consent 默认设为 denied。
  */
-window.GA_MEASUREMENT_ID = '';
+window.GA_MEASUREMENT_ID = 'G-RB3D4NTEED';
 
 // 调试：设 true 时在控制台打印加载状态
 window.GA_DEBUG = false;

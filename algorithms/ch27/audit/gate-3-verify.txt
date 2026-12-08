@@ -1,0 +1,2 @@
+$ node verify_ch.js ch27
+→ 比值不达标 0, 覆盖不达标 0, demo无变色 0 | JS错误: 无

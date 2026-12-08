@@ -1,0 +1,15 @@
+.tmpbefore/ch24old (标准B)  12 beats
+beat                       | ratio | 覆盖  | 变色 | 判定
+  intro                     | 0.90 ✓ | 0.890 ✓ |   -  ✓ | 合格
+  network                   | 0.90 ✓ | 0.901 ✓ |   -  ✓ | 合格
+  maxflow                   | 0.90 ✓ | 0.890 ✓ |   -  ✓ | 合格
+  residual                  | 0.90 ✓ | 0.895 ✓ |   -  ✓ | 合格
+  augmenting                | 0.90 ✓ | 0.903 ✓ |   -  ✓ | 合格
+  ford-fulkerson-demo       | 0.94 ✓ | 0.950 ✓ |  16  ✓ | 合格
+  implementation            | 1.00 ✓ | 0.993 ✓ |   -  ✓ | 合格
+  complexity                | 0.90 ✓ | 0.901 ✓ |   -  ✓ | 合格
+  mincut                    | 0.90 ✓ | 0.899 ✓ |   -  ✓ | 合格
+  applications              | 0.90 ✓ | 0.894 ✓ |   -  ✓ | 合格
+  variants                  | 0.90 ✓ | 0.899 ✓ |   -  ✓ | 合格
+  summary                   | 0.90 ✓ | 0.908 ✓ |   -  ✓ | 合格
+→ 比值不达标 0, 覆盖不达标 0, demo无变色 0 | JS错误: 无

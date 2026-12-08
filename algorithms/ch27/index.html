@@ -22,8 +22,15 @@ const VISITED_COLOR = '#3498db';      // 蓝色（已访问）
 const OPEN_COLOR = '#f39c12';         // 橙色（待访问）
 const PATH_COLOR = '#e74c3c';         // 红色（最优路径）
 const GRID_COLOR = '#ecf0f1';         // 浅灰（网格背景）
-const TEXT_COLOR = '#2c3e50';         // 深色文字
-const HIGHLIGHT = '#9b59b6';          // 紫色（高亮）
+// 这块板是深色板（lib/engine.css --board #1d2b27 / --chalk #ece8dc）。原来的 #2c3e50 在板上
+// 的 WCAG 对比度只有 1.34，等于看不见；深色字只留在浅灰格子里。
+const TEXT_COLOR = '#ece8dc';         // 板上墨色
+const INK_ON_GRID = '#2c3e50';        // 浅灰格子上的深色字
+const HIGHLIGHT = '#9b59b6';          // 紫色（高亮；只用在深色板上的字/线）
+// 格内小字要压在蓝/红/橙格子底上：
+//   #9b59b6 压 #e74c3c = 1.22、压 #3498db = 1.48（f 值那一行整片看不见）
+//   #3d1a4d 压红 3.78 / 压蓝 4.58 / 压橙 6.59 / 压浅灰格 12.59，紫色的身份还在
+const HIGHLIGHT_INK = '#3d1a4d';      // 紫色（压在彩色格子上的深紫，f 值专用）
 const BFS_COLOR = '#1abc9c';          // 青色（BFS对比）
 
 /* ---------- 辅助函数 ---------- */
@@ -69,9 +76,9 @@ function drawCell(parent, x, y, size, color, label = '') {
 
 function drawNodeValues(parent, x, y, g, h, f) {
   const group = G(parent, { x, y, o: 0 });
-  T(group, `g:${g}`, { x: 2, y: 10, size: 10, fill: TEXT_COLOR, weight: 600 });
-  T(group, `h:${h}`, { x: 2, y: 22, size: 10, fill: TEXT_COLOR, weight: 600 });
-  T(group, `f:${f}`, { x: 2, y: 34, size: 10, fill: HIGHLIGHT, weight: 700 });
+  T(group, `g:${g}`, { x: 2, y: 10, size: 10, fill: INK_ON_GRID, weight: 600 });
+  T(group, `h:${h}`, { x: 2, y: 22, size: 10, fill: INK_ON_GRID, weight: 600 });
+  T(group, `f:${f}`, { x: 2, y: 34, size: 10, fill: HIGHLIGHT_INK, weight: 700 });
   return group;
 }
 
@@ -183,7 +190,7 @@ window.BEATS = [
 
   // Real visible content extending to dur*0.8+
   const insight = T(p, '需要更智能的策略', { 
-    x: 500, y: 250, size: 22, fill: HIGHLIGHT, anchor: 'start', o: 0 
+    x: 530, y: 250, size: 22, fill: HIGHLIGHT, anchor: 'start', o: 0 
   });
   tw(insight, { o: 1 }, m('guide'), 0.8);
   tw(insight, { o: 0.85 }, m('heuristic') - 2, 1.5);
@@ -654,18 +661,26 @@ window.BEATS = [
   });
   
   // 添加高亮框在关键部分
+  // 行号是代码块的基线号（y = 100 + i*16）：原来写的是 1/14/29/31，那是这段代码
+  // 还没扩充时的手工坐标，后来代码变长了没跟着改 —— 框一直是隐形的，所以没人发现。
+  // 现在框会一直亮在画面上，位置必须落到旁白说的那一行：while 在第 9 行、
+  // tentativeG 在第 21 行、neighbor.h 在第 25 行。
   const highlights = [
     { y: 100 + 1*16, mark: 'priority_queue', label: '优先队列' },
-    { y: 100 + 14*16, mark: 'loop', label: '主循环' },
-    { y: 100 + 29*16, mark: 'calc_g', label: '计算 g 值' },
-    { y: 100 + 31*16, mark: 'calc_h', label: '计算 h 值' }
+    { y: 100 + 9*16, mark: 'loop', label: '主循环' },
+    { y: 100 + 21*16, mark: 'calc_g', label: '计算 g 值' },
+    { y: 100 + 25*16, mark: 'calc_h', label: '计算 h 值' }
   ];
   
   highlights.forEach(({ y, mark, label }) => {
     const box = G(p, { x: 40, y: y - 5, o: 0 });
     mk('rect', { x: 0, y: 0, width: 720, height: 20, fill: 'none', stroke: HIGHLIGHT, 'stroke-width': 2, rx: 3 }, box);
-    tw(box, { o: 0.5 }, 0.3, m(mark));
-    tw(box, { o: 0 }, 0.5, m(mark) + 2);
+    // 框在旁白点到那一行时亮起，并一直留到 beat 结束（「关键是优先队列和启发函数」那一段
+    // 正好四条都在，就是一张静态的核心代码索引）。
+    // 原来是 tw(box, { o: 0.5 }, 0.3, m(mark)) + tw(box, { o: 0 }, 0.5, m(mark) + 2)：
+    // 第 3/4 个参数是 t0/dur 而不是 t0/回调，淡出从 0.5s 就开始、要花 m(mark)+2 秒，
+    // 框永远到不了 0.5（四个框全部「从未显示」）。
+    tw(box, { o: 0.6 }, m(mark), 0.5);
   });
 
   // Much stronger coverage extension
@@ -952,7 +967,7 @@ window.BEATS = [
       
       const isHeader = i === 0 || j === 0;
       const fill = isHeader ? HIGHLIGHT : GRID_COLOR;
-      const textColor = isHeader ? '#fff' : TEXT_COLOR;
+      const textColor = isHeader ? '#ffffff' : INK_ON_GRID;   // 格子是浅灰 GRID_COLOR，字要用深墨
       const weight = isHeader ? 700 : 400;
       
       mk('rect', { 

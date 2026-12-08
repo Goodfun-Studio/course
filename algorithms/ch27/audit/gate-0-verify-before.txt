@@ -1,0 +1,15 @@
+.tmpbefore/ch27old (标准B)  12 beats
+beat                       | ratio | 覆盖  | 变色 | 判定
+  intro                     | 1.07 ✓ | 0.812 ✓ |   -  ✓ | 合格
+  bfs-limitation            | 1.00 ✓ | 0.963 ✓ |   -  ✓ | 合格
+  heuristic                 | 1.00 ✓ | 0.813 ✓ |   -  ✓ | 合格
+  astar-demo                | 1.01 ✓ | 0.962 ✓ |  73  ✓ | 合格
+  manhattan                 | 1.01 ✓ | 0.925 ✓ |   -  ✓ | 合格
+  admissible                | 1.02 ✓ | 0.875 ✓ |   -  ✓ | 合格
+  implementation            | 1.05 ✓ | 0.937 ✓ |   -  ✓ | 合格
+  dijkstra                  | 1.11 ✓ | 0.825 ✓ |   -  ✓ | 合格
+  applications              | 1.02 ✓ | 0.863 ✓ |   -  ✓ | 合格
+  optimization              | 1.00 ✓ | 0.938 ✓ |   -  ✓ | 合格
+  comparison-table          | 1.02 ✓ | 0.888 ✓ |   -  ✓ | 合格
+  finish                    | 1.04 ✓ | 0.825 ✓ |   -  ✓ | 合格
+→ 比值不达标 0, 覆盖不达标 0, demo无变色 0 | JS错误: 无

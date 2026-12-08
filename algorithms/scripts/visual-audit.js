@@ -23,7 +23,8 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = '/Users/ivywu/course/algorithms';
+// SHIP_ROOT 让脚本能指向仓库外的样本目录（ship-check.js 自测/回归用），默认仍是仓库内
+const ROOT = process.env.SHIP_ROOT || '/Users/ivywu/course/algorithms';
 const SAMPLES = 5;          // 每个 beat 采样点
 const OVERLAP_RATIO = 0.4;
 const OVERLAP_MIN_AREA = 120;

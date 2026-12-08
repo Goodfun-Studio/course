@@ -1,7 +1,8 @@
 const { chromium } = require('playwright');
 
 const ch = process.argv[2];
-const root = '/Users/ivywu/course/algorithms';
+// SHIP_ROOT 让脚本能指向仓库外的样本目录（ship-check.js 自测/回归用），默认仍是仓库内
+const root = process.env.SHIP_ROOT || '/Users/ivywu/course/algorithms';
 
 (async () => {
   const browser = await chromium.launch();

@@ -14,7 +14,8 @@
  */
 const { chromium } = require('playwright');
 const fs = require('fs');
-const ROOT = '/Users/ivywu/course/algorithms';
+// SHIP_ROOT 让脚本能指向仓库外的样本目录（ship-check.js 自测/回归用），默认仍是仓库内
+const ROOT = process.env.SHIP_ROOT || '/Users/ivywu/course/algorithms';
 const SAMPLES = 10;
 const EVER_VISIBLE = 0.5;   // 曾超过这个值才算“露过面”
 const DEAD_MAX = 0.05;      // 结束时仍低于这个值才可能是“死的”

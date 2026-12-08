@@ -42,10 +42,13 @@ const NODES = {
 };
 
 // 有向边（包含负权边）
+// labelAt：权重标签落在边的几分处（默认 0.5 = 中点）。
+// A→D 和 B→C 两条边的中点都在 (400,350)（正好是两条边的交点），
+// 两个权重标签 7 和 8 就完全叠在同一处 —— 这两条稳到 0.34 处，各自贴自己的边。
 const EDGES = [
   { from: 'A', to: 'B', weight: 4 },
-  { from: 'A', to: 'D', weight: 7 },
-  { from: 'B', to: 'C', weight: 8 },
+  { from: 'A', to: 'D', weight: 7, labelAt: 0.34 },
+  { from: 'B', to: 'C', weight: 8, labelAt: 0.34 },
   { from: 'B', to: 'D', weight: 3 },
   { from: 'C', to: 'E', weight: 6 },
   { from: 'D', to: 'C', weight: -5 },  // 负权边
@@ -107,8 +110,9 @@ function drawGraph(parent, options = {}) {
     edgeElements[`${edge.from}-${edge.to}`] = arrow;
     
     // 权重标签
-    const mx = (from.x + to.x) / 2;
-    const my = (from.y + to.y) / 2;
+    const lx = edge.labelAt ?? 0.5;
+    const mx = from.x + (to.x - from.x) * lx;
+    const my = from.y + (to.y - from.y) * lx;
     
     const labelColor = edge.weight < 0 ? EDGE_NEGATIVE : '#34495e';
     const labelBg = G(edgeGroup, { x: mx, y: my });

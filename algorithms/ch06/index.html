@@ -25,11 +25,12 @@ const SORTED = '#43e97b';
 const SWAP = '#f5576c';
 
 /* ---------- 数组可视化：柱状图 ---------- */
-function drawBars(parent, arr, { x = 300, y = 550, w = 1000, colors = null, labels = null, pivotIndex = -1 } = {}) {
+// maxH 可选：同一 beat 里要上下摆两张图时，两边必须用同一个 maxH（同数据同比例），
+// 默认 350 保持其他 beat 不变。
+function drawBars(parent, arr, { x = 300, y = 550, w = 1000, colors = null, labels = null, pivotIndex = -1, maxH = 350 } = {}) {
   const g = G(parent);
   const n = arr.length;
   const barW = w / n;
-  const maxH = 350;
   const maxVal = Math.max(...arr);
   
   arr.forEach((val, i) => {
@@ -119,16 +120,19 @@ const BEATS = [
   const bars = drawBars(p, arr, { y: 550 });
   tw(bars, { o: 1 }, m('everywhere'), 0.8, out);
   
-  const note = T(p, '把这些数字从小到大排序', { x: 800, y: 650, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
+  // 页脚四句原本堆在 y=640/650/680/730（节距 10~50px，行高 ~34px），
+  // 「把这些数字从小到大排序」和「C、Java、Python 标准库都在用」完全叠在一起。
+  // 按出现先后自上而下排成一条 45px 节距的收尾条，一句都不删。
+  const note = T(p, '把这些数字从小到大排序', { x: 800, y: 600, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
   tw(note, { o: 1 }, m('inventor'), 0.6);
   
-  const inventor = T(p, 'Tony Hoare, 1960', { x: 800, y: 730, size: 24, fill: '#f5a623', anchor: 'middle', o: 0 });
+  const inventor = T(p, 'Tony Hoare, 1960', { x: 800, y: 645, size: 24, fill: '#f5a623', anchor: 'middle', o: 0 });
   tw(inventor, { o: 1 }, m('inventor'), 0.6);
   
-  const fast = T(p, '平均 O(n log n)，实际最快的排序算法', { x: 800, y: 680, size: 24, fill: '#43e97b', anchor: 'middle', o: 0 });
+  const fast = T(p, '平均 O(n log n)，实际最快的排序算法', { x: 800, y: 690, size: 24, fill: '#43e97b', anchor: 'middle', o: 0 });
   tw(fast, { o: 1 }, m('fast'), 1.0);
   
-  const realUse = T(p, 'C、Java、Python 标准库都在用', { x: 800, y: 640, size: 22, fill: COL.dim, anchor: 'middle', o: 0 });
+  const realUse = T(p, 'C、Java、Python 标准库都在用', { x: 800, y: 735, size: 22, fill: COL.dim, anchor: 'middle', o: 0 });
   tw(realUse, { o: 1 }, m('real_use'), dur - m('real_use'));
 }],
 
@@ -206,7 +210,7 @@ const BEATS = [
   const p = panel(0);
   setupArrowMarker(p);
   
-  const head = T(p, '核心：Partition（分区）', { x: 800, y: 130, size: 46, weight: 600, anchor: 'middle', o: 0 });
+  const head = T(p, '核心：Partition（分区）', { x: 800, y: 120, size: 46, weight: 600, anchor: 'middle', o: 0 });
   tw(head, { o: 1 }, 0, 0.6, out);
   
   // 展示分区概念
@@ -214,17 +218,19 @@ const BEATS = [
   const pivotIdx = 4; // 选9作为pivot
   
   const colors = arr.map((v, i) => i === pivotIdx ? PIVOT : UNSORTED);
-  const bars = drawBars(p, arr, { y: 380, colors, pivotIndex: pivotIdx });
+  // 两张图上下摆，maxH 必须一致（同一批数，高度可比），各取 170 才塞得下：
+  // 标题 74…137 / 上图 178…415 / 三条说明 427…571 / 下图 588…790 / ≤、> 标注 800…827 / 尾注 842…876
+  const bars = drawBars(p, arr, { y: 380, colors, pivotIndex: pivotIdx, maxH: 170 });
   tw(bars, { o: 1 }, m('partition'), 0.6);
   
   // 说明
-  const step1 = T(p, '① 选一个基准值（pivot）', { x: 300, y: 480, size: 26, fill: COL.chalk, o: 0 });
+  const step1 = T(p, '① 选一个基准值（pivot）', { x: 300, y: 455, size: 26, fill: COL.chalk, o: 0 });
   tw(step1, { o: 1 }, m('core'), 0.5);
   
-  const step2 = T(p, '② 重新排列：比pivot小的放左边，大的放右边', { x: 300, y: 530, size: 26, fill: COL.chalk, o: 0 });
+  const step2 = T(p, '② 重新排列：比pivot小的放左边，大的放右边', { x: 300, y: 505, size: 26, fill: COL.chalk, o: 0 });
   tw(step2, { o: 1 }, m('pivot'), 0.5);
   
-  const step3 = T(p, '③ pivot就在最终位置了', { x: 300, y: 580, size: 26, fill: COL.chalk, o: 0 });
+  const step3 = T(p, '③ pivot就在最终位置了', { x: 300, y: 555, size: 26, fill: COL.chalk, o: 0 });
   tw(step3, { o: 1 }, m('equal'), 0.5);
   
   // 分区后的效果
@@ -234,18 +240,18 @@ const BEATS = [
     if (i < 6) return LESS;
     return GREATER;
   });
-  const afterBars = drawBars(p, afterArr, { y: 720, colors: afterColors, labels: afterArr.map(() => true) });
+  const afterBars = drawBars(p, afterArr, { y: 790, colors: afterColors, labels: afterArr.map(() => true), maxH: 170 });
   put(afterBars, { o: 0 });
   tw(afterBars, { o: 1 }, m('final_pos'), 0.8, out);
   
   // 标注
-  const leftLabel = T(p, '≤ pivot', { x: 450, y: 760, size: 22, fill: LESS, anchor: 'middle', o: 0 });
+  const leftLabel = T(p, '≤ pivot', { x: 450, y: 822, size: 22, fill: LESS, anchor: 'middle', o: 0 });
   tw(leftLabel, { o: 1 }, m('why'), 0.5);
   
-  const rightLabel = T(p, '> pivot', { x: 1100, y: 760, size: 22, fill: GREATER, anchor: 'middle', o: 0 });
+  const rightLabel = T(p, '> pivot', { x: 1100, y: 822, size: 22, fill: GREATER, anchor: 'middle', o: 0 });
   tw(rightLabel, { o: 1 }, m('why'), 0.5);
   
-  const recurse = T(p, '然后对左右两区递归排序', { x: 800, y: 650, size: 24, fill: '#43e97b', anchor: 'middle', o: 0 });
+  const recurse = T(p, '然后对左右两区递归排序', { x: 800, y: 866, size: 24, fill: '#43e97b', anchor: 'middle', o: 0 });
   tw(recurse, { o: 1 }, m('recurse'), dur - m('recurse'));
 }],
 
@@ -712,9 +718,11 @@ const BEATS = [
   });
   tw(example, { o: 1 }, m('second'), 0.5);
   
+  // 链尾的「1」节点在 y=720（r=28，下沿 748），而这条结论原在 y=710 ——
+  // 正好横穿链尾节点。链已经在右边，把结论落到整条链下方（y=800）。
   const formula = T(p, '树高 = n，总时间 O(n²)', {
     x: 800,
-    y: 710,
+    y: 800,
     size: 32,
     fill: '#f5576c',
     anchor: 'middle',

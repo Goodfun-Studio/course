@@ -411,10 +411,13 @@ const BEATS = [
   
   // 最后一个皇后在 tree+7*0.3=10.1s，需要拉到 dur*0.9≈12.1s
   // tree=7.8，dur=13.488
-  const treeLabel = T(p, '搜索树剧剧剪枝', { x: 800, y: 740, size: 26, fill: '#9b59b6', anchor: 'middle', o: 0 });
+  // 这两条注释原先是 x=800, y=680/740 —— 正压在 8×8 棋盘（y 200…760）里面，
+  // 最后一颗皇后 ♛（row 7, cy≈725）和 y=740 那行相互压住（相交 843px²）。
+  // 棋盘右界 1040，但 ♛ 字号 48，最右那颗延伸到 1084，所以旁注落在 x=1130。
+  const treeLabel = T(p, '搜索树剪枝', { x: 1130, y: 360, size: 26, fill: '#9b59b6', anchor: 'start', o: 0 });
   tw(treeLabel, { o: 1 }, m('tree') + 2.8, 0.5);
   
-  const nodeCount = T(p, '实际节点数：~ 2000', { x: 800, y: 680, size: 26, fill: '#3498db', anchor: 'middle', o: 0 });
+  const nodeCount = T(p, '实际节点数：~ 2000', { x: 1130, y: 410, size: 26, fill: '#3498db', anchor: 'start', o: 0 });
   tw(nodeCount, { o: 1 }, m('tree') + 4.1, 0.5);
 }],
 

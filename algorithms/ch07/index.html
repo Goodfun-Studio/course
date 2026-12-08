@@ -478,13 +478,16 @@ let BEATS = [
   const title = T(p, '恭喜完成！', { x: 800, y: 200, size: 64, weight: 700, fill: '#43e97b', anchor: 'middle', o: 0 });
   tw(title, { o: 1, s: 1.1 }, 0.17, 1.40, out);
   
-  const msg = T(p, '你已经掌握了三种经典的最小生成树算法', { x: 800, y: 320, size: 32, fill: COL.chalk, anchor: 'middle', o: 0 });
+  // 三句结尾原在 x=800 居中（y=320/400/480），而图（offsetY 80）横跨 x 250…840、
+  // y 285…745 —— 第一句横穿 B 节点，第二句横穿 C 节点，第三句埋在边线里。
+  // 图左侧不挤，右侧 x>900 整块是空的：三句改为右侧竖排左对齐，图不动。
+  const msg = T(p, '你已经掌握了三种经典的最小生成树算法', { x: 960, y: 380, size: 32, fill: COL.chalk, anchor: 'start', o: 0 });
   tw(msg, { o: 1 }, 1.75, 1.05);
   
-  const msg2 = T(p, '它们是图算法的基础工具', { x: 800, y: 400, size: 32, fill: COL.chalk, anchor: 'middle', o: 0 });
+  const msg2 = T(p, '它们是图算法的基础工具', { x: 960, y: 440, size: 32, fill: COL.chalk, anchor: 'start', o: 0 });
   tw(msg2, { o: 1 }, 3.50, 1.05);
   
-  const msg3 = T(p, 'Borůvka · Prim · Kruskal', { x: 800, y: 480, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
+  const msg3 = T(p, 'Borůvka · Prim · Kruskal', { x: 960, y: 500, size: 28, fill: COL.dim, anchor: 'start', o: 0 });
   tw(msg3, { o: 1 }, 5.00, 0.80);
   
   // Draw final graph with MST highlighted (no weights to avoid invisible text)

@@ -456,17 +456,20 @@ let BEATS = [
   updateDistance(labels, 'A', 0, m('init'));
   updateNodeColor(graph._nodes, 'A', CURRENT, m('init') + 0.5);
   
+  // 三句提示原先挤在 y=720 / 750 / 770（行高约 36px，节距仅 20~30px），
+  // 末两句重叠 3810px²。图的内容到 y≈665 为止，下面 665…900 有整块空地，
+  // 改为按出现顺序自上而下撑开成 45px 节距。
   const step = T(p, '步骤 1：起点 A 距离 = 0，其余 = ∞', 
-    { x: 800, y: 750, size: 26, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
+    { x: 800, y: 700, size: 26, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
   tw(step, { o: 1 }, m('init') + 1.0, 0.6);
   
   // 循环提示
   const loop = T(p, '循环：取出最小 → 松弛邻居 → 更新', 
-    { x: 800, y: 720, size: 26, fill: SECONDARY, anchor: 'middle', o: 0, weight: 600 });
+    { x: 800, y: 745, size: 26, fill: SECONDARY, anchor: 'middle', o: 0, weight: 600 });
   tw(loop, { o: 1 }, m('loop'), 0.6);
   
   const watch = T(p, '看着距离标签一个个被更新……', 
-    { x: 800, y: 770, size: 24, fill: COL.dim, anchor: 'middle', o: 0 });
+    { x: 800, y: 790, size: 24, fill: COL.dim, anchor: 'middle', o: 0 });
   tw(watch, { o: 1 }, m('loop') + 1.0, 0.6);
 }],
 

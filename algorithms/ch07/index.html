@@ -363,7 +363,10 @@ let BEATS = [
     x: 800, y: 720, size: 26, fill: '#43e97b', 
     weight: 600, anchor: 'middle', o: 0 
   });
-  tw(result, { o: 1 }, t, .5);
+  // t 累加到 9.5，而本 beat 只有 9.26 秒 —— 补间落在 beat 结束之后，这句话永远不出现。
+  // 用 TIMINGS 取真实时长并留 1.2 秒余量。
+  const _dur = (window.TIMINGS && TIMINGS['prim-demo'] && TIMINGS['prim-demo'].dur) || 9;
+  tw(result, { o: 1 }, Math.min(t, _dur - 1.2), .5);
 }],
 
 ['kruskal-intro', 'Kruskal 算法', () => {
@@ -395,7 +398,9 @@ let BEATS = [
   tw(title, { o: 1 }, .1, .6, out);
   
   // Draw graph
-  const graph = drawGraph(p, { nodeOpacity: 0, edgeOpacity: 0, offsetY: -30 });
+  // 同一文件里第四处同型 bug（上一轮只替换掉了第一处，因为两处写法完全相同）
+  const graph = drawGraph(p, { nodeOpacity: 1, edgeOpacity: 1, offsetY: -30 });
+  put(graph.g, { o: 0 });
   tw(graph.g, { o: 1 }, .5, .6, out);
   
   // Sort edges by weight

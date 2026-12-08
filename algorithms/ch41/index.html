@@ -79,7 +79,7 @@ window.BEATS = [
   tw(lowerBound, { o: 1 }, mk_('lower_bound'), 0.7);
 
   // 箭头向下
-  const arrow = mk('line', { x1: 800, y1: 530, x2: 800, y2: 580, stroke: DIM, 'stroke-width': 2, 'marker-end': 'url(#arrow)', o: 0 }, p);
+  const arrow = put(mk('line', { x1: 800, y1: 530, x2: 800, y2: 580, stroke: DIM, 'stroke-width': 2, 'marker-end': 'url(#arrow)' }, p), { o: 0 });
   tw(arrow, { o: 0.5 }, mk_('lower_bound') + 1.0, 0.4);
 
   const nonCmp = G(p, { x: 800, y: 640, o: 0 });

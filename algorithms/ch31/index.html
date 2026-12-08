@@ -134,7 +134,7 @@ let BEATS = [
   const bitLabels = ['2³=8', '2²=4', '2¹=2', '2⁰=1'];
   bits.forEach((bit, i) => {
     const x = 550 + i * 80;
-    const box = mk('rect', { x: x, y: 130, width: 60, height: 60, rx: 5, fill: bit === '1' ? BINARY_COLOR : DIM_COLOR, o: 0 }, p);
+    const box = put(mk('rect', { x: x, y: 130, width: 60, height: 60, rx: 5, fill: bit === '1' ? BINARY_COLOR : DIM_COLOR }, p), { o: 0 });
     tw(box, { o: 0.8 }, 3.15 + i * 0.31, 0.4);
     
     const bitText = T(p, bit, { x: x + 30, y: 165, size: 32, fill: 'white', anchor: 'middle', weight: 700, o: 0 });
@@ -191,7 +191,7 @@ let BEATS = [
   });
   
   // Final result with emphasis
-  const finalBox = mk('rect', { x: 280, y: 665, width: 1040, height: 70, rx: 10, fill: RESULT_COLOR, o: 0 }, p);
+  const finalBox = put(mk('rect', { x: 280, y: 665, width: 1040, height: 70, rx: 10, fill: RESULT_COLOR }, p), { o: 0 });
   tw(finalBox, { o: 0.2 }, 33.06, 0.6);
   
   const finalLabel = T(p, '最终结果：3^13 mod 1000 = ', { x: 400, y: 705, size: 32, fill: COL.chalk, weight: 600, o: 0 });
@@ -323,7 +323,7 @@ let BEATS = [
     
     // Bar for a
     const aWidth = (a / 48) * maxWidth;
-    const aBar = mk('rect', { x: barX, y: barY, width: 0, height: 35, rx: 4, fill: BASE_COLOR, o: 0 }, p);
+    const aBar = put(mk('rect', { x: barX, y: barY, width: 0, height: 35, rx: 4, fill: BASE_COLOR }, p), { o: 0 });
     tw(aBar, { o: 0.8 }, t + 0.30, 0.4);
     tw(aBar, { width: aWidth }, t + 0.45, 0.6);
     
@@ -332,7 +332,7 @@ let BEATS = [
     
     // Bar for b
     const bWidth = b > 0 ? (b / 48) * maxWidth : 0;
-    const bBar = mk('rect', { x: barX, y: barY + 50, width: 0, height: 35, rx: 4, fill: GCD_COLOR, o: 0 }, p);
+    const bBar = put(mk('rect', { x: barX, y: barY + 50, width: 0, height: 35, rx: 4, fill: GCD_COLOR }, p), { o: 0 });
     tw(bBar, { o: 0.8 }, t + 0.90, 0.4);
     if (bWidth > 0) {
       tw(bBar, { width: bWidth }, t + 1.05, 0.6);
@@ -365,10 +365,10 @@ let BEATS = [
     
     // Connecting line to next step
     if (index < steps.length - 1) {
-      const line = mk('line', { 
+      const line = put(mk('line', { 
         x1: 280, y1: stepY + 40, x2: 280, y2: stepY + 100, 
-        stroke: DIM_COLOR, 'stroke-width': 2, 'stroke-dasharray': '5,5', o: 0 
-      }, p);
+        stroke: DIM_COLOR, 'stroke-width': 2, 'stroke-dasharray': '5,5' 
+      }, p), { o: 0 });
       tw(line, { o: 0.5 }, t + 3.01, 0.5);
     }
     
@@ -376,7 +376,7 @@ let BEATS = [
   });
   
   // Summary box
-  const summaryBox = mk('rect', { x: 250, y: 700, width: 1100, height: 80, rx: 10, fill: GCD_COLOR, o: 0 }, p);
+  const summaryBox = put(mk('rect', { x: 250, y: 700, width: 1100, height: 80, rx: 10, fill: GCD_COLOR }, p), { o: 0 });
   tw(summaryBox, { o: 0.15 }, 27.09, 0.6);
   
   const summaryText = T(p, '递归过程：gcd(48,18) → gcd(18,12) → gcd(12,6) → gcd(6,0) = 6', { 

@@ -51,8 +51,22 @@ async function run(browser, ch) {
         const op = el => { let o = 1, e = el; while (e) { const a = e.getAttribute && e.getAttribute('opacity'); if (a != null) o *= parseFloat(a); e = e.parentElement; } return o; };
         const SEL = 'text,rect,circle,line,path,polygon,polyline,ellipse';
         const seen = new WeakSet();
-        for (let s = 1; s <= SAMPLES; s++) {
-          const t = dur * (s / SAMPLES);
+        // 均匀采样会漏掉短闪光：ch15 的 flashEdge() 只亮 1 秒，而 bfs-demo 82 秒按
+        // 10 点采就是 8.2 秒一格，6 条闪光线全被跳过（它们确实亮到 opacity 1.00）。
+        // 改成在**补间事件时刻**采样：不透明度只在这些时刻起变化，端点与中点覆盖了
+        // 每条补间的峰值，既精确又不需要把采样数拉到几百。
+        const times = new Set([0, dur]);
+        for (const w of TW) {
+          const t0 = typeof w.t0 === 'number' ? w.t0 : 0;
+          const d = typeof w.dur === 'number' ? w.dur : 0;
+          for (const t of [t0, t0 + d / 2, t0 + d]) {
+            if (t >= 0 && t <= dur) times.add(Math.round(t * 1000) / 1000);
+          }
+        }
+        // 兜一层均匀点，防止某些状态由 prog 回调在事件之间改动
+        for (let s = 1; s <= SAMPLES; s++) times.add(Math.round(dur * (s / SAMPLES) * 1000) / 1000);
+        const ordered = [...times].sort((a, b) => a - b).slice(0, 600);
+        for (const t of ordered) {
           P.t = t; evalTo(t);
           document.querySelectorAll(SEL).forEach(el => { if (op(el) > EVER_VISIBLE) seen.add(el); });
         }

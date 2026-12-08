@@ -49,26 +49,26 @@ let BEATS = [
   tw(scenario3, { o: 1 }, m('game'), 0.5);
   
   // Simple illustration
-  const startCircle = mk('circle', { cx: 500, cy: 600, r: 20, fill: FORWARD, o: 0 }, p);
+  const startCircle = put(mk('circle', { cx: 500, cy: 600, r: 20, fill: FORWARD }, p), { o: 0 });
   tw(startCircle, { o: 1 }, m('solution'), 0.5);
   const startLabel = T(p, 'A', { x: 500, y: 610, size: 24, fill: '#fff', anchor: 'middle', o: 0 });
   tw(startLabel, { o: 1 }, m('solution'), 0.5);
   
-  const endCircle = mk('circle', { cx: 1100, cy: 600, r: 20, fill: BACKWARD, o: 0 }, p);
+  const endCircle = put(mk('circle', { cx: 1100, cy: 600, r: 20, fill: BACKWARD }, p), { o: 0 });
   tw(endCircle, { o: 1 }, m('solution'), 0.5);
   const endLabel = T(p, 'B', { x: 1100, y: 610, size: 24, fill: '#fff', anchor: 'middle', o: 0 });
   tw(endLabel, { o: 1 }, m('solution'), 0.5);
   
-  const arrow1 = mk('path', { 
+  const arrow1 = put(mk('path', { 
     d: `M 520 600 L 780 600`, 
-    stroke: FORWARD, 'stroke-width': 3, fill: 'none', 'marker-end': 'url(#arrow)', o: 0 
-  }, p);
+    stroke: FORWARD, 'stroke-width': 3, fill: 'none', 'marker-end': 'url(#arrow)' 
+  }, p), { o: 0 });
   tw(arrow1, { o: 1 }, m('solution') + 2, 0.5);
   
-  const arrow2 = mk('path', { 
+  const arrow2 = put(mk('path', { 
     d: `M 1080 600 L 820 600`, 
-    stroke: BACKWARD, 'stroke-width': 3, fill: 'none', 'marker-end': 'url(#arrow)', o: 0 
-  }, p);
+    stroke: BACKWARD, 'stroke-width': 3, fill: 'none', 'marker-end': 'url(#arrow)' 
+  }, p), { o: 0 });
   tw(arrow2, { o: 1 }, m('solution') + 2, 0.5);
   
   const meetLabel = T(p, '在中间相遇', { x: 800, y: 680, size: 32, fill: MEETING, anchor: 'middle', o: 0 });
@@ -102,14 +102,14 @@ let BEATS = [
   tw(searchLabel, { o: 1 }, m('visual'), 0.5);
   
   for (let i = 0; i < 5; i++) {
-    const circle = mk('circle', { 
+    const circle = put(mk('circle', { 
       cx: center.x, cy: center.y, r: 30 + i * 25, 
-      fill: 'none', stroke: FORWARD, 'stroke-width': 2, o: 0 
-    }, p);
+      fill: 'none', stroke: FORWARD, 'stroke-width': 2 
+    }, p), { o: 0 });
     tw(circle, { o: 0.4 - i * 0.05 }, m('bottleneck') + i * 0.3, 0.5);
   }
   
-  const start = mk('circle', { cx: center.x, cy: center.y, r: 8, fill: START, o: 0 }, p);
+  const start = put(mk('circle', { cx: center.x, cy: center.y, r: 8, fill: START }, p), { o: 0 });
   tw(start, { o: 1 }, m('bottleneck'), 0.5);
   
   // Add final highlight for 'need'
@@ -128,39 +128,39 @@ let BEATS = [
   tw(idea, { o: 1 }, m('both'), 0.6);
   
   // Left search (forward)
-  const leftStart = mk('circle', { cx: 400, cy: 400, r: 15, fill: FORWARD, o: 0 }, p);
+  const leftStart = put(mk('circle', { cx: 400, cy: 400, r: 15, fill: FORWARD }, p), { o: 0 });
   tw(leftStart, { o: 1 }, m('both') + 1, 0.5);
   const labelA = T(p, 'A', { x: 400, y: 410, size: 24, fill: '#fff', anchor: 'middle', o: 0 });
   tw(labelA, { o: 1 }, m('both') + 1, 0.5);
   
   // Right search (backward)
-  const rightStart = mk('circle', { cx: 1200, cy: 400, r: 15, fill: BACKWARD, o: 0 }, p);
+  const rightStart = put(mk('circle', { cx: 1200, cy: 400, r: 15, fill: BACKWARD }, p), { o: 0 });
   tw(rightStart, { o: 1 }, m('both') + 1, 0.5);
   const labelB = T(p, 'B', { x: 1200, y: 410, size: 24, fill: '#fff', anchor: 'middle', o: 0 });
   tw(labelB, { o: 1 }, m('both') + 1, 0.5);
   
   // Forward waves
   for (let i = 1; i <= 3; i++) {
-    const wave = mk('circle', { 
+    const wave = put(mk('circle', { 
       cx: 400, cy: 400, r: 50 * i, 
-      fill: 'none', stroke: FORWARD, 'stroke-width': 2, o: 0 
-    }, p);
+      fill: 'none', stroke: FORWARD, 'stroke-width': 2 
+    }, p), { o: 0 });
     tw(wave, { o: 0.5 }, m('meet') + i * 0.4, 0.4);
   }
   
   // Backward waves
   for (let i = 1; i <= 3; i++) {
-    const wave = mk('circle', { 
+    const wave = put(mk('circle', { 
       cx: 1200, cy: 400, r: 50 * i, 
-      fill: 'none', stroke: BACKWARD, 'stroke-width': 2, o: 0 
-    }, p);
+      fill: 'none', stroke: BACKWARD, 'stroke-width': 2 
+    }, p), { o: 0 });
     tw(wave, { o: 0.5 }, m('meet') + i * 0.4, 0.4);
   }
   
   const meetText = T(p, '在中间相遇！', { x: 800, y: 400, size: 36, fill: MEETING, anchor: 'middle', o: 0 });
   tw(meetText, { o: 1 }, m('when'), 0.7);
   
-  const meetPoint = mk('circle', { cx: 800, cy: 450, r: 12, fill: MEETING, o: 0 }, p);
+  const meetPoint = put(mk('circle', { cx: 800, cy: 450, r: 12, fill: MEETING }, p), { o: 0 });
   tw(meetPoint, { o: 1 }, m('when'), 0.5);
   
   const benefit = T(p, '搜索空间大大减少', { x: 800, y: 550, size: 32, fill: PATH, anchor: 'middle', o: 0 });
@@ -200,12 +200,12 @@ let BEATS = [
   tw(diff, { o: 1 }, m('huge'), 0.8);
   
   // Visual comparison
-  const singleBar = mk('rect', { x: 300, y: 660, width: 400, height: 30, fill: FORWARD, o: 0 }, p);
+  const singleBar = put(mk('rect', { x: 300, y: 660, width: 400, height: 30, fill: FORWARD }, p), { o: 0 });
   tw(singleBar, { o: 1 }, m('visual'), 0.5);
   const singleLabel = T(p, '单向', { x: 250, y: 680, size: 24, fill: TEXT, o: 0 });
   tw(singleLabel, { o: 1 }, m('visual'), 0.5);
   
-  const biBar = mk('rect', { x: 300, y: 710, width: 2, height: 30, fill: BACKWARD, o: 0 }, p);
+  const biBar = mk('rect', { x: 300, y: 710, width: 2, height: 30, fill: BACKWARD }, p);
   tw(biBar, { width: 4 }, m('visual') + 1, 0.5);
   const biLabel = T(p, '双向', { x: 250, y: 730, size: 24, fill: TEXT, o: 0 });
   tw(biLabel, { o: 1 }, m('visual') + 1, 0.5);
@@ -231,10 +231,10 @@ let BEATS = [
     for (let j = 0; j < gridSize; j++) {
       const x = startX + j * cellSize;
       const y = startY + i * cellSize;
-      const cell = mk('rect', { 
+      const cell = put(mk('rect', { 
         x: x, y: y, width: cellSize - 2, height: cellSize - 2, 
-        fill: UNVISITED, stroke: '#2c3e50', 'stroke-width': 1, o: 0 
-      }, p);
+        fill: UNVISITED, stroke: '#2c3e50', 'stroke-width': 1 
+      }, p), { o: 0 });
       tw(cell, { o: 0.3 }, 0.5 + (i + j) * 0.02, 0.3);
       gridCells.push({ cell, i, j, x: x + cellSize/2, y: y + cellSize/2 });
     }
@@ -244,7 +244,7 @@ let BEATS = [
   tw(gridLabel, { o: 1 }, m('grid'), 0.4);
   
   // Start point (top-left)
-  const startPoint = mk('circle', { cx: startX + cellSize/2, cy: startY + cellSize/2, r: 15, fill: START, o: 0 }, p);
+  const startPoint = put(mk('circle', { cx: startX + cellSize/2, cy: startY + cellSize/2, r: 15, fill: START }, p), { o: 0 });
   tw(startPoint, { o: 1 }, m('init'), 0.5);
   const startLabel = T(p, 'A', { x: startX + cellSize/2, y: startY + cellSize/2 + 5, size: 20, fill: '#fff', anchor: 'middle', weight: 700, o: 0 });
   tw(startLabel, { o: 1 }, m('init'), 0.5);
@@ -252,7 +252,7 @@ let BEATS = [
   // End point (bottom-right)
   const endX = startX + (gridSize - 1) * cellSize + cellSize/2;
   const endY = startY + (gridSize - 1) * cellSize + cellSize/2;
-  const endPoint = mk('circle', { cx: endX, cy: endY, r: 15, fill: START, o: 0 }, p);
+  const endPoint = put(mk('circle', { cx: endX, cy: endY, r: 15, fill: START }, p), { o: 0 });
   tw(endPoint, { o: 1 }, m('init'), 0.5);
   const endLabel = T(p, 'B', { x: endX, y: endY + 5, size: 20, fill: '#fff', anchor: 'middle', weight: 700, o: 0 });
   tw(endLabel, { o: 1 }, m('init'), 0.5);
@@ -332,7 +332,7 @@ let BEATS = [
     const cellData = gridCells.find(c => c.i === i && c.j === j);
     if (cellData) {
       tw(cellData.cell, { c_fill: MEETING, o: 1 }, time + 0.5 + idx * 0.2, 0.4);
-      const star = mk('circle', { cx: cellData.x, cy: cellData.y, r: 8, fill: '#fff', o: 0 }, p);
+      const star = put(mk('circle', { cx: cellData.x, cy: cellData.y, r: 8, fill: '#fff' }, p), { o: 0 });
       tw(star, { o: 1 }, time + 0.8 + idx * 0.2, 0.3);
     }
   });
@@ -399,7 +399,7 @@ let BEATS = [
   tw(sets, { o: 1 }, m('two-sets'), 0.5);
   
   // Forward set
-  const forwardBox = mk('rect', { x: 300, y: 260, width: 350, height: 120, fill: 'none', stroke: FORWARD, 'stroke-width': 3, rx: 10, o: 0 }, p);
+  const forwardBox = put(mk('rect', { x: 300, y: 260, width: 350, height: 120, fill: 'none', stroke: FORWARD, 'stroke-width': 3, rx: 10 }, p), { o: 0 });
   tw(forwardBox, { o: 1 }, m('two-sets') + 1, 0.5);
   const forwardTitle = T(p, 'forward_visited', { x: 475, y: 290, size: 28, fill: FORWARD, anchor: 'middle', weight: 600, o: 0 });
   tw(forwardTitle, { o: 1 }, m('two-sets') + 1, 0.5);
@@ -407,7 +407,7 @@ let BEATS = [
   tw(forwardNodes, { o: 1 }, m('two-sets') + 1.5, 0.5);
   
   // Backward set
-  const backwardBox = mk('rect', { x: 950, y: 260, width: 350, height: 120, fill: 'none', stroke: BACKWARD, 'stroke-width': 3, rx: 10, o: 0 }, p);
+  const backwardBox = put(mk('rect', { x: 950, y: 260, width: 350, height: 120, fill: 'none', stroke: BACKWARD, 'stroke-width': 3, rx: 10 }, p), { o: 0 });
   tw(backwardBox, { o: 1 }, m('two-sets') + 1, 0.5);
   const backwardTitle = T(p, 'backward_visited', { x: 1125, y: 290, size: 28, fill: BACKWARD, anchor: 'middle', weight: 600, o: 0 });
   tw(backwardTitle, { o: 1 }, m('two-sets') + 1, 0.5);
@@ -498,19 +498,19 @@ let BEATS = [
   const unbalanced = T(p, '不平衡：失去优势', { x: 400, y: 450, size: 28, fill: BACKWARD, o: 0 });
   tw(unbalanced, { o: 1 }, m('unbalanced'), 0.5);
   
-  const bigCircle = mk('circle', { cx: 500, cy: 550, r: 80, fill: 'none', stroke: FORWARD, 'stroke-width': 2, o: 0 }, p);
+  const bigCircle = put(mk('circle', { cx: 500, cy: 550, r: 80, fill: 'none', stroke: FORWARD, 'stroke-width': 2 }, p), { o: 0 });
   tw(bigCircle, { o: 0.6 }, m('unbalanced') + 1, 0.4);
-  const smallCircle = mk('circle', { cx: 650, cy: 550, r: 20, fill: 'none', stroke: BACKWARD, 'stroke-width': 2, o: 0 }, p);
+  const smallCircle = put(mk('circle', { cx: 650, cy: 550, r: 20, fill: 'none', stroke: BACKWARD, 'stroke-width': 2 }, p), { o: 0 });
   tw(smallCircle, { o: 0.6 }, m('unbalanced') + 1, 0.4);
   
   const balanced = T(p, '平衡：在中间相遇', { x: 900, y: 450, size: 28, fill: MEETING, o: 0 });
   tw(balanced, { o: 1 }, m('balanced'), 0.5);
   
-  const circle1 = mk('circle', { cx: 1050, cy: 550, r: 50, fill: 'none', stroke: FORWARD, 'stroke-width': 2, o: 0 }, p);
+  const circle1 = put(mk('circle', { cx: 1050, cy: 550, r: 50, fill: 'none', stroke: FORWARD, 'stroke-width': 2 }, p), { o: 0 });
   tw(circle1, { o: 0.6 }, m('balanced') + 1, 0.4);
-  const circle2 = mk('circle', { cx: 1150, cy: 550, r: 50, fill: 'none', stroke: BACKWARD, 'stroke-width': 2, o: 0 }, p);
+  const circle2 = put(mk('circle', { cx: 1150, cy: 550, r: 50, fill: 'none', stroke: BACKWARD, 'stroke-width': 2 }, p), { o: 0 });
   tw(circle2, { o: 0.6 }, m('balanced') + 1, 0.4);
-  const meetDot = mk('circle', { cx: 1100, cy: 550, r: 8, fill: MEETING, o: 0 }, p);
+  const meetDot = put(mk('circle', { cx: 1100, cy: 550, r: 8, fill: MEETING }, p), { o: 0 });
   tw(meetDot, { o: 1 }, m('balanced') + 1.5, 0.4);
   
   const how = T(p, '实现：每次扩展前比较队列大小', { x: 800, y: 660, size: 30, fill: TEXT, anchor: 'middle', o: 0 });
@@ -551,11 +551,11 @@ let BEATS = [
   const app5Desc = T(p, '   前向和后向数据流分析', { x: 300, y: 730, size: 26, fill: COL.dim, o: 0 });
   tw(app5Desc, { o: 1 }, m('compiler') + 0.5, 0.5);
   
-  const icon = mk('circle', { cx: 1100, cy: 400, r: 120, fill: 'none', stroke: MEETING, 'stroke-width': 4, o: 0 }, p);
+  const icon = put(mk('circle', { cx: 1100, cy: 400, r: 120, fill: 'none', stroke: MEETING, 'stroke-width': 4 }, p), { o: 0 });
   tw(icon, { o: 0.5 }, m('network'), 0.5);
-  const iconInner = mk('circle', { cx: 1100, cy: 400, r: 80, fill: 'none', stroke: FORWARD, 'stroke-width': 3, o: 0 }, p);
+  const iconInner = put(mk('circle', { cx: 1100, cy: 400, r: 80, fill: 'none', stroke: FORWARD, 'stroke-width': 3 }, p), { o: 0 });
   tw(iconInner, { o: 0.5 }, m('network') + 0.3, 0.5);
-  const iconInner2 = mk('circle', { cx: 1100, cy: 400, r: 40, fill: 'none', stroke: BACKWARD, 'stroke-width': 3, o: 0 }, p);
+  const iconInner2 = put(mk('circle', { cx: 1100, cy: 400, r: 40, fill: 'none', stroke: BACKWARD, 'stroke-width': 3 }, p), { o: 0 });
   tw(iconInner2, { o: 0.5 }, m('network') + 0.6, 0.5);
 }],
 

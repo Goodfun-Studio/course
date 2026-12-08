@@ -96,7 +96,7 @@ let BEATS = [
   tw(question, { o: 1 }, m('heap') + 5.5, 0.7);
   
   // 添加装饰线
-  const line1 = mk('line', { x1: 400, y1: 540, x2: 1200, y2: 540, stroke: PRIMARY, 'stroke-width': 2, o: 0 }, p);
+  const line1 = put(mk('line', { x1: 400, y1: 540, x2: 1200, y2: 540, stroke: PRIMARY, 'stroke-width': 2 }, p), { o: 0 });
   tw(line1, { o: 0.3 }, m('heap') + 7.5, 0.5);
 }, { audio: 'intro' }],
 
@@ -841,7 +841,7 @@ let BEATS = [
   tw(summary, { o: 1 }, m('median') + 3.0, 0.6);
   
   // 装饰线
-  const line = mk('line', { x1: 400, y1: 730, x2: 1200, y2: 730, stroke: HEAPIFYING, 'stroke-width': 2, o: 0 }, p);
+  const line = put(mk('line', { x1: 400, y1: 730, x2: 1200, y2: 730, stroke: HEAPIFYING, 'stroke-width': 2 }, p), { o: 0 });
   tw(line, { o: 0.3 }, m('median') + 5.0, 0.5);
 }, { audio: 'applications' }],
 
@@ -885,7 +885,7 @@ let BEATS = [
   tw(conclusion, { o: 1 }, m('when') + 3.0, 0.6);
   
   // 装饰线
-  const line = mk('line', { x1: 400, y1: 700, x2: 1200, y2: 700, stroke: SWAPPING, 'stroke-width': 2, o: 0 }, p);
+  const line = put(mk('line', { x1: 400, y1: 700, x2: 1200, y2: 700, stroke: SWAPPING, 'stroke-width': 2 }, p), { o: 0 });
   tw(line, { o: 0.3 }, m('when') + 5.0, 0.5);
 }, { audio: 'why-not' }],
 

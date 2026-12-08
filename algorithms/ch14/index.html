@@ -44,24 +44,24 @@ let BEATS = [
   tw(core, { o: 1 }, 7.5, 0.6);
   
   // Draw backpack icon
-  const bag = mk('rect', { x: 650, y: 560, width: 100, height: 120, rx: 10, fill: DEPEND, o: 0 }, p);
+  const bag = put(mk('rect', { x: 650, y: 560, width: 100, height: 120, rx: 10, fill: DEPEND }, p), { o: 0 });
   tw(bag, { o: 0.6 }, 9, 0.5);
   
-  const handle = mk('path', { 
+  const handle = put(mk('path', { 
     d: 'M 680 560 Q 700 540 720 560', 
-    stroke: DEPEND, 'stroke-width': 4, fill: 'none', o: 0 
-  }, p);
+    stroke: DEPEND, 'stroke-width': 4, fill: 'none' 
+  }, p), { o: 0 });
   tw(handle, { o: 0.6 }, 9, 0.5);
   
   // Items
-  const item1 = mk('circle', { cx: 780, cy: 600, r: 20, fill: CURRENT, o: 0 }, p);
+  const item1 = put(mk('circle', { cx: 780, cy: 600, r: 20, fill: CURRENT }, p), { o: 0 });
   tw(item1, { o: 0.8 }, 10, 0.5);
-  const item2 = mk('rect', { x: 840, y: 590, width: 35, height: 35, fill: FILLED, o: 0 }, p);
+  const item2 = put(mk('rect', { x: 840, y: 590, width: 35, height: 35, fill: FILLED }, p), { o: 0 });
   tw(item2, { o: 0.8 }, 10.2, 0.5);
-  const item3 = mk('polygon', { 
+  const item3 = put(mk('polygon', { 
     points: '920,580 940,620 900,620', 
-    fill: SELECTED, o: 0 
-  }, p);
+    fill: SELECTED 
+  }, p), { o: 0 });
   tw(item3, { o: 0.8 }, 10.4, 0.5);
 }],
 
@@ -164,7 +164,7 @@ let BEATS = [
   tw(title, { o: 1 }, 0.1 * factor, 0.6, out);
   
   // Formula box
-  const box = mk('rect', { x: 250, y: 220, width: 1100, height: 180, rx: 10, fill: COL.board, o: 0 }, p);
+  const box = put(mk('rect', { x: 250, y: 220, width: 1100, height: 180, rx: 10, fill: COL.board }, p), { o: 0 });
   tw(box, { o: 0.3 }, 2 * factor, 0.5);
   
   const formula = T(p, 'dp[i][w] = max(', { x: 400, y: 280, size: 36, fill: COL.chalk, o: 0 });
@@ -258,10 +258,10 @@ let BEATS = [
       const x = tableX + (w + 1) * cellSize;
       const y = tableY + (i + 1) * cellSize;
       
-      const cell = mk('rect', {
+      const cell = put(mk('rect', {
         x, y, width: cellSize, height: cellSize,
-        fill: EMPTY, stroke: '#bdc3c7', 'stroke-width': 1, o: 0
-      }, p);
+        fill: EMPTY, stroke: '#bdc3c7', 'stroke-width': 1
+      }, p), { o: 0 });
       tw(cell, { o: 1 }, 2.5, 0.3);
       
       cells[`${i}-${w}`] = cell;

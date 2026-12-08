@@ -615,8 +615,11 @@ class Trie {
   const arrayOpt = T(p, '优化2：数组代替哈希表', { 
     x: 820, y: 150, size: 24, weight: 600, fill: HIGHLIGHT, anchor: 'start', o: 0 
   });
+  // 这里原本还有一行 `tw(arrayOpt, { o: 0 }, m('array') + 0.2)`：淡入 0.6s 还没走完就被
+  // 0.2s 后的淡出接走，两条补间互相抵消，实测峰值不透明度只有 0.43，等于全程没露面
+  // （dead-elements 报「从未显示」）。「优化2：数组代替哈希表」是下面 small/fixed 两行的
+  // 专栏标题，旁白 [[array]] 正在讲它，去掉淡出，让它常驻到 beat 结束。
   tw(arrayOpt, { o: 1 }, m('array'));
-  tw(arrayOpt, { o: 0 }, m('array') + 0.2);
   
   // "如果字符集很小，比如只有小写字母，用长度 26 的数组。[[small]]"
   const arrayNote = T(p, '小字符集（a-z）：长度 26 的数组', { 
@@ -637,10 +640,10 @@ class Trie {
   T(p, '自动补全', { x: 400, y: 50, size: 36, weight: 700, fill: TEXT_INK });
   
   // 搜索框 - "字典树最常见的应用是自动补全。[[autocomplete]]"
-  const searchBox = mk('rect', { 
+  const searchBox = put(mk('rect', { 
     x: 150, y: 100, width: 500, height: 50, 
-    fill: '#fff', stroke: HIGHLIGHT, 'stroke-width': 3, rx: 5, o: 0 
-  }, p);
+    fill: '#fff', stroke: HIGHLIGHT, 'stroke-width': 3, rx: 5 
+  }, p), { o: 0 });
   tw(searchBox, { o: 1 }, m('autocomplete'));
   
   // "用户输入前缀，系统返回所有以这个前缀开头的单词。[[prefix]]"
@@ -657,7 +660,9 @@ class Trie {
     'apply'
   ];
   
-  T(p, '补全建议：', { x: 170, y: 200, size: 22, weight: 600, fill: TEXT_INK, o: 0 });
+  // 原来只有 T(..., o: 0) 没有 tw，这行标题永远不显示；与下面第一条建议（m('dfs')）同时淡入。
+  const suggestLabel = T(p, '补全建议：', { x: 170, y: 200, size: 22, weight: 600, fill: TEXT_INK, o: 0 });
+  tw(suggestLabel, { o: 1 }, m('dfs'));
   
   // "算法很简单：先用 startsWith 找到前缀对应的节点。[[find_prefix]]"
   suggestions.forEach((word, i) => {
@@ -704,15 +709,17 @@ class Trie {
   tw(wrong, { o: 1 }, m('spellcheck'));
   
   // "用户输入一个单词，系统提示可能的正确拼写。[[suggestion]]"
-  const line = mk('line', { 
+  const line = put(mk('line', { 
     x1: 190, y1: 150, x2: 270, y2: 150, 
     stroke: END_NODE_COLOR, 'stroke-width': 3, 
-    'stroke-dasharray': '5,5', o: 0 
-  }, p);
+    'stroke-dasharray': '5,5' 
+  }, p), { o: 0 });
   tw(line, { o: 1 }, m('suggestion'));
   
   // 建议 - "基本思路是在字典树中搜索与输入单词相似的单词。[[similar]]"
-  T(p, '可能的正确拼写：', { x: 150, y: 220, size: 24, weight: 600, fill: TEXT_INK, o: 0 });
+  // 原来是漏了 tw 的死元素；[[suggestion]] 的旁白就是「系统提示可能的正确拼写」，随它淡入。
+  const spellLabel = T(p, '可能的正确拼写：', { x: 150, y: 220, size: 24, weight: 600, fill: TEXT_INK, o: 0 });
+  tw(spellLabel, { o: 1 }, m('suggestion'));
   
   const corrections = [
     { word: 'apple', dist: 1, desc: '缺少一个 p' },

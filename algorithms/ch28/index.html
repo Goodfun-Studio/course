@@ -267,7 +267,7 @@ window.BEATS = [
     fill: '#d5f5e3', stroke: SUCCESS, 'stroke-width': 2, rx: 6 }, p);
   baseBox.setAttribute('opacity', '0');
   const baseText = T(p, '基本情况：dp[i][i] = 0（单个矩阵无需乘法）', {
-    x: 400, y: 368, size: 21, weight: 600, fill: SUCCESS, anchor: 'middle', o: 0
+    x: 400, y: 368, size: 21, weight: 600, fill: DARK, anchor: 'middle', o: 0
   });
   tw(baseBox,  { o: 1 }, m('base'), 0.5);
   tw(baseText, { o: 1 },       m('base'), 0.5);
@@ -658,7 +658,7 @@ window.BEATS = [
     x: 530, y: 388, size: 18, fill: DARK, anchor: 'middle', o: 0
   });
   const exText2 = T(p, '结果：((A₁×A₂)×A₃)×A₄', {
-    x: 530, y: 420, size: 20, weight: 700, fill: SUCCESS, anchor: 'middle', o: 0
+    x: 530, y: 420, size: 20, weight: 700, fill: DARK, anchor: 'middle', o: 0
   });
   tw(exBox,   { o: 1 }, m('result') - 2.5, 0.5);
   tw(exText1, { o: 1 },       m('result') - 2.5, 0.5);
@@ -762,7 +762,7 @@ window.BEATS = [
     fill: '#e8f8f5', stroke: SUCCESS, 'stroke-width': 2, rx: 8 }, p);
   remBox.setAttribute('opacity', '0');
   const remText = T(p, '记住：区间状态 · 分割转移 · 长度填表', {
-    x: 400, y: 507, size: 22, weight: 700, fill: SUCCESS, anchor: 'middle', o: 0
+    x: 400, y: 507, size: 22, weight: 700, fill: DARK, anchor: 'middle', o: 0
   });
   tw(remBox,  { o: 1 }, m('remember') - 2, 0.6);
   tw(remText, { o: 1 },       m('remember') - 2, 0.6);
@@ -795,7 +795,7 @@ window.BEATS = [
   const spaceBox = mk('rect', { x: 60, y: 280, width: 320, height: 100,
     fill: '#d5f5e3', stroke: SUCCESS, 'stroke-width': 2, rx: 8 }, p);
   spaceBox.setAttribute('opacity', '0');
-  const spaceTitle = T(p, '空间复杂度', { x: 220, y: 308, size: 22, weight: 600, fill: SUCCESS, anchor: 'middle', o: 0 });
+  const spaceTitle = T(p, '空间复杂度', { x: 220, y: 308, size: 22, weight: 600, fill: DARK, anchor: 'middle', o: 0 });
   const spaceLine  = T(p, 'O(n²) 可优化至 O(n)，但不直观', { x: 220, y: 345, size: 17, fill: DARK, anchor: 'middle', o: 0 });
   tw(spaceBox,   { o: 1 }, m('space_opt'), 0.5);
   tw(spaceTitle, { o: 1 },       m('space_opt'), 0.5);

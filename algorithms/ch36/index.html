@@ -62,14 +62,15 @@ function drawBBox(p, x1, y1, x2, y2, color) {
   const minY = Math.min(y1, y2);
   const maxY = Math.max(y1, y2);
   
-  return mk('rect', {
+  // o: 0 作为「起始不透明度」必须走 put：mk 只 setAttribute，SVG 没 o 属性，
+  // 写在 attrs 里等于没写，线会从第 0 帧就实色，调用方 tw(..,{o:1}) 的起点也变成默认的 1。
+  return put(mk('rect', {
     x: minX, y: minY, width: maxX - minX, height: maxY - minY,
     stroke: color, 
     'stroke-width': 2, 
     'stroke-dasharray': '5,5',
-    fill: 'none',
-    o: 0 
-  }, p);
+    fill: 'none'
+  }, p), { o: 0 });
 }
 
 /* ---------- beats ---------- */

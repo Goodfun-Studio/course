@@ -103,10 +103,12 @@ let BEATS = [
     // 卡片底 = 同色 20% 淡染。原先写的是静态 opacity:0.2 再 tw(o:1)，而 render() 按状态值
     // 覆写 opacity 属性 —— 卡片实际是全不透明的，标题又用同一个 color，
     // 于是「深度优先」橙字压在橙底上，对比度 1.00，肉眼等于没有标题。
-    const box = mk('rect', { 
+    // o 必须走 put()：mk() 只 setAttribute，SVG 没有 o 属性，写在这里等于没写，
+    // 卡片会从第 0 帧就实色（同色标题又被压住），tw 的起点也是默认的 1。
+    const box = put(mk('rect', { 
       x: 100, y: y - 30, width: 600, height: 70, 
-      fill: color, rx: 10, o: 0 
-    }, p);
+      fill: color, rx: 10 
+    }, p), { o: 0 });
     tw(box, { o: 0.2 }, t);
     
     const titleText = T(p, title, { 
@@ -696,10 +698,10 @@ let BEATS = [
   traversals.forEach(({ name, order, color, y, mark }) => {
     const t = m(mark);
     // 同 concept：静态 opacity:0.2 会被 tw(o:1) 覆写成不透明，标题与底同色 → 看不见
-    const box = mk('rect', { 
+    const box = put(mk('rect', { 
       x: 100, y: y - 40, width: 600, height: 80, 
-      fill: color, rx: 10, o: 0 
-    }, p);
+      fill: color, rx: 10 
+    }, p), { o: 0 });
     tw(box, { o: 0.2 }, t);
     
     const nameText = T(p, name, { 

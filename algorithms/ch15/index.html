@@ -55,10 +55,10 @@ let BEATS = [
   // Wave effect illustration - extended to fill remaining time
   const center = { x: 800, y: 650 };
   for (let i = 0; i < 4; i++) {
-    const circle = mk('circle', { 
+    const circle = put(mk('circle', { 
       cx: center.x, cy: center.y, r: 40 + i * 30, 
-      fill: 'none', stroke: QUEUED, 'stroke-width': 2, o: 0 
-    }, p);
+      fill: 'none', stroke: QUEUED, 'stroke-width': 2 
+    }, p), { o: 0 });
     tw(circle, { o: 0.6 }, t_core + 1 + i * 0.5, 0.6);
     tw(circle, { o: 0.3 }, t_core + 4 + i * 0.5, 0.6);
   }
@@ -78,10 +78,11 @@ let BEATS = [
   const concept = T(p, '像水波一样，一圈圈向外扩散', { x: 800, y: 190, size: 32, fill: COL.dim, anchor: 'middle', o: 0 });
   tw(concept, { o: 1 }, t_wave, 0.6);
   
-  // Center point
-  const origin = mk('circle', { cx: 800, cy: 380, r: 15, fill: CURRENT, o: 0 }, p);
+  // Center point（整圈水波下移 40px：原来最外层顶部的绿点正好压在「像水波一样…」这行字上，
+  // 灰字压绿点对比度只有 1.14，改字色救不了——字大部分落在深色板上，只能靠让位）
+  const origin = put(mk('circle', { cx: 800, cy: 420, r: 15, fill: CURRENT }, p), { o: 0 });
   tw(origin, { o: 1 }, t_wave + 0.5, 0.5);
-  const originLabel = T(p, '起点', { x: 800, y: 350, size: 24, fill: COL.chalk, anchor: 'middle', o: 0 });
+  const originLabel = T(p, '起点', { x: 800, y: 390, size: 24, fill: COL.chalk, anchor: 'middle', o: 0 });
   tw(originLabel, { o: 1 }, t_wave + 0.5, 0.5);
   
   // Layer 1
@@ -91,8 +92,8 @@ let BEATS = [
   for (let i = 0; i < 4; i++) {
     const angle = i * Math.PI / 2;
     const x = 800 + Math.cos(angle) * 120;
-    const y = 380 + Math.sin(angle) * 120;
-    const node = mk('circle', { cx: x, cy: y, r: 12, fill: QUEUED, o: 0 }, p);
+    const y = 420 + Math.sin(angle) * 120;
+    const node = put(mk('circle', { cx: x, cy: y, r: 12, fill: QUEUED }, p), { o: 0 });
     tw(node, { o: 1 }, t_first + 0.3 + i * 0.1, 0.4);
   }
   
@@ -103,8 +104,8 @@ let BEATS = [
   for (let i = 0; i < 8; i++) {
     const angle = i * Math.PI / 4;
     const x = 800 + Math.cos(angle) * 200;
-    const y = 380 + Math.sin(angle) * 200;
-    const node = mk('circle', { cx: x, cy: y, r: 10, fill: VISITED, o: 0 }, p);
+    const y = 420 + Math.sin(angle) * 200;
+    const node = put(mk('circle', { cx: x, cy: y, r: 10, fill: VISITED }, p), { o: 0 });
     tw(node, { o: 1 }, t_second + 0.3 + i * 0.08, 0.4);
   }
   
@@ -231,11 +232,11 @@ let BEATS = [
   // Draw graph at the [[graph]] narration mark
   const tg = m('graph');
   edges.forEach(([from, to]) => {
-    const line = mk('line', {
+    const line = put(mk('line', {
       x1: nodes[from].x, y1: nodes[from].y,
       x2: nodes[to].x, y2: nodes[to].y,
-      stroke: COL.dim, 'stroke-width': 2, o: 0
-    }, p);
+      stroke: COL.dim, 'stroke-width': 2
+    }, p), { o: 0 });
     tw(line, { o: 0.4 }, tg, 0.5);
   });
   
@@ -258,10 +259,10 @@ let BEATS = [
   const queueY = 530;
   const queueLabel = T(p, '队列：', { x: 300, y: queueY, size: 26, fill: COL.chalk, o: 0 });
   tw(queueLabel, { o: 1 }, tg + 1, 0.5);
-  const queueBox = mk('rect', {
+  const queueBox = put(mk('rect', {
     x: 380, y: queueY - 25, width: 840, height: 50,
-    rx: 8, fill: 'none', stroke: COL.dim, 'stroke-width': 2, o: 0
-  }, p);
+    rx: 8, fill: 'none', stroke: COL.dim, 'stroke-width': 2
+  }, p), { o: 0 });
   tw(queueBox, { o: 0.5 }, tg + 1, 0.5);
   
   const resultY = 610;
@@ -322,11 +323,11 @@ let BEATS = [
   
   // Highlight the edge being followed
   function flashEdge(from, to, t) {
-    const e = mk('line', {
+    const e = put(mk('line', {
       x1: nodes[from].x, y1: nodes[from].y,
       x2: nodes[to].x, y2: nodes[to].y,
-      stroke: CURRENT, 'stroke-width': 4, o: 0
-    }, p);
+      stroke: CURRENT, 'stroke-width': 4
+    }, p), { o: 0 });
     tw(e, { o: 1 }, t, 0.4);
     tw(e, { o: 0 }, t + 1, 0.4);
   }
@@ -588,9 +589,9 @@ let BEATS = [
   tw(desc1, { o: 1 }, t_bidirectional + 0.5, 0.5);
   
   // Visual: bidirectional arrows
-  const arrow1 = mk('line', { x1: 350, y1: 250, x2: 450, y2: 250, stroke: VISITED, 'stroke-width': 3, o: 0 }, p);
+  const arrow1 = put(mk('line', { x1: 350, y1: 250, x2: 450, y2: 250, stroke: VISITED, 'stroke-width': 3 }, p), { o: 0 });
   tw(arrow1, { o: 1 }, t_bidirectional + 2, 1.0);
-  const arrow2 = mk('line', { x1: 1050, y1: 250, x2: 950, y2: 250, stroke: VISITED, 'stroke-width': 3, o: 0 }, p);
+  const arrow2 = put(mk('line', { x1: 1050, y1: 250, x2: 950, y2: 250, stroke: VISITED, 'stroke-width': 3 }, p), { o: 0 });
   tw(arrow2, { o: 1 }, t_bidirectional + 3, 1.0);
   
   const variant2 = T(p, '2. 多源 BFS', { x: 400, y: 360, size: 34, fill: QUEUED, weight: 600, o: 0 });
@@ -600,7 +601,7 @@ let BEATS = [
   
   // Visual: multiple source points
   for (let i = 0; i < 3; i++) {
-    const circle = mk('circle', { cx: 350 + i * 100, cy: 390, r: 8, fill: CURRENT, o: 0 }, p);
+    const circle = put(mk('circle', { cx: 350 + i * 100, cy: 390, r: 8, fill: CURRENT }, p), { o: 0 });
     tw(circle, { o: 1 }, t_bidirectional + 9 + i * 0.3, 0.5);
   }
   

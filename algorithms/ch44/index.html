@@ -449,8 +449,8 @@ window.BEATS = [
   ['在 G_l 里找增广路', '失败：算 d，调顶标', 'G_l 扩大 → 再找'].forEach((s, i) => {
     chip(p, 1230, 530 + i * 66, s, i === 1 ? RED : GOLD, m('strategy') + .4 + i * .35, { size: 19, w: 400 });
   });
-  tip(p, 1230, 606, 10, DIM, m('strategy') + .9, 'down');
-  tip(p, 1230, 672, 10, DIM, m('strategy') + 1.25, 'down');
+  tip(p, 1230, 563, 8, DIM, m('strategy') + .9, 'down');
+  tip(p, 1230, 629, 8, DIM, m('strategy') + 1.25, 'down');
   frameNote(p, '直到 G_l 里出现完美匹配', 1230, 730, m('strategy') + 1.5, GOLD, 20);
 
   frameNote(p, '每一步调整都在做同一件事：把松弛边变成等号边', 800, 830, m('tail'), GREEN, 23);

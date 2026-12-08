@@ -153,10 +153,12 @@ let BEATS = [
   
   elements.forEach((elem, i) => {
     const x = 100 + i * 75;
-    const box = mk('rect', { 
+    // o 要进引擎状态（put）；写在 mk 的 attrs 里无效（SVG 没 o 属性），
+    // 格子会从第 0 帧就实色，tw 的起点也变成默认的 1。
+    const box = put(mk('rect', { 
       x: x - 25, y: 180, width: 50, height: 50, 
-      fill: BACKGROUND, stroke: TEXT_COLOR, 'stroke-width': 2, o: 0 
-    }, p);
+      fill: BACKGROUND, stroke: TEXT_COLOR, 'stroke-width': 2 
+    }, p), { o: 0 });
     tw(box, { o: 1 }, m('array'));
     
     const text = T(p, elem, { 
@@ -170,11 +172,11 @@ let BEATS = [
   
   ids.forEach((id, i) => {
     const x = 100 + i * 75;
-    const box = mk('rect', { 
+    const box = put(mk('rect', { 
       x: x - 25, y: 260, width: 50, height: 50, 
       fill: ['#e74c3c', '#3498db', '#2ecc71', '#f39c12'][parseInt(id)], 
-      stroke: TEXT_COLOR, 'stroke-width': 2, o: 0 
-    }, p);
+      stroke: TEXT_COLOR, 'stroke-width': 2 
+    }, p), { o: 0 });
     tw(box, { o: 1 }, m('id'));
     
     const text = T(p, id, { 
@@ -379,11 +381,12 @@ let BEATS = [
   tw(beforeLabel, { o: 1 }, m('demo'));
   
   // 比较秩
-  const compare = mk('rect', { 
+  const compare = put(mk('rect', { 
     x: 300, y: 465, width: 200, height: 46, 
-    fill: RANK_COLOR, opacity: 0.2, rx: 8, o: 0 
-  }, p);
-  // 原来写成 { o: 1 }，会把 mk 里的 opacity 0.2 冲成不透明，整块盖住下面的文字
+    fill: RANK_COLOR, rx: 8 
+  }, p), { o: 0 });
+  // 底板是 20% 淡染：tw 的终点就是 0.2（早先写成 { o: 1 } 会把它做成不透明，整块盖住下面的字），
+  // 起点 0 必须走 put（mk 的 attrs 里写 o 无效）；原来那行静态 opacity: 0.2 被 put 首帧覆写，是死代码，删掉。
   tw(compare, { o: 0.2 }, m('compare'));
   
   const compareLabel = T(p, '比较秩：2 > 1', { x: 400, y: 492, size: 22, weight: 600, fill: RANK_COLOR, anchor: 'middle', o: 0 });
@@ -571,13 +574,12 @@ let BEATS = [
   edges.forEach((edge, i) => {
     const v1 = vertices[edge.from];
     const v2 = vertices[edge.to];
-    const line = mk('line', {
+    const line = put(mk('line', {
       x1: v1.x, y1: v1.y,
       x2: v2.x, y2: v2.y,
       stroke: '#bdc3c7',
-      'stroke-width': 2,
-      o: 0
-    }, p);
+      'stroke-width': 2
+    }, p), { o: 0 });
     tw(line, { o: 0.5 }, m('mst'));
     
     const midX = (v1.x + v2.x) / 2;
@@ -648,13 +650,12 @@ let BEATS = [
     // 连接边
     if (comp.length > 1) {
       for (let i = 1; i < comp.length; i++) {
-        const line = mk('line', {
+        const line = put(mk('line', {
           x1: comp[i].x, y1: comp[i].y,
           x2: comp[0].x, y2: comp[0].y,
           stroke: colors[compIdx],
-          'stroke-width': 3,
-          o: 0
-        }, p);
+          'stroke-width': 3
+        }, p), { o: 0 });
         tw(line, { o: 0.7 }, m('init'));
       }
     }
@@ -755,11 +756,12 @@ let BEATS = [
   ];
   
   variants.forEach(({ name, desc, use, color, y, mark }) => {
-    const box = mk('rect', { 
+    const box = put(mk('rect', { 
       x: 60, y: y - 45, width: 680, height: 110, 
-      fill: color, opacity: 0.15, rx: 12, o: 0 
-    }, p);
-    // 原来写成 { o: 1 }，会把 opacity 0.15 冲成不透明；底板一旦实心，同色系的标题与用途行就看不见了
+      fill: color, rx: 12 
+    }, p), { o: 0 });
+    // 底板是 15% 淡染：tw 终点就是 0.15（早先写成 { o: 1 } 会把它做成不透明，同色系标题就看不见了）；
+    // 起点 0 必须走 put；原来那行静态 opacity: 0.15 被 put 首帧覆写，是死代码，删掉。
     tw(box, { o: 0.15 }, m(mark));
     
     const nameText = T(p, name, { 

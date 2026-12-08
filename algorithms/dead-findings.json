@@ -1,0 +1,321 @@
+{
+ "ch01": [],
+ "ch02": [],
+ "ch03": [],
+ "ch04": [],
+ "ch05": [],
+ "ch06": [],
+ "ch07": [
+  {
+   "beat": "prim-demo",
+   "tag": "text",
+   "txt": "从一点开始，像滚雪球一样越长越大 → 6",
+   "w": 471,
+   "h": 32
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "circle",
+   "txt": "",
+   "w": 29,
+   "h": 29
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "text",
+   "txt": "7",
+   "w": 10,
+   "h": 23
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "circle",
+   "txt": "",
+   "w": 29,
+   "h": 29
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "text",
+   "txt": "5",
+   "w": 10,
+   "h": 23
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "circle",
+   "txt": "",
+   "w": 29,
+   "h": 29
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "text",
+   "txt": "8",
+   "w": 10,
+   "h": 23
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "circle",
+   "txt": "",
+   "w": 29,
+   "h": 29
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "text",
+   "txt": "9",
+   "w": 10,
+   "h": 23
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "circle",
+   "txt": "",
+   "w": 29,
+   "h": 29
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "text",
+   "txt": "7",
+   "w": 10,
+   "h": 23
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "circle",
+   "txt": "",
+   "w": 29,
+   "h": 29
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "text",
+   "txt": "5",
+   "w": 10,
+   "h": 23
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "circle",
+   "txt": "",
+   "w": 29,
+   "h": 29
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "text",
+   "txt": "15",
+   "w": 19,
+   "h": 23
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "circle",
+   "txt": "",
+   "w": 29,
+   "h": 29
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "text",
+   "txt": "6",
+   "w": 10,
+   "h": 22
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "circle",
+   "txt": "",
+   "w": 29,
+   "h": 29
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "text",
+   "txt": "8",
+   "w": 10,
+   "h": 22
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "circle",
+   "txt": "",
+   "w": 29,
+   "h": 29
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "text",
+   "txt": "11",
+   "w": 19,
+   "h": 23
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "circle",
+   "txt": "",
+   "w": 50,
+   "h": 50
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "text",
+   "txt": "A",
+   "w": 16,
+   "h": 30
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "circle",
+   "txt": "",
+   "w": 50,
+   "h": 50
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "text",
+   "txt": "B",
+   "w": 14,
+   "h": 30
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "circle",
+   "txt": "",
+   "w": 50,
+   "h": 50
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "text",
+   "txt": "C",
+   "w": 15,
+   "h": 30
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "circle",
+   "txt": "",
+   "w": 50,
+   "h": 50
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "text",
+   "txt": "D",
+   "w": 17,
+   "h": 30
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "circle",
+   "txt": "",
+   "w": 50,
+   "h": 50
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "text",
+   "txt": "E",
+   "w": 13,
+   "h": 30
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "circle",
+   "txt": "",
+   "w": 50,
+   "h": 50
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "text",
+   "txt": "F",
+   "w": 12,
+   "h": 30
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "circle",
+   "txt": "",
+   "w": 50,
+   "h": 50
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "text",
+   "txt": "G",
+   "w": 17,
+   "h": 30
+  },
+  {
+   "beat": "kruskal-demo",
+   "tag": "text",
+   "txt": "选中 6 条边，总权重最小",
+   "w": 280,
+   "h": 34
+  }
+ ],
+ "ch08": [],
+ "ch09": [],
+ "ch10": [],
+ "ch11": [],
+ "ch12": [],
+ "ch13": [],
+ "ch14": [],
+ "ch15": [],
+ "ch16": [],
+ "ch17": [],
+ "ch18": [],
+ "ch19": [],
+ "ch20": [],
+ "ch21": [
+  {
+   "beat": "optimization",
+   "tag": "text",
+   "txt": "优化2：数组代替哈希表",
+   "w": 229,
+   "h": 30
+  },
+  {
+   "beat": "autocomplete",
+   "tag": "text",
+   "txt": "补全建议：",
+   "w": 99,
+   "h": 27
+  },
+  {
+   "beat": "spellcheck",
+   "tag": "text",
+   "txt": "可能的正确拼写：",
+   "w": 173,
+   "h": 30
+  }
+ ],
+ "ch22": [],
+ "ch23": [],
+ "ch24": [],
+ "ch25": [],
+ "ch26": [],
+ "ch27": [],
+ "ch28": [],
+ "ch29": [],
+ "ch30": [],
+ "ch31": [],
+ "ch32": [],
+ "ch33": [],
+ "ch34": [],
+ "ch35": [],
+ "ch36": [],
+ "ch37": [],
+ "ch38": [],
+ "ch39": [],
+ "ch40": [],
+ "ch41": [],
+ "ch42": [],
+ "ch43": [],
+ "ch44": []
+}

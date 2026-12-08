@@ -132,7 +132,7 @@ let BEATS = [
   const minimize = T(p, '让总费用最小', { x: 800, y: 610, size: 38, fill: COST_COLOR, anchor: 'middle', weight: 700, o: 0 });
   tw(minimize, { o: 1 }, 17.4, 0.6);
 
-  const formula = T(p, '总费用 = Σ(流量 × 单位费用)', { x: 800, y: 690, size: 30, fill: DIM_COLOR, anchor: 'middle', family: 'monospace', o: 0 });
+  const formula = T(p, '总费用 = Σ(流量 × 单位费用)', { x: 800, y: 690, size: 30, fill: DIM_COLOR, anchor: 'middle', font: 'monospace', o: 0 });
   tw(formula, { o: 1 }, 20.1, 0.6);
 }],
 
@@ -150,7 +150,7 @@ let BEATS = [
   const notation = T(p, '边 u → v: 容量/费用', { x: 450, y: 290, size: 32, fill: COL.chalk, o: 0 });
   tw(notation, { o: 1 }, 6.2, 0.5);
 
-  const ex1 = T(p, '例如：10/2', { x: 500, y: 360, size: 30, fill: COL.chalk, family: 'monospace', o: 0 });
+  const ex1 = T(p, '例如：10/2', { x: 500, y: 360, size: 30, fill: COL.chalk, font: 'monospace', o: 0 });
   tw(ex1, { o: 1 }, 7.9, 0.4);
 
   const ex1_explain = T(p, '→ 容量10，单位费用2', { x: 670, y: 360, size: 28, fill: COL.dim, o: 0 });
@@ -194,7 +194,10 @@ let BEATS = [
     const color = id === 'S' ? SOURCE_COLOR : id === 'T' ? SINK_COLOR : EDGE_COLOR;
     nodeCircles[id] = C(p, pos.x, pos.y, 30, { fill: color, o: 0 });
     tw(nodeCircles[id], { o: 1 }, 2.9, 0.4);
-    nodeLabels[id] = T(p, pos.label, { x: pos.x, y: pos.y + 8, size: 24, fill: COL.bg, anchor: 'middle', weight: 700, o: 0 });
+    // 节点字母：深底（A–D 的深灰圆）配浅墨，亮底（S 的绿 / T 的紫）配深墨，
+    // 原来写的是 COL.bg（不存在的键）→ 一律退回 chalk，绿底上的白字只有 1.72
+    nodeLabels[id] = T(p, pos.label, { x: pos.x, y: pos.y + 8, size: 24,
+      fill: (id === 'S' || id === 'T') ? COL.board : COL.chalk, anchor: 'middle', weight: 700, o: 0 });
     tw(nodeLabels[id], { o: 1 }, 2.9, 0.4);
   });
 
@@ -369,7 +372,7 @@ let BEATS = [
   const step2 = T(p, '2. 维护队列，不断松弛边', { x: 400, y: 500, size: 30, fill: COL.chalk, o: 0 });
   tw(step2, { o: 1 }, 44.6, 0.5);
 
-  const step3 = T(p, '3. 如果 d[v] > d[u] + cost[u][v]', { x: 450, y: 570, size: 28, fill: FLOW_COLOR, family: 'monospace', o: 0 });
+  const step3 = T(p, '3. 如果 d[v] > d[u] + cost[u][v]', { x: 450, y: 570, size: 28, fill: FLOW_COLOR, font: 'monospace', o: 0 });
   tw(step3, { o: 1 }, 50.6, 0.6);
 
   const step4 = T(p, '   就更新并入队', { x: 470, y: 630, size: 28, fill: FLOW_COLOR, o: 0 });
@@ -438,7 +441,7 @@ let BEATS = [
   const time2 = T(p, '最多增广：f 次', { x: 400, y: 360, size: 32, fill: COL.chalk, o: 0 });
   tw(time2, { o: 1 }, 10.6, 0.5);
 
-  const total = T(p, '总复杂度：O(f · V · E)', { x: 800, y: 460, size: 40, fill: COST_COLOR, anchor: 'middle', weight: 700, family: 'monospace', o: 0 });
+  const total = T(p, '总复杂度：O(f · V · E)', { x: 800, y: 460, size: 40, fill: COST_COLOR, anchor: 'middle', weight: 700, font: 'monospace', o: 0 });
   tw(total, { o: 1 }, 14.8, 0.8);
 
   const unit = T(p, '对于单位容量网络：f = O(V·E)', { x: 400, y: 570, size: 28, fill: DIM_COLOR, o: 0 });
@@ -546,7 +549,7 @@ let BEATS = [
   const lower = T(p, '每条边有流量下界 l 和容量上界 u', { x: 450, y: 370, size: 30, fill: COL.chalk, o: 0 });
   tw(lower, { o: 1 }, 9.4, 0.6);
 
-  const must = T(p, '必须满足：l ≤ flow ≤ u', { x: 450, y: 440, size: 30, fill: FLOW_COLOR, family: 'monospace', o: 0 });
+  const must = T(p, '必须满足：l ≤ flow ≤ u', { x: 450, y: 440, size: 30, fill: FLOW_COLOR, font: 'monospace', o: 0 });
   tw(must, { o: 1 }, 12.5, 0.5);
 
   const transform = T(p, '转化方法：', { x: 400, y: 530, size: 34, fill: PATH_COLOR, weight: 600, o: 0 });
@@ -624,7 +627,7 @@ let BEATS = [
   const point4 = T(p, '迭代增广直到无路可走', { x: 300, y: 390, size: 28, fill: COL.chalk, o: 0 });
   tw(point4, { o: 1 }, 36.2, 0.5);
 
-  const point5 = T(p, '复杂度：O(f · V · E)', { x: 300, y: 460, size: 28, fill: COST_COLOR, family: 'monospace', o: 0 });
+  const point5 = T(p, '复杂度：O(f · V · E)', { x: 300, y: 460, size: 28, fill: COST_COLOR, font: 'monospace', o: 0 });
   tw(point5, { o: 1 }, 45.2, 0.5);
 
   const point6 = T(p, '对偶问题：最大费用流（取反即可）', { x: 300, y: 530, size: 28, fill: COL.chalk, o: 0 });

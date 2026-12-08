@@ -177,10 +177,12 @@ let BEATS = [
   ];
   
   ideas.forEach(({ title, desc, color, y, mark }) => {
-    const box = mk('rect', { 
+    // o 要进引擎状态（put），写在 mk 的 attrs 里无效：SVG 没有 o 属性，
+    // 卡片会从第 0 帧就实色，tw 的起点也变成默认的 1。
+    const box = put(mk('rect', { 
       x: 100, y: y - 30, width: 600, height: 70, 
-      fill: color, stroke: TEXT_COLOR, 'stroke-width': 3, rx: 8, o: 0 
-    }, p);
+      fill: color, stroke: TEXT_COLOR, 'stroke-width': 3, rx: 8 
+    }, p), { o: 0 });
     tw(box, { o: 0.3 }, m(mark));
     
     const titleText = T(p, title, { x: 400, y: y - 5, size: 28, weight: 700, fill: '#fff', anchor: 'middle', o: 0 });
@@ -200,15 +202,14 @@ let BEATS = [
   tw(longestText, { o: 1 }, m('example'));
   
   // 在 longest 标记处，高亮最长前后缀
-  const highlight = mk('rect', {
+  const highlight = put(mk('rect', {
     x: 250, y: 460,
     width: 300, height: 40,
     fill: 'none',
     stroke: POINTER_COLOR,
     'stroke-width': 4,
-    rx: 6,
-    o: 0
-  }, p);
+    rx: 6
+  }, p), { o: 0 });
   tw(highlight, { o: 1 }, m('longest'));
   
   // 在 jump 标记处，添加应用说明
@@ -385,10 +386,10 @@ let BEATS = [
   ];
   
   rules.forEach(({ title, desc, color, y, mark }) => {
-    const box = mk('rect', { 
+    const box = put(mk('rect', { 
       x: 100, y: y - 30, width: 600, height: 70, 
-      fill: color, stroke: TEXT_COLOR, 'stroke-width': 3, rx: 8, o: 0 
-    }, p);
+      fill: color, stroke: TEXT_COLOR, 'stroke-width': 3, rx: 8 
+    }, p), { o: 0 });
     tw(box, { o: 0.3 }, m(mark));
     
     const titleText = T(p, title, { x: 400, y: y - 5, size: 28, weight: 700, fill: '#fff', anchor: 'middle', o: 0 });
@@ -619,10 +620,10 @@ let BEATS = [
   ];
   
   items.forEach(({ title, complexity, desc, color, y, mark }) => {
-    const box = mk('rect', { 
+    const box = put(mk('rect', { 
       x: 80, y: y - 35, width: 640, height: 80, 
-      fill: color, stroke: TEXT_COLOR, 'stroke-width': 3, rx: 8, o: 0 
-    }, p);
+      fill: color, stroke: TEXT_COLOR, 'stroke-width': 3, rx: 8 
+    }, p), { o: 0 });
     tw(box, { o: 0.3 }, m(mark));
     
     const titleText = T(p, title, { x: 120, y: y - 10, size: 26, weight: 700, fill: '#fff', anchor: 'start', o: 0 });
@@ -663,12 +664,17 @@ let BEATS = [
   apps.forEach(({ icon, title, desc, color, y, mark }) => {
     const g = G(p, { x: 150, y, o: 0 });
     
-    const box = mk('rect', { 
+    // 卡片本身的 30% 淡染是「固有底色」，静态值，也要走 put 才是真的 30%；
+    // 组 g 的淡入（tw(g,{o:1})）独立作用在外层。
+    const box = put(mk('rect', { 
       x: -20, y: -25, width: 520, height: 60, 
-      fill: color, stroke: TEXT_COLOR, 'stroke-width': 2, rx: 6, o: 0.3 
-    }, g);
+      fill: color, stroke: TEXT_COLOR, 'stroke-width': 2, rx: 6 
+    }, g), { o: 0.3 });
     
-    T(g, icon, { x: 0, y: 0, size: 32, anchor: 'middle', fill: TEXT_COLOR });
+    // 图标是彩色 emoji（Chromium 里 fill 不影响渲染），但它同时是「无 emoji 字体时」
+    // 的回退字色，而下面这块卡片现在是真 30% 淡染（深底）—— 深墨 #2c3e50 压上去只有 1.02，
+    // 换深板墨色 TEXT_INK，与同卡的白字一致。
+    T(g, icon, { x: 0, y: 0, size: 32, anchor: 'middle', fill: TEXT_INK });
     T(g, title, { x: 60, y: -5, size: 26, weight: 600, fill: '#fff', anchor: 'start' });
     T(g, desc, { x: 60, y: 18, size: 20, fill: '#fff', anchor: 'start' });
     
@@ -724,10 +730,10 @@ let BEATS = [
   ];
   
   algorithms.forEach(({ name, feature, perf, color, y, mark }) => {
-    const box = mk('rect', { 
+    const box = put(mk('rect', { 
       x: 100, y: y - 30, width: 600, height: 70, 
-      fill: color, stroke: TEXT_COLOR, 'stroke-width': 3, rx: 8, o: 0 
-    }, p);
+      fill: color, stroke: TEXT_COLOR, 'stroke-width': 3, rx: 8 
+    }, p), { o: 0 });
     tw(box, { o: 0.3 }, m(mark));
     
     const nameText = T(p, name, { x: 130, y: y - 5, size: 26, weight: 700, fill: '#fff', anchor: 'start', o: 0 });
@@ -788,10 +794,10 @@ let BEATS = [
   cases.forEach(({ case: caseName, handle, color, mark }) => {
     const y = 180 + cases.findIndex(c => c.mark === mark) * 75;
     
-    const box = mk('rect', { 
+    const box = put(mk('rect', { 
       x: 80, y: y - 30, width: 640, height: 65, 
-      fill: color, stroke: TEXT_COLOR, 'stroke-width': 2, rx: 6, o: 0 
-    }, p);
+      fill: color, stroke: TEXT_COLOR, 'stroke-width': 2, rx: 6 
+    }, p), { o: 0 });
     tw(box, { o: 0.3 }, m(mark));
     
     const caseText = T(p, caseName, { x: 110, y: y - 5, size: 24, weight: 600, fill: '#fff', anchor: 'start', o: 0 });
@@ -819,12 +825,12 @@ let BEATS = [
   summary.forEach(({ icon, text, color, y, mark }) => {
     const g = G(p, { x: 150, y, o: 0 });
     
-    const box = mk('rect', { 
+    const box = put(mk('rect', { 
       x: -20, y: -25, width: 520, height: 55, 
-      fill: color, stroke: TEXT_COLOR, 'stroke-width': 3, rx: 8, o: 0.3 
-    }, g);
+      fill: color, stroke: TEXT_COLOR, 'stroke-width': 3, rx: 8 
+    }, g), { o: 0.3 });
     
-    T(g, icon, { x: 0, y: 0, size: 32, anchor: 'middle', fill: TEXT_COLOR });
+    T(g, icon, { x: 0, y: 0, size: 32, anchor: 'middle', fill: TEXT_INK });
     const textElem = T(g, text, { x: 60, y: 0, size: 24, weight: 600, fill: '#fff', anchor: 'start' });
     textElem.setAttribute('dominant-baseline', 'central');
     

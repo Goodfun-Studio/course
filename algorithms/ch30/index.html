@@ -42,13 +42,15 @@ function drawPoint(parent, x, y, label, color = POINT_COLOR, size = 8) {
   return { g, circle };
 }
 
+// 返回的线起始 o=0，由调用方的 tw(line, { o: … }) 淡入。
+// o 必须走 put：mk 只 setAttribute，SVG 没 o 属性，写在 attrs 里等于没写，
+// 线会从第 0 帧就实色（tw 的起点也变成默认的 1）。
 function drawLine(parent, x1, y1, x2, y2, color = LINE_COLOR, width = 2) {
-  const line = mk('line', { 
+  const line = put(mk('line', { 
     x1, y1, x2, y2, 
     stroke: color, 
-    'stroke-width': width,
-    o: 0
-  }, parent);
+    'stroke-width': width
+  }, parent), { o: 0 });
   return line;
 }
 
@@ -440,8 +442,8 @@ window.BEATS = [
   hullLines.push(line);
   
   // 处理第3个点 (i=2)
-  const h2 = mk('circle', { cx: sortedPoints[2].x, cy: sortedPoints[2].y, r: 12, 
-    fill: 'none', stroke: HIGHLIGHT, 'stroke-width': 3, o: 0 }, p);
+  const h2 = put(mk('circle', { cx: sortedPoints[2].x, cy: sortedPoints[2].y, r: 12, 
+    fill: 'none', stroke: HIGHLIGHT, 'stroke-width': 3 }, p), { o: 0 });
   tw(h2, { o: 1 }, m('third'));
   tw(h2, { o: 0 }, m('check'));
   
@@ -454,8 +456,8 @@ window.BEATS = [
   tw(stack2, { o: 1 }, m('push'));
   
   // 处理第4个点 (i=3) - 右转，需要弹栈
-  const h3 = mk('circle', { cx: sortedPoints[3].x, cy: sortedPoints[3].y, r: 12, 
-    fill: 'none', stroke: HIGHLIGHT, 'stroke-width': 3, o: 0 }, p);
+  const h3 = put(mk('circle', { cx: sortedPoints[3].x, cy: sortedPoints[3].y, r: 12, 
+    fill: 'none', stroke: HIGHLIGHT, 'stroke-width': 3 }, p), { o: 0 });
   tw(h3, { o: 1 }, m('fourth'));
   tw(h3, { o: 0 }, m('right'));
   
@@ -478,8 +480,8 @@ window.BEATS = [
   tw(stack3, { o: 1 }, m('continue'));
   
   // 处理第5个点 (i=4)
-  const h4 = mk('circle', { cx: sortedPoints[4].x, cy: sortedPoints[4].y, r: 12, 
-    fill: 'none', stroke: HIGHLIGHT, 'stroke-width': 3, o: 0 }, p);
+  const h4 = put(mk('circle', { cx: sortedPoints[4].x, cy: sortedPoints[4].y, r: 12, 
+    fill: 'none', stroke: HIGHLIGHT, 'stroke-width': 3 }, p), { o: 0 });
   tw(h4, { o: 1 }, m('fifth'));
   tw(h4, { o: 0 }, m('push2'));
   

@@ -1,0 +1,1126 @@
+{
+ "ch01": [],
+ "ch02": [
+  {
+   "kind": "OVERLAP",
+   "beat": "eight-queens@100%",
+   "detail": "「♛」×「搜索树剧剧剪枝」相交 843px²"
+  }
+ ],
+ "ch03": [],
+ "ch04": [],
+ "ch05": [
+  {
+   "kind": "OVERLAP",
+   "beat": "demo_step@100%",
+   "detail": "「步骤 1：起点 A 距离 = 0，其」×「看着距离标签一个个被更新……」相交 3810px²"
+  }
+ ],
+ "ch06": [
+  {
+   "kind": "OVERLAP",
+   "beat": "intro@100%",
+   "detail": "「把这些数字从小到大排序」×「C、Java、Python 标准库都」相交 6486px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "partition@20%",
+   "detail": "「核心：Partition（分区）」×「7」相交 198px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "partition@40%",
+   "detail": "「核心：Partition（分区）」×「7」相交 198px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "partition@60%",
+   "detail": "「核心：Partition（分区）」×「7」相交 198px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "partition@80%",
+   "detail": "「核心：Partition（分区）」×「7」相交 198px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "partition@100%",
+   "detail": "「核心：Partition（分区）」×「7」相交 198px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "worst_case@80%",
+   "detail": "「1」×「树高 = n，总时间 O(n²)」相交 158px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "worst_case@100%",
+   "detail": "「1」×「树高 = n，总时间 O(n²)」相交 158px²"
+  }
+ ],
+ "ch07": [
+  {
+   "kind": "OVERLAP",
+   "beat": "finish@80%",
+   "detail": "「你已经掌握了三种经典的最小生成树算法」×「B」相交 310px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "finish@80%",
+   "detail": "「它们是图算法的基础工具」×「C」相交 311px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "finish@100%",
+   "detail": "「你已经掌握了三种经典的最小生成树算法」×「B」相交 310px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "finish@100%",
+   "detail": "「它们是图算法的基础工具」×「C」相交 311px²"
+  }
+ ],
+ "ch08": [],
+ "ch09": [
+  {
+   "kind": "OVERLAP",
+   "beat": "demo_setup@20%",
+   "detail": "「7」×「8」相交 184px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "demo_setup@40%",
+   "detail": "「7」×「8」相交 184px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "demo_setup@60%",
+   "detail": "「7」×「8」相交 184px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "demo_setup@80%",
+   "detail": "「7」×「8」相交 184px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "demo_setup@100%",
+   "detail": "「7」×「8」相交 184px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "demo_k0@20%",
+   "detail": "「7」×「8」相交 184px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "demo_k0@40%",
+   "detail": "「7」×「8」相交 184px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "demo_k0@60%",
+   "detail": "「7」×「8」相交 184px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "demo_k0@80%",
+   "detail": "「7」×「8」相交 184px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "demo_k0@100%",
+   "detail": "「7」×「8」相交 184px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "demo_k1@20%",
+   "detail": "「7」×「8」相交 184px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "demo_k1@40%",
+   "detail": "「7」×「8」相交 184px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "demo_k1@60%",
+   "detail": "「7」×「8」相交 184px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "demo_k1@80%",
+   "detail": "「7」×「8」相交 184px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "demo_k1@100%",
+   "detail": "「7」×「8」相交 184px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "demo_k2@20%",
+   "detail": "「7」×「8」相交 184px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "demo_k2@40%",
+   "detail": "「7」×「8」相交 184px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "demo_k2@60%",
+   "detail": "「7」×「8」相交 184px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "demo_k2@80%",
+   "detail": "「7」×「8」相交 184px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "demo_k2@100%",
+   "detail": "「7」×「8」相交 184px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "demo_final@20%",
+   "detail": "「7」×「8」相交 184px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "demo_final@40%",
+   "detail": "「7」×「8」相交 184px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "demo_final@60%",
+   "detail": "「7」×「8」相交 184px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "demo_final@80%",
+   "detail": "「7」×「8」相交 184px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "demo_final@100%",
+   "detail": "「7」×「8」相交 184px²"
+  }
+ ],
+ "ch10": [
+  {
+   "kind": "OVERLAP",
+   "beat": "intro@80%",
+   "detail": "「✓ O(n log n) 保证」×「✓ 适合外部排序」相交 3314px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "intro@100%",
+   "detail": "「✓ O(n log n) 保证」×「✓ 适合外部排序」相交 3314px²"
+  }
+ ],
+ "ch11": [],
+ "ch12": [],
+ "ch13": [
+  {
+   "kind": "OVERLAP",
+   "beat": "uniqueness@40%",
+   "detail": "「B 和 C 可以任意顺序」×「可能有多个合法排序」相交 2801px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "uniqueness@60%",
+   "detail": "「B 和 C 可以任意顺序」×「可能有多个合法排序」相交 2801px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "uniqueness@80%",
+   "detail": "「B 和 C 可以任意顺序」×「可能有多个合法排序」相交 2801px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "uniqueness@100%",
+   "detail": "「B 和 C 可以任意顺序」×「可能有多个合法排序」相交 2801px²"
+  }
+ ],
+ "ch14": [
+  {
+   "kind": "OVERLAP",
+   "beat": "implementation@80%",
+   "detail": "「return dp[n][W]」×「时间复杂度：O(n·W)」相交 2386px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "implementation@100%",
+   "detail": "「return dp[n][W]」×「时间复杂度：O(n·W)」相交 2386px²"
+  }
+ ],
+ "ch15": [],
+ "ch16": [
+  {
+   "kind": "OVERLAP",
+   "beat": "recursive@80%",
+   "detail": "「return visited」×「递归返回时自然回到上一层，不需手动管」相交 1500px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "recursive@100%",
+   "detail": "「return visited」×「递归返回时自然回到上一层，不需手动管」相交 1500px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "dfs-demo@40%",
+   "detail": "「A」×「B」相交 226px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "dfs-demo@60%",
+   "detail": "「A」×「B」相交 226px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "dfs-demo@60%",
+   "detail": "「B」×「E」相交 213px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "path-finding@100%",
+   "detail": "「return None」×「找到从起点到目标的一条路径（不一定最」相交 1082px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "timestamps@80%",
+   "detail": "「例：拓扑排序按完成时间降序」×「按完成时间降序 = 拓扑排序」相交 8340px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "timestamps@100%",
+   "detail": "「例：拓扑排序按完成时间降序」×「按完成时间降序 = 拓扑排序」相交 8340px²"
+  }
+ ],
+ "ch17": [
+  {
+   "kind": "OVERLAP",
+   "beat": "intro@80%",
+   "detail": "「朴素算法：O(n × m)」×「→」相交 726px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "intro@80%",
+   "detail": "「→」×「KMP 算法：O(n + m)」相交 902px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "intro@100%",
+   "detail": "「朴素算法：O(n × m)」×「→」相交 726px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "intro@100%",
+   "detail": "「→」×「KMP 算法：O(n + m)」相交 902px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "kmp-idea@100%",
+   "detail": "「最长相同前后缀: \"AB\" (长度 」×「失配时使用这个信息，模式串跳到合适位」相交 6077px²"
+  }
+ ],
+ "ch18": [
+  {
+   "kind": "OVERLAP",
+   "beat": "greedy-concept@80%",
+   "detail": "「贪心选择性质」×「局部最优不影响剩余子问题的最优解」相交 5599px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "greedy-concept@100%",
+   "detail": "「贪心选择性质」×「局部最优不影响剩余子问题的最优解」相交 5599px²"
+  }
+ ],
+ "ch19": [
+  {
+   "kind": "OVERLAP",
+   "beat": "tree@80%",
+   "detail": "「• union: 把一棵树的根接到另」×「时间复杂度取决于树的高度」相交 2255px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "tree@100%",
+   "detail": "「• union: 把一棵树的根接到另」×「时间复杂度取决于树的高度」相交 2255px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "path-compression@80%",
+   "detail": "「查找前：深度为 2」×「压缩后：深度为 1」相交 5033px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "path-compression@100%",
+   "detail": "「查找前：深度为 2」×「压缩后：深度为 1」相交 5033px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "union-by-rank@80%",
+   "detail": "「5」×「2」相交 415px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "union-by-rank@100%",
+   "detail": "「5」×「2」相交 415px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "variants@40%",
+   "detail": "「带权并查集」×「带权：维护关系」相交 944px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "variants@60%",
+   "detail": "「带权并查集」×「带权：维护关系」相交 944px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "variants@80%",
+   "detail": "「带权并查集」×「带权：维护关系」相交 944px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "variants@80%",
+   "detail": "「可撤销并查集」×「可撤销：用栈记录」相交 1140px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "variants@100%",
+   "detail": "「带权并查集」×「带权：维护关系」相交 944px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "variants@100%",
+   "detail": "「可撤销并查集」×「可撤销：用栈记录」相交 1140px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "variants@100%",
+   "detail": "「持久化并查集」×「持久化：路径拷贝」相交 1140px²"
+  }
+ ],
+ "ch20": [
+  {
+   "kind": "OVERLAP",
+   "beat": "binary-code@100%",
+   "detail": "「if left < len(tail」×「时间复杂度：O(n log n)  」相交 3074px²"
+  }
+ ],
+ "ch21": [
+  {
+   "kind": "OVERLAP",
+   "beat": "structure@100%",
+   "detail": "「e」×「红色节点：单词结尾 | 相同前缀共享」相交 227px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "structure@100%",
+   "detail": "「\"apple\"」×「红色节点：单词结尾 | 相同前缀共享」相交 1189px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "optimization@100%",
+   "detail": "「●」×「小字符集（a-z）：长度 26 的数」相交 136px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "optimization@100%",
+   "detail": "「a」×「小字符集（a-z）：长度 26 的数」相交 128px²"
+  }
+ ],
+ "ch22": [
+  {
+   "kind": "OVERLAP",
+   "beat": "huffman-tree-demo@20%",
+   "detail": "「D」×「16」相交 181px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "huffman-tree-demo@40%",
+   "detail": "「D」×「16」相交 181px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "huffman-tree-demo@60%",
+   "detail": "「D」×「16」相交 181px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "huffman-tree-demo@60%",
+   "detail": "「六个字符及频率，放入优先队列」×「0」相交 147px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "huffman-tree-demo@60%",
+   "detail": "「FE」×「14」相交 214px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "huffman-tree-demo@60%",
+   "detail": "「Step 2：C(12) + B(1」×「25」相交 445px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "huffman-tree-demo@60%",
+   "detail": "「CB」×「25」相交 214px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "huffman-tree-demo@80%",
+   "detail": "「D」×「16」相交 181px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "huffman-tree-demo@80%",
+   "detail": "「六个字符及频率，放入优先队列」×「0」相交 147px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "huffman-tree-demo@80%",
+   "detail": "「Step 1：F(5) + E(9)」×「1」相交 262px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "huffman-tree-demo@80%",
+   "detail": "「FE」×「14」相交 214px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "huffman-tree-demo@80%",
+   "detail": "「Step 2：C(12) + B(1」×「25」相交 445px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "huffman-tree-demo@80%",
+   "detail": "「CB」×「25」相交 214px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "huffman-tree-demo@80%",
+   "detail": "「30」×「30」相交 214px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "huffman-tree-demo@100%",
+   "detail": "「D」×「16」相交 181px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "huffman-tree-demo@100%",
+   "detail": "「六个字符及频率，放入优先队列」×「0」相交 147px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "huffman-tree-demo@100%",
+   "detail": "「Step 1：F(5) + E(9)」×「1」相交 262px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "huffman-tree-demo@100%",
+   "detail": "「FE」×「14」相交 214px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "huffman-tree-demo@100%",
+   "detail": "「Step 2：C(12) + B(1」×「25」相交 445px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "huffman-tree-demo@100%",
+   "detail": "「CB」×「25」相交 214px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "huffman-tree-demo@100%",
+   "detail": "「30」×「30」相交 214px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "huffman-tree-demo@100%",
+   "detail": "「30」×「Step 5：A(45) + 55 」相交 691px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "huffman-tree-demo@100%",
+   "detail": "「30」×「Step 5：A(45) + 55 」相交 365px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "huffman-tree-demo@100%",
+   "detail": "「Step 4：CB(25) + FE」×「0」相交 283px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "huffman-tree-demo@100%",
+   "detail": "「55」×「55」相交 214px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "huffman-tree-demo@100%",
+   "detail": "「Root」×「100」相交 320px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "tree-to-code@60%",
+   "detail": "「D」×「16」相交 181px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "tree-to-code@80%",
+   "detail": "「D」×「16」相交 181px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "tree-to-code@100%",
+   "detail": "「D」×「16」相交 181px²"
+  }
+ ],
+ "ch23": [
+  {
+   "kind": "OVERLAP",
+   "beat": "kosaraju-impl@100%",
+   "detail": "「const scc = [];」×「第一次 DFS: O(V+E)」相交 922px²"
+  }
+ ],
+ "ch24": [
+  {
+   "kind": "OVERLAP",
+   "beat": "residual@20%",
+   "detail": "「u」×「capacity = 10, flo」相交 173px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "residual@20%",
+   "detail": "「7/10」×「capacity = 10, flo」相交 647px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "residual@40%",
+   "detail": "「u」×「capacity = 10, flo」相交 173px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "residual@40%",
+   "detail": "「7/10」×「capacity = 10, flo」相交 647px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "residual@60%",
+   "detail": "「u」×「capacity = 10, flo」相交 173px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "residual@60%",
+   "detail": "「7/10」×「capacity = 10, flo」相交 647px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "residual@60%",
+   "detail": "「0/3」×「0/7」相交 587px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "residual@80%",
+   "detail": "「u」×「capacity = 10, flo」相交 173px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "residual@80%",
+   "detail": "「7/10」×「capacity = 10, flo」相交 647px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "residual@80%",
+   "detail": "「0/3」×「0/7」相交 587px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "residual@100%",
+   "detail": "「u」×「capacity = 10, flo」相交 173px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "residual@100%",
+   "detail": "「7/10」×「capacity = 10, flo」相交 647px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "residual@100%",
+   "detail": "「0/3」×「0/7」相交 587px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "ford-fulkerson-demo@100%",
+   "detail": "「0/4」×「无法找到更多增广路径」相交 329px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "ford-fulkerson-demo@100%",
+   "detail": "「当前流量: 10」×「总流量: 10」相交 1932px²"
+  }
+ ],
+ "ch25": [],
+ "ch26": [],
+ "ch27": [
+  {
+   "kind": "OVERLAP",
+   "beat": "manhattan@80%",
+   "detail": "「网格移动的最短距离下界」×「最优路径必经的最短距离」相交 4811px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "manhattan@100%",
+   "detail": "「网格移动的最短距离下界」×「最优路径必经的最短距离」相交 4811px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "admissible@60%",
+   "detail": "「宁可低估，不要高估」×「可接纳性保证最优解」相交 4199px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "admissible@80%",
+   "detail": "「宁可低估，不要高估」×「可接纳性保证最优解」相交 4199px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "admissible@100%",
+   "detail": "「宁可低估，不要高估」×「可接纳性保证最优解」相交 4199px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "dijkstra@60%",
+   "detail": "「当 h(n) = 0 时，A* 退化」×「Dijkstra 是 A* 的特例」相交 3343px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "dijkstra@60%",
+   "detail": "「当 h(n) = 0 时，A* 退化」×「Dijkstra → A*」相交 2240px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "dijkstra@80%",
+   "detail": "「当 h(n) = 0 时，A* 退化」×「Dijkstra 是 A* 的特例」相交 3343px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "dijkstra@80%",
+   "detail": "「当 h(n) = 0 时，A* 退化」×「Dijkstra → A*」相交 2240px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "dijkstra@100%",
+   "detail": "「当 h(n) = 0 时，A* 退化」×「Dijkstra 是 A* 的特例」相交 3343px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "dijkstra@100%",
+   "detail": "「当 h(n) = 0 时，A* 退化」×「Dijkstra → A*」相交 2240px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "applications@60%",
+   "detail": "「A* 是最经典的启发式搜索算法」×「✓ 广泛应用」相交 3071px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "applications@80%",
+   "detail": "「A* 是最经典的启发式搜索算法」×「✓ 广泛应用」相交 3071px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "applications@100%",
+   "detail": "「A* 是最经典的启发式搜索算法」×「✓ 广泛应用」相交 3071px²"
+  }
+ ],
+ "ch28": [],
+ "ch29": [],
+ "ch30": [
+  {
+   "kind": "OVERLAP",
+   "beat": "build_hull@80%",
+   "detail": "「p2」×「p3」相交 448px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "build_hull@100%",
+   "detail": "「p2」×「p3」相交 448px²"
+  }
+ ],
+ "ch31": [],
+ "ch32": [],
+ "ch33": [
+  {
+   "kind": "OUTSIDE",
+   "beat": "lcp-computation@40%",
+   "detail": "<text>「1」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "lcp-computation@40%",
+   "detail": "<text>「a」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "lcp-computation@40%",
+   "detail": "<text>「n」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "lcp-computation@60%",
+   "detail": "<text>「1」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "lcp-computation@60%",
+   "detail": "<text>「a」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "lcp-computation@60%",
+   "detail": "<text>「n」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "lcp-computation@80%",
+   "detail": "<text>「1」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "lcp-computation@80%",
+   "detail": "<text>「a」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "lcp-computation@80%",
+   "detail": "<text>「n」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "lcp-computation@100%",
+   "detail": "<text>「1」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "lcp-computation@100%",
+   "detail": "<text>「a」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "lcp-computation@100%",
+   "detail": "<text>「n」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "applications@20%",
+   "detail": "<text>「🔗」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "applications@20%",
+   "detail": "<text>「最长公共子串」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "applications@20%",
+   "detail": "<text>「拼接两串 + 分析 LCP」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "applications@40%",
+   "detail": "<text>「🔗」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "applications@40%",
+   "detail": "<text>「最长公共子串」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "applications@40%",
+   "detail": "<text>「拼接两串 + 分析 LCP」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "applications@60%",
+   "detail": "<text>「🔗」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "applications@60%",
+   "detail": "<text>「最长公共子串」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "applications@60%",
+   "detail": "<text>「拼接两串 + 分析 LCP」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "applications@80%",
+   "detail": "<text>「🔗」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "applications@80%",
+   "detail": "<text>「最长公共子串」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "applications@80%",
+   "detail": "<text>「拼接两串 + 分析 LCP」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "applications@100%",
+   "detail": "<text>「🔗」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "applications@100%",
+   "detail": "<text>「最长公共子串」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "applications@100%",
+   "detail": "<text>「拼接两串 + 分析 LCP」 中心在画布外"
+  }
+ ],
+ "ch34": [],
+ "ch35": [],
+ "ch36": [],
+ "ch37": [
+  {
+   "kind": "OVERLAP",
+   "beat": "nim-demo@80%",
+   "detail": "「先手：从第三堆取5个」×「后手：从第二堆取4个」相交 9575px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "nim-demo@100%",
+   "detail": "「先手：从第三堆取5个」×「后手：从第二堆取4个」相交 9575px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "nim-demo@100%",
+   "detail": "「局面：(3, 5, 2)」×「局面：(3, 1, 2)」相交 5494px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "xor-concept@100%",
+   "detail": "「7 = 111」×「─────」相交 1810px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "xor-zero@80%",
+   "detail": "「后手策略」×「每次都把异或和恢复为0」相交 2665px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "xor-zero@100%",
+   "detail": "「后手策略」×「每次都把异或和恢复为0」相交 2665px²"
+  }
+ ],
+ "ch38": [
+  {
+   "kind": "OVERLAP",
+   "beat": "insert_demo@80%",
+   "detail": "「1」×「1」相交 272px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "insert_demo@80%",
+   "detail": "「1」×「1」相交 272px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "insert_demo@80%",
+   "detail": "「1」×「1」相交 272px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "insert_demo@100%",
+   "detail": "「1」×「1」相交 272px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "insert_demo@100%",
+   "detail": "「1」×「1」相交 272px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "insert_demo@100%",
+   "detail": "「1」×「1」相交 272px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "parameters@60%",
+   "detail": "「哈希函数 = 7 个」×「示例2：1000万用户，0.1%误判」相交 1124px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "parameters@80%",
+   "detail": "「哈希函数 = 7 个」×「示例2：1000万用户，0.1%误判」相交 1124px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "parameters@80%",
+   "detail": "「哈希函数 = 10 个」×「示例3：100万商品，5%误判率」相交 1220px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "parameters@100%",
+   "detail": "「哈希函数 = 7 个」×「示例2：1000万用户，0.1%误判」相交 1124px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "parameters@100%",
+   "detail": "「哈希函数 = 10 个」×「示例3：100万商品，5%误判率」相交 1220px²"
+  }
+ ],
+ "ch39": [],
+ "ch40": [
+  {
+   "kind": "OVERLAP",
+   "beat": "balance-factor@80%",
+   "detail": "「20」×「树高 ≤ 1.44·log n  →」相交 313px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "balance-factor@100%",
+   "detail": "「20」×「树高 ≤ 1.44·log n  →」相交 313px²"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "imbalance-ll@60%",
+   "detail": "<text>「20」 中心在画布外"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "imbalance-ll@100%",
+   "detail": "「修复：右旋（把 L 提上来）」×「高度恢复，中序不变 ✓」相交 10071px²"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "imbalance-rr@40%",
+   "detail": "<text>「10」 中心在画布外"
+  },
+  {
+   "kind": "OUTSIDE",
+   "beat": "imbalance-rr@40%",
+   "detail": "<text>「20」 中心在画布外"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "imbalance-rr@100%",
+   "detail": "「修复：左旋（把 R 提上来）」×「LL↔RR 完全镜像对称 ✓」相交 8014px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "imbalance-lr@40%",
+   "detail": "「25」×「双旋：先对 L 左旋 → 转为 LL」相交 601px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "imbalance-lr@100%",
+   "detail": "「双旋：先对 L 左旋 → 转为 LL」×「口诀：先反向转一步，再做主旋 ✓」相交 13021px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "imbalance-rl@80%",
+   "detail": "「右子(R)的左子树插入，BF(R) 」×「总览」相交 1458px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "imbalance-rl@100%",
+   "detail": "「右子(R)的左子树插入，BF(R) 」×「总览」相交 1458px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "insert-flow@80%",
+   "detail": "「13」×「13」相交 722px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "insert-flow@100%",
+   "detail": "「13」×「13」相交 722px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "deletion@60%",
+   "detail": "「8」×「删除：可能沿途多处失衡，旋转 O(l」相交 277px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "deletion@80%",
+   "detail": "「8」×「删除：可能沿途多处失衡，旋转 O(l」相交 277px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "deletion@100%",
+   "detail": "「8」×「删除：可能沿途多处失衡，旋转 O(l」相交 277px²"
+  }
+ ],
+ "ch41": [
+  {
+   "kind": "OVERLAP",
+   "beat": "counting_demo@20%",
+   "detail": "「1」×「2」相交 236px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "counting_demo@40%",
+   "detail": "「1」×「2」相交 236px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "counting_demo@40%",
+   "detail": "「1」×「2」相交 236px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "counting_demo@60%",
+   "detail": "「1」×「2」相交 236px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "counting_demo@60%",
+   "detail": "「1」×「2」相交 236px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "counting_demo@80%",
+   "detail": "「1」×「2」相交 236px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "counting_demo@80%",
+   "detail": "「1」×「2」相交 236px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "counting_demo@100%",
+   "detail": "「1」×「2」相交 236px²"
+  },
+  {
+   "kind": "OVERLAP",
+   "beat": "counting_demo@100%",
+   "detail": "「1」×「2」相交 236px²"
+  }
+ ],
+ "ch42": [],
+ "ch43": [],
+ "ch44": [
+  {
+   "kind": "OVERLAP",
+   "beat": "km_demo_round3@100%",
+   "detail": "「D→2，B→1，A→3，C 保持 4」×「Σ l(x) + Σ l(y) = 」相交 5214px²"
+  }
+ ]
+}

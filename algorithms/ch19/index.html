@@ -21,6 +21,7 @@ const HIGHLIGHT = '#f39c12';       // 橙色（高亮）
 const SUCCESS = '#2ecc71';         // 绿色（成功/合并后）
 const BACKGROUND = '#ecf0f1';      // 浅灰（背景）
 const TEXT_COLOR = '#2c3e50';      // 深色文字
+const TEXT_INK = '#ece8dc';       // 深色板上的浅墨色（= engine.css 的 --chalk）；TEXT_COLOR 是浅色板墨色，别用在深底正文上
 const RANK_COLOR = '#9b59b6';      // 紫色（秩）
 
 /* ---------- 辅助函数 ---------- */
@@ -78,7 +79,7 @@ let BEATS = [
 ['intro', '问题引入', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '并查集（Union-Find）', { x: 400, y: 80, size: 48, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '并查集（Union-Find）', { x: 400, y: 80, size: 48, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, m('union-find'));
   
   const scenarios = [
@@ -91,7 +92,7 @@ let BEATS = [
   scenarios.forEach(({ icon, text, y, mark }) => {
     const g = G(p, { x: 150, y, o: 0 });
     T(g, icon, { x: 0, y: 0, size: 36, anchor: 'middle' });
-    T(g, text, { x: 70, y: 0, size: 26, fill: TEXT_COLOR, anchor: 'start' });
+    T(g, text, { x: 70, y: 0, size: 26, fill: TEXT_INK, anchor: 'start' });
     tw(g, { o: 1 }, m(mark));
   });
   
@@ -104,7 +105,7 @@ let BEATS = [
 ['operations', '核心操作', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '并查集的三个核心操作', { x: 400, y: 80, size: 42, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '并查集的三个核心操作', { x: 400, y: 80, size: 42, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, m('three'));
   
   const operations = [
@@ -114,11 +115,16 @@ let BEATS = [
   ];
   
   operations.forEach(({ name, desc, color, y, mark, mark2 }) => {
-    const box = mk('rect', { 
+    // 卡片是 15% 色底（设计意图）。原来把 `o: 0` 和 `opacity: 0.15` 写在同一个 rect 上，
+    // 再用 tw(box, {o:1}) 淡入 → 把 0.15 直接覆写成不透明实色块，
+    // 结果同色的 find(x)/union(x, y)/connected(x, y) 标题 1.00 隐形。
+    // 改成「淡入外层 g、rect 保留 0.15」（= ch20 dp-idea 的写法）。
+    const card = G(p, { o: 0 });
+    mk('rect', { 
       x: 80, y: y - 40, width: 640, height: 100, 
-      fill: color, opacity: 0.15, rx: 12, o: 0 
-    }, p);
-    tw(box, { o: 1 }, m(mark));
+      fill: color, opacity: 0.15, rx: 12 
+    }, card);
+    tw(card, { o: 1 }, m(mark));
     
     const nameText = T(p, name, { 
       x: 120, y: y - 10, size: 32, weight: 700, fill: color, family: 'monospace', o: 0 
@@ -126,7 +132,7 @@ let BEATS = [
     tw(nameText, { o: 1 }, m(mark));
     
     const descText = T(p, desc, { 
-      x: 120, y: y + 25, size: 22, fill: TEXT_COLOR, o: 0 
+      x: 120, y: y + 25, size: 22, fill: TEXT_INK, o: 0 
     });
     tw(descText, { o: 1 }, m(mark));
   });
@@ -135,14 +141,14 @@ let BEATS = [
 ['naive', '朴素实现', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '朴素实现：数组标记', { x: 400, y: 80, size: 42, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '朴素实现：数组标记', { x: 400, y: 80, size: 42, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, m('array'));
   
   // 显示数组
   const elements = ['0', '1', '2', '3', '4', '5', '6', '7'];
   const ids = ['0', '0', '1', '1', '2', '2', '2', '3'];
   
-  const indexLabel = T(p, '索引', { x: 40, y: 205, size: 20, fill: TEXT_COLOR, anchor: 'end', o: 0 });
+  const indexLabel = T(p, '索引', { x: 40, y: 205, size: 20, fill: TEXT_INK, anchor: 'end', o: 0 });
   tw(indexLabel, { o: 1 }, m('array'));
   
   elements.forEach((elem, i) => {
@@ -159,7 +165,7 @@ let BEATS = [
     tw(text, { o: 1 }, m('array'));
   });
   
-  const idLabel = T(p, 'ID', { x: 40, y: 285, size: 20, fill: TEXT_COLOR, anchor: 'end', o: 0 });
+  const idLabel = T(p, 'ID', { x: 40, y: 285, size: 20, fill: TEXT_INK, anchor: 'end', o: 0 });
   tw(idLabel, { o: 1 }, m('id'));
   
   ids.forEach((id, i) => {
@@ -192,7 +198,7 @@ let BEATS = [
 ['tree', '树形结构', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '树形结构：更高效的实现', { x: 400, y: 70, size: 42, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '树形结构：更高效的实现', { x: 400, y: 70, size: 42, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, m('tree'));
   
   // 绘制三棵树
@@ -233,7 +239,7 @@ let BEATS = [
   ];
   
   features.forEach((text, i) => {
-    const t = T(p, text, { x: 100, y: 400 + i * 35, size: 22, fill: TEXT_COLOR, o: 0 });
+    const t = T(p, text, { x: 100, y: 400 + i * 35, size: 22, fill: TEXT_INK, o: 0 });
     const marks = ['root', 'parent', 'climb', 'attach'];
     tw(t, { o: 1 }, m(marks[i]));
   });
@@ -258,7 +264,7 @@ let BEATS = [
 ['path-compression', '路径压缩动画', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '优化一：路径压缩', { x: 400, y: 60, size: 42, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '优化一：路径压缩', { x: 400, y: 60, size: 42, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, m('compression'));
   
   // 初始树：5 -> 3 -> 1
@@ -286,7 +292,7 @@ let BEATS = [
   tw(edge5to3, { o: 1 }, m('compression'));
   
   // 查找前后两句并排放在图形下方，原先两句同一坐标叠住了
-  const beforeLabel = T(p, '查找前：深度为 2', { x: 250, y: 430, size: 24, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const beforeLabel = T(p, '查找前：深度为 2', { x: 250, y: 430, size: 24, fill: TEXT_INK, anchor: 'middle', o: 0 });
   tw(beforeLabel, { o: 1 }, m('climb'));
   
   // 高亮查找路径
@@ -323,7 +329,7 @@ let BEATS = [
   
   // 显示代码
   const code = T(p, 'parent[x] = find(parent[x])', { 
-    x: 400, y: 550, size: 20, family: 'monospace', fill: TEXT_COLOR, anchor: 'middle', o: 0 
+    x: 400, y: 550, size: 20, family: 'monospace', fill: TEXT_INK, anchor: 'middle', o: 0 
   });
   tw(code, { o: 1 }, m('code'));
   
@@ -332,7 +338,7 @@ let BEATS = [
 ['union-by-rank', '按秩合并动画', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '优化二：按秩合并', { x: 400, y: 60, size: 42, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '优化二：按秩合并', { x: 400, y: 60, size: 42, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, m('rank'));
   
   drawArrow(p);
@@ -369,7 +375,7 @@ let BEATS = [
   const rightRank = drawRankLabel(p, 600, 150, 1);
   tw(rightRank, { o: 1 }, m('equal'));
   
-  const beforeLabel = T(p, '合并前：两棵独立的树', { x: 400, y: 380, size: 24, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const beforeLabel = T(p, '合并前：两棵独立的树', { x: 400, y: 380, size: 24, fill: TEXT_INK, anchor: 'middle', o: 0 });
   tw(beforeLabel, { o: 1 }, m('demo'));
   
   // 比较秩
@@ -419,7 +425,7 @@ let BEATS = [
   
   // 显示代码
   const code = T(p, 'if rank[x] < rank[y]: parent[x] = y', { 
-    x: 400, y: 620, size: 19, family: 'monospace', fill: TEXT_COLOR, anchor: 'middle', o: 0 
+    x: 400, y: 620, size: 19, family: 'monospace', fill: TEXT_INK, anchor: 'middle', o: 0 
   });
   tw(code, { o: 1 }, m('proof'));
   
@@ -428,7 +434,7 @@ let BEATS = [
 ['implementation', '完整实现', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '并查集完整实现', { x: 400, y: 70, size: 42, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '并查集完整实现', { x: 400, y: 70, size: 42, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, m('code'));
   
   const code = `class UnionFind:
@@ -473,7 +479,7 @@ let BEATS = [
   
   lines.forEach((line, i) => {
     const text = T(p, line, { 
-      x: 60, y: 130 + i * 18, size: 15, fill: TEXT_COLOR, family: 'monospace', o: 0 
+      x: 60, y: 130 + i * 18, size: 15, fill: TEXT_INK, family: 'monospace', o: 0 
     });
     tw(text, { o: 1 }, m(lineMarks[i] || 'code'));
   });
@@ -483,7 +489,7 @@ let BEATS = [
 ['complexity', '复杂度分析', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '时间复杂度分析', { x: 400, y: 80, size: 42, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '时间复杂度分析', { x: 400, y: 80, size: 42, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, m('analysis'));
   
   const analyses = [
@@ -493,14 +499,16 @@ let BEATS = [
   ];
   
   analyses.forEach(({ method, complexity, color, y, mark }) => {
-    const box = mk('rect', { 
+    // 同上：淡入外层 g，rect 保留 0.15 色底
+    const card = G(p, { o: 0 });
+    mk('rect', { 
       x: 100, y: y - 30, width: 600, height: 70, 
-      fill: color, opacity: 0.15, rx: 10, o: 0 
-    }, p);
-    tw(box, { o: 1 }, m(mark));
+      fill: color, opacity: 0.15, rx: 10 
+    }, card);
+    tw(card, { o: 1 }, m(mark));
     
     const methodText = T(p, method, { 
-      x: 130, y: y, size: 28, weight: 600, fill: TEXT_COLOR, o: 0 
+      x: 130, y: y, size: 28, weight: 600, fill: TEXT_INK, o: 0 
     });
     tw(methodText, { o: 1 }, m(mark));
     
@@ -511,7 +519,7 @@ let BEATS = [
   });
   
   const note1 = T(p, 'α(n) 是反阿克曼函数，增长极慢', { 
-    x: 400, y: 480, size: 24, fill: TEXT_COLOR, anchor: 'middle', o: 0 
+    x: 400, y: 480, size: 24, fill: TEXT_INK, anchor: 'middle', o: 0 
   });
   tw(note1, { o: 1 }, m('ackermann'));
   
@@ -529,7 +537,7 @@ let BEATS = [
 ['kruskal', 'Kruskal 最小生成树', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, 'Kruskal 最小生成树算法', { x: 400, y: 70, size: 42, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, 'Kruskal 最小生成树算法', { x: 400, y: 70, size: 42, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, m('kruskal'));
   
   // 图的顶点
@@ -593,7 +601,7 @@ let BEATS = [
   
   const stepMarks = ['sort', 'add', 'union_find', 'done'];
   steps.forEach((text, i) => {
-    const t = T(p, text, { x: 80, y: 460 + i * 30, size: 20, fill: TEXT_COLOR, o: 0 });
+    const t = T(p, text, { x: 80, y: 460 + i * 30, size: 20, fill: TEXT_INK, o: 0 });
     tw(t, { o: 1 }, m(stepMarks[i]));
   });
   
@@ -608,7 +616,7 @@ let BEATS = [
 ['components', '连通分量统计', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '统计连通分量', { x: 400, y: 70, size: 42, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '统计连通分量', { x: 400, y: 70, size: 42, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, m('components'));
   
   // 三个连通分量
@@ -674,7 +682,7 @@ let BEATS = [
   ];
   
   algorithm.forEach((text, i) => {
-    const t = T(p, text, { x: 400, y: 510 + i * 35, size: 22, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+    const t = T(p, text, { x: 400, y: 510 + i * 35, size: 22, fill: TEXT_INK, anchor: 'middle', o: 0 });
     tw(t, { o: 1 }, m('dynamic'));
   });
 }, { audio: 'components' }],
@@ -682,7 +690,7 @@ let BEATS = [
 ['applications', '应用场景', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '并查集的应用场景', { x: 400, y: 70, size: 42, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '并查集的应用场景', { x: 400, y: 70, size: 42, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, m('more'));
   
   const applications = [
@@ -694,11 +702,13 @@ let BEATS = [
   ];
   
   applications.forEach(({ icon, title, desc, color, y, mark }) => {
-    const box = mk('rect', { 
+    // 同上：淡入外层 g，rect 保留 0.15 色底，否则彩色标题（最小生成树/社交网络/…）整块隐形
+    const card = G(p, { o: 0 });
+    mk('rect', { 
       x: 80, y: y - 35, width: 640, height: 70, 
-      fill: color, opacity: 0.15, rx: 10, o: 0 
-    }, p);
-    tw(box, { o: 1 }, m(mark));
+      fill: color, opacity: 0.15, rx: 10 
+    }, card);
+    tw(card, { o: 1 }, m(mark));
     
     const iconText = T(p, icon, { x: 120, y, size: 36, anchor: 'middle', o: 0 });
     tw(iconText, { o: 1 }, m(mark));
@@ -706,7 +716,7 @@ let BEATS = [
     const titleText = T(p, title, { x: 180, y: y - 8, size: 26, weight: 700, fill: color, o: 0 });
     tw(titleText, { o: 1 }, m(mark));
     
-    const descText = T(p, desc, { x: 180, y: y + 18, size: 20, fill: TEXT_COLOR, o: 0 });
+    const descText = T(p, desc, { x: 180, y: y + 18, size: 20, fill: TEXT_INK, o: 0 });
     tw(descText, { o: 1 }, m(mark));
   });
 }, { audio: 'applications' }],
@@ -714,7 +724,7 @@ let BEATS = [
 ['variants', '并查集变体', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '并查集的变体', { x: 400, y: 80, size: 42, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '并查集的变体', { x: 400, y: 80, size: 42, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, m('variants'));
   
   const variants = [
@@ -789,7 +799,7 @@ let BEATS = [
 ['finish', '总结', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '并查集：优雅而高效', { x: 400, y: 70, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '并查集：优雅而高效', { x: 400, y: 70, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, m('simple'));
   
   const summary = [
@@ -804,7 +814,7 @@ let BEATS = [
   summary.forEach(({ icon, text, y, mark }) => {
     const g = G(p, { x: 150, y, o: 0 });
     T(g, icon, { x: 0, y: 0, size: 36, anchor: 'middle' });
-    T(g, text, { x: 70, y: 0, size: 26, fill: TEXT_COLOR, anchor: 'start' });
+    T(g, text, { x: 70, y: 0, size: 26, fill: TEXT_INK, anchor: 'start' });
     tw(g, { o: 1 }, m(mark));
   });
   

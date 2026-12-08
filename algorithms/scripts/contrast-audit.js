@@ -89,7 +89,16 @@ const ratio = (a,b) => { const A=lum(a), B=lum(b); if(A===null||B===null) return
             let bgFill = null, bgOp = 1;
             document.querySelectorAll('rect,circle,ellipse,polygon').forEach(r => {
               const b = r.getBoundingClientRect();
-              if (cx < b.left || cx > b.right || cy < b.top || cy > b.bottom) return;
+              const tag = r.tagName.toLowerCase();
+              if (tag === 'circle' || tag === 'ellipse') {
+                // 圆/椭圆要按真实几何判命中：用外接矩形会把角落也算进去，
+                // ch21 的一串蓝色边标签明明落在深色板上（截图 600% 放大可证），
+                // 却被上方圆的外接方框角括住，误报成 12 条「蓝字压蓝块」。
+                const ccx = (b.left + b.right) / 2, ccy = (b.top + b.bottom) / 2;
+                const rx = b.width / 2, ry = b.height / 2;
+                const dx = (cx - ccx) / (rx || 1), dy = (cy - ccy) / (ry || 1);
+                if (dx * dx + dy * dy > 1) return;
+              } else if (cx < b.left || cx > b.right || cy < b.top || cy > b.bottom) return;
               const f = r.getAttribute('fill');
               if (!f || f === 'none') return;
               if (parseHexIn(f) === null) return;

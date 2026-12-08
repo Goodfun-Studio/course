@@ -22,6 +22,7 @@ const HIGHLIGHT = '#f39c12';       // 橙色（高亮）
 const SUCCESS = '#2ecc71';         // 绿色（成功）
 const BACKGROUND = '#ecf0f1';      // 浅灰（背景）
 const TEXT_COLOR = '#2c3e50';      // 深色文字
+const TEXT_INK = '#ece8dc';       // 深色板上的浅墨色（= engine.css 的 --chalk）；TEXT_COLOR 是浅色板墨色，别用在深底正文上
 const PATH_COLOR = '#9b59b6';      // 紫色（路径）
 
 /* ---------- 辅助函数 ---------- */
@@ -48,9 +49,11 @@ function drawEdge(parent, x1, y1, x2, y2, label, color = EDGE_COLOR) {
   
   const midX = (x1 + x2) / 2;
   const midY = (y1 + y2) / 2;
+  // 边标签走深色板墨色：默认边色 #2c3e50 在 #1d2b27 板上只有 1.34 对比度，读不出。
+  // 线本身仍是 color（形状不动），只有文字换成浅墨色。
   const text = T(g, label, { 
     x: midX, y: midY - 10, 
-    size: 16, weight: 600, fill: color, anchor: 'middle' 
+    size: 16, weight: 600, fill: color === EDGE_COLOR ? TEXT_INK : color, anchor: 'middle' 
   });
   
   return { g, line, text };
@@ -62,7 +65,7 @@ window.BEATS = [
 ['intro', '问题引入', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '字典树（Trie）', { x: 400, y: 80, size: 48, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '字典树（Trie）', { x: 400, y: 80, size: 48, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, 0);
   
   const scenarios = [
@@ -75,7 +78,7 @@ window.BEATS = [
   scenarios.forEach(({ icon, text, y, mark }) => {
     const g = G(p, { x: 150, y, o: 0 });
     T(g, icon, { x: 0, y: 0, size: 36, anchor: 'middle' });
-    T(g, text, { x: 70, y: 0, size: 26, fill: TEXT_COLOR, anchor: 'start' });
+    T(g, text, { x: 70, y: 0, size: 26, fill: TEXT_INK, anchor: 'start' });
     tw(g, { o: 1 }, m(mark));
   });
   
@@ -88,7 +91,7 @@ window.BEATS = [
 ['structure', '字典树结构', (m, dur) => {
   const p = panel(0);
   
-  T(p, '字典树结构', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_COLOR });
+  T(p, '字典树结构', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_INK });
   
   // 示例：存储 "apple" 和 "app"
   const root = drawNode(p, 400, 150, 'root', false);
@@ -143,7 +146,7 @@ window.BEATS = [
 ['operations', '三个核心操作', (m, dur) => {
   const p = panel(0);
   
-  T(p, '三个核心操作', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_COLOR });
+  T(p, '三个核心操作', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_INK });
   
   const operations = [
     { 
@@ -173,7 +176,7 @@ window.BEATS = [
     const g = G(p, { x: 100, y, o: 0 });
     
     T(g, name, { x: 0, y: 0, size: 28, weight: 700, fill: HIGHLIGHT, anchor: 'start' });
-    T(g, desc, { x: 0, y: 40, size: 22, fill: TEXT_COLOR, anchor: 'start' });
+    T(g, desc, { x: 0, y: 40, size: 22, fill: TEXT_INK, anchor: 'start' });
     T(g, code, { x: 0, y: 80, size: 18, fill: PATH_COLOR, anchor: 'start', family: 'monospace' });
     
     tw(g, { o: 1 }, m(mark));
@@ -183,7 +186,7 @@ window.BEATS = [
 ['insert-demo', '插入操作演示', (m, dur) => {
   const p = panel(0);
   
-  T(p, '插入操作：依次插入 5 个单词', { x: 400, y: 50, size: 32, weight: 700, fill: TEXT_COLOR });
+  T(p, '插入操作：依次插入 5 个单词', { x: 400, y: 50, size: 32, weight: 700, fill: TEXT_INK });
   
   // 根节点
   const root = drawNode(p, 400, 130, '●', false);
@@ -229,7 +232,10 @@ window.BEATS = [
   
   // "只需要在第二个 p 节点标记单词结尾。[[app]]"
   tw(p2.circle, { c_fill: END_NODE_COLOR }, m('app'));
-  const appMark = T(p, '标记结尾', { x: 200, y: 370, size: 16, fill: END_NODE_COLOR, anchor: 'middle', o: 0 });
+  // 原来在 (200,370) 居中：正压在 p2 → l1 / p2 → l2 两条边的标签 (175,375)、(225,375) 上，
+  // 同一行横向交叠 4px，画面上「标记结尾」与两个 l 糊成一片。
+  // 改到 p2 节点左侧、右对齐停在圆外 13px 处，完全避开两条边标签。
+  const appMark = T(p, '标记结尾', { x: 162, y: 340, size: 16, fill: END_NODE_COLOR, anchor: 'end', o: 0 });
   tw(appMark, { o: 1 }, m('app'));
   
   // 插入 "application" - "插入 application，前三个字符 a、p、p 复用。[[app_prefix]]"
@@ -305,7 +311,7 @@ window.BEATS = [
 ['search-demo', '搜索操作演示', (m, dur) => {
   const p = panel(0);
   
-  T(p, '搜索操作', { x: 400, y: 50, size: 36, weight: 700, fill: TEXT_COLOR });
+  T(p, '搜索操作', { x: 400, y: 50, size: 36, weight: 700, fill: TEXT_INK });
   
   // 简化的树（已插入 apple, app, apply） - "看搜索操作的动画演示。[[demo]]"
   const root = drawNode(p, 400, 130, '●', false);
@@ -444,7 +450,7 @@ window.BEATS = [
 ['implementation', '代码实现', (m, dur) => {
   const p = panel(0);
   
-  T(p, '代码实现', { x: 400, y: 50, size: 36, weight: 700, fill: TEXT_COLOR });
+  T(p, '代码实现', { x: 400, y: 50, size: 36, weight: 700, fill: TEXT_INK });
   
   const code = `class TrieNode {
   constructor() {
@@ -501,7 +507,7 @@ class Trie {
       x: 50, 
       y: 120 + i * 16, 
       size: 13, 
-      fill: TEXT_COLOR, 
+      fill: TEXT_INK, 
       family: 'monospace', 
       anchor: 'start',
       o: 0
@@ -513,7 +519,7 @@ class Trie {
 ['complexity', '复杂度分析', (m, dur) => {
   const p = panel(0);
   
-  T(p, '时间和空间复杂度', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_COLOR });
+  T(p, '时间和空间复杂度', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_INK });
   
   const items = [
     { op: 'insert(word)', time: 'O(m)', desc: 'm = 单词长度', y: 150, mark: 'insert_time' },
@@ -527,7 +533,7 @@ class Trie {
     
     T(g, op, { x: 0, y: 0, size: 26, weight: 700, fill: HIGHLIGHT, anchor: 'start' });
     T(g, time, { x: 0, y: 40, size: 24, weight: 600, fill: SUCCESS, anchor: 'start', family: 'monospace' });
-    T(g, desc, { x: 200, y: 40, size: 20, fill: TEXT_COLOR, anchor: 'start' });
+    T(g, desc, { x: 200, y: 40, size: 20, fill: TEXT_INK, anchor: 'start' });
     
     tw(g, { o: 1 }, m(mark));
   });
@@ -541,7 +547,7 @@ class Trie {
 ['optimization', '空间优化', (m, dur) => {
   const p = panel(0);
   
-  T(p, '压缩字典树（Radix Tree）', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_COLOR });
+  T(p, '压缩字典树（Radix Tree）', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_INK });
   
   // 普通 Trie - "普通字典树每个节点可能有很多空指针，浪费空间。[[waste]]"
   T(p, '普通 Trie', { x: 200, y: 130, size: 24, weight: 600, fill: HIGHLIGHT });
@@ -587,7 +593,7 @@ class Trie {
   tw(apple.g, { o: 1 }, m('compress'));
   tw(eapple.g, { o: 1 }, m('compress'));
   
-  const note1 = T(p, '5 个节点', { x: 200, y: 560, size: 18, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const note1 = T(p, '5 个节点', { x: 200, y: 560, size: 18, fill: TEXT_INK, anchor: 'middle', o: 0 });
   tw(note1, { o: 1 }, m('compress'));
   
   const note2 = T(p, '1 个节点（压缩）', { x: 600, y: 400, size: 18, fill: SUCCESS, anchor: 'middle', o: 0 });
@@ -628,7 +634,7 @@ class Trie {
 ['autocomplete', '应用：自动补全', (m, dur) => {
   const p = panel(0);
   
-  T(p, '自动补全', { x: 400, y: 50, size: 36, weight: 700, fill: TEXT_COLOR });
+  T(p, '自动补全', { x: 400, y: 50, size: 36, weight: 700, fill: TEXT_INK });
   
   // 搜索框 - "字典树最常见的应用是自动补全。[[autocomplete]]"
   const searchBox = mk('rect', { 
@@ -638,7 +644,9 @@ class Trie {
   tw(searchBox, { o: 1 }, m('autocomplete'));
   
   // "用户输入前缀，系统返回所有以这个前缀开头的单词。[[prefix]]"
-  const searchText = T(p, '🔍 app', { x: 180, y: 125, size: 24, anchor: 'start', o: 0 });
+  // 这个「搜索框」是白底（下一条 mk('rect', { fill: '#fff' })），引擎 T() 的默认 fill 是 COL.chalk #ece8dc，
+  // 白底浅字 = 1.05。contrast-audit 只算「最好的背景」（板底恒在候选里），照不到这一类，所以手动给深字。
+  const searchText = T(p, '🔍 app', { x: 180, y: 125, size: 24, fill: TEXT_COLOR, anchor: 'start', o: 0 });
   tw(searchText, { o: 1 }, m('prefix'));
   
   // 补全建议
@@ -649,7 +657,7 @@ class Trie {
     'apply'
   ];
   
-  T(p, '补全建议：', { x: 170, y: 200, size: 22, weight: 600, fill: TEXT_COLOR, o: 0 });
+  T(p, '补全建议：', { x: 170, y: 200, size: 22, weight: 600, fill: TEXT_INK, o: 0 });
   
   // "算法很简单：先用 startsWith 找到前缀对应的节点。[[find_prefix]]"
   suggestions.forEach((word, i) => {
@@ -689,7 +697,7 @@ class Trie {
 ['spellcheck', '应用：拼写检查', (m, dur) => {
   const p = panel(0);
   
-  T(p, '拼写检查与纠错', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_COLOR });
+  T(p, '拼写检查与纠错', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_INK });
   
   // 错误单词 - "字典树的第二个应用是拼写检查。[[spellcheck]]"
   const wrong = T(p, '输入: aple', { x: 200, y: 140, size: 28, weight: 600, fill: END_NODE_COLOR, o: 0 });
@@ -704,7 +712,7 @@ class Trie {
   tw(line, { o: 1 }, m('suggestion'));
   
   // 建议 - "基本思路是在字典树中搜索与输入单词相似的单词。[[similar]]"
-  T(p, '可能的正确拼写：', { x: 150, y: 220, size: 24, weight: 600, fill: TEXT_COLOR, o: 0 });
+  T(p, '可能的正确拼写：', { x: 150, y: 220, size: 24, weight: 600, fill: TEXT_INK, o: 0 });
   
   const corrections = [
     { word: 'apple', dist: 1, desc: '缺少一个 p' },
@@ -717,7 +725,7 @@ class Trie {
     
     T(g, word, { x: 0, y: 0, size: 26, weight: 700, fill: SUCCESS, anchor: 'start' });
     T(g, `编辑距离: ${dist}`, { x: 0, y: 35, size: 20, fill: HIGHLIGHT, anchor: 'start' });
-    T(g, desc, { x: 200, y: 35, size: 18, fill: TEXT_COLOR, anchor: 'start' });
+    T(g, desc, { x: 200, y: 35, size: 18, fill: TEXT_INK, anchor: 'start' });
     
     // "从根节点开始深度优先搜索，记录当前的编辑距离。[[dfs]]"
     tw(g, { o: 1 }, m('dfs') + i * 0.5);
@@ -741,7 +749,7 @@ class Trie {
 ['applications', '更多应用场景', (m, dur) => {
   const p = panel(0);
   
-  T(p, '字典树的应用', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_COLOR });
+  T(p, '字典树的应用', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_INK });
   
   const apps = [
     { icon: '🌐', title: 'IP 路由表', desc: '压缩 Trie 存储 IP 前缀，快速路由查找', y: 150, mark: 'ip' },
@@ -755,7 +763,7 @@ class Trie {
     
     T(g, icon, { x: 0, y: 0, size: 40, anchor: 'middle' });
     T(g, title, { x: 80, y: -5, size: 28, weight: 700, fill: HIGHLIGHT, anchor: 'start' });
-    T(g, desc, { x: 80, y: 25, size: 20, fill: TEXT_COLOR, anchor: 'start' });
+    T(g, desc, { x: 80, y: 25, size: 20, fill: TEXT_INK, anchor: 'start' });
     
     tw(g, { o: 1 }, m(mark));
   });
@@ -769,7 +777,7 @@ class Trie {
 ['comparison', 'Trie vs 哈希表', (m, dur) => {
   const p = panel(0);
   
-  T(p, '字典树 vs 哈希表', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_COLOR });
+  T(p, '字典树 vs 哈希表', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_INK });
   
   // 表头 - "字典树和哈希表都能存储字符串，有什么区别？[[comparison]]"
   const headers = ['特性', '哈希表', '字典树'];
@@ -793,7 +801,7 @@ class Trie {
     const y = 180 + i * 60;
     
     const featureText = T(p, row.feature, { 
-      x: 200, y, size: 20, weight: 600, fill: TEXT_COLOR, anchor: 'middle', o: 0 
+      x: 200, y, size: 20, weight: 600, fill: TEXT_INK, anchor: 'middle', o: 0 
     });
     tw(featureText, { o: 1 }, m(row.mark));
     
@@ -819,7 +827,7 @@ class Trie {
 ['variants', '高级变体', (m, dur) => {
   const p = panel(0);
   
-  T(p, '字典树的变体', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_COLOR });
+  T(p, '字典树的变体', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_INK });
   
   const variants = [
     { 
@@ -853,7 +861,7 @@ class Trie {
     
     T(g, name, { x: 0, y: 0, size: 26, weight: 700, fill: HIGHLIGHT, anchor: 'start' });
     
-    const descText = T(g, desc, { x: 0, y: 40, size: 18, fill: TEXT_COLOR, anchor: 'start' });
+    const descText = T(g, desc, { x: 0, y: 40, size: 18, fill: TEXT_INK, anchor: 'start' });
     descText.style.whiteSpace = 'pre';
     
     const useText = T(g, `应用：${use}`, { x: 0, y: 95, size: 17, fill: PATH_COLOR, anchor: 'start', o: 0 });
@@ -866,7 +874,7 @@ class Trie {
 ['finish', '总结', (m, dur) => {
   const p = panel(0);
   
-  T(p, '字典树（Trie）', { x: 400, y: 80, size: 42, weight: 700, fill: TEXT_COLOR });
+  T(p, '字典树（Trie）', { x: 400, y: 80, size: 42, weight: 700, fill: TEXT_INK });
   
   const points = [
     { icon: '🌳', text: '树形结构，边代表字符，共享公共前缀', y: 180, mark: 'structure' },
@@ -879,7 +887,7 @@ class Trie {
   points.forEach(({ icon, text, y, mark }) => {
     const g = G(p, { x: 100, y, o: 0 });
     T(g, icon, { x: 0, y: 0, size: 36, anchor: 'middle' });
-    T(g, text, { x: 70, y: 0, size: 24, fill: TEXT_COLOR, anchor: 'start' });
+    T(g, text, { x: 70, y: 0, size: 24, fill: TEXT_INK, anchor: 'start' });
     tw(g, { o: 1 }, m(mark));
   });
   

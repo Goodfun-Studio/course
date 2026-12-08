@@ -22,13 +22,14 @@ const COMPARE = '#3498db';         // 蓝色（比较）
 const DP_COLOR = '#9b59b6';        // 紫色（DP值）
 const TAILS = '#1abc9c';           // 青色（tails数组）
 const BACKGROUND = '#ecf0f1';      // 浅灰（背景）
-const TEXT_COLOR = '#2c3e50';      // 深色文字
+const TEXT_COLOR = '#2c3e50';      // 深色文字（浅色板墨色；本章已无引用，保留声明以便和其余章节对齐）
+const TEXT_INK = '#ece8dc';       // 深色板上的浅墨色（= engine.css 的 --chalk）；TEXT_COLOR 是浅色板墨色，别用在深底正文上
 
 /* ---------- 辅助函数 ---------- */
 function drawArray(parent, x, y, arr, label = '') {
   const g = G(parent, { x, y, o: 0 });
   if (label) {
-    T(g, label, { x: -80, y: 25, size: 20, weight: 600, fill: TEXT_COLOR, anchor: 'end' });
+    T(g, label, { x: -80, y: 25, size: 20, weight: 600, fill: TEXT_INK, anchor: 'end' });
   }
   const boxes = [];
   arr.forEach((val, i) => {
@@ -45,7 +46,7 @@ function drawDPTable(parent, x, y, nums, dp) {
   const g = G(parent, { x, y, o: 0 });
   
   // 绘制nums数组
-  T(g, 'nums:', { x: 0, y: 25, size: 20, weight: 600, fill: TEXT_COLOR, anchor: 'start' });
+  T(g, 'nums:', { x: 0, y: 25, size: 20, weight: 600, fill: TEXT_INK, anchor: 'start' });
   const numsBoxes = [];
   nums.forEach((val, i) => {
     const box = G(g, { x: 100 + i * 60, y: 0 });
@@ -76,12 +77,13 @@ function highlightBox(box, color, duration = 0.5) {
 
 function updateDPValue(box, value, t0, dur = 0.3) {
   const oldText = box.querySelector('text');
+  const oldFill = oldText.getAttribute('fill') || TEXT_INK;   // 沿用原数字的颜色（dp 格是 DP_COLOR）
   tw(oldText, { o: 0 }, t0, dur / 2);
   prog(() => {
     oldText.remove();
-    const parent = box;
-    // 获取旧文本的样式
-    const newText = T(parent, value.toString(), { x: 0, y: 0, size: 20, fill: TEXT_COLOR, anchor: 'middle' });
+    // 格子 55×50：数字要落在格子中心。原来写 x:0,y:0 是格子左上角，
+    // 深墨色时看不出来，换成浅墨色后就会看到数字浮到上一行（dp-demo 里那个悬空的「2」）。
+    const newText = T(box, value.toString(), { x: 27.5, y: 25, size: 20, fill: oldFill, anchor: 'middle' });
     newText.setAttribute('dominant-baseline', 'central');
   }, t0 + dur / 2, 0.01);
 }
@@ -92,7 +94,7 @@ let BEATS = [
 ['intro', '问题引入', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '最长递增子序列（LIS）', { x: 400, y: 80, size: 48, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '最长递增子序列（LIS）', { x: 400, y: 80, size: 48, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, m('lis'));
   
   const scenarios = [
@@ -105,7 +107,7 @@ let BEATS = [
   scenarios.forEach(({ icon, text, y, mark }) => {
     const g = G(p, { x: 150, y, o: 0 });
     T(g, icon, { x: 0, y: 0, size: 36, anchor: 'middle' });
-    T(g, text, { x: 70, y: 0, size: 24, fill: TEXT_COLOR, anchor: 'start' });
+    T(g, text, { x: 70, y: 0, size: 24, fill: TEXT_INK, anchor: 'start' });
     tw(g, { o: 1 }, m(mark));
   });
   
@@ -118,7 +120,7 @@ let BEATS = [
 ['definition', '问题定义', (m, dur) => {
   const p = panel(0);
 
-  T(p, '问题定义', { x: 400, y: 80, size: 42, weight: 700, fill: TEXT_COLOR, anchor: 'middle' });
+  T(p, '问题定义', { x: 400, y: 80, size: 42, weight: 700, fill: TEXT_INK, anchor: 'middle' });
   
   const example = [10, 9, 2, 5, 3, 7, 101, 18];
   const arr = drawArray(p, 120, 150, example, '数组:');
@@ -159,7 +161,7 @@ let BEATS = [
   tw(answer, { o: 1 }, m('length'));
   
   const note = T(p, '注意：子序列元素可以不连续，但要保持相对顺序', { 
-    x: 400, y: 480, size: 20, fill: TEXT_COLOR, anchor: 'middle', o: 0 
+    x: 400, y: 480, size: 20, fill: TEXT_INK, anchor: 'middle', o: 0 
   });
   tw(note, { o: 1 }, m('multiple'));
 }],
@@ -167,7 +169,7 @@ let BEATS = [
 ['dp-idea', '动态规划思路', (m, dur) => {
   const p = panel(0);
 
-  T(p, '动态规划思路', { x: 400, y: 60, size: 42, weight: 700, fill: TEXT_COLOR, anchor: 'middle' });
+  T(p, '动态规划思路', { x: 400, y: 60, size: 42, weight: 700, fill: TEXT_INK, anchor: 'middle' });
   
   // 状态定义
   const defBox = G(p, { x: 100, y: 120, o: 0 });
@@ -181,8 +183,8 @@ let BEATS = [
   const transBox = G(p, { x: 100, y: 230, o: 0 });
   mk('rect', { x: 0, y: 0, width: 600, height: 120, fill: HIGHLIGHT, opacity: 0.1, rx: 10 }, transBox);
   T(transBox, '状态转移方程：', { x: 20, y: 30, size: 24, weight: 600, fill: HIGHLIGHT, anchor: 'start' });
-  T(transBox, 'dp[i] = max(dp[j] + 1)', { x: 20, y: 65, size: 22, weight: 600, fill: TEXT_COLOR, anchor: 'start' });
-  T(transBox, '其中 j < i 且 nums[j] < nums[i]', { x: 20, y: 95, size: 20, fill: TEXT_COLOR, anchor: 'start' });
+  T(transBox, 'dp[i] = max(dp[j] + 1)', { x: 20, y: 65, size: 22, weight: 600, fill: TEXT_INK, anchor: 'start' });
+  T(transBox, '其中 j < i 且 nums[j] < nums[i]', { x: 20, y: 95, size: 20, fill: TEXT_INK, anchor: 'start' });
   tw(transBox, { o: 1 }, m('append'));
   
   // 初始条件
@@ -205,7 +207,7 @@ let BEATS = [
 ['dp-demo', 'DP动画演示', (m, dur) => {
   const p = panel(0);
 
-  T(p, 'DP 解法演示', { x: 400, y: 50, size: 42, weight: 700, fill: TEXT_COLOR, anchor: 'middle' });
+  T(p, 'DP 解法演示', { x: 400, y: 50, size: 42, weight: 700, fill: TEXT_INK, anchor: 'middle' });
   
   const nums = [10, 9, 2, 5, 3, 7, 101, 18];
   const dp = [1, 1, 1, 1, 1, 1, 1, 1];
@@ -284,7 +286,7 @@ let BEATS = [
 ['dp-code', 'DP代码实现', (m, dur) => {
   const p = panel(0);
 
-  T(p, 'DP 代码实现', { x: 400, y: 60, size: 42, weight: 700, fill: TEXT_COLOR, anchor: 'middle' });
+  T(p, 'DP 代码实现', { x: 400, y: 60, size: 42, weight: 700, fill: TEXT_INK, anchor: 'middle' });
   
   const code = `def lengthOfLIS(nums):
     n = len(nums)
@@ -300,7 +302,7 @@ let BEATS = [
   const lines = code.split('\n');
   lines.forEach((line, i) => {
     const text = T(p, line, { 
-      x: 100, y: 140 + i * 32, size: 18, weight: 500, fill: TEXT_COLOR, anchor: 'start', o: 0 
+      x: 100, y: 140 + i * 32, size: 18, weight: 500, fill: TEXT_INK, anchor: 'start', o: 0 
     });
     text.style.fontFamily = 'Monaco, Consolas, monospace';
     tw(text, { o: 1 }, m('code') + i * 0.3);
@@ -315,14 +317,14 @@ let BEATS = [
 ['greedy-idea', '二分优化思路', (m, dur) => {
   const p = panel(0);
 
-  T(p, '二分优化思路', { x: 400, y: 60, size: 42, weight: 700, fill: TEXT_COLOR, anchor: 'middle' });
+  T(p, '二分优化思路', { x: 400, y: 60, size: 42, weight: 700, fill: TEXT_INK, anchor: 'middle' });
   
   // 核心思想
   const ideaBox = G(p, { x: 80, y: 120, o: 0 });
   mk('rect', { x: 0, y: 0, width: 640, height: 80, fill: TAILS, opacity: 0.1, rx: 10 }, ideaBox);
   T(ideaBox, '核心思想：维护递增数组 tails', { x: 320, y: 25, size: 26, weight: 600, fill: TAILS, anchor: 'middle' });
   T(ideaBox, 'tails[i] = 长度为 i+1 的递增子序列的最小尾部', { 
-    x: 320, y: 55, size: 22, weight: 600, fill: TEXT_COLOR, anchor: 'middle' 
+    x: 320, y: 55, size: 22, weight: 600, fill: TEXT_INK, anchor: 'middle' 
   });
   tw(ideaBox, { o: 1 }, m('tails'));
   
@@ -330,8 +332,8 @@ let BEATS = [
   const greedyBox = G(p, { x: 80, y: 230, o: 0 });
   mk('rect', { x: 0, y: 0, width: 640, height: 100, fill: HIGHLIGHT, opacity: 0.1, rx: 10 }, greedyBox);
   T(greedyBox, '贪心策略：保持尾部最小', { x: 20, y: 30, size: 24, weight: 600, fill: HIGHLIGHT, anchor: 'start' });
-  T(greedyBox, '• 尾部越小，后面能接的元素越多', { x: 40, y: 60, size: 20, fill: TEXT_COLOR, anchor: 'start' });
-  T(greedyBox, '• 二分查找第一个 ≥ 当前元素的位置并替换', { x: 40, y: 85, size: 20, fill: TEXT_COLOR, anchor: 'start' });
+  T(greedyBox, '• 尾部越小，后面能接的元素越多', { x: 40, y: 60, size: 20, fill: TEXT_INK, anchor: 'start' });
+  T(greedyBox, '• 二分查找第一个 ≥ 当前元素的位置并替换', { x: 40, y: 85, size: 20, fill: TEXT_INK, anchor: 'start' });
   tw(greedyBox, { o: 1 }, m('reason'));
   
   // 操作
@@ -339,10 +341,10 @@ let BEATS = [
   mk('rect', { x: 0, y: 0, width: 640, height: 120, fill: SUCCESS, opacity: 0.1, rx: 10 }, opBox);
   T(opBox, '对每个元素：', { x: 20, y: 30, size: 24, weight: 600, fill: SUCCESS, anchor: 'start' });
   const line1 = T(opBox, '• 如果比所有元素都大 → 追加到末尾，长度+1', { 
-    x: 40, y: 60, size: 20, fill: TEXT_COLOR, anchor: 'start' 
+    x: 40, y: 60, size: 20, fill: TEXT_INK, anchor: 'start' 
   });
   const line2 = T(opBox, '• 否则 → 二分查找位置并替换，保持最小性', { 
-    x: 40, y: 90, size: 20, fill: TEXT_COLOR, anchor: 'start' 
+    x: 40, y: 90, size: 20, fill: TEXT_INK, anchor: 'start' 
   });
   tw(opBox, { o: 1 }, m('search'));
   
@@ -362,15 +364,15 @@ let BEATS = [
 ['binary-demo', '二分优化演示', (m, dur) => {
   const p = panel(0);
 
-  T(p, '二分优化演示', { x: 400, y: 50, size: 42, weight: 700, fill: TEXT_COLOR, anchor: 'middle' });
+  T(p, '二分优化演示', { x: 400, y: 50, size: 42, weight: 700, fill: TEXT_INK, anchor: 'middle' });
   
   const nums = [10, 9, 2, 5, 3, 7, 101, 18];
   
   // 显示原数组
-  T(p, '数组:', { x: 50, y: 110, size: 22, weight: 600, fill: TEXT_COLOR, anchor: 'start' });
+  T(p, '数组:', { x: 50, y: 110, size: 22, weight: 600, fill: TEXT_INK, anchor: 'start' });
   nums.forEach((val, i) => {
     T(p, val.toString(), { 
-      x: 150 + i * 60, y: 110, size: 22, weight: 600, fill: TEXT_COLOR, anchor: 'middle' 
+      x: 150 + i * 60, y: 110, size: 22, weight: 600, fill: TEXT_INK, anchor: 'middle' 
     });
   });
   
@@ -489,7 +491,7 @@ let BEATS = [
 ['binary-code', '二分优化代码', (m, dur) => {
   const p = panel(0);
 
-  T(p, '二分优化代码', { x: 400, y: 60, size: 42, weight: 700, fill: TEXT_COLOR, anchor: 'middle' });
+  T(p, '二分优化代码', { x: 400, y: 60, size: 42, weight: 700, fill: TEXT_INK, anchor: 'middle' });
   
   const code = `def lengthOfLIS(nums):
     tails = []
@@ -515,7 +517,7 @@ let BEATS = [
   const lines = code.split('\n');
   lines.forEach((line, i) => {
     const text = T(p, line, { 
-      x: 80, y: 120 + i * 28, size: 16, weight: 500, fill: TEXT_COLOR, anchor: 'start', o: 0 
+      x: 80, y: 120 + i * 28, size: 16, weight: 500, fill: TEXT_INK, anchor: 'start', o: 0 
     });
     text.style.fontFamily = 'Monaco, Consolas, monospace';
     tw(text, { o: 1 }, m('code') + i * 0.15);
@@ -533,7 +535,7 @@ let BEATS = [
 ['path', '路径回溯', (m, dur) => {
   const p = panel(0);
 
-  T(p, '找出具体的 LIS 序列', { x: 400, y: 70, size: 42, weight: 700, fill: TEXT_COLOR, anchor: 'middle' });
+  T(p, '找出具体的 LIS 序列', { x: 400, y: 70, size: 42, weight: 700, fill: TEXT_INK, anchor: 'middle' });
   
   const methods = [
     {
@@ -566,7 +568,7 @@ let BEATS = [
     T(box, title, { x: 20, y: 30, size: 26, weight: 600, fill: color, anchor: 'start' });
     points.forEach((point, i) => {
       T(box, `• ${point}`, { 
-        x: 40, y: 65 + i * 30, size: 20, fill: TEXT_COLOR, anchor: 'start' 
+        x: 40, y: 65 + i * 30, size: 20, fill: TEXT_INK, anchor: 'start' 
       });
     });
     tw(box, { o: 1 }, m(mark));
@@ -579,7 +581,7 @@ let BEATS = [
   
   // 添加最后一个说明，使用 position 标记
   const detail = T(p, '需要具体序列时，沿前驱链回溯即可', { 
-    x: 400, y: 530, size: 20, weight: 600, fill: TEXT_COLOR, anchor: 'middle', o: 0 
+    x: 400, y: 530, size: 20, weight: 600, fill: TEXT_INK, anchor: 'middle', o: 0 
   });
   tw(detail, { o: 1 }, m('position'));
 }],
@@ -587,7 +589,7 @@ let BEATS = [
 ['applications', '应用场景', (m, dur) => {
   const p = panel(0);
 
-  T(p, 'LIS 的应用', { x: 400, y: 70, size: 42, weight: 700, fill: TEXT_COLOR, anchor: 'middle' });
+  T(p, 'LIS 的应用', { x: 400, y: 70, size: 42, weight: 700, fill: TEXT_INK, anchor: 'middle' });
   
   const apps = [
     { icon: '📈', title: '股票交易', desc: '找最长上涨趋势，计算最大收益', color: SUCCESS, mark: 'stock' },
@@ -603,7 +605,7 @@ let BEATS = [
     mk('rect', { x: 0, y: 0, width: 300, height: 80, fill: color, opacity: 0.1, rx: 8, stroke: color, 'stroke-width': 2 }, box);
     T(box, icon, { x: 20, y: 25, size: 32, anchor: 'start' });
     T(box, title, { x: 70, y: 25, size: 22, weight: 600, fill: color, anchor: 'start' });
-    T(box, desc, { x: 70, y: 55, size: 16, fill: TEXT_COLOR, anchor: 'start' });
+    T(box, desc, { x: 70, y: 55, size: 16, fill: TEXT_INK, anchor: 'start' });
     tw(box, { o: 1 }, m(mark));
   });
 }],
@@ -611,7 +613,7 @@ let BEATS = [
 ['variants', '变体问题', (m, dur) => {
   const p = panel(0);
 
-  T(p, 'LIS 的变体', { x: 400, y: 70, size: 42, weight: 700, fill: TEXT_COLOR, anchor: 'middle' });
+  T(p, 'LIS 的变体', { x: 400, y: 70, size: 42, weight: 700, fill: TEXT_INK, anchor: 'middle' });
   
   const variants = [
     { 
@@ -648,7 +650,7 @@ let BEATS = [
     const box = G(p, { x: 100, y, o: 0 });
     mk('rect', { x: 0, y: 0, width: 600, height: 70, fill: color, opacity: 0.1, rx: 8, stroke: color, 'stroke-width': 2 }, box);
     T(box, title, { x: 20, y: 25, size: 24, weight: 600, fill: color, anchor: 'start' });
-    T(box, desc, { x: 20, y: 50, size: 18, fill: TEXT_COLOR, anchor: 'start' });
+    T(box, desc, { x: 20, y: 50, size: 18, fill: TEXT_INK, anchor: 'start' });
     tw(box, { o: 1 }, m(mark));
   });
 }],
@@ -656,7 +658,7 @@ let BEATS = [
 ['finish', '总结', (m, dur) => {
   const p = panel(0);
 
-  T(p, '总结', { x: 400, y: 70, size: 48, weight: 700, fill: TEXT_COLOR, anchor: 'middle' });
+  T(p, '总结', { x: 400, y: 70, size: 48, weight: 700, fill: TEXT_INK, anchor: 'middle' });
   
   const summary = [
     { icon: '🎯', text: 'DP 解法：O(n²)，简单直观', color: DP_COLOR, mark: 'dp' },

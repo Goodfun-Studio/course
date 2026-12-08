@@ -521,8 +521,11 @@ let BEATS = [
     tw(text, { o: 1 }, m('code') + i * 0.15);
   });
   
+  // 代码块占 x 80–~415，y 120–~740；原来这条挂在 (400,520)，正压在
+  // 「if left < len(tails):」与「tails[left] = num」两行上（相交 3074px²）。
+  // 移到代码列右侧的留白里，当注释使。
   const complexity = T(p, '时间复杂度：O(n log n)  空间复杂度：O(n)', { 
-    x: 400, y: 520, size: 24, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 
+    x: 520, y: 150, size: 24, weight: 600, fill: HIGHLIGHT, anchor: 'start', o: 0 
   });
   tw(complexity, { o: 1 }, m('complexity'));
 }],

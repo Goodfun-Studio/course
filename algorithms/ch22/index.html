@@ -31,9 +31,12 @@ function drawNode(parent, x, y, label, freq, color) {
   color = color || NODE_LEAF;
   const g = G(parent, { x, y, o: 0 });
   const circle = mk('circle', { cx: 0, cy: 0, r: 30, fill: color, stroke: TEXT_COLOR, 'stroke-width': 3 }, g);
-  const text1 = T(g, label, { x: 0, y: -5, size: 24, weight: 700, fill: '#fff', anchor: 'middle' });
+  // 两行文字在 r=30 的圆里必须分得开：字号 24 / 18 的行高约 30 / 22.5，
+  // 中心距 < 26 就会上下叠住（原来 -5 与 12 只隔 17）。改为 -12 / +18，留 4px 净空，
+  // 且 24px 字顶在 -27、18px 字底在 +29.25，仍在圆内。
+  const text1 = T(g, label, { x: 0, y: -12, size: 24, weight: 700, fill: '#fff', anchor: 'middle' });
   text1.setAttribute('dominant-baseline', 'central');
-  const text2 = T(g, String(freq), { x: 0, y: 12, size: 18, weight: 600, fill: '#fff', anchor: 'middle' });
+  const text2 = T(g, String(freq), { x: 0, y: 18, size: 18, weight: 600, fill: '#fff', anchor: 'middle' });
   text2.setAttribute('dominant-baseline', 'central');
   return { g, circle, text1, text2 };
 }
@@ -261,16 +264,18 @@ let BEATS = [
     tw(nodes[n.char].g, { o: 1 }, m('build') + i * 0.2);
   });
 
+  // 讲解文字统一走右侧专栏（x=880 起）。原来都锚在 x=400 居中对齐，
+  // 正好压在左半边这棵树上（节点 x 100–700），八句叠下来互相压。
   // [[freq]] 14.19s – 频率标签
-  const freqLabel = T(p, '六个字符及频率，放入优先队列', { x: 400, y: 220, size: 24, weight: 600, fill: NODE_INTERNAL, anchor: 'middle', o: 0 });
+  const freqLabel = T(p, '六个字符及频率，放入优先队列', { x: 880, y: 160, size: 24, weight: 600, fill: NODE_INTERNAL, anchor: 'start', o: 0 });
   tw(freqLabel, { o: 1 }, m('freq'));
 
   // [[queue]] 22.49s – 队列说明
-  const queueLabel = T(p, '优先队列（最小堆）：每次取最小两个合并', { x: 400, y: 255, size: 22, weight: 600, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const queueLabel = T(p, '优先队列（最小堆）：每次取最小两个合并', { x: 880, y: 205, size: 22, weight: 600, fill: TEXT_COLOR, anchor: 'start', o: 0 });
   tw(queueLabel, { o: 1 }, m('queue'));
 
   // [[step1]] 29.38s – 合并 F(5) + E(9) = 14
-  const step1Label = T(p, 'Step 1：F(5) + E(9) = 14', { x: 400, y: 290, size: 26, weight: 600, fill: NODE_SELECTED, anchor: 'middle', o: 0 });
+  const step1Label = T(p, 'Step 1：F(5) + E(9) = 14', { x: 880, y: 250, size: 26, weight: 600, fill: NODE_SELECTED, anchor: 'start', o: 0 });
   tw(step1Label, { o: 1 }, m('step1'));
   tw(nodes['F'].circle, { c_fill: NODE_SELECTED }, m('step1'));
   tw(nodes['E'].circle, { c_fill: NODE_SELECTED }, m('step1') + 0.3);
@@ -282,11 +287,11 @@ let BEATS = [
   tw(edge_E.g,  { o: 1 }, m('step1') + 1.0);
 
   // [[back]] 31.0s – 新节点入队
-  const backLabel = T(p, '新节点 FE(14) 放回队列', { x: 400, y: 325, size: 22, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const backLabel = T(p, '新节点 FE(14) 放回队列', { x: 880, y: 300, size: 22, fill: TEXT_COLOR, anchor: 'start', o: 0 });
   tw(backLabel, { o: 1 }, m('back'));
 
   // [[step2]] 37.89s – 合并 C(12) + B(13) = 25
-  const step2Label = T(p, 'Step 2：C(12) + B(13) = 25', { x: 400, y: 355, size: 26, weight: 600, fill: NODE_SELECTED, anchor: 'middle', o: 0 });
+  const step2Label = T(p, 'Step 2：C(12) + B(13) = 25', { x: 880, y: 360, size: 26, weight: 600, fill: NODE_SELECTED, anchor: 'start', o: 0 });
   tw(step2Label, { o: 1 }, m('step2'));
   tw(nodes['C'].circle, { c_fill: NODE_SELECTED }, m('step2'));
   tw(nodes['B'].circle, { c_fill: NODE_SELECTED }, m('step2') + 0.3);
@@ -298,7 +303,7 @@ let BEATS = [
   tw(edge_B.g,  { o: 1 }, m('step2') + 1.0);
 
   // [[step3]] 45.19s – 合并 FE(14) + D(16) = 30
-  const step3Label = T(p, 'Step 3：FE(14) + D(16) = 30', { x: 400, y: 390, size: 26, weight: 600, fill: NODE_SELECTED, anchor: 'middle', o: 0 });
+  const step3Label = T(p, 'Step 3：FE(14) + D(16) = 30', { x: 880, y: 420, size: 26, weight: 600, fill: NODE_SELECTED, anchor: 'start', o: 0 });
   tw(step3Label, { o: 1 }, m('step3'));
   tw(node_FE.circle, { c_fill: NODE_SELECTED }, m('step3'));
   tw(nodes['D'].circle, { c_fill: NODE_SELECTED }, m('step3') + 0.3);
@@ -310,7 +315,7 @@ let BEATS = [
   tw(edge_D.g,  { o: 1 }, m('step3') + 1.0);
 
   // [[step4]] 53.3s – 合并 CB(25) + FED(30) = 55
-  const step4Label = T(p, 'Step 4：CB(25) + FED(30) = 55', { x: 400, y: 425, size: 26, weight: 600, fill: NODE_SELECTED, anchor: 'middle', o: 0 });
+  const step4Label = T(p, 'Step 4：CB(25) + FED(30) = 55', { x: 880, y: 480, size: 26, weight: 600, fill: NODE_SELECTED, anchor: 'start', o: 0 });
   tw(step4Label, { o: 1 }, m('step4'));
   tw(node_CB.circle,  { c_fill: NODE_SELECTED }, m('step4'));
   tw(node_FED.circle, { c_fill: NODE_SELECTED }, m('step4') + 0.3);
@@ -322,7 +327,7 @@ let BEATS = [
   tw(edge_FED.g, { o: 1 }, m('step4') + 1.0);
 
   // [[final]] 61.81s – 最终合并 A(45) + 55 = 100
-  const finalLabel = T(p, 'Step 5：A(45) + 55 = 100（根节点）', { x: 400, y: 460, size: 26, weight: 600, fill: NODE_MERGED, anchor: 'middle', o: 0 });
+  const finalLabel = T(p, 'Step 5：A(45) + 55 = 100（根节点）', { x: 880, y: 540, size: 26, weight: 600, fill: NODE_MERGED, anchor: 'start', o: 0 });
   tw(finalLabel, { o: 1 }, m('final'));
   tw(nodes['A'].circle,  { c_fill: NODE_MERGED }, m('final'));
   tw(node_CBFED.circle,  { c_fill: NODE_MERGED }, m('final') + 0.3);
@@ -335,13 +340,13 @@ let BEATS = [
 
   // [[done]] 63.63s
   const done = T(p, '✅ 霍夫曼树构建完成！', {
-    x: 400, y: 620, size: 32, weight: 700, fill: NODE_LEAF, anchor: 'middle', o: 0
+    x: 400, y: 640, size: 32, weight: 700, fill: NODE_LEAF, anchor: 'middle', o: 0
   });
   tw(done, { o: 1 }, m('done'));
 
   // [[tree]] 66.67s
   const treeNote = T(p, '这棵树就是最优前缀编码的基础', {
-    x: 400, y: 660, size: 26, weight: 500, fill: TEXT_COLOR, anchor: 'middle', o: 0
+    x: 400, y: 690, size: 26, weight: 500, fill: TEXT_COLOR, anchor: 'middle', o: 0
   });
   tw(treeNote, { o: 1 }, m('tree'));
 }, { audio: 'huffman-tree-demo' }],
@@ -554,7 +559,9 @@ let BEATS = [
     { title: 'Step 1: 统计频率',  code: 'freq = Counter(text)\n# {"A": 45, "B": 13, ...}',                                                     y: 150, color: NODE_LEAF,     mark: 'count'    },
     { title: 'Step 2: 构建最小堆', code: 'heap = [(f, Node(c)) for c, f in freq.items()]\nheapq.heapify(heap)',                                  y: 260, color: NODE_INTERNAL, mark: 'heap'     },
     { title: 'Step 3: 贪心合并',  code: 'while len(heap) > 1:\n  f1, n1 = heappop(heap)\n  f2, n2 = heappop(heap)\n  merged = Node(n1,n2,f1+f2)\n  heappush(heap,(f1+f2,merged))', y: 370, color: NODE_MERGED,   mark: 'merge'    },
-    { title: 'Step 4: 生成编码表', code: 'def dfs(node, code):\n  if node.is_leaf:\n    table[node.char] = code\n  else:\n    dfs(node.left, code+"0")\n    dfs(node.right, code+"1")',  y: 510, color: CODE_1,        mark: 'generate' }
+    // y=510 时标题盒顶在 ~499，而 Step 3 最后一行代码盒底在 ~494——只差 5px，
+    // 实际渲染下标题整个压在 heappush(...) 那一行上（1668px²，38%，刚卡在审计阈值下）。下移到 530。
+    { title: 'Step 4: 生成编码表', code: 'def dfs(node, code):\n  if node.is_leaf:\n    table[node.char] = code\n  else:\n    dfs(node.left, code+"0")\n    dfs(node.right, code+"1")',  y: 530, color: CODE_1,        mark: 'generate' }
   ];
 
   steps.forEach(({ title: stitle, code, y, color, mark }) => {
@@ -567,7 +574,7 @@ let BEATS = [
   });
 
   // [[simple]] 45.86s
-  const note = T(p, '有了编码表，编码和解码都是简单查表', { x: 400, y: 650, size: 24, weight: 500, fill: NODE_LEAF, anchor: 'middle', o: 0 });
+  const note = T(p, '有了编码表，编码和解码都是简单查表', { x: 400, y: 700, size: 24, weight: 500, fill: NODE_LEAF, anchor: 'middle', o: 0 });
   tw(note, { o: 1 }, m('simple'));
 }, { audio: 'implementation' }],
 

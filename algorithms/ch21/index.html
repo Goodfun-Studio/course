@@ -132,8 +132,10 @@ window.BEATS = [
   });
   tw(appleLabel, { o: 1 }, m('second') + 1);
   
+  // 链条最底下的 e 节点圆到 y=575，而「apple」标注占到 y~563。
+  // 图例原来放 y=560 就必然压住它们，下移到链条之外的 y=660。
   const note = T(p, '红色节点：单词结尾 | 相同前缀共享路径', { 
-    x: 400, y: 560, size: 20, fill: END_NODE_COLOR, anchor: 'middle', o: 0 
+    x: 400, y: 660, size: 20, fill: END_NODE_COLOR, anchor: 'middle', o: 0 
   });
   tw(note, { o: 1 }, m('share'));
 }],
@@ -592,27 +594,33 @@ class Trie {
   tw(note2, { o: 1 }, m('compress'));
   
   // "这样节省了空间，但实现稍微复杂一些。[[tradeoff]]"
+  // y=560 时它与左栏「5 个节点」（x=200）横向叠 19px，虽未到审计阈值但看着仍擦字。
+  // 下移到两棵树之外的 y=620。
   const summary = T(p, '压缩只有单个子节点的路径，节省空间', { 
-    x: 400, y: 560, size: 22, weight: 600, fill: PATH_COLOR, anchor: 'middle', o: 0 
+    x: 400, y: 620, size: 22, weight: 600, fill: PATH_COLOR, anchor: 'middle', o: 0 
   });
   tw(summary, { o: 1 }, m('tradeoff'));
   
   // "另一个优化是用数组代替哈希表存储子节点。[[array]]"
+  // 下面三条（arrayOpt / arrayNote / tradeoffNote）原来分别锚在 x=400 和 x=100，
+  // 而左栏普通 Trie 的节点列就在 x=200：arrayNote 从 x=100 拉开 290px，
+  // 一路横穿到 x=390，把 root● 和 a 节点整个穿过去。
+  // 这三条讲的是「优化2」，与左右两棵树属不同话题，统一移到右侧专栏 x=820。
   const arrayOpt = T(p, '优化2：数组代替哈希表', { 
-    x: 400, y: 150, size: 24, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 
+    x: 820, y: 150, size: 24, weight: 600, fill: HIGHLIGHT, anchor: 'start', o: 0 
   });
   tw(arrayOpt, { o: 1 }, m('array'));
   tw(arrayOpt, { o: 0 }, m('array') + 0.2);
   
   // "如果字符集很小，比如只有小写字母，用长度 26 的数组。[[small]]"
   const arrayNote = T(p, '小字符集（a-z）：长度 26 的数组', { 
-    x: 100, y: 200, size: 20, fill: NODE_COLOR, o: 0 
+    x: 820, y: 200, size: 20, fill: NODE_COLOR, anchor: 'start', o: 0 
   });
   tw(arrayNote, { o: 1 }, m('small'));
   
   // "访问速度更快，但每个节点都要分配固定空间。[[fixed]]"
   const tradeoffNote = T(p, '速度更快 ↔ 固定空间开销', { 
-    x: 100, y: 240, size: 18, fill: PATH_COLOR, o: 0 
+    x: 820, y: 245, size: 18, fill: PATH_COLOR, anchor: 'start', o: 0 
   });
   tw(tradeoffNote, { o: 1 }, m('fixed'));
 }],

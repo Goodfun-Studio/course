@@ -25,9 +25,48 @@ const COLOR_LEAF = '#f39c12';
 const COLOR_EDGE = '#95a5a6';
 const COLOR_HIGHLIGHT = '#e74c3c';
 const COLOR_QUERY_PATH = '#f39c12';
-const COLOR_ARRAY = '#ecf0f1';
+const COLOR_ARRAY = '#33433c';   // 数组格子底色：深色板上承载浅墨文字（原 #ecf0f1 配 #2c3e50 在板上发白且字色违规）
+const COLOR_ARRAY_EDGE = '#7d918a';
 const COLOR_TEXT = '#2c3e50';
 const TEXT_INK = '#ece8dc';   // 深色板上的正文墨色（COLOR_TEXT 是浅色板墨色，勿用于板上文字）
+const INK_ON_LIGHT = '#1a2420';   // 亮底（橙 #f39c12 / 绿 #2ecc71）上的深墨；浅墨在亮底只有 1.7~1.9 的对比度
+
+/* 墨色自适配：浅墨读得清（WCAG ≥ 2.2）就用浅墨，否则换深墨。
+   格子/节点的 fill 会被 beat 里的 tw 改成橙/绿，所以要用 autoInk 每帧跟着换。 */
+const _lum = hex => {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex || '');
+  if (!m) return null;
+  const c = [0, 2, 4].map(i => parseInt(m[1].substr(i, 2), 16) / 255)
+    .map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+const _ratio = (a, b) => {
+  const A = _lum(a), B = _lum(b);
+  if (A === null || B === null) return null;
+  return (Math.max(A, B) + 0.05) / (Math.min(A, B) + 0.05);
+};
+function inkOn(bg, prefer = TEXT_INK) {
+  const r = _ratio(prefer, bg);
+  if (r === null || r >= 2.2) return prefer;          // 浅墨够清楚就不动
+  return prefer === INK_ON_LIGHT ? TEXT_INK : INK_ON_LIGHT;
+}
+function autoInk(rectEl, texts) {
+  INK_PAIRS.push({ rectEl, texts, prefer: texts.map(t => t.getAttribute('fill') || TEXT_INK) });
+}
+const INK_PAIRS = [];
+// 引擎每帧把状态写进 DOM 后，再把墨色对一遍：rect 的 fill 被 tw 改成橙/绿时，文字立刻换深墨。
+// 不靠 prog 回调，是因为审计脚本会「一次 evalTo 直接跳到最后」，那样回调里读到的是上一帧的旧底色。
+const _evalToBase = evalTo;
+evalTo = function (t, list) {
+  _evalToBase(t, list);
+  for (const p of INK_PAIRS) {
+    const bg = p.rectEl.getAttribute('fill');
+    p.texts.forEach((el, i) => {
+      const want = inkOn(bg, p.prefer[i]);
+      if (el.getAttribute('fill') !== want) el.setAttribute('fill', want);
+    });
+  }
+};
 
 /* ---------- 辅助函数 ---------- */
 function drawSegmentTree(parent, data, options = {}) {
@@ -57,20 +96,19 @@ function drawArray(parent, arr, x, y, options = {}) {
   const cells = [];
   arr.forEach((val, i) => {
     const cx = x + i * cellWidth;
+    // 可见性交给外层 g（整组一次淡入）；子元素不再自带 o: 0，否则淡入后仍是乘积 0
+    const rectFill = options.colors?.[i] || COLOR_ARRAY;
     const rect = mk('rect', {
       x: cx, y: y, width: cellWidth, height: cellHeight,
-      fill: options.colors?.[i] || COLOR_ARRAY,
-      stroke: COLOR_TEXT,
-      'stroke-width': 2,
-      o: 0
+      fill: rectFill,
+      stroke: COLOR_ARRAY_EDGE,
+      'stroke-width': 2
     }, g);
     
-    const text = T(g, val, { x: cx + cellWidth/2, y: y + cellHeight/2, fill: COLOR_TEXT,
-      'font-size': 20,
-      'font-weight': 'bold',
-      'text-anchor': 'middle',
-      'dominant-baseline': 'middle',
-      o: 0 });
+    const text = T(g, val, { x: cx + cellWidth/2, y: y + cellHeight/2, fill: inkOn(rectFill),
+      size: 24, weight: 700, anchor: 'middle' });
+    text.setAttribute('dominant-baseline', 'central');
+    autoInk(rect, [text]);
     
     cells.push({ rect, text, x: cx, y });
   });
@@ -83,29 +121,24 @@ function drawTreeNode(parent, x, y, range, value, options = {}) {
   const width = 80;
   const height = 70;
   
+  // 同 drawArray：可见性交给外层 g，子元素不再自带 o: 0
   const rect = mk('rect', {
     x: x - width/2, y: y - height/2, width, height,
     fill: options.fill || COLOR_NODE,
-    stroke: COLOR_TEXT,
+    stroke: TEXT_INK,
     'stroke-width': 2,
-    rx: 5,
-    o: 0
+    rx: 6
   }, g);
   
-  const rangeText = T(g, `[${range[0]},${range[1]}]`, { x: x, y: y - 15, fill: 'white',
-    'font-size': 14,
-    'text-anchor': 'middle',
-    'dominant-baseline': 'middle',
-    o: 0 });
+  const nodeFill = options.fill || COLOR_NODE;
+  const rangeText = T(g, `[${range[0]},${range[1]}]`, { x: x, y: y - 13, fill: inkOn(nodeFill),
+    size: 13, weight: 600, anchor: 'middle' });
+  rangeText.setAttribute('dominant-baseline', 'central');
   
-  const valueText = T(g, value !== undefined ? value : '?', { x: x, y: y + 10,
-    fill: 'white',
-    'font-size': 18,
-    'font-weight': 'bold',
-    'text-anchor': 'middle',
-    'dominant-baseline': 'middle',
-    o: 0
-  });
+  const valueText = T(g, value !== undefined ? value : '?', { x: x, y: y + 11,
+    fill: inkOn(nodeFill), size: 19, weight: 700, anchor: 'middle' });
+  valueText.setAttribute('dominant-baseline', 'central');
+  autoInk(rect, [rangeText, valueText]);
   
   return { g, rect, rangeText, valueText, x, y };
 }
@@ -926,20 +959,10 @@ function lazy_demo() {
   tl(node_34.rect, 14.48, { fill: COLOR_NODE_ACTIVE }, '>0.1');
   
   // 添加lazy标记
-  const lazy1 = T(p, 'lazy=2', {x: 400, y: 520, 
-    fill: 'white',
-    'font-size': 16,
-    'font-weight': 'bold',
-    'text-anchor': 'middle',
-    o: 0
-  });
-  const lazy2 = T(p, 'lazy=2', {x: 600, y: 520, 
-    fill: 'white',
-    'font-size': 16,
-    'font-weight': 'bold',
-    'text-anchor': 'middle',
-    o: 0
-  });
+  const lazy1 = T(p, 'lazy=2', {x: 400, y: 534, 
+    fill: 'white', size: 20, weight: 700, anchor: 'middle', o: 0 });
+  const lazy2 = T(p, 'lazy=2', {x: 600, y: 534, 
+    fill: 'white', size: 20, weight: 700, anchor: 'middle', o: 0 });
   tl(lazy1, 14.48, { o: 1 }, '>0.3');
   tl(lazy2, 14.48, { o: 1 }, '>0');
   

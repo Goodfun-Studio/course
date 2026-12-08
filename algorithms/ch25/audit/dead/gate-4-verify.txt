@@ -1,0 +1,18 @@
+ch25 (标准B)  15 beats
+beat                       | ratio | 覆盖  | 变色 | 判定
+  intro                     | 0.90 ✓ | 0.900 ✓ |   -  ✓ | 合格
+  problem                   | 0.90 ✓ | 0.900 ✓ |   -  ✓ | 合格
+  structure                 | 0.90 ✓ | 0.900 ✓ |   -  ✓ | 合格
+  build_intro               | 0.82 ✓ | 0.820 ✓ |   -  ✓ | 合格
+  build_demo                | 0.90 ✓ | 0.900 ✓ |   5  ✓ | 合格
+  query_intro               | 0.90 ✓ | 0.900 ✓ |   -  ✓ | 合格
+  query_demo                | 0.90 ✓ | 0.900 ✓ |   6  ✓ | 合格
+  update_point              | 0.90 ✓ | 0.900 ✓ |   -  ✓ | 合格
+  lazy_intro                | 0.90 ✓ | 0.900 ✓ |   -  ✓ | 合格
+  lazy_demo                 | 0.90 ✓ | 0.900 ✓ |   2  ✓ | 合格
+  implementation            | 0.90 ✓ | 0.900 ✓ |   -  ✓ | 合格
+  complexity                | 0.90 ✓ | 0.900 ✓ |   -  ✓ | 合格
+  applications              | 0.90 ✓ | 0.900 ✓ |   -  ✓ | 合格
+  vs_fenwick                | 0.90 ✓ | 0.920 ✓ |   -  ✓ | 合格
+  summary                   | 0.88 ✓ | 0.880 ✓ |   -  ✓ | 合格
+→ 比值不达标 0, 覆盖不达标 0, demo无变色 0 | JS错误: 无

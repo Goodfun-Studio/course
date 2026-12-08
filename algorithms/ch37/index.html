@@ -28,7 +28,12 @@ const STONE_COLOR = '#34495e';      // 深灰（石子）
 
 /* ---------- helpers ---------- */
 function C(parent, r, attrs = {}) {
-  return mk('circle', Object.assign({ r }, attrs), parent);
+  // SVG 的 <circle> 要用 cx/cy，没有 x/y 属性。原来把 x/y 原样塞进属性，
+  // 结果所有圆都画在 (0,0)（Nim 演示里的石子一枚都看不见）。
+  const a = Object.assign({ r }, attrs);
+  if (a.x !== undefined && a.cx === undefined) { a.cx = a.x; delete a.x; }
+  if (a.y !== undefined && a.cy === undefined) { a.cy = a.y; delete a.y; }
+  return mk('circle', a, parent);
 }
 
 let BEATS = [
@@ -57,7 +62,7 @@ let BEATS = [
   const app2 = T(p, '• 决策树搜索', { x: 350, y: 520, size: 28, fill: COL.chalk, o: 0 });
   tw(app2, { o: 1 }, 13.41, 0.4);
   
-  const app3 = T(p, '• 组合优化问题', { x: 350, y: 580, size: 28, fill: COL.chalk, o: 0 });
+  const app3 = T(p, '• 组合优化问题', { x: 350, y: 640, size: 28, fill: COL.chalk, o: 0 });
   tw(app3, { o: 1 }, 14.56, 0.4);
   
   const core = T(p, '今天的核心：公平组合游戏', { x: 800, y: 680, size: 32, fill: WIN_COLOR, anchor: 'middle', weight: 600, o: 0 });
@@ -142,29 +147,29 @@ let BEATS = [
   // 绘制石子 - 第一堆 (3个)
   const stones1 = [];
   for (let i = 0; i < 3; i++) {
-    const stone = C(p, 25, { x: 300, y: 240 + i * 60, fill: STONE_COLOR, o: 0 });
+    const stone = C(p, 25, { x: 300, y: 220 + i * 50, fill: STONE_COLOR, o: 0 });
     stones1.push(stone);
     tw(stone, { o: 1 }, 2.56 + i * 0.19, 0.3);
   }
   
-  let count1 = T(p, '3个', { x: 300, y: 400, size: 32, fill: PLAYER1_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  let count1 = T(p, '3个', { x: 300, y: 640, size: 32, fill: PLAYER1_COLOR, anchor: 'middle', weight: 600, o: 0 });
   tw(count1, { o: 1 }, 3.20, 0.4);
   
   // 第二堆 (5个)
   const stones2 = [];
   for (let i = 0; i < 5; i++) {
-    const stone = C(p, 25, { x: 800, y: 240 + i * 60, fill: STONE_COLOR, o: 0 });
+    const stone = C(p, 25, { x: 800, y: 220 + i * 50, fill: STONE_COLOR, o: 0 });
     stones2.push(stone);
     tw(stone, { o: 1 }, 4.48 + i * 0.19, 0.3);
   }
   
-  let count2 = T(p, '5个', { x: 800, y: 520, size: 32, fill: PLAYER1_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  let count2 = T(p, '5个', { x: 800, y: 640, size: 32, fill: PLAYER1_COLOR, anchor: 'middle', weight: 600, o: 0 });
   tw(count2, { o: 1 }, 5.12, 0.4);
   
   // 第三堆 (7个)
   const stones3 = [];
   for (let i = 0; i < 7; i++) {
-    const stone = C(p, 25, { x: 1300, y: 240 + i * 60, fill: STONE_COLOR, o: 0 });
+    const stone = C(p, 25, { x: 1300, y: 220 + i * 50, fill: STONE_COLOR, o: 0 });
     stones3.push(stone);
     tw(stone, { o: 1 }, 6.40 + i * 0.19, 0.3);
   }
@@ -202,7 +207,7 @@ let BEATS = [
   }
   prog(() => {
     count2.remove();
-    count2 = T(p, '1个', { x: 800, y: 520, size: 32, fill: PLAYER1_COLOR, anchor: 'middle', weight: 600 });
+    count2 = T(p, '1个', { x: 800, y: 640, size: 32, fill: PLAYER1_COLOR, anchor: 'middle', weight: 600 });
   }, 17.92, 0.01);
   
   const state2 = T(p, '局面：(3, 1, 2)', { x: 800, y: 730, size: 28, fill: XOR_COLOR, anchor: 'middle', o: 0 });
@@ -312,7 +317,7 @@ let BEATS = [
   const reason3 = T(p, '• 使异或和变为非零', { x: 350, y: 490, size: 32, fill: PLAYER2_COLOR, weight: 600, o: 0 });
   tw(reason3, { o: 1 }, 9.03, 0.6);
   
-  const counter = T(p, '后手策略', { x: 300, y: 580, size: 36, fill: WIN_COLOR, weight: 600, o: 0 });
+  const counter = T(p, '后手策略', { x: 300, y: 640, size: 36, fill: WIN_COLOR, weight: 600, o: 0 });
   tw(counter, { o: 1 }, 11.61, 0.5);
   
   const c1 = T(p, '每次都把异或和恢复为0', { x: 350, y: 650, size: 32, fill: COL.chalk, o: 0 });
@@ -621,7 +626,7 @@ let BEATS = [
   const point3 = T(p, '③ SG定理：组合游戏的本质', { x: 350, y: 520, size: 34, fill: WIN_COLOR, o: 0 });
   tw(point3, { o: 1 }, 11.92, 0.6);
   
-  const p3_detail = T(p, '多游戏SG值 = 各游戏SG值异或', { x: 400, y: 580, size: 28, fill: COL.dim, o: 0 });
+  const p3_detail = T(p, '多游戏SG值 = 各游戏SG值异或', { x: 400, y: 640, size: 28, fill: COL.dim, o: 0 });
   tw(p3_detail, { o: 1 }, 13.41, 0.5);
   
   const point4 = T(p, '④ 实际应用广泛', { x: 350, y: 670, size: 34, fill: PLAYER1_COLOR, o: 0 });

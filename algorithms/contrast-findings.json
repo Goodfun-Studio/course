@@ -1,0 +1,212 @@
+{
+ "ch12": {
+  "count": 1,
+  "worst": {
+   "ratio": 1.34,
+   "text": "def heap_sort(",
+   "fill": "#2c3e50",
+   "bg": "#1d2b27",
+   "beat": "algorithm"
+  }
+ },
+ "ch13": {
+  "count": 1,
+  "worst": {
+   "ratio": 1.34,
+   "text": "有向图",
+   "fill": "#2c3e50",
+   "bg": "#1d2b27",
+   "beat": "dag-concept"
+  }
+ },
+ "ch16": {
+  "count": 114,
+  "worst": {
+   "ratio": 1.34,
+   "text": "🔄 强连通分量：Kosar",
+   "fill": "#2c3e50",
+   "bg": "#1d2b27",
+   "beat": "finish"
+  }
+ },
+ "ch17": {
+  "count": 47,
+  "worst": {
+   "ratio": 1.34,
+   "text": "简单的想法，巧妙的实现，优雅",
+   "fill": "#2c3e50",
+   "bg": "#1d2b27",
+   "beat": "finish"
+  }
+ },
+ "ch18": {
+  "count": 84,
+  "worst": {
+   "ratio": 1.34,
+   "text": "✓ 变体：带权重需要动态规划",
+   "fill": "#2c3e50",
+   "bg": "#1d2b27",
+   "beat": "summary"
+  }
+ },
+ "ch19": {
+  "count": 63,
+  "worst": {
+   "ratio": 1.34,
+   "text": "解决动态连通性问题的利器",
+   "fill": "#2c3e50",
+   "bg": "#1d2b27",
+   "beat": "finish"
+  }
+ },
+ "ch20": {
+  "count": 59,
+  "worst": {
+   "ratio": 1.34,
+   "text": "总结",
+   "fill": "#2c3e50",
+   "bg": "#1d2b27",
+   "beat": "finish"
+  }
+ },
+ "ch21": {
+  "count": 87,
+  "worst": {
+   "ratio": 1.34,
+   "text": "压缩 Trie 节省空间，后",
+   "fill": "#2c3e50",
+   "bg": "#1d2b27",
+   "beat": "finish"
+  }
+ },
+ "ch22": {
+  "count": 78,
+  "worst": {
+   "ratio": 1.34,
+   "text": "贪心思想的经典案例，信息论在",
+   "fill": "#2c3e50",
+   "bg": "#1d2b27",
+   "beat": "limitations"
+  }
+ },
+ "ch23": {
+  "count": 105,
+  "worst": {
+   "ratio": 1.34,
+   "text": "性质3：无死锁，易于分析",
+   "fill": "#2c3e50",
+   "bg": "#1d2b27",
+   "beat": "condensation"
+  }
+ },
+ "ch24": {
+  "count": 64,
+  "worst": {
+   "ratio": 1.34,
+   "text": "应用广泛：网络、匹配、图像、",
+   "fill": "#2c3e50",
+   "bg": "#1d2b27",
+   "beat": "summary"
+  }
+ },
+ "ch25": {
+  "count": 66,
+  "worst": {
+   "ratio": 1.34,
+   "text": "• 平衡了查询和更新效率",
+   "fill": "#2c3e50",
+   "bg": "#1d2b27",
+   "beat": "summary"
+  }
+ },
+ "ch26": {
+  "count": 34,
+  "worst": {
+   "ratio": 1.34,
+   "text": "适合单点修改+区间求和的场景",
+   "fill": "#2c3e50",
+   "bg": "#1d2b27",
+   "beat": "summary"
+  }
+ },
+ "ch27": {
+  "count": 84,
+  "worst": {
+   "ratio": 1.34,
+   "text": "曼哈顿距离、欧几里得距离是常",
+   "fill": "#2c3e50",
+   "bg": "#1d2b27",
+   "beat": "finish"
+  }
+ },
+ "ch28": {
+  "count": 104,
+  "worst": {
+   "ratio": 1.34,
+   "text": "矩阵链乘法",
+   "fill": "#2c3e50",
+   "bg": "#1d2b27",
+   "beat": "finish"
+  }
+ },
+ "ch30": {
+  "count": 45,
+  "worst": {
+   "ratio": 1.34,
+   "text": "凸包算法总结",
+   "fill": "#2c3e50",
+   "bg": "#1d2b27",
+   "beat": "summary"
+  }
+ },
+ "ch38": {
+  "count": 106,
+  "worst": {
+   "ratio": 1.34,
+   "text": "大数据场景的利器",
+   "fill": "#2c3e50",
+   "bg": "#1d2b27",
+   "beat": "summary"
+  }
+ },
+ "ch39": {
+  "count": 90,
+  "worst": {
+   "ratio": 1.34,
+   "text": "• 每找到一条，匹配数+1",
+   "fill": "#2c3e50",
+   "bg": "#1d2b27",
+   "beat": "summary"
+  }
+ },
+ "ch05": {
+  "count": 36,
+  "worst": {
+   "ratio": 1.58,
+   "text": "4",
+   "fill": "#34495e",
+   "bg": "#1d2b27",
+   "beat": "graph_intro"
+  }
+ },
+ "ch08": {
+  "count": 2,
+  "worst": {
+   "ratio": 1.58,
+   "text": "3",
+   "fill": "#34495e",
+   "bg": "#1d2b27",
+   "beat": "negative_cycle"
+  }
+ },
+ "ch35": {
+  "count": 2,
+  "worst": {
+   "ratio": 1.58,
+   "text": "例如：10/2",
+   "fill": "#34495e",
+   "bg": "#1d2b27",
+   "beat": "cost-network"
+  }
+ }
+}

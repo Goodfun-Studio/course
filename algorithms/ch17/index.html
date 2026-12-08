@@ -773,7 +773,10 @@ let BEATS = [
     const textElem = T(g, text, { x: 30, y: 0, size: 24, fill: TEXT_INK, anchor: 'start' });
     textElem.setAttribute('dominant-baseline', 'central');
     
-    tw(g, { o: 1 }, m(mark) + (i > 2 ? (i - 2) * 1 : 0));
+    // 后两条共用 [[parallel]]（旁白只提了一次并行化，内存那条是顺带说的）。
+    // 实测 [[parallel]] 在 29.74s，beat 只有 31.24s：原来按 +1s/条 往后错，
+    // 第 4、5 条被推到 31.7s / 32.7s，落在片尾之后 —— 永远不会淡入（dead-elements 会报）
+    tw(g, { o: 1 }, Math.min(m(mark) + (i > 2 ? (i - 2) * 0.9 : 0), dur - 0.9));
   });
 }, { audio: 'optimization' }],
 

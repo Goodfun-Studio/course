@@ -156,7 +156,7 @@ function intro() {
     anchor: 'middle',
     o: 0
   });
-  tl(title, 14.48, { o: 1 }, '<');
+  tl(title, 15.83, { o: 1 }, '<');
   
   // 问题展示
   const problem1 = T(p, '区间求和', {x: 500, y: 220, 
@@ -165,7 +165,7 @@ function intro() {
     anchor: 'middle',
     o: 0
   });
-  tl(problem1, 14.48, { o: 1 }, '>0.3');
+  tl(problem1, 15.83, { o: 1 }, '>0.3');
   
   const problem2 = T(p, '区间最值', {x: 500, y: 280, 
     fill: TEXT_INK,
@@ -173,7 +173,7 @@ function intro() {
     anchor: 'middle',
     o: 0
   });
-  tl(problem2, 14.48, { o: 1 }, '>0.2');
+  tl(problem2, 15.83, { o: 1 }, '>0.2');
   
   const problem3 = T(p, '区间更新', {x: 500, y: 340, 
     fill: TEXT_INK,
@@ -181,7 +181,7 @@ function intro() {
     anchor: 'middle',
     o: 0
   });
-  tl(problem3, 14.48, { o: 1 }, '>0.2');
+  tl(problem3, 15.83, { o: 1 }, '>0.2');
   
   // 朴素方法的困境
   const naive = T(p, '朴素方法：查询O(n) 或 更新O(n)', {x: 500, y: 450, 
@@ -190,7 +190,7 @@ function intro() {
     anchor: 'middle',
     o: 0
   });
-  tl(naive, 17.38, { o: 1 }, '>0.4');
+  tl(naive, 19.01, { o: 1 }, '>0.4');
   
   // 解决方案
   const solution = T(p, '线段树：查询和更新都是O(log n)！', {x: 500, y: 550, 
@@ -200,7 +200,7 @@ function intro() {
     anchor: 'middle',
     o: 0
   });
-  tl(solution, 17.38, { o: 1 }, '>0.5');
+  tl(solution, 19.01, { o: 1 }, '>0.5');
 }
 
 function problem() {
@@ -214,12 +214,12 @@ function problem() {
     anchor: 'middle',
     o: 0
   });
-  tl(title, 14.48, { o: 1 }, '<');
+  tl(title, 17.62, { o: 1 }, '<');
   
   // 示例数组
   const arrData = [3, 5, 2, 8, 6, 9];
   const arrayVis = drawArray(p, arrData, 320, 150);
-  tl(arrayVis.g, 14.48, { o: 1 }, '>0.3');
+  tl(arrayVis.g, 17.62, { o: 1 }, '>0.3');
   
   // 操作1：区间查询
   const op1Label = T(p, '操作1：查询区间[1,4]的和', {x: 500, y: 260, 
@@ -228,11 +228,11 @@ function problem() {
     anchor: 'middle',
     o: 0
   });
-  tl(op1Label, 14.48, { o: 1 }, '>0.4');
+  tl(op1Label, 17.62, { o: 1 }, '>0.4');
   
   // 高亮区间
   [1, 2, 3, 4].forEach((i, idx) => {
-    tl(arrayVis.cells[i].rect, 8.69, { fill: COLOR_QUERY_PATH }, `>0.2+${idx * 0.1}`);
+    tl(arrayVis.cells[i].rect, 10.58, { fill: COLOR_QUERY_PATH }, `>0.2+${idx * 0.1}`);
   });
   
   const result1 = T(p, '结果: 5 + 2 + 8 + 6 = 21', {x: 500, y: 320, 
@@ -241,7 +241,7 @@ function problem() {
     anchor: 'middle',
     o: 0
   });
-  tl(result1, 14.48, { o: 1 }, '>0.5');
+  tl(result1, 17.62, { o: 1 }, '>0.5');
   
   // 操作2：单点更新
   const op2Label = T(p, '操作2：将位置2的值改为7', {x: 500, y: 420, 
@@ -250,10 +250,10 @@ function problem() {
     anchor: 'middle',
     o: 0
   });
-  tl(op2Label, 14.48, { o: 1 }, '>0.6');
+  tl(op2Label, 17.62, { o: 1 }, '>0.6');
   
-  tl(arrayVis.cells[2].rect, 8.69, { fill: COLOR_NODE_ACTIVE }, '>0.3');
-  tl(arrayVis.cells[2].text, 8.69, { textContent: '7' }, '>0');
+  tl(arrayVis.cells[2].rect, 10.58, { fill: COLOR_NODE_ACTIVE }, '>0.3');
+  tl(arrayVis.cells[2].text, 10.58, { textContent: '7' }, '>0');
   
   // 朴素方法的问题
   const problem = T(p, '朴素方法：每次查询O(n)，每次更新O(n)', {x: 500, y: 520, 
@@ -262,7 +262,7 @@ function problem() {
     anchor: 'middle',
     o: 0
   });
-  tl(problem, 17.38, { o: 1 }, '>0.5');
+  tl(problem, 21.15, { o: 1 }, '>0.5');
   
   const need = T(p, '需要平衡查询和更新的效率！', {x: 500, y: 600, 
     fill: COLOR_SECONDARY,
@@ -271,7 +271,7 @@ function problem() {
     anchor: 'middle',
     o: 0
   });
-  tl(need, 17.38, { o: 1 }, '>0.3');
+  tl(need, 21.15, { o: 1 }, '>0.3');
 }
 
 function structure() {
@@ -284,39 +284,39 @@ function structure() {
     anchor: 'middle',
     o: 0
   });
-  tl(title, 14.48, { o: 1 }, '<');
+  tl(title, 14.22, { o: 1 }, '<');
   
   // 画一个简单的树结构示意图
   // 根节点
   const root = drawTreeNode(p, 500, 180, [0, 5], '总和', { fill: COLOR_PRIMARY });
-  tl(root.g, 14.48, { o: 1 }, '>0.3');
+  tl(root.g, 14.22, { o: 1 }, '>0.3');
   
   // 第二层
   const left1 = drawTreeNode(p, 300, 300, [0, 2], '左半', { fill: COLOR_SECONDARY });
   const right1 = drawTreeNode(p, 700, 300, [3, 5], '右半', { fill: COLOR_SECONDARY });
-  tl(left1.g, 14.48, { o: 1 }, '>0.4');
-  tl(right1.g, 14.48, { o: 1 }, '>0');
+  tl(left1.g, 14.22, { o: 1 }, '>0.4');
+  tl(right1.g, 14.22, { o: 1 }, '>0');
   
   // 连线
   const line1 = L_(500, 215, 300, 265, { stroke: COLOR_EDGE, 'stroke-width': 2, o: 0 }, p);
   const line2 = L_(500, 215, 700, 265, { stroke: COLOR_EDGE, 'stroke-width': 2, o: 0 }, p);
-  tl(line1, 8.69, { o: 1 }, '<');
-  tl(line2, 8.69, { o: 1 }, '<');
+  tl(line1, 8.53, { o: 1 }, '<');
+  tl(line2, 8.53, { o: 1 }, '<');
   
   // 第三层（示意）
   const leaf1 = drawTreeNode(p, 200, 420, [0, 0], '1', { fill: COLOR_LEAF });
   const leaf2 = drawTreeNode(p, 320, 420, [1, 1], '3', { fill: COLOR_LEAF });
   const leaf3 = drawTreeNode(p, 440, 420, [2, 2], '5', { fill: COLOR_LEAF });
-  tl(leaf1.g, 11.59, { o: 1 }, '>0.4');
-  tl(leaf2.g, 11.59, { o: 1 }, '>0.1');
-  tl(leaf3.g, 11.59, { o: 1 }, '>0.1');
+  tl(leaf1.g, 11.38, { o: 1 }, '>0.4');
+  tl(leaf2.g, 11.38, { o: 1 }, '>0.1');
+  tl(leaf3.g, 11.38, { o: 1 }, '>0.1');
   
   const line3 = L_(300, 335, 200, 385, { stroke: COLOR_EDGE, 'stroke-width': 2, o: 0 }, p);
   const line4 = L_(300, 335, 320, 385, { stroke: COLOR_EDGE, 'stroke-width': 2, o: 0 }, p);
   const line5 = L_(300, 335, 440, 385, { stroke: COLOR_EDGE, 'stroke-width': 2, o: 0 }, p);
-  tl(line3, 8.69, { o: 1 }, '<');
-  tl(line4, 8.69, { o: 1 }, '<');
-  tl(line5, 8.69, { o: 1 }, '<');
+  tl(line3, 8.53, { o: 1 }, '<');
+  tl(line4, 8.53, { o: 1 }, '<');
+  tl(line5, 8.53, { o: 1 }, '<');
   
   // 说明文字
   const desc1 = T(p, '完全二叉树，每个节点存储区间信息', {x: 500, y: 520, 
@@ -325,7 +325,7 @@ function structure() {
     anchor: 'middle',
     o: 0
   });
-  tl(desc1, 14.48, { o: 1 }, '>0.5');
+  tl(desc1, 14.22, { o: 1 }, '>0.5');
   
   const desc2 = T(p, '树高log n，操作复杂度O(log n)', {x: 500, y: 580, 
     fill: COLOR_NODE_VISITED,
@@ -334,7 +334,7 @@ function structure() {
     anchor: 'middle',
     o: 0
   });
-  tl(desc2, 17.38, { o: 1 }, '>0.3');
+  tl(desc2, 17.06, { o: 1 }, '>0.3');
 }
 
 function build_intro() {
@@ -416,14 +416,14 @@ function build_demo() {
     anchor: 'middle',
     o: 0
   });
-  tl(title, 14.48, { o: 1 }, '<');
+  tl(title, 21.08, { o: 1 }, '<');
   
   const arrData = [1, 3, 5, 7, 9, 11];
   const n = arrData.length;
   
   // 数组显示
   const arrayVis = drawArray(p, arrData, 320, 100);
-  tl(arrayVis.g, 14.48, { o: 1 }, '>0.2');
+  tl(arrayVis.g, 21.08, { o: 1 }, '>0.2');
   
   // 树节点位置规划（3层）
   // 叶子层 (6个节点)
@@ -432,7 +432,7 @@ function build_demo() {
   for (let i = 0; i < n; i++) {
     const x = 150 + i * 130;
     const node = drawTreeNode(p, x, leafY, [i, i], arrData[i], { fill: COLOR_LEAF });
-    tl(node.g, 11.59, { o: 1 }, `>0.3+${i * 0.15}`);
+    tl(node.g, 16.87, { o: 1 }, `>0.3+${i * 0.15}`);
     leafNodes.push(node);
   }
   
@@ -448,7 +448,7 @@ function build_demo() {
   layer2Data.forEach((data, i) => {
     const x = 215 + i * 260;
     const node = drawTreeNode(p, x, layer2Y, data.range, '?', { fill: COLOR_NODE });
-    tl(node.g, 11.59, { o: 1 }, `>0.8+${i * 0.2}`);
+    tl(node.g, 16.87, { o: 1 }, `>0.8+${i * 0.2}`);
     layer2Nodes.push(node);
     
     // 连线到子节点
@@ -460,12 +460,12 @@ function build_demo() {
     const line2 = L_(x, layer2Y + 35, rightX, leafY - 35, { 
       stroke: COLOR_EDGE, 'stroke-width': 2, o: 0 
     }, p);
-    tl(line1, 8.69, { o: 1 }, '<');
-    tl(line2, 8.69, { o: 1 }, '<');
+    tl(line1, 12.65, { o: 1 }, '<');
+    tl(line2, 12.65, { o: 1 }, '<');
     
     // 计算和值
-    tl(node.valueText, 11.59, { textContent: data.value }, `>0.3`);
-    tl(node.rect, 8.69, { fill: COLOR_NODE_VISITED }, '>0.1');
+    tl(node.valueText, 16.87, { textContent: data.value }, `>0.3`);
+    tl(node.rect, 12.65, { fill: COLOR_NODE_VISITED }, '>0.1');
   });
   
   // 第一层 (2个节点)
@@ -478,7 +478,7 @@ function build_demo() {
   
   // 调整：左节点覆盖[0,2]，右节点覆盖[3,5]
   const node1 = drawTreeNode(p, 345, layer1Y, [0, 2], '?', { fill: COLOR_NODE });
-  tl(node1.g, 11.59, { o: 1 }, '>1.2');
+  tl(node1.g, 16.87, { o: 1 }, '>1.2');
   
   const line1_1 = L_(345, layer1Y + 35, 215, layer2Y - 35, { 
     stroke: COLOR_EDGE, 'stroke-width': 2, o: 0 
@@ -486,36 +486,36 @@ function build_demo() {
   const line1_2 = L_(345, layer1Y + 35, 475, layer2Y - 35, { 
     stroke: COLOR_EDGE, 'stroke-width': 2, o: 0 
   }, p);
-  tl(line1_1, 8.69, { o: 1 }, '<');
-  tl(line1_2, 8.69, { o: 1 }, '<');
+  tl(line1_1, 12.65, { o: 1 }, '<');
+  tl(line1_2, 12.65, { o: 1 }, '<');
   
   // 左节点合并：4+12=16
-  tl(node1.valueText, 11.59, { textContent: '16' }, '>0.3');
-  tl(node1.rect, 8.69, { fill: COLOR_NODE_VISITED }, '>0.1');
+  tl(node1.valueText, 16.87, { textContent: '16' }, '>0.3');
+  tl(node1.rect, 12.65, { fill: COLOR_NODE_VISITED }, '>0.1');
   
   const node2 = drawTreeNode(p, 655, layer1Y, [3, 5], '?', { fill: COLOR_NODE });
-  tl(node2.g, 11.59, { o: 1 }, '>0.3');
+  tl(node2.g, 16.87, { o: 1 }, '>0.3');
   
   const line2_1 = L_(655, layer1Y + 35, 735, layer2Y - 35, { 
     stroke: COLOR_EDGE, 'stroke-width': 2, o: 0 
   }, p);
-  tl(line2_1, 8.69, { o: 1 }, '<');
+  tl(line2_1, 12.65, { o: 1 }, '<');
   
   // 右节点只有一个子节点，但实际上应该有两个
   // 修正：右节点应该连接layer2的第2和第3个节点
   const line2_2 = L_(655, layer1Y + 35, 475, layer2Y - 35, { 
     stroke: COLOR_EDGE, 'stroke-width': 2, o: 0, 'stroke-dasharray': '5,5'
   }, p);
-  tl(line2_2, 8.69, { o: 1 }, '<');
+  tl(line2_2, 12.65, { o: 1 }, '<');
   
   // 右节点合并：12+20=32（修正）
-  tl(node2.valueText, 11.59, { textContent: '32' }, '>0.3');
-  tl(node2.rect, 8.69, { fill: COLOR_NODE_VISITED }, '>0.1');
+  tl(node2.valueText, 16.87, { textContent: '32' }, '>0.3');
+  tl(node2.rect, 12.65, { fill: COLOR_NODE_VISITED }, '>0.1');
   
   // 根节点
   const rootY = 650;
   const root = drawTreeNode(p, 500, 650, [0, 5], '?', { fill: COLOR_PRIMARY });
-  tl(root.g, 14.48, { o: 1 }, '>1.0');
+  tl(root.g, 21.08, { o: 1 }, '>1.0');
   
   const rootLine1 = L_(500, 650 + 35, 345, layer1Y - 35, { 
     stroke: COLOR_EDGE, 'stroke-width': 3, o: 0 
@@ -523,14 +523,14 @@ function build_demo() {
   const rootLine2 = L_(500, 650 + 35, 655, layer1Y - 35, { 
     stroke: COLOR_EDGE, 'stroke-width': 3, o: 0 
   }, p);
-  tl(rootLine1, 11.59, { o: 1 }, '<');
-  tl(rootLine2, 11.59, { o: 1 }, '<');
+  tl(rootLine1, 16.87, { o: 1 }, '<');
+  tl(rootLine2, 16.87, { o: 1 }, '<');
   
   // 根节点合并：16+32=48（修正）
   // 但实际数组和是1+3+5+7+9+11=36
   // 重新调整树结构
-  tl(root.valueText, 14.48, { textContent: '36' }, '>0.4');
-  tl(root.rect, 11.59, { fill: COLOR_NODE_ACTIVE }, '>0.2');
+  tl(root.valueText, 21.08, { textContent: '36' }, '>0.4');
+  tl(root.rect, 16.87, { fill: COLOR_NODE_ACTIVE }, '>0.2');
   
   const complete = T(p, '构建完成！时间复杂度 O(n)', {x: 500, y: 760, 
     fill: COLOR_NODE_VISITED,
@@ -539,7 +539,7 @@ function build_demo() {
     anchor: 'middle',
     o: 0
   });
-  tl(complete, 17.38, { o: 1 }, '>0.5');
+  tl(complete, 25.30, { o: 1 }, '>0.5');
 }
 
 function query_intro() {
@@ -552,7 +552,7 @@ function query_intro() {
     anchor: 'middle',
     o: 0
   });
-  tl(title, 14.48, { o: 1 }, '<');
+  tl(title, 14.49, { o: 1 }, '<');
   
   // 查询目标
   const target = T(p, '目标：查询区间 [2, 5] 的和', {x: 500, y: 180, 
@@ -561,7 +561,7 @@ function query_intro() {
     anchor: 'middle',
     o: 0
   });
-  tl(target, 14.48, { o: 1 }, '>0.3');
+  tl(target, 14.49, { o: 1 }, '>0.3');
   
   // 策略步骤
   const step1 = T(p, '1. 从根节点开始递归', {x: 150, y: 280, 
@@ -570,7 +570,7 @@ function query_intro() {
     anchor: 'start',
     o: 0
   });
-  tl(step1, 14.48, { o: 1 }, '>0.4');
+  tl(step1, 14.49, { o: 1 }, '>0.4');
   
   const step2 = T(p, '2. 当前节点区间完全包含在', {x: 150, y: 350, 
     fill: TEXT_INK,
@@ -584,8 +584,8 @@ function query_intro() {
     anchor: 'start',
     o: 0
   });
-  tl(step2, 14.48, { o: 1 }, '>0.2');
-  tl(step2b, 14.48, { o: 1 }, '>0.1');
+  tl(step2, 14.49, { o: 1 }, '>0.2');
+  tl(step2b, 14.49, { o: 1 }, '>0.1');
   
   const step3 = T(p, '3. 否则递归访问左右子节点', {x: 150, y: 470, 
     fill: TEXT_INK,
@@ -593,7 +593,7 @@ function query_intro() {
     anchor: 'start',
     o: 0
   });
-  tl(step3, 14.48, { o: 1 }, '>0.3');
+  tl(step3, 14.49, { o: 1 }, '>0.3');
   
   const step4 = T(p, '4. 合并左右子树的结果', {x: 150, y: 540, 
     fill: TEXT_INK,
@@ -601,7 +601,7 @@ function query_intro() {
     anchor: 'start',
     o: 0
   });
-  tl(step4, 14.48, { o: 1 }, '>0.2');
+  tl(step4, 14.49, { o: 1 }, '>0.2');
   
   // 复杂度
   const complexity = T(p, '只访问 O(log n) 个节点！', {x: 500, y: 630, 
@@ -611,7 +611,7 @@ function query_intro() {
     anchor: 'middle',
     o: 0
   });
-  tl(complexity, 17.38, { o: 1 }, '>0.5');
+  tl(complexity, 17.39, { o: 1 }, '>0.5');
 }
 
 function query_demo() {
@@ -624,47 +624,47 @@ function query_demo() {
     anchor: 'middle',
     o: 0
   });
-  tl(title, 14.48, { o: 1 }, '<');
+  tl(title, 24.09, { o: 1 }, '<');
   
   const arrData = [1, 3, 5, 7, 9, 11];
   
   // 简化的树结构（固定位置）
   // 根节点 [0,5]=36
   const root = drawTreeNode(p, 500, 120, [0, 5], 36, { fill: COLOR_NODE });
-  tl(root.g, 11.59, { o: 1 }, '>0.2');
+  tl(root.g, 19.29, { o: 1 }, '>0.2');
   
   // 第二层
   const node_02 = drawTreeNode(p, 300, 240, [0, 2], 9, { fill: COLOR_NODE });
   const node_35 = drawTreeNode(p, 700, 240, [3, 5], 27, { fill: COLOR_NODE });
-  tl(node_02.g, 11.59, { o: 1 }, '>0.2');
-  tl(node_35.g, 11.59, { o: 1 }, '>0');
+  tl(node_02.g, 19.29, { o: 1 }, '>0.2');
+  tl(node_35.g, 19.29, { o: 1 }, '>0');
   
   const line_r_l = L_(500, 155, 300, 205, { stroke: COLOR_EDGE, 'stroke-width': 2, o: 0 }, p);
   const line_r_r = L_(500, 155, 700, 205, { stroke: COLOR_EDGE, 'stroke-width': 2, o: 0 }, p);
-  tl(line_r_l, 8.69, { o: 1 }, '<');
-  tl(line_r_r, 8.69, { o: 1 }, '<');
+  tl(line_r_l, 14.46, { o: 1 }, '<');
+  tl(line_r_r, 14.46, { o: 1 }, '<');
   
   // 第三层（左子树）
   const node_01 = drawTreeNode(p, 200, 360, [0, 1], 4, { fill: COLOR_NODE });
   const node_22 = drawTreeNode(p, 400, 360, [2, 2], 5, { fill: COLOR_LEAF });
-  tl(node_01.g, 11.59, { o: 1 }, '>0.2');
-  tl(node_22.g, 11.59, { o: 1 }, '>0');
+  tl(node_01.g, 19.29, { o: 1 }, '>0.2');
+  tl(node_22.g, 19.29, { o: 1 }, '>0');
   
   const line_02_01 = L_(300, 275, 200, 325, { stroke: COLOR_EDGE, 'stroke-width': 2, o: 0 }, p);
   const line_02_22 = L_(300, 275, 400, 325, { stroke: COLOR_EDGE, 'stroke-width': 2, o: 0 }, p);
-  tl(line_02_01, 8.69, { o: 1 }, '<');
-  tl(line_02_22, 8.69, { o: 1 }, '<');
+  tl(line_02_01, 14.46, { o: 1 }, '<');
+  tl(line_02_22, 14.46, { o: 1 }, '<');
   
   // 第三层（右子树）
   const node_34 = drawTreeNode(p, 600, 360, [3, 4], 16, { fill: COLOR_NODE });
   const node_55 = drawTreeNode(p, 800, 360, [5, 5], 11, { fill: COLOR_LEAF });
-  tl(node_34.g, 11.59, { o: 1 }, '>0.2');
-  tl(node_55.g, 11.59, { o: 1 }, '>0');
+  tl(node_34.g, 19.29, { o: 1 }, '>0.2');
+  tl(node_55.g, 19.29, { o: 1 }, '>0');
   
   const line_35_34 = L_(700, 275, 600, 325, { stroke: COLOR_EDGE, 'stroke-width': 2, o: 0 }, p);
   const line_35_55 = L_(700, 275, 800, 325, { stroke: COLOR_EDGE, 'stroke-width': 2, o: 0 }, p);
-  tl(line_35_34, 8.69, { o: 1 }, '<');
-  tl(line_35_55, 8.69, { o: 1 }, '<');
+  tl(line_35_34, 14.46, { o: 1 }, '<');
+  tl(line_35_55, 14.46, { o: 1 }, '<');
   
   // 第四层（叶子）
   const node_00 = drawTreeNode(p, 150, 480, [0, 0], 1, { fill: COLOR_LEAF });
@@ -672,32 +672,32 @@ function query_demo() {
   const node_33 = drawTreeNode(p, 550, 480, [3, 3], 7, { fill: COLOR_LEAF });
   const node_44 = drawTreeNode(p, 650, 480, [4, 4], 9, { fill: COLOR_LEAF });
   
-  tl(node_00.g, 8.69, { o: 1 }, '>0.2');
-  tl(node_11.g, 8.69, { o: 1 }, '>0');
-  tl(node_33.g, 8.69, { o: 1 }, '>0');
-  tl(node_44.g, 8.69, { o: 1 }, '>0');
+  tl(node_00.g, 14.46, { o: 1 }, '>0.2');
+  tl(node_11.g, 14.46, { o: 1 }, '>0');
+  tl(node_33.g, 14.46, { o: 1 }, '>0');
+  tl(node_44.g, 14.46, { o: 1 }, '>0');
   
   const line_01_00 = L_(200, 395, 150, 445, { stroke: COLOR_EDGE, 'stroke-width': 2, o: 0 }, p);
   const line_01_11 = L_(200, 395, 250, 445, { stroke: COLOR_EDGE, 'stroke-width': 2, o: 0 }, p);
   const line_34_33 = L_(600, 395, 550, 445, { stroke: COLOR_EDGE, 'stroke-width': 2, o: 0 }, p);
   const line_34_44 = L_(600, 395, 650, 445, { stroke: COLOR_EDGE, 'stroke-width': 2, o: 0 }, p);
   
-  tl(line_01_00, 8.69, { o: 1 }, '<');
-  tl(line_01_11, 8.69, { o: 1 }, '<');
-  tl(line_34_33, 8.69, { o: 1 }, '<');
-  tl(line_34_44, 8.69, { o: 1 }, '<');
+  tl(line_01_00, 14.46, { o: 1 }, '<');
+  tl(line_01_11, 14.46, { o: 1 }, '<');
+  tl(line_34_33, 14.46, { o: 1 }, '<');
+  tl(line_34_44, 14.46, { o: 1 }, '<');
   
   // 查询过程模拟
   // 步骤1：访问根节点[0,5]，部分重叠
-  tl(root.rect, 11.59, { fill: COLOR_QUERY_PATH }, '>1.0');
+  tl(root.rect, 19.29, { fill: COLOR_QUERY_PATH }, '>1.0');
   
   // 步骤2：递归左子[0,2]，部分重叠
-  tl(node_02.rect, 11.59, { fill: COLOR_QUERY_PATH }, '>0.5');
-  tl(line_r_l, 8.69, { stroke: COLOR_QUERY_PATH, 'stroke-width': 3 }, '<');
+  tl(node_02.rect, 19.29, { fill: COLOR_QUERY_PATH }, '>0.5');
+  tl(line_r_l, 14.46, { stroke: COLOR_QUERY_PATH, 'stroke-width': 3 }, '<');
   
   // 步骤3：递归右子[3,5]，完全包含！
-  tl(node_35.rect, 14.48, { fill: COLOR_NODE_ACTIVE }, '>0.3');
-  tl(line_r_r, 8.69, { stroke: COLOR_NODE_ACTIVE, 'stroke-width': 3 }, '<');
+  tl(node_35.rect, 24.09, { fill: COLOR_NODE_ACTIVE }, '>0.3');
+  tl(line_r_r, 14.46, { stroke: COLOR_NODE_ACTIVE, 'stroke-width': 3 }, '<');
   
   const match1 = T(p, '✓ 完全匹配', {x: 700, y: 320, 
     fill: COLOR_NODE_ACTIVE,
@@ -706,11 +706,11 @@ function query_demo() {
     anchor: 'middle',
     o: 0
   });
-  tl(match1, 14.48, { o: 1 }, '>0.3');
+  tl(match1, 24.09, { o: 1 }, '>0.3');
   
   // 步骤4：左子树继续递归到[2,2]
-  tl(node_22.rect, 14.48, { fill: COLOR_NODE_ACTIVE }, '>0.5');
-  tl(line_02_22, 8.69, { stroke: COLOR_NODE_ACTIVE, 'stroke-width': 3 }, '<');
+  tl(node_22.rect, 24.09, { fill: COLOR_NODE_ACTIVE }, '>0.5');
+  tl(line_02_22, 14.46, { stroke: COLOR_NODE_ACTIVE, 'stroke-width': 3 }, '<');
   
   const match2 = T(p, '✓ 完全匹配', {x: 400, y: 440, 
     fill: COLOR_NODE_ACTIVE,
@@ -719,7 +719,7 @@ function query_demo() {
     anchor: 'middle',
     o: 0
   });
-  tl(match2, 14.48, { o: 1 }, '>0.3');
+  tl(match2, 24.09, { o: 1 }, '>0.3');
   
   // 结果累加
   const result = T(p, '结果 = 5 + 27 = 32', {x: 500, y: 580, 
@@ -729,7 +729,7 @@ function query_demo() {
     anchor: 'middle',
     o: 0
   });
-  tl(result, 17.38, { o: 1 }, '>0.6');
+  tl(result, 28.92, { o: 1 }, '>0.6');
   
   const note = T(p, '只访问了 4 个节点，复杂度 O(log n)', {x: 500, y: 650, 
     fill: TEXT_INK,
@@ -737,7 +737,7 @@ function query_demo() {
     anchor: 'middle',
     o: 0
   });
-  tl(note, 14.48, { o: 1 }, '>0.4');
+  tl(note, 24.09, { o: 1 }, '>0.4');
 }
 
 function update_point() {
@@ -750,7 +750,7 @@ function update_point() {
     anchor: 'middle',
     o: 0
   });
-  tl(title, 14.48, { o: 1 }, '<');
+  tl(title, 14.70, { o: 1 }, '<');
   
   // 更新操作
   const operation = T(p, '操作：将位置 3 的值改为 10', {x: 500, y: 180, 
@@ -759,7 +759,7 @@ function update_point() {
     anchor: 'middle',
     o: 0
   });
-  tl(operation, 14.48, { o: 1 }, '>0.3');
+  tl(operation, 14.70, { o: 1 }, '>0.3');
   
   // 步骤
   const step1 = T(p, '1. 从根节点向下找到叶子节点', {x: 150, y: 280, 
@@ -768,7 +768,7 @@ function update_point() {
     anchor: 'start',
     o: 0
   });
-  tl(step1, 14.48, { o: 1 }, '>0.4');
+  tl(step1, 14.70, { o: 1 }, '>0.4');
   
   const step2 = T(p, '2. 修改叶子节点的值', {x: 150, y: 350, 
     fill: TEXT_INK,
@@ -776,7 +776,7 @@ function update_point() {
     anchor: 'start',
     o: 0
   });
-  tl(step2, 14.48, { o: 1 }, '>0.3');
+  tl(step2, 14.70, { o: 1 }, '>0.3');
   
   const step3 = T(p, '3. 向上回溯，更新所有祖先节点', {x: 150, y: 420, 
     fill: TEXT_INK,
@@ -784,7 +784,7 @@ function update_point() {
     anchor: 'start',
     o: 0
   });
-  tl(step3, 14.48, { o: 1 }, '>0.3');
+  tl(step3, 14.70, { o: 1 }, '>0.3');
   
   // 路径示意
   const pathLabel = T(p, '更新路径（红色）：', {x: 500, y: 520, 
@@ -793,7 +793,7 @@ function update_point() {
     anchor: 'middle',
     o: 0
   });
-  tl(pathLabel, 14.48, { o: 1 }, '>0.4');
+  tl(pathLabel, 14.70, { o: 1 }, '>0.4');
   
   const path = T(p, 'root → [3,5] → [3,4] → [3,3]', {x: 500, y: 570, 
     fill: COLOR_NODE_ACTIVE,
@@ -802,7 +802,7 @@ function update_point() {
     anchor: 'middle',
     o: 0
   });
-  tl(path, 17.38, { o: 1 }, '>0.3');
+  tl(path, 17.64, { o: 1 }, '>0.3');
   
   // 复杂度
   const complexity = T(p, '时间复杂度：O(log n)', {x: 500, y: 660, 
@@ -812,7 +812,7 @@ function update_point() {
     anchor: 'middle',
     o: 0
   });
-  tl(complexity, 17.38, { o: 1 }, '>0.5');
+  tl(complexity, 17.64, { o: 1 }, '>0.5');
 }
 
 function lazy_intro() {
@@ -825,7 +825,7 @@ function lazy_intro() {
     anchor: 'middle',
     o: 0
   });
-  tl(title, 14.48, { o: 1 }, '<');
+  tl(title, 17.34, { o: 1 }, '<');
   
   // 问题
   const problem = T(p, '区间更新的挑战：', {x: 500, y: 180, 
@@ -834,7 +834,7 @@ function lazy_intro() {
     anchor: 'middle',
     o: 0
   });
-  tl(problem, 14.48, { o: 1 }, '>0.3');
+  tl(problem, 17.34, { o: 1 }, '>0.3');
   
   const challenge = T(p, '给区间 [l, r] 的所有元素都加上 x', {x: 500, y: 240, 
     fill: TEXT_INK,
@@ -842,7 +842,7 @@ function lazy_intro() {
     anchor: 'middle',
     o: 0
   });
-  tl(challenge, 14.48, { o: 1 }, '>0.2');
+  tl(challenge, 17.34, { o: 1 }, '>0.2');
   
   const naive = T(p, '朴素方法：更新 O(n) 个叶子节点 ❌', {x: 500, y: 300, 
     fill: COLOR_HIGHLIGHT,
@@ -850,7 +850,7 @@ function lazy_intro() {
     anchor: 'middle',
     o: 0
   });
-  tl(naive, 14.48, { o: 1 }, '>0.3');
+  tl(naive, 17.34, { o: 1 }, '>0.3');
   
   // 解决方案
   const solution = T(p, '懒惰标记的思想：', {x: 500, y: 400, 
@@ -860,7 +860,7 @@ function lazy_intro() {
     anchor: 'middle',
     o: 0
   });
-  tl(solution, 14.48, { o: 1 }, '>0.5');
+  tl(solution, 17.34, { o: 1 }, '>0.5');
   
   const idea1 = T(p, '1. 在内部节点打上「延迟更新」标记', {x: 500, y: 470, 
     fill: TEXT_INK,
@@ -868,7 +868,7 @@ function lazy_intro() {
     anchor: 'middle',
     o: 0
   });
-  tl(idea1, 14.48, { o: 1 }, '>0.3');
+  tl(idea1, 17.34, { o: 1 }, '>0.3');
   
   const idea2 = T(p, '2. 暂时不下传到子节点', {x: 500, y: 530, 
     fill: TEXT_INK,
@@ -876,7 +876,7 @@ function lazy_intro() {
     anchor: 'middle',
     o: 0
   });
-  tl(idea2, 14.48, { o: 1 }, '>0.2');
+  tl(idea2, 17.34, { o: 1 }, '>0.2');
   
   const idea3 = T(p, '3. 访问子节点时再下推标记', {x: 500, y: 590, 
     fill: TEXT_INK,
@@ -884,7 +884,7 @@ function lazy_intro() {
     anchor: 'middle',
     o: 0
   });
-  tl(idea3, 14.48, { o: 1 }, '>0.2');
+  tl(idea3, 17.34, { o: 1 }, '>0.2');
   
   const benefit = T(p, '均摊复杂度：O(log n) ✓', {x: 500, y: 670, 
     fill: COLOR_NODE_VISITED,
@@ -893,7 +893,7 @@ function lazy_intro() {
     anchor: 'middle',
     o: 0
   });
-  tl(benefit, 17.38, { o: 1 }, '>0.4');
+  tl(benefit, 20.81, { o: 1 }, '>0.4');
 }
 
 function lazy_demo() {
@@ -906,7 +906,7 @@ function lazy_demo() {
     anchor: 'middle',
     o: 0
   });
-  tl(title, 14.48, { o: 1 }, '<');
+  tl(title, 18.79, { o: 1 }, '<');
   
   const operation = T(p, '操作：给区间 [1, 4] 的元素都加 2', {x: 500, y: 120, 
     fill: TEXT_INK,
@@ -914,21 +914,21 @@ function lazy_demo() {
     anchor: 'middle',
     o: 0
   });
-  tl(operation, 14.48, { o: 1 }, '>0.2');
+  tl(operation, 18.79, { o: 1 }, '>0.2');
   
   // 简化树结构
   const root = drawTreeNode(p, 500, 220, [0, 5], 36, { fill: COLOR_NODE });
-  tl(root.g, 11.59, { o: 1 }, '>0.3');
+  tl(root.g, 15.04, { o: 1 }, '>0.3');
   
   const node_02 = drawTreeNode(p, 300, 340, [0, 2], 9, { fill: COLOR_NODE });
   const node_35 = drawTreeNode(p, 700, 340, [3, 5], 27, { fill: COLOR_NODE });
-  tl(node_02.g, 11.59, { o: 1 }, '>0.2');
-  tl(node_35.g, 11.59, { o: 1 }, '>0');
+  tl(node_02.g, 15.04, { o: 1 }, '>0.2');
+  tl(node_35.g, 15.04, { o: 1 }, '>0');
   
   const line1 = L_(500, 255, 300, 305, { stroke: COLOR_EDGE, 'stroke-width': 2, o: 0 }, p);
   const line2 = L_(500, 255, 700, 305, { stroke: COLOR_EDGE, 'stroke-width': 2, o: 0 }, p);
-  tl(line1, 8.69, { o: 1 }, '<');
-  tl(line2, 8.69, { o: 1 }, '<');
+  tl(line1, 11.28, { o: 1 }, '<');
+  tl(line2, 11.28, { o: 1 }, '<');
   
   // 子节点
   const node_01 = drawTreeNode(p, 200, 460, [0, 1], 4, { fill: COLOR_NODE });
@@ -936,39 +936,39 @@ function lazy_demo() {
   const node_34 = drawTreeNode(p, 600, 460, [3, 4], 16, { fill: COLOR_NODE });
   const node_55 = drawTreeNode(p, 800, 460, [5, 5], 11, { fill: COLOR_LEAF });
   
-  tl(node_01.g, 8.69, { o: 1 }, '>0.2');
-  tl(node_22.g, 8.69, { o: 1 }, '>0');
-  tl(node_34.g, 8.69, { o: 1 }, '>0');
-  tl(node_55.g, 8.69, { o: 1 }, '>0');
+  tl(node_01.g, 11.28, { o: 1 }, '>0.2');
+  tl(node_22.g, 11.28, { o: 1 }, '>0');
+  tl(node_34.g, 11.28, { o: 1 }, '>0');
+  tl(node_55.g, 11.28, { o: 1 }, '>0');
   
   const line3 = L_(300, 375, 200, 425, { stroke: COLOR_EDGE, 'stroke-width': 2, o: 0 }, p);
   const line4 = L_(300, 375, 400, 425, { stroke: COLOR_EDGE, 'stroke-width': 2, o: 0 }, p);
   const line5 = L_(700, 375, 600, 425, { stroke: COLOR_EDGE, 'stroke-width': 2, o: 0 }, p);
   const line6 = L_(700, 375, 800, 425, { stroke: COLOR_EDGE, 'stroke-width': 2, o: 0 }, p);
   
-  tl(line3, 8.69, { o: 1 }, '<');
-  tl(line4, 8.69, { o: 1 }, '<');
-  tl(line5, 8.69, { o: 1 }, '<');
-  tl(line6, 8.69, { o: 1 }, '<');
+  tl(line3, 11.28, { o: 1 }, '<');
+  tl(line4, 11.28, { o: 1 }, '<');
+  tl(line5, 11.28, { o: 1 }, '<');
+  tl(line6, 11.28, { o: 1 }, '<');
   
   // 标记节点：[0,2]部分覆盖，需要继续；但[1,1]和[2,2]都在范围内
   // 实际应该标记能完全覆盖的节点
   
   // 标记[1,1]（假设展开了）和[2,2]和[3,4]
-  tl(node_22.rect, 14.48, { fill: COLOR_NODE_ACTIVE }, '>0.8');
-  tl(node_34.rect, 14.48, { fill: COLOR_NODE_ACTIVE }, '>0.1');
+  tl(node_22.rect, 18.79, { fill: COLOR_NODE_ACTIVE }, '>0.8');
+  tl(node_34.rect, 18.79, { fill: COLOR_NODE_ACTIVE }, '>0.1');
   
   // 添加lazy标记
   const lazy1 = T(p, 'lazy=2', {x: 400, y: 534, 
     fill: 'white', size: 20, weight: 700, anchor: 'middle', o: 0 });
   const lazy2 = T(p, 'lazy=2', {x: 600, y: 534, 
     fill: 'white', size: 20, weight: 700, anchor: 'middle', o: 0 });
-  tl(lazy1, 14.48, { o: 1 }, '>0.3');
-  tl(lazy2, 14.48, { o: 1 }, '>0');
+  tl(lazy1, 18.79, { o: 1 }, '>0.3');
+  tl(lazy2, 18.79, { o: 1 }, '>0');
   
   // 更新和值
-  tl(node_22.valueText, 11.59, { textContent: '7' }, '>0.3');
-  tl(node_34.valueText, 11.59, { textContent: '20' }, '>0');
+  tl(node_22.valueText, 15.04, { textContent: '7' }, '>0.3');
+  tl(node_34.valueText, 15.04, { textContent: '20' }, '>0');
   
   // 说明
   const explain = T(p, '标记的节点：暂不下传，等访问时再推', {x: 500, y: 600, 
@@ -977,7 +977,7 @@ function lazy_demo() {
     anchor: 'middle',
     o: 0
   });
-  tl(explain, 14.48, { o: 1 }, '>0.5');
+  tl(explain, 18.79, { o: 1 }, '>0.5');
   
   const note = T(p, '只更新了 O(log n) 个节点！', {x: 500, y: 660, 
     fill: COLOR_NODE_VISITED,
@@ -986,7 +986,7 @@ function lazy_demo() {
     anchor: 'middle',
     o: 0
   });
-  tl(note, 17.38, { o: 1 }, '>0.3');
+  tl(note, 22.55, { o: 1 }, '>0.3');
 }
 
 function implementation() {
@@ -999,7 +999,7 @@ function implementation() {
     anchor: 'middle',
     o: 0
   });
-  tl(title, 14.48, { o: 1 }, '<');
+  tl(title, 18.00, { o: 1 }, '<');
   
   // 数组模拟
   const tech1 = T(p, '用数组模拟完全二叉树', {x: 150, y: 200, 
@@ -1009,7 +1009,7 @@ function implementation() {
     anchor: 'start',
     o: 0
   });
-  tl(tech1, 14.48, { o: 1 }, '>0.3');
+  tl(tech1, 18.00, { o: 1 }, '>0.3');
   
   const detail1 = T(p, '节点 i 的左儿子 = 2i + 1', {x: 180, y: 250, 
     fill: TEXT_INK,
@@ -1017,7 +1017,7 @@ function implementation() {
     anchor: 'start',
     o: 0
   });
-  tl(detail1, 14.48, { o: 1 }, '>0.2');
+  tl(detail1, 18.00, { o: 1 }, '>0.2');
   
   const detail2 = T(p, '节点 i 的右儿子 = 2i + 2', {x: 180, y: 300, 
     fill: TEXT_INK,
@@ -1025,7 +1025,7 @@ function implementation() {
     anchor: 'start',
     o: 0
   });
-  tl(detail2, 14.48, { o: 1 }, '>0.1');
+  tl(detail2, 18.00, { o: 1 }, '>0.1');
   
   // 空间需求
   const tech2 = T(p, '空间需求：4n 大小的数组', {x: 150, y: 380, 
@@ -1035,7 +1035,7 @@ function implementation() {
     anchor: 'start',
     o: 0
   });
-  tl(tech2, 14.48, { o: 1 }, '>0.4');
+  tl(tech2, 18.00, { o: 1 }, '>0.4');
   
   // 函数列表
   const tech3 = T(p, '核心函数：', {x: 150, y: 480, 
@@ -1045,7 +1045,7 @@ function implementation() {
     anchor: 'start',
     o: 0
   });
-  tl(tech3, 14.48, { o: 1 }, '>0.4');
+  tl(tech3, 18.00, { o: 1 }, '>0.4');
   
   const funcs = ['build()', 'query()', 'update()'];
   funcs.forEach((func, i) => {
@@ -1055,7 +1055,7 @@ function implementation() {
       anchor: 'start',
       o: 0
     });
-    tl(text, 14.48, { o: 1 }, `>0.2+${i * 0.15}`);
+    tl(text, 18.00, { o: 1 }, `>0.2+${i * 0.15}`);
   });
   
   // 懒惰标记
@@ -1065,7 +1065,7 @@ function implementation() {
     anchor: 'middle',
     o: 0
   });
-  tl(lazy, 17.38, { o: 1 }, '>0.6');
+  tl(lazy, 21.60, { o: 1 }, '>0.6');
 }
 
 function complexity() {
@@ -1078,7 +1078,7 @@ function complexity() {
     anchor: 'middle',
     o: 0
   });
-  tl(title, 14.48, { o: 1 }, '<');
+  tl(title, 20.45, { o: 1 }, '<');
   
   const items = [
     { label: '构建', complexity: 'O(n)', desc: '自底向上一次遍历', y: 200 },
@@ -1096,7 +1096,7 @@ function complexity() {
       anchor: 'start',
       o: 0
     });
-    tl(labelText, 11.59, { o: 1 }, `>0.3+${i * 0.2}`);
+    tl(labelText, 16.36, { o: 1 }, `>0.3+${i * 0.2}`);
     
     const complexityText = T(p, item.complexity, {
       x: 280, y: item.y, fill: COLOR_NODE_ACTIVE,
@@ -1105,7 +1105,7 @@ function complexity() {
       anchor: 'start',
       o: 0
     });
-    tl(complexityText, 11.59, { o: 1 }, '>0.1');
+    tl(complexityText, 16.36, { o: 1 }, '>0.1');
     
     const descText = T(p, item.desc, {
       x: 500, y: item.y, fill: TEXT_INK,
@@ -1113,7 +1113,7 @@ function complexity() {
       anchor: 'start',
       o: 0
     });
-    tl(descText, 11.59, { o: 1 }, '>0.1');
+    tl(descText, 16.36, { o: 1 }, '>0.1');
   });
   
   const conclusion = T(p, '性能优秀！', {x: 500, y: 670, 
@@ -1123,7 +1123,7 @@ function complexity() {
     anchor: 'middle',
     o: 0
   });
-  tl(conclusion, 17.38, { o: 1 }, '>1.0');
+  tl(conclusion, 24.54, { o: 1 }, '>1.0');
 }
 
 function applications() {
@@ -1136,7 +1136,7 @@ function applications() {
     anchor: 'middle',
     o: 0
   });
-  tl(title, 14.48, { o: 1 }, '<');
+  tl(title, 17.64, { o: 1 }, '<');
   
   // 应用列表
   const apps = [
@@ -1154,7 +1154,7 @@ function applications() {
       anchor: 'start',
       o: 0
     });
-    tl(titleText, 14.48, { o: 1 }, `>0.3+${i * 0.2}`);
+    tl(titleText, 17.64, { o: 1 }, `>0.3+${i * 0.2}`);
     
     const descText = T(p, app.desc, {
       x: 230, y: app.y + 40, fill: TEXT_INK,
@@ -1162,7 +1162,7 @@ function applications() {
       anchor: 'start',
       o: 0
     });
-    tl(descText, 14.48, { o: 1 }, '>0.2');
+    tl(descText, 17.64, { o: 1 }, '>0.2');
   });
   
   const summary = T(p, '只要涉及「动态区间操作」', {x: 500, y: 630, 
@@ -1171,7 +1171,7 @@ function applications() {
     anchor: 'middle',
     o: 0
   });
-  tl(summary, 14.48, { o: 1 }, '>1.0');
+  tl(summary, 17.64, { o: 1 }, '>1.0');
   
   const conclusion = T(p, '线段树都是首选数据结构！', {x: 500, y: 680, 
     fill: COLOR_NODE_VISITED,
@@ -1180,7 +1180,7 @@ function applications() {
     anchor: 'middle',
     o: 0
   });
-  tl(conclusion, 17.38, { o: 1 }, '>0.3');
+  tl(conclusion, 21.17, { o: 1 }, '>0.3');
 }
 
 function vs_fenwick() {
@@ -1193,7 +1193,7 @@ function vs_fenwick() {
     anchor: 'middle',
     o: 0
   });
-  tl(title, 14.48, { o: 1 }, '<');
+  tl(title, 23.54, { o: 1 }, '<');
   
   // 表头
   const header1 = T(p, '线段树', {x: 285, y: 150, 
@@ -1210,8 +1210,8 @@ function vs_fenwick() {
     anchor: 'middle',
     o: 0
   });
-  tl(header1, 14.48, { o: 1 }, '>0.3');
-  tl(header2, 14.48, { o: 1 }, '>0');
+  tl(header1, 23.54, { o: 1 }, '>0.3');
+  tl(header2, 23.54, { o: 1 }, '>0');
   
   // 对比项
   const items = [
@@ -1230,7 +1230,7 @@ function vs_fenwick() {
       anchor: 'start',
       o: 0
     });
-    tl(aspectText, 11.59, { o: 1 }, `>0.2+${i * 0.15}`);
+    tl(aspectText, 18.84, { o: 1 }, `>0.2+${i * 0.15}`);
     
     const segText = T(p, item.seg, {
       x: 285, y: item.y, fill: TEXT_INK,
@@ -1238,7 +1238,7 @@ function vs_fenwick() {
       anchor: 'middle',
       o: 0
     });
-    tl(segText, 11.59, { o: 1 }, '>0.1');
+    tl(segText, 18.84, { o: 1 }, '>0.1');
     
     const fenText = T(p, item.fen, {
       x: 750, y: item.y, fill: TEXT_INK,
@@ -1246,7 +1246,7 @@ function vs_fenwick() {
       anchor: 'middle',
       o: 0
     });
-    tl(fenText, 11.59, { o: 1 }, '>0.1');
+    tl(fenText, 18.84, { o: 1 }, '>0.1');
   });
   
   // 建议
@@ -1256,7 +1256,7 @@ function vs_fenwick() {
     anchor: 'middle',
     o: 0
   });
-  tl(suggestion, 14.48, { o: 1 }, '>0.8');
+  tl(suggestion, 23.54, { o: 1 }, '>0.8');
   
   const suggestion2 = T(p, '否则上线段树！', {x: 500, y: 700, 
     fill: COLOR_NODE_VISITED,
@@ -1265,7 +1265,7 @@ function vs_fenwick() {
     anchor: 'middle',
     o: 0
   });
-  tl(suggestion2, 17.38, { o: 1 }, '>0.3');
+  tl(suggestion2, 28.25, { o: 1 }, '>0.3');
 }
 
 function summary() {
@@ -1278,7 +1278,7 @@ function summary() {
     anchor: 'middle',
     o: 0
   });
-  tl(title, 14.54, { o: 1 }, '<');
+  tl(title, 19.33, { o: 1 }, '<');
   
   const points = [
     '完全二叉树维护区间信息',
@@ -1295,7 +1295,7 @@ function summary() {
       anchor: 'start',
       o: 0
     });
-    tl(text, 12.10, { o: 1 }, `>0.3+${i * 0.2}`);
+    tl(text, 16.08, { o: 1 }, `>0.3+${i * 0.2}`);
   });
   
   const conclusion = T(p, '线段树 = 算法竞赛 & 工程利器！', {x: 500, y: 660, 
@@ -1305,7 +1305,7 @@ function summary() {
     anchor: 'middle',
     o: 0
   });
-  tl(conclusion, 16.95, { o: 1 }, '>1.2');
+  tl(conclusion, 22.53, { o: 1 }, '>1.2');
 }
 
 /* ---------- 注册 beats ---------- */

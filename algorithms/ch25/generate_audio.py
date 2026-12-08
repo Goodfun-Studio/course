@@ -1,42 +1,33 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""第25章 音频 + 时间轴生成（调用共享的 scripts/audio_generator.py）。
+
+原来的实现用 macOS `say -v Ting-Ting` 合成：没有词边界，marks 只能按「均匀分布」
+瞎分（generate_timings.py 里就是 duration/len(marks)*i），而且从没跑成功过 ——
+audio/zh 里 0 个 mp3、timings 全章 20.0s / marks 全空。
+
+现在：edge-tts(zh-CN-YunxiNeural) + WordBoundary 真实词边界 → 真实 marks；
+dur = ffprobe 实测 + 1.0s。
+"""
 import json
-import subprocess
 import os
+import sys
 
-# 读取旁白脚本
-with open('narration.zh.json', 'r', encoding='utf-8') as f:
-    narration = json.load(f)
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..'))
+from scripts.audio_generator import generate_audio_for_chapter   # noqa: E402
 
-# 创建音频目录
-os.makedirs('audio/zh', exist_ok=True)
 
-# 为每个beat生成音频
-for beat_id, text in narration.items():
-    # 移除标记
-    clean_text = text.replace('[[', '').replace(']]', '')
-    
-    output_file = f'audio/zh/{beat_id}.mp3'
-    
-    # 使用macOS的say命令生成音频
-    # 使用Ting-Ting (中文女声)
-    subprocess.run([
-        'say',
-        '-v', 'Ting-Ting',
-        '-o', output_file.replace('.mp3', '.aiff'),
-        '--data-format=LEF32@22050',
-        clean_text
-    ])
-    
-    # 转换为mp3
-    subprocess.run([
-        'ffmpeg', '-i', output_file.replace('.mp3', '.aiff'),
-        '-acodec', 'libmp3lame', '-ab', '128k',
-        output_file, '-y'
-    ], capture_output=True)
-    
-    # 删除临时aiff文件
-    os.remove(output_file.replace('.mp3', '.aiff'))
-    
-    print(f'Generated: {output_file}')
+def main():
+    with open(os.path.join(HERE, 'narration.zh.json'), encoding='utf-8') as f:
+        narration = json.load(f)
+    generate_audio_for_chapter(
+        chapter_number=25,
+        chapter_dir=HERE,
+        narration=narration,
+        language='zh',
+    )
 
-print('Audio generation complete!')
+
+if __name__ == '__main__':
+    main()

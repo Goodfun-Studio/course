@@ -122,11 +122,13 @@ let BEATS = [
     { icon: '⏰', text: '区间调度：充分利用有限资源', y: 420, mark: 'applications' }
   ];
 
-  scenarios.forEach(({ icon, text, y, mark }) => {
+  // 错位出现：四组场景的 mark 只到 27.0s，旁白却讲到 33.4s（[[today]]），
+  // 原来四组同一时刻挤在一起，最后 7 秒画面停住
+  scenarios.forEach(({ icon, text, y, mark }, i) => {
     const g = G(p, { x: 120, y, o: 0 });
     T(g, icon, { x: 0, y: 0, size: 40, anchor: 'middle' });
     T(g, text, { x: 80, y: 0, size: 28, fill: TEXT_INK, anchor: 'start' });
-    tw(g, { o: 1 }, m(mark));
+    tw(g, { o: 1 }, m(mark) + i * 0.6);
   });
 
   const question = T(p, '核心问题：如何选择最多的不冲突活动？', {

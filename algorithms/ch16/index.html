@@ -83,7 +83,9 @@ let BEATS = [
   const question = T(p, '核心问题：如何深入探索图/树的结构？', { 
     x: 400, y: 550, size: 32, weight: 600, fill: VISITING, anchor: 'middle', o: 0 
   });
-  tw(question, { o: 1 }, m('today'));
+  // 收尾这句要跟着旁白最后一句慢慢浮出来（marks 实测 [[today]] 在 28.6s，旁白讲到 36.2s），
+  // 原来 0.6s 硬切完，后面 8 秒画面完全静止
+  tw(question, { o: 1 }, m('today'), 2.4);
 }, { audio: 'intro' }],
 
 ['concept', 'DFS 基本思想', (m, dur) => {
@@ -736,7 +738,9 @@ let BEATS = [
   ];
   
   tips.forEach(({ text, mark }, i) => {
-    const t = m(mark);
+    // 五条 tip 只有四个 mark（最后两条都挂在 [[path]]），不加错位两条会同时蹦出来，
+    // 收尾 8 秒画面上什么都不动
+    const t = m(mark) + i * 0.35;
     const bullet = T(p, '●', { 
       x: 100, y: 200 + i * 70, size: 32, fill: VISITING, o: 0 
     });

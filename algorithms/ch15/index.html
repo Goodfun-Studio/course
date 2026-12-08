@@ -145,7 +145,10 @@ let BEATS = [
   const boxes = [];
   for (let i = 0; i < items.length; i++) {
     const x = 500 + i * 90;
-    const box = mk('rect', { x: x, y: queueY, width: 70, height: 70, rx: 5, fill: QUEUED, o: 0 }, p);
+    // 位置放进 state（而不是停在 x/y 属性上），否则后面 tw(box, { s: 1.1 }) 的缩放
+    // 以 SVG 原点为基准，方块会整排斜着飞出去（原来 4 个方块就是散在右下角）。
+    const box = mk('rect', { x: 0, y: 0, width: 70, height: 70, rx: 5, fill: QUEUED }, p);
+    put(box, { x, y: queueY, o: 0 });
     tw(box, { o: 0.8 }, t_process + 1.5 + i * 0.15, 0.4);
     boxes.push(box);
     const label = T(p, items[i], { x: x + 35, y: queueY + 45, size: 32, fill: 'white', anchor: 'middle', o: 0 });
@@ -238,10 +241,10 @@ let BEATS = [
   
   const nodeElements = {};
   Object.entries(nodes).forEach(([id, pos]) => {
-    const circle = mk('circle', {
-      cx: pos.x, cy: pos.y, r: 30,
-      fill: UNVISITED, stroke: COL.dim, 'stroke-width': 2, o: 0
-    }, p);
+    // 同上：圆圈的位置放进 state，pulse() 的缩放才是「以节点为圆心」放大；
+    // 停在 cx/cy 属性上时缩放以 SVG 原点为基准，节点会被甩到别处（F、G 之前会飘到队列上方）。
+    const circle = mk('circle', { cx: 0, cy: 0, r: 30, fill: UNVISITED, stroke: COL.dim, 'stroke-width': 2 }, p);
+    put(circle, { x: pos.x, y: pos.y, o: 0 });
     tw(circle, { o: 1 }, tg + 0.6, 0.5);
     nodeElements[id] = circle;
     const label = T(p, id, {
@@ -267,28 +270,26 @@ let BEATS = [
   
   let queueState = [];
   let resultState = [];
-  const queueTexts = [];
-  const resultTexts = [];
-  
+
+  // 队列用一段固定文字：状态变化时只就地改写内容（B、C → C、D、E …）。
+  // 旧写法每步都「新建一批文字 + 淡出上一批」，同一帧里刚建好就被淡掉的副本从没露过面（死元素），
+  // 队列还会一闪而过；按队列下标分槽位也不行 —— 队列变短时最后一个槽位只在满队那几秒里存在。
+  const queueText = T(p, '', {
+    x: 420, y: queueY + 5, size: 28,
+    fill: QUEUED, anchor: 'start', weight: 700, o: 0
+  });
+  const resultText = T(p, '', {
+    x: 480, y: resultY, size: 28, fill: VISITED, weight: 600, o: 0
+  });
+
   function updateQueue(t) {
-    queueTexts.forEach(el => hide(el, t));
-    queueTexts.length = 0;
-    queueState.forEach((node, i) => {
-      const text = T(p, node, {
-        x: 420 + i * 80, y: queueY + 5, size: 28,
-        fill: QUEUED, anchor: 'middle', weight: 700, o: 0
-      });
-      tw(text, { o: 1 }, t, 0.3);
-      queueTexts.push(text);
-    });
+    tw(queueText, { _text: queueState.join('、') }, t);
+    tw(queueText, { o: queueState.length ? 1 : 0 }, t, 0.3);
   }
-  
+
   function updateResult(t) {
-    const text = T(p, resultState.join(' → '), {
-      x: 480, y: resultY, size: 28, fill: VISITED, weight: 600, o: 0
-    });
-    tw(text, { o: 1 }, t, 0.4);
-    resultTexts.push(text);
+    tw(resultText, { _text: resultState.join(' → ') }, t);
+    tw(resultText, { o: 1 }, t, 0.4);
   }
   
   // Node pulse: big for "process/visit", small for "enter queue"
@@ -316,7 +317,6 @@ let BEATS = [
     tw(nodeElements[name], { c_fill: VISITED }, t, 0.5);
     pulse(nodeElements[name], t, true);
     resultState.push(name);
-    resultTexts.forEach(el => hide(el, t));
     updateResult(t);
   }
   

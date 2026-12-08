@@ -277,7 +277,8 @@ const BEATS = [
 
   const zen = T(p, 'There is no spoon', { x: 800, y: 330, size: 30, fill: COL.dim, anchor: 'middle', o: 0 });
   tw(zen, { o: .7 }, 6.5274, .8);
-  const zen2 = T(p, '不需要移动的盘子，已经在它该在的地方', { x: 800, y: 390, size: 24, fill: COL.dim, anchor: 'middle', o: 0 });
+  /* 这一行原先是 COL.dim，正好横跨中间那根柱子（#8a8f98），WCAG 1.35 —— 换成 chalk，底面和柱子都够亮。 */
+  const zen2 = T(p, '不需要移动的盘子，已经在它该在的地方', { x: 800, y: 390, size: 24, fill: COL.chalk, anchor: 'middle', o: 0 });
   tw(zen2, { o: .8 }, 7.6153, .6);
 }],
 
@@ -300,11 +301,14 @@ const BEATS = [
   tw(box, { o: .95 }, 0.7338, .5);
   
   // highlight rectangles (create first so they appear behind text)
+  // 原先是一条 #f5a623@0.50 的半透明琥珀带，绿色的注释行（#6a9955）压上去只剩 1.53。
+  // 0.50 的琥珀叠在代码底色 #131c19 上，实际显示就是 #4c3e1c —— 直接画这个实色，
+  // 效果一样（注释行 3.13 / 关键字 3.54），但实色不靠透明度，对比度和覆盖都算得清。
   const hl = [2, 4, 5];
   hl.forEach((lineIdx, j) => {
-    const r = mk('rect', { x: x0 - 50, y: y0 + lineIdx * lh - 32, width: 840, height: 44, rx: 8, fill: '#f5a623' }, p);
+    const r = mk('rect', { x: x0 - 50, y: y0 + lineIdx * lh - 32, width: 840, height: 44, rx: 8, fill: '#4c3e1c' }, p);
     put(r, { o: 0 });  // initial opacity
-    tw(r, { o: .50 }, 6.0 + j * 1.0, .4);
+    tw(r, { o: 1 }, 6.0 + j * 1.0, .4);
   });
   
   // code lines (appear on top of highlights)
@@ -376,19 +380,17 @@ const BEATS = [
     [0, 1], [2, 1], [2, 0], [1, 0], [2, 1], [0, 2], [0, 1], [2, 1],
   ];
   let t = 0.5092;  // 1.0 * factor (factor = 0.5092)
-  let prevCounter = counter;
   moves.forEach((mv, i) => {
     // 找到 fromPeg 顶部的盘子
     const [fromPeg, toPeg] = mv;
     const topDisk = tower.pegs[fromPeg][tower.pegs[fromPeg].length - 1];
     if (topDisk) slideDisk(topDisk, toPeg, t, .55);
-    
-    // 隐藏之前的计数器，显示新的
-    tw(prevCounter, { o: 0 }, t + 0.1018, .2);
-    const cc = T(p, `第 ${i + 1} / 15 步`, { x: 800, y: 730, size: 28, fill: '#f5a623', anchor: 'middle', o: 0 });
-    tw(cc, { o: 1 }, t + 0.1018, .25);
-    prevCounter = cc;
-    
+
+    /* 计数器是一个元素换文字，不再每步新建一个再淡出淡入：
+       15 步只跑 5.7 秒，每步一枚新元素只有 0.38 秒寿命，画面上是持续闪烁，
+       而每枚都「从未被测到」——改成同一个元素改 textContent，编号连续、不闪。 */
+    tw(counter, { _text: `第 ${i + 1} / 15 步` }, t + 0.1018);
+
     t += 0.3819;  // 0.75 * factor
   });
   const fin = T(p, '15 步，全部就位', { x: 800, y: 300, size: 46, fill: '#43e97b', weight: 700, anchor: 'middle', o: 0 });

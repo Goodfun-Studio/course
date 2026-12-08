@@ -69,8 +69,10 @@ function drawBars(parent, arr, { x = 300, y = 550, w = 1000, colors = null, labe
         opacity: 0
       });
       tw(arrow, { o: 1 }, 0.1, 0.4);
-      
-      T(g, 'pivot', {
+
+      /* pivot 文字原本建成 o:0 就再没人管它，箭头指着底下却是空的：
+         跟着箭头一起淡入（柱组本身 o=0，所以不会提前露头）。 */
+      const pt = T(g, 'pivot', {
         x: bx + barW / 2,
         y: y + 55,
         size: 20,
@@ -79,6 +81,7 @@ function drawBars(parent, arr, { x = 300, y = 550, w = 1000, colors = null, labe
         weight: 600,
         o: 0
       });
+      tw(pt, { o: 1 }, 0.15, 0.4);
     }
   });
   

@@ -95,6 +95,10 @@ const ratio = (a,b) => { const A=lum(a), B=lum(b); if(A===null||B===null) return
               if (parseHexIn(f) === null) return;
               let o = 1, e = r;
               while (e) { const a = e.getAttribute && e.getAttribute('opacity'); if (a != null) o *= parseFloat(a); e = e.parentElement; }
+              // 形状自己还可能有 fill-opacity（ch42 的高亮条就是 0.16），
+              // 只读 opacity 会把它当成实色块，从而误判压在上面的文字对比度（ch42 假报 14 条）。
+              const fo = r.getAttribute('fill-opacity');
+              if (fo != null) o *= parseFloat(fo);
               bgFill = f; bgOp = o;                       // 后面的覆盖前面的
             });
             out.push({ s: s.slice(0,14), fill, bgFill, bgOp });

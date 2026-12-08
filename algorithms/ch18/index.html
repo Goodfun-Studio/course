@@ -132,13 +132,16 @@ let BEATS = [
   const question = T(p, '核心问题：如何选择最多的不冲突活动？', {
     x: 400, y: 530, size: 32, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0
   });
-  tw(question, { o: 1 }, m('today'));
+  // m('today') 等于 beat 时长（46.5），淡入落在片尾之后，永远看不到；
+  // 这句问话本来就是旁白 [[question]]（「怎样安排才能开最多的会议呢？」）说的
+  tw(question, { o: 1 }, m('question'));
 }, { audio: 'intro' }],
 
 ['problem-definition', '问题定义', (m, dur) => {
   const p = panel(0);
 
-  T(p, '问题定义', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  const title = T(p, '问题定义', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
 
   // 分步显示：每行对应一个旁白标记
   const titleDesc = T(p, '给定 n 个活动，每个活动有：', { x: 100, y: 160, size: 26, fill: TEXT_INK, anchor: 'start', o: 0 });
@@ -190,7 +193,8 @@ let BEATS = [
 ['greedy-concept', '贪心思想', (m, dur) => {
   const p = panel(0);
 
-  T(p, '贪心算法思想', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  const title = T(p, '贪心算法思想', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
 
   // 局部最优 @ local
   const y0 = 180;
@@ -240,8 +244,10 @@ let BEATS = [
 ['wrong-strategy-1', '错误策略1：按开始时间', (m, dur) => {
   const p = panel(0);
 
-  T(p, '策略1：选择开始时间最早的', { x: 400, y: 60, size: 40, weight: 700, fill: TEXT_INK, o: 0 });
-  T(p, '直觉：越早开始，留给后面的时间越多', { x: 400, y: 110, size: 24, fill: NEUTRAL, anchor: 'middle', o: 0 });
+  const title = T(p, '策略1：选择开始时间最早的', { x: 400, y: 60, size: 40, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
+  const intuitionLine = T(p, '直觉：越早开始，留给后面的时间越多', { x: 400, y: 110, size: 24, fill: NEUTRAL, anchor: 'middle', o: 0 });
+  tw(intuitionLine, { o: 1 }, m('intuition'));
 
   const timeline = drawTimeline(p, 150, 200, 12, 500);
   tw(timeline, { o: 1 }, m('strategy'));
@@ -272,9 +278,9 @@ let BEATS = [
   tw(optimal, { o: 1 }, m('optimal'));
 
   const wrong = T(p, '❌ 错误策略', {
-    x: 400, y: 590, size: 36, weight: 700, fill: REJECTED, anchor: 'middle', o: 0
+    x: 400, y: 645, size: 36, weight: 700, fill: REJECTED, anchor: 'middle', o: 0
   });
-  tw(wrong, { o: 1 }, m('wrong_strategy'));
+  tw(wrong, { o: 1 }, m('wrong_strategy') - 2.5);
 
   // 延伸到末尾
   tw(act1.g, { o: 1 }, m('wrong_strategy'), 0, lin);
@@ -283,8 +289,10 @@ let BEATS = [
 ['wrong-strategy-2', '错误策略2：按持续时间', (m, dur) => {
   const p = panel(0);
 
-  T(p, '策略2：选择持续时间最短的', { x: 400, y: 60, size: 40, weight: 700, fill: TEXT_INK, o: 0 });
-  T(p, '直觉：短活动占用少，能选更多', { x: 400, y: 110, size: 24, fill: NEUTRAL, anchor: 'middle', o: 0 });
+  const title = T(p, '策略2：选择持续时间最短的', { x: 400, y: 60, size: 40, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
+  const intuitionLine = T(p, '直觉：短活动占用少，能选更多', { x: 400, y: 110, size: 24, fill: NEUTRAL, anchor: 'middle', o: 0 });
+  tw(intuitionLine, { o: 1 }, m('fit_more'));
 
   const timeline = drawTimeline(p, 150, 200, 12, 500);
   tw(timeline, { o: 1 }, m('shortest'));
@@ -315,9 +323,9 @@ let BEATS = [
   tw(optimal, { o: 1 }, m('optimal'));
 
   const wrong = T(p, '❌ 错误策略', {
-    x: 400, y: 590, size: 36, weight: 700, fill: REJECTED, anchor: 'middle', o: 0
+    x: 400, y: 645, size: 36, weight: 700, fill: REJECTED, anchor: 'middle', o: 0
   });
-  tw(wrong, { o: 1 }, m('wrong_strategy'));
+  tw(wrong, { o: 1 }, m('wrong_strategy') - 2.5);
 
   // 延伸到末尾
   tw(act2.g, { o: 1 }, m('wrong_strategy'), 0, lin);
@@ -326,8 +334,10 @@ let BEATS = [
 ['correct-strategy', '正确策略：按结束时间', (m, dur) => {
   const p = panel(0);
 
-  T(p, '策略3：选择结束时间最早的', { x: 400, y: 60, size: 40, weight: 700, fill: TEXT_INK, o: 0 });
-  T(p, '关键：越早结束，给后续留的空间越大', { x: 400, y: 110, size: 24, fill: SELECTED, anchor: 'middle', o: 0 });
+  const title = T(p, '策略3：选择结束时间最早的', { x: 400, y: 60, size: 40, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
+  const keyLine = T(p, '关键：越早结束，给后续留的空间越大', { x: 400, y: 110, size: 24, fill: SELECTED, anchor: 'middle', o: 0 });
+  tw(keyLine, { o: 1 }, m('space'));
 
   const timeline = drawTimeline(p, 150, 200, 12, 500);
   tw(timeline, { o: 1 }, m('correct'));
@@ -354,9 +364,9 @@ let BEATS = [
   tw(result, { o: 1 }, m('optimal'));
 
   const correct = T(p, '✓ 正确策略', {
-    x: 400, y: 590, size: 36, weight: 700, fill: SELECTED, anchor: 'middle', o: 0
+    x: 400, y: 645, size: 36, weight: 700, fill: SELECTED, anchor: 'middle', o: 0
   });
-  tw(correct, { o: 1 }, m('right'));
+  tw(correct, { o: 1 }, m('right') - 2.5);
 
   // 延伸到末尾
   tw(act1.g, { o: 1 }, m('right'), 0, lin);
@@ -365,7 +375,8 @@ let BEATS = [
 ['greedy-demo', '贪心选择过程动画', (m, dur) => {
   const p = panel(0);
 
-  T(p, '贪心算法演示', { x: 400, y: 50, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  const title = T(p, '贪心算法演示', { x: 400, y: 50, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
 
   const timeline = drawTimeline(p, 100, 140, 16, 600);
   tw(timeline, { o: 1 }, m('demo'));
@@ -391,8 +402,9 @@ let BEATS = [
 
   const sorted = [...activities].sort((a, b) => a.end - b.end);
 
-  T(p, '排序后（按结束时间）：', { x: 100, y: 700, size: 20, weight: 600, fill: TEXT_INK, o: 0 });
-  const sortedText = T(p, '', { x: 310, y: 700, size: 20, fill: HIGHLIGHT, anchor: 'start', o: 0 });
+  const sortedLabel = T(p, '排序后（按结束时间）：', { x: 100, y: 700, size: 20, weight: 600, fill: TEXT_INK, o: 0 });
+  tw(sortedLabel, { o: 1 }, m('order'));
+  const sortedText = T(p, '', { x: 345, y: 700, size: 20, fill: HIGHLIGHT, anchor: 'start', o: 0 });
   sortedText.textContent = sorted.map(a => a.id).join(' → ');
   tw(sortedText, { o: 1 }, m('order'));
 
@@ -430,7 +442,8 @@ let BEATS = [
 ['algorithm', '算法实现', (m, dur) => {
   const p = panel(0);
 
-  T(p, '算法实现', { x: 400, y: 60, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  const title = T(p, '算法实现', { x: 400, y: 60, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
 
   const code = [
     'function activitySelection(activities):',
@@ -485,7 +498,8 @@ let BEATS = [
 ['proof', '正确性证明', (m, dur) => {
   const p = panel(0);
 
-  T(p, '正确性证明（交换论证）', { x: 400, y: 60, size: 42, weight: 700, fill: TEXT_INK, o: 0 });
+  const title = T(p, '正确性证明（交换论证）', { x: 400, y: 60, size: 42, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
 
   const steps = [
     { text: '假设：最优解 OPT 不包含结束最早的活动 a₁', mark: 'assume' },
@@ -528,7 +542,8 @@ let BEATS = [
 ['applications', '应用场景', (m, dur) => {
   const p = panel(0);
 
-  T(p, '实际应用', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  const title = T(p, '实际应用', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
 
   // 会议室管理 @ meeting
   const y0 = 180;
@@ -581,7 +596,8 @@ let BEATS = [
 ['greedy-vs-dp', '贪心 vs 动态规划', (m, dur) => {
   const p = panel(0);
 
-  T(p, '贪心算法 vs 动态规划', { x: 400, y: 60, size: 42, weight: 700, fill: TEXT_INK, o: 0 });
+  const title = T(p, '贪心算法 vs 动态规划', { x: 400, y: 60, size: 42, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
 
   const headers = ['', '贪心算法', '动态规划'];
   const rows = [
@@ -646,7 +662,8 @@ let BEATS = [
 ['variants', '变体问题', (m, dur) => {
   const p = panel(0);
 
-  T(p, '活动选择的变体', { x: 400, y: 70, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  const title = T(p, '活动选择的变体', { x: 400, y: 70, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
 
   // 带权重的活动选择 @ weighted
   const y0 = 160;
@@ -688,7 +705,8 @@ let BEATS = [
 ['summary', '总结', (m, dur) => {
   const p = panel(0);
 
-  T(p, '总结', { x: 400, y: 70, size: 48, weight: 700, fill: TEXT_INK, o: 0 });
+  const title = T(p, '总结', { x: 400, y: 70, size: 48, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
 
   const points = [
     { text: '✓ 活动选择：选择最多不冲突的活动', mark: 'problem' },

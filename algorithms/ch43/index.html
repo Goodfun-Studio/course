@@ -208,13 +208,16 @@ let BEATS = [
   tw(l2, { o: 1 }, m('p3') + 0.5, 0.4);
   tw(l3, { o: 1 }, m('p3') + 0.7, 0.4);
 
+  /* 光圈是「这条性质说的是这个节点」的指认，该跟那条性质的讲解一起在场。
+     原来 ring30 只在 p2 后 2 秒、ring15 只在 p4 后 2.2 秒，一闪就没；
+     改成留到下一小节的标记（p5 / p3）—— 旁白讲完这句回头看，指认还在。 */
   const ring15 = ring(p, 1180, 292, 44, RED);
   tw(ring15, { o: 1 }, m('p4'), 0.4);
-  tw(ring15, { o: 0 }, m('p4') + 2.2, 0.4);
+  tw(ring15, { o: 0 }, m('p5'), 0.4);
 
   const ring30 = ring(p, 1300, 180, 44, C3);
   tw(ring30, { o: 1 }, m('p2'), 0.4);
-  tw(ring30, { o: 0 }, m('p2') + 2.0, 0.4);
+  tw(ring30, { o: 0 }, m('p3'), 0.4);
 
   const bhLbl = T(p, 'bh = 2', { x: 1300, y: 232, size: 18, fill: C3, anchor: 'middle', o: 0 });
   tw(bhLbl, { o: 1 }, m('p5'), 0.5);
@@ -330,19 +333,18 @@ let BEATS = [
   T(why, '染红 → 最多只违反第 4 条，代价最小', { x: 800, y: 366, size: 22, fill: GOOD, anchor: 'middle', weight: 600 });
   tw(why, { o: 1 }, m('why-red'), 0.7);
 
-  const pai = T(p, '新节点一律先染红', { x: 800, y: 272, size: 21, fill: RED, anchor: 'middle', weight: 600, o: 0 });
-  tw(pai, { o: 1 }, m('red'), 0.5);
+  /* ③ 这一行同一时刻只有一句话：染红 → 父亲黑 → 红红相邻。
+     原来写成三枚 text 互相「淡出/淡入」，每枚寿命 3~4 秒且中间没有接替者之外的用途，
+     在 54.94 秒的 beat 里全是短闪；改成一个元素换文字 + 换颜色，三句话连续。 */
+  const lineMark = T(p, '', { x: 800, y: 272, size: 21, fill: RED, anchor: 'middle', weight: 700, o: 0 });
+  tw(lineMark, { o: 1, _text: '新节点一律先染红', c_fill: RED }, m('red'), 0.5);
 
   /* 父亲黑 → 免修（③ 转绿） */
-  const okMark = T(p, '✓ 父亲黑 → 免修', { x: 800, y: 272, size: 21, fill: GOOD, anchor: 'middle', weight: 700, o: 0 });
-  tw(pai, { o: 0 }, m('father-black') - 0.15, 0.3);
-  tw(okMark, { o: 1 }, m('father-black'), 0.5);
+  tw(lineMark, { _text: '✓ 父亲黑 → 免修', c_fill: GOOD }, m('father-black'));
   tw(stepG[2]._r, { c_stroke: GOOD }, m('father-black'), 0.5);
 
   /* 父亲红 → 红红相邻（③ 转红） */
-  const prob = T(p, '✗ 红红相邻，必须修复', { x: 800, y: 272, size: 21, fill: BAD, anchor: 'middle', weight: 700, o: 0 });
-  tw(okMark, { o: 0 }, m('violation') - 0.15, 0.3);
-  tw(prob, { o: 1 }, m('violation'), 0.5);
+  tw(lineMark, { _text: '✗ 红红相邻，必须修复', c_fill: BAD }, m('violation'));
   tw(stepG[2]._r, { c_stroke: BAD }, m('violation'), 0.5);
   tw(stepG[2]._r, { a_stroke_width: 5 }, m('violation') + 0.5, 0.3);
   tw(stepG[2]._r, { a_stroke_width: 2.5 }, m('violation') + 0.9, 0.4);
@@ -502,6 +504,8 @@ let BEATS = [
   const ringY = ring(p, 800, 370, 48, TASK);
   tw(ringY, { o: 1 }, m('left-3'), 0.4);
   tw(ringX, { o: 0 }, m('left-3'), 0.35);
+  /* 第三步的指认跟着 y 一起升上去（y 从 800,370 走到 560,220），
+     否则光圈留在旧位置、正好套住升上来的 γ，等于指错节点。 */
 
   /* 变形 */
   const mv = m('moved');
@@ -516,7 +520,10 @@ let BEATS = [
   tw(eYB, { a_x1: 370, a_y1: 370, a_x2: 560, a_y2: 520 }, mv, 0.95, io);
   tw(eYC, { a_x1: 560, a_y1: 220, a_x2: 800, a_y2: 370 }, mv, 0.95, io);
 
-  [ringB, ringX, ringY].forEach(r => tw(r, { o: 0 }, mv + 0.1, 0.4));
+  /* ringY 跟 y 一起走，退场也晚于位移：观众看得见「提上来的就是这个环里的节点」。 */
+  tw(ringY, { x: 560, y: 220 }, mv, 0.95, io);
+  [ringB, ringX].forEach(r => tw(r, { o: 0 }, mv + 0.1, 0.4));
+  tw(ringY, { o: 0 }, mv + 1.4, 0.4);
   tw(eYB, { c_stroke: EDGE, 'stroke-width': 3 }, mv + 1.0, 0.5);
 
   const before = T(p, '旋转前', { x: 560, y: 148, size: 18, fill: DIM, anchor: 'middle', o: 0 });
@@ -588,13 +595,16 @@ let BEATS = [
 
   /* 左旋 P */
   const sr = m('step1');
+  /* 光圈跟着 P 走到它的新位置（380,462），并在「拉直成左-左」那一刻才退场：
+     原来 1.3 秒就消失，位移还没讲完指认已经没了。 */
   const ringP = ring(p, 500, 322, 44, TASK);
   tw(ringP, { o: 1 }, sr, 0.4);
+  tw(ringP, { x: 380, y: 462 }, sr + 0.3, 0.9, io);
   tw(P.g, { x: 380, y: 462 }, sr + 0.3, 0.9, io);
   tw(X.g, { x: 500, y: 322 }, sr + 0.3, 0.9, io);
   tw(ePX, { a_x1: 500, a_y1: 322, a_x2: 640, a_y2: 462 }, sr + 0.3, 0.9, io);
   tw(eGP, { a_x2: 500, a_y2: 322 }, sr + 0.3, 0.9, io);
-  tw(ringP, { o: 0 }, sr + 1.3, 0.4);
+  tw(ringP, { o: 0 }, m('after-rotate') - 0.2, 0.4);
 
   const newEdge = ln(p, 500, 322, 380, 462);
   newEdge.setAttribute('opacity', 0);
@@ -813,11 +823,9 @@ let BEATS = [
     ['27 < 30 → 挂在 30 的左边', m('walk-27')],
     ['30 黑 · 22 黑 · 25 红 ✓', m('case1-do')],
   ];
-  caps.forEach(([s, t], i) => {
-    const el = T(p, s, { x: 620, y: 790, size: 24, fill: CHALK, anchor: 'middle', o: 0 });
-    tw(el, { o: 1 }, t, 0.45);
-    if (i + 1 < caps.length) tw(el, { o: 0 }, caps[i + 1][1] - 0.15, 0.3);
-  });
+  /* 这七句也是同一行换一换：一个元素改文字，不再七枚 text 轮流闪。 */
+  const cap = T(p, '', { x: 620, y: 790, size: 24, fill: CHALK, anchor: 'middle', o: 1 });
+  caps.forEach(([s, t]) => tw(cap, { _text: s }, t));
 
   const total = T(p, '4 次插入 · 1 次变色 + 1 次旋转 · 其余免修', { x: 620, y: 850, size: 24, fill: GOOD, anchor: 'middle', weight: 600, o: 0 });
   tw(total, { o: 1 }, m('total') - 1.6, 0.6);

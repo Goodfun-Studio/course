@@ -333,71 +333,60 @@ let BEATS = [
   // Build fail pointers with animations
   const stepLabel = T(p, '当前处理节点：', { x: 200, y: 550, size: 24, fill: COL.chalk, o: 0 });
   tw(stepLabel, { o: 1 }, 18.34, 0.4);
+  /* 这一行是「当前处理节点」的读数：原来每一步都新建一枚 text、淡入几秒再淡出，
+     于是这行字在 105 秒的 beat 里是十几次短闪（最短 5 秒、最长没跟），
+     肉眼看是不断闪烁，采样也抓不到 —— 改成一个元素换文字 + 换颜色。
+     同时原来读数摆在 x=360，和「当前处理节点：」（200 + ~168 宽）横向叠 7px，顺手挪到 386。 */
+  const stepVal = T(p, '', { x: 386, y: 550, size: 24, fill: FAIL_COLOR, family: 'monospace', o: 1 });
+  const stepSay = (txt, t, colr) => tw(stepVal, { _text: txt, c_fill: colr || FAIL_COLOR }, t);
   
   // Layer 1 fail pointers → root
   const failS1 = drawArrow(p, 650, 260, 790, 220, FAIL_COLOR, 0);
   tw(failS1.line, { o: 0.8 }, 23.58, 0.5);
   tw(failS1.head, { o: 0.8 }, 23.58, 0.5);
-  const stepS1 = T(p, 's → root', { x: 360, y: 550, size: 24, fill: FAIL_COLOR, family: 'monospace', o: 0 });
-  tw(stepS1, { o: 1 }, 23.58, 0.5);
-  tw(stepS1, { o: 0 }, 28.82, 0.3);
+  stepSay('s → root', 23.58);
   
   const failH1 = drawArrow(p, 780, 265, 780, 225, FAIL_COLOR, 0);
   tw(failH1.line, { o: 0.8 }, 28.82, 0.5);
   tw(failH1.head, { o: 0.8 }, 28.82, 0.5);
-  const stepH1 = T(p, 'h → root', { x: 360, y: 550, size: 24, fill: FAIL_COLOR, family: 'monospace', o: 0 });
-  tw(stepH1, { o: 1 }, 28.82, 0.5);
-  tw(stepH1, { o: 0 }, 34.06, 0.3);
+  stepSay('h → root', 28.82);
   
   const failS2 = drawArrow(p, 950, 260, 820, 220, FAIL_COLOR, 0);
   tw(failS2.line, { o: 0.8 }, 34.06, 0.5);
   tw(failS2.head, { o: 0.8 }, 34.06, 0.5);
-  const stepS2 = T(p, 's → root', { x: 360, y: 550, size: 24, fill: FAIL_COLOR, family: 'monospace', o: 0 });
-  tw(stepS2, { o: 1 }, 34.06, 0.5);
-  tw(stepS2, { o: 0 }, 39.30, 0.3);
+  stepSay('s → root', 34.06);
   
   // Layer 2 fail pointers
   const failSH = drawArrow(p, 600, 340, 800, 300, FAIL_COLOR, 0);
   tw(failSH.line, { o: 0.8 }, 40.87, 0.5);
   tw(failSH.head, { o: 0.8 }, 40.87, 0.5);
-  const stepSH = T(p, 'sh → h', { x: 360, y: 550, size: 24, fill: FAIL_COLOR, family: 'monospace', o: 0 });
-  tw(stepSH, { o: 1 }, 40.87, 0.5);
-  tw(stepSH, { o: 0 }, 47.16, 0.3);
+  stepSay('sh → h', 40.87);
   
   const failHE = drawArrow(p, 740, 340, 790, 220, FAIL_COLOR, 0);
   tw(failHE.line, { o: 0.8 }, 47.16, 0.5);
   tw(failHE.head, { o: 0.8 }, 47.16, 0.5);
-  const stepHE = T(p, 'he → root', { x: 360, y: 550, size: 24, fill: FAIL_COLOR, family: 'monospace', o: 0 });
-  tw(stepHE, { o: 1 }, 47.16, 0.5);
-  tw(stepHE, { o: 0 }, 53.45, 0.3);
+  stepSay('he → root', 47.16);
   
   const failSA = drawArrow(p, 990, 340, 810, 220, FAIL_COLOR, 0);
   tw(failSA.line, { o: 0.8 }, 53.45, 0.5);
   tw(failSA.head, { o: 0.8 }, 53.45, 0.5);
-  const stepSA = T(p, 'sa → root', { x: 360, y: 550, size: 24, fill: FAIL_COLOR, family: 'monospace', o: 0 });
-  tw(stepSA, { o: 1 }, 53.45, 0.5);
-  tw(stepSA, { o: 0 }, 60.27, 0.3);
+  stepSay('sa → root', 53.45);
   
   // Layer 3 fail pointers
   const failSHE = drawArrow(p, 550, 420, 750, 378, FAIL_COLOR, 0);
   tw(failSHE.line, { o: 0.8 }, 61.84, 0.6);
   tw(failSHE.head, { o: 0.8 }, 61.84, 0.6);
-  const stepSHE = T(p, 'she → he (匹配!)', { x: 360, y: 550, size: 24, fill: MATCH_COLOR, family: 'monospace', o: 0 });
-  tw(stepSHE, { o: 1 }, 61.84, 0.6);
-  tw(stepSHE, { o: 0 }, 68.12, 0.3);
+  stepSay('she → he (匹配!)', 61.84, MATCH_COLOR);
   
   const failHER = drawArrow(p, 690, 420, 810, 220, FAIL_COLOR, 0);
   tw(failHER.line, { o: 0.8 }, 69.17, 0.6);
   tw(failHER.head, { o: 0.8 }, 69.17, 0.6);
-  const stepHER = T(p, 'her → root', { x: 360, y: 550, size: 24, fill: FAIL_COLOR, family: 'monospace', o: 0 });
-  tw(stepHER, { o: 1 }, 69.17, 0.6);
-  tw(stepHER, { o: 0 }, 75.98, 0.3);
+  stepSay('her → root', 69.17);
   
   const failSAY = drawArrow(p, 1040, 420, 820, 220, FAIL_COLOR, 0);
   tw(failSAY.line, { o: 0.8 }, 77.55, 0.6);
   tw(failSAY.head, { o: 0.8 }, 77.55, 0.6);
-  const stepSAY = T(p, 'say → root', { x: 360, y: 550, size: 24, fill: FAIL_COLOR, family: 'monospace', o: 0 });
-  tw(stepSAY, { o: 1 }, 77.55, 0.6);
+  stepSay('say → root', 77.55);
   
   const summary = T(p, 'fail指针构建完成', { x: 800, y: 650, size: 32, fill: FAIL_COLOR, anchor: 'middle', weight: 600, o: 0 });
   tw(summary, { o: 1 }, 86.49, 0.7);

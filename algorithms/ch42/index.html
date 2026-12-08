@@ -324,6 +324,9 @@ let BEATS = [
   tw(gapBox, { o: 1 }, m('gap'), 0.6);
 
   const cr = G(p, { o: 0 });
+  // cr 是这一组（竖线 + 跨线对的两颗点 + 连线）的父组，也是 o:0；
+  // 子元素各自 tw 到 o:1 只是 0×1，整组从头到尾隐形 —— 之前这组元素等于白建。
+  tw(cr, { o: 1 }, m('cross'), 0.4);
   const vline = seg(cr, 800, 636, 800, 708, YELLOW, 2, '6 5');
   put(vline, { o: 0 });
   tw(vline, { o: 1 }, m('cross'), 0.4);
@@ -817,8 +820,14 @@ let BEATS = [
   const panel0 = card(p, 110, 140, 790, 560, '#0d1626', GRID, 12);
   tw(panel0, { o: 1 }, m('title') + 0.2, 0.6);
 
-  // 每行的高亮条（先建，再按 mark 点亮）
+  // 每行的高亮条（先建，再按 mark 点亮）。
+  // 只有 hl() 真正点到的行才需要条子：原先给 13 行全建了，实际只点亮 0/7/8/9/10/11 六行，
+  // 其余 7 条（1–6 行：closest 头、if 出口、mid、dL、dR、d=min；以及第 12 行 return d）
+  // 全程 o:0 —— 既看不见也没有任何 mark 会点亮它们（旁白从头到尾没讲这几行），
+  // 不建比“建了永远隐身”干净，代码正文一行不少。
+  const HL_LINES = [0, 7, 8, 9, 10, 11];
   const lines = CODE.map(function (s, i) {
+    if (HL_LINES.indexOf(i) < 0) return null;
     const y = LY0 + i * LH;
     const g = G(p, { o: 0 });
     mk('rect', { x: LX - 8, y: y - 27, width: 750, height: 36, fill: PRIMARY, 'fill-opacity': 0.16, stroke: 'none', rx: 6 }, g);
@@ -830,7 +839,7 @@ let BEATS = [
 
   function hl(i, key, color) {
     const g = lines[i];
-    tw(g, { o: 1 }, m(key), 0.35);
+    if (g) tw(g, { o: 1 }, m(key), 0.35);
     tw(texts[i], { c_fill: color || YELLOW }, m(key), 0.35);
   }
   hl(7, 'collect', CYAN);

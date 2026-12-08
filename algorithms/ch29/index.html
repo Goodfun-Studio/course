@@ -382,9 +382,11 @@ let BEATS = [
   const addStep = T(p, '否则，将邻居加入队列和已访问集合', { x: 800, y: 770, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
   tw(addStep, { o: 1 }, m('add'), 0.6);
   
+  /* 这一行是「重复此过程，直到……」，旁白 repeat 标记在 54.74，beat 到 60.21。
+     原先 57.2 秒就被淡出，既没有接替内容、又让它在最后 3 秒空着；
+     去掉这个提前退场，它跟前面几步一样留到 beat 结束。 */
   const repeatStep = T(p, '重复此过程，直到找到路径或队列为空', { x: 800, y: 820, size: 28, fill: TEXT, anchor: 'middle', o: 0 });
   tw(repeatStep, { o: 1 }, m('repeat'), 0.7);
-  tw(repeatStep, { o: 0 }, dur * 0.95, 0.3);
 }],
 
 ['meet-detection', '相遇检测', (m, dur) => {

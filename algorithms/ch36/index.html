@@ -387,10 +387,11 @@ let BEATS = [
   const check1 = T(p, '包围盒相交 ⇒ 继续检测', { x: 400, y: 520, size: 28, fill: CROSS_COLOR, anchor: 'middle', weight: 600, o: 0 });
   tw(check1, { o: 1 }, 4.55, 0.7);
   
-  // 清理，显示不相交情况
+  /* 这一行说的是一条规则（相交 ⇒ 继续检测），不是第一组线框的注解，
+     所以下面换例子时只清线框，规则留在场上 —— 后面 check2 正好和它凑成一正一反。
+     原来连它一起 5.35 秒淡出，0.8 秒的寿命谁也看不清。 */
   tw(seg2a, { o: 0 }, 5.35, 0.3);
   tw(bbox2a, { o: 0 }, 5.35, 0.3);
-  tw(check1, { o: 0 }, 5.35, 0.3);
   
   const seg2b = drawSegment(p, 700, 250, 1000, 400, POINT_COLOR, 4);
   tw(seg2b, { o: 1 }, 5.9, 0.5);
@@ -502,8 +503,11 @@ let BEATS = [
   const activeSet2 = T(p, '{ A, B }', { x: 1050, y: 210, size: 32, fill: ACTIVE_COLOR, family: 'monospace', o: 0 });
   tw(activeSet2, { o: 1 }, t + 0.49, 0.4);
   
-  const checkAB = T(p, '检测 A-B', { x: 1050, y: 270, size: 26, fill: CROSS_COLOR, o: 0 });
-  tw(checkAB, { o: 1 }, t + 0.71, 0.4);
+  /* 「检测 …」这一行是随扫描线推进而换的读数：原来每次新建一枚 text、下一拍就淡出，
+     每枚只有 0.5 秒寿命（10 点采样必然漏采，人也只看到一闪）。
+     改成一个元素换文字，读数连续，和左边活动集合同步。 */
+  const checkLine = T(p, '', { x: 1050, y: 270, size: 26, fill: CROSS_COLOR, o: 0 });
+  tw(checkLine, { o: 1, _text: '检测 A-B' }, t + 0.71, 0.4);
   t += 1.2;
   
   // 扫到C的左端点
@@ -511,12 +515,10 @@ let BEATS = [
   tw(sweepLabel, { x: 350 }, t, 0.6);
   tw(segEls.C, { c_stroke: ACTIVE_COLOR, 'stroke-width': 5 }, t + 0.38, 0.4);
   tw(activeSet2, { o: 0 }, t + 0.38, 0.2);
-  tw(checkAB, { o: 0 }, t + 0.38, 0.2);
   const activeSet3 = T(p, '{ A, B, C }', { x: 1050, y: 210, size: 30, fill: ACTIVE_COLOR, family: 'monospace', o: 0 });
   tw(activeSet3, { o: 1 }, t + 0.49, 0.4);
   
-  const checkBC = T(p, '检测 B-C, A-C', { x: 1050, y: 270, size: 26, fill: CROSS_COLOR, o: 0 });
-  tw(checkBC, { o: 1 }, t + 0.71, 0.4);
+  tw(checkLine, { _text: '检测 B-C, A-C' }, t + 0.71);
   
   // 标记交点
   const intersect1 = drawPoint(p, 380, 320, '#ffeb3b', 8);
@@ -528,7 +530,6 @@ let BEATS = [
   tw(sweepLabel, { x: 480 }, t, 0.6);
   tw(segEls.D, { c_stroke: ACTIVE_COLOR, 'stroke-width': 5 }, t + 0.38, 0.4);
   tw(activeSet3, { o: 0 }, t + 0.38, 0.2);
-  tw(checkBC, { o: 0 }, t + 0.38, 0.2);
   const activeSet4 = T(p, '{ A, B, C, D }', { x: 1050, y: 210, size: 28, fill: ACTIVE_COLOR, family: 'monospace', o: 0 });
   tw(activeSet4, { o: 1 }, t + 0.49, 0.4);
   t += 1.1;
@@ -541,8 +542,7 @@ let BEATS = [
   const activeSet5 = T(p, '{ B, C, D }', { x: 1050, y: 210, size: 30, fill: ACTIVE_COLOR, family: 'monospace', o: 0 });
   tw(activeSet5, { o: 1 }, t + 0.49, 0.4);
   
-  const remove = T(p, '移除 A', { x: 1050, y: 270, size: 26, fill: DIM_COLOR, o: 0 });
-  tw(remove, { o: 1 }, t + 0.66, 0.4);
+  tw(checkLine, { _text: '移除 A', c_fill: DIM_COLOR }, t + 0.66);
   t += 1.1;
   
   const summary = T(p, '只检测相邻线段', { x: 1050, y: 380, size: 28, fill: CROSS_COLOR, weight: 600, o: 0 });
@@ -715,14 +715,16 @@ let BEATS = [
   const key3 = T(p, '高效算法：扫描线 O(n log n)', { x: 800, y: 380, size: 36, fill: SWEEP_COLOR, anchor: 'middle', weight: 600, o: 0 });
   tw(key3, { o: 1 }, 6.5, 0.7);
   
+  /* 本 beat 旁白 11.5 秒，原来尾巴排到 9 / 11 / 12.5 —— 最后一行完全在 beat 之外，
+     「继续探索」也只剩 0.5 秒。三行一起前移到 8.4 / 9.9 / 10.8。 */
   const foundation = T(p, '计算几何的基石', { x: 800, y: 490, size: 40, fill: COL.chalk, anchor: 'middle', o: 0 });
-  tw(foundation, { o: 1 }, 9, 0.7);
+  tw(foundation, { o: 1 }, 8.4, 0.7);
   
   const next = T(p, '继续探索更多几何算法', { x: 800, y: 580, size: 32, fill: COL.dim, anchor: 'middle', o: 0 });
-  tw(next, { o: 1 }, 11, 0.6);
+  tw(next, { o: 1 }, 9.9, 0.6);
   
   const end = T(p, '🎯', { x: 800, y: 660, size: 60, anchor: 'middle', o: 0 });
-  tw(end, { o: 1 }, 12.5, 0.7, out);
+  tw(end, { o: 1 }, 10.8, 0.7, out);
 }]
 
 ];

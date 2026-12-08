@@ -367,7 +367,10 @@ let BEATS = [
   const arrow = mk('line', { x1: 430, y1: 520, x2: 570, y2: 520, 
     stroke: EDGE_ACTIVE, 'stroke-width': 3, opacity: 0 }, p);
   tw(arrow, { o: 1 }, 14.0, 0.4);
-  T(p, '3', { x: 500, y: 500, size: 18, fill: '#e74c3c', weight: 600, anchor: 'middle', o: 0 });
+  /* 边权 w(u,v) = 3：旁白讲「dist[u] + w(u,v) 小于 dist[v]」时，
+     这道算式就是 5 + 3 = 8，箭头出来了但权重一直停在 o:0，等于让人对着 5 和 9 猜。 */
+  const w3 = T(p, '3', { x: 500, y: 500, size: 18, fill: '#e74c3c', weight: 600, anchor: 'middle', o: 0 });
+  tw(w3, { o: 1 }, 14.2, 0.4);
   
   const exampleV = G(p, { x: 600, y: 520, o: 0 });
   mk('circle', { cx: 0, cy: 0, r: 30, fill: UNVISITED, stroke: '#2c3e50', 'stroke-width': 2 }, exampleV);

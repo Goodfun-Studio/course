@@ -362,9 +362,11 @@ let BEATS = [
     { x: 800, y: 410, size: 28, fill: VISITED, anchor: 'middle', o: 0, weight: 600 });
   tw(reason, { o: 1 }, 15.0, 0.7);
   
+  /* 这一行原定 17.0，而本 beat 旁白只有 17.06 秒：等于旁白收尾时才开始淡入，观众永远看不见。
+     「最短简单路径最多经过 n-1 条边」这句在 ~15s 说完，改到 15.8 —— 讲完还有 1.2 秒能读。 */
   const visual = T(p, 'n 个节点 → 最多 n-1 条边连接', 
     { x: 800, y: 470, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
-  tw(visual, { o: 1 }, 17.0, 0.6);
+  tw(visual, { o: 1 }, 15.8, 0.6);
 }],
 
 // beat 4: relaxation
@@ -724,13 +726,16 @@ let BEATS = [
     t += 1.2;
   });
   
+  /* 这两行原定 22.0 / 24.0，beat 只有 22.75 秒：choice 刚要淡入就换 beat，
+     recommendation（「无负权边 → Dijkstra」这句建议）整个落在 beat 之外，从没显示过。
+     旁白 choice 标记在 17.66，收在这两行上 —— 挪到 18.2 / 20.6。 */
   const choice = T(p, '选择取决于图的性质', 
     { x: 800, y: 650, size: 30, fill: SECONDARY, anchor: 'middle', o: 0, weight: 600 });
-  tw(choice, { o: 1 }, 22.0, 0.7);
+  tw(choice, { o: 1 }, 18.2, 0.7);
   
   const recommendation = T(p, '无负权边 → Dijkstra  |  有负权边 → Bellman-Ford', 
     { x: 800, y: 710, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
-  tw(recommendation, { o: 1 }, 24.0, 0.7);
+  tw(recommendation, { o: 1 }, 20.6, 0.7);
 }],
 
 // beat 12: summary
@@ -754,12 +759,14 @@ let BEATS = [
     t += 4.0;
   });
   
+  /* 本 beat 旁白 17.98 秒，power/emoji 原定 17.0 / 19.0 —— 后者整个在 beat 之外。
+     「简单但强大，负权图的标准解法」在 ~15s 说到，改 15.2 / 16.4，两个都在收尾前站稳。 */
   const power = T(p, '简单但强大，负权图的标准解法！', 
     { x: 800, y: 600, size: 34, fill: VISITED, anchor: 'middle', o: 0, weight: 700 });
-  tw(power, { o: 1 }, 17.0, 0.8);
+  tw(power, { o: 1 }, 15.2, 0.8);
   
   const emoji = T(p, '🎯', { x: 800, y: 700, size: 64, anchor: 'middle', o: 0 });
-  tw(emoji, { o: 1 }, 19.0, 0.6);
+  tw(emoji, { o: 1 }, 16.4, 0.6);
   
   clockRun(t => {
     if (t > 15) {

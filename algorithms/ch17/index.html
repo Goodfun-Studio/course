@@ -113,14 +113,16 @@ let BEATS = [
 ['naive', '朴素算法的问题', (m, dur) => {
   const p = panel(0);
 
-  T(p, '朴素算法的低效之处', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  const title = T(p, '朴素算法的低效之处', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
   
   const text = 'ABABDABACDABABCABAA';
   const pattern = 'ABABCABAA';
   
   // 绘制文本
   const textY = 180;
-  T(p, '文本:', { x: 80, y: textY, size: 24, fill: TEXT_INK, anchor: 'end', o: 0 });
+  const textLabel = T(p, '文本:', { x: 80, y: textY, size: 24, fill: TEXT_INK, anchor: 'end', o: 0 });
+  tw(textLabel, { o: 1 }, m('start'));
   const textChars = [];
   for (let i = 0; i < text.length; i++) {
     const char = drawChar(p, 120 + i * 32, textY, text[i]);
@@ -130,7 +132,8 @@ let BEATS = [
   
   // 第一次尝试匹配
   const patternY = 280;
-  T(p, '模式:', { x: 80, y: patternY, size: 24, fill: TEXT_INK, anchor: 'end', o: 0 });
+  const patternLabel = T(p, '模式:', { x: 80, y: patternY, size: 24, fill: TEXT_INK, anchor: 'end', o: 0 });
+  tw(patternLabel, { o: 1 }, m('example'));
   const patternChars = [];
   for (let i = 0; i < pattern.length; i++) {
     const char = drawChar(p, 120 + i * 32, patternY, pattern[i], PATTERN_COLOR, '#fff');
@@ -164,7 +167,8 @@ let BEATS = [
 ['kmp-idea', 'KMP 核心思想', (m, dur) => {
   const p = panel(0);
 
-  T(p, 'KMP 的关键洞察', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  const title = T(p, 'KMP 的关键洞察', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
   
   const ideas = [
     { title: '利用已匹配信息', desc: '失配时，我们已经知道一部分文本内容', color: MATCH_COLOR, y: 170, mark: 'insight' },
@@ -217,7 +221,8 @@ let BEATS = [
 ['next-intro', 'next 数组介绍', (m, dur) => {
   const p = panel(0);
 
-  T(p, 'next 数组（部分匹配表）', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  const title = T(p, 'next 数组（部分匹配表）', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
   
   const definition = G(p, { x: 400, y: 170, o: 0 });
   T(definition, 'next[i] = 前 i 个字符的最长相同前后缀长度', { 
@@ -228,7 +233,8 @@ let BEATS = [
   // 示例模式串
   const pattern = 'ABABCABAA';
   const patternY = 280;
-  T(p, '模式串:', { x: 100, y: patternY, size: 24, fill: TEXT_INK, anchor: 'start', o: 0 });
+  const patternLabel = T(p, '模式串:', { x: 100, y: patternY, size: 24, fill: TEXT_INK, anchor: 'start', o: 0 });
+  tw(patternLabel, { o: 1 }, m('compute'));
   
   for (let i = 0; i < pattern.length; i++) {
     const char = drawChar(p, 230 + i * 45, patternY, pattern[i], PATTERN_COLOR, '#fff');
@@ -237,7 +243,8 @@ let BEATS = [
   
   // 索引
   const indexY = 340;
-  T(p, '索引:', { x: 100, y: indexY, size: 22, fill: TEXT_INK, anchor: 'start', o: 0 });
+  const indexLabel = T(p, '索引:', { x: 100, y: indexY, size: 22, fill: TEXT_INK, anchor: 'start', o: 0 });
+  tw(indexLabel, { o: 1 }, m('compute') + 0.2);
   for (let i = 0; i < pattern.length; i++) {
     const idx = T(p, i.toString(), { 
       x: 230 + i * 45, y: indexY, size: 20, fill: TEXT_INK, anchor: 'middle', o: 0 
@@ -247,7 +254,8 @@ let BEATS = [
   
   // next 数组占位
   const nextY = 400;
-  T(p, 'next:', { x: 100, y: nextY, size: 22, fill: TEXT_INK, anchor: 'start', o: 0 });
+  const nextLabel = T(p, 'next:', { x: 100, y: nextY, size: 22, fill: TEXT_INK, anchor: 'start', o: 0 });
+  tw(nextLabel, { o: 1 }, m('use'));
   for (let i = 0; i < pattern.length; i++) {
     const cell = drawChar(p, 230 + i * 45, nextY, '?', NEXT_BG, '#fff');
     tw(cell.g, { o: 1 }, m('use') + i * 0.08);
@@ -265,7 +273,8 @@ let BEATS = [
 ['next-build', 'next 数组构建动画', (m, dur) => {
   const p = panel(0);
 
-  T(p, '构建 next 数组', { x: 400, y: 60, size: 42, weight: 700, fill: TEXT_INK, o: 0 });
+  const title = T(p, '构建 next 数组', { x: 400, y: 60, size: 42, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
   
   const pattern = 'ABABCABAA';
   const next = [0, 0, 1, 2, 0, 1, 2, 3, 1];
@@ -280,14 +289,17 @@ let BEATS = [
   }
   
   // 索引
+  // 索引行：原先在 y=190，i 指针的箭头圆点正好压在索引数字上（「8」的有效背景变成橙色圆点，
+  // 对比度 1.79）。下移到 210，并把 next 数组、说明、结果同步下让出间隙。
   for (let i = 0; i < pattern.length; i++) {
-    T(p, i.toString(), { 
-      x: 100 + i * 45, y: 190, size: 18, fill: TEXT_INK, anchor: 'middle', o: 0 
+    const idx = T(p, i.toString(), { 
+      x: 100 + i * 45, y: 210, size: 18, fill: TEXT_INK, anchor: 'middle', o: 0 
     });
+    tw(idx, { o: 1 }, m('process') + i * 0.05);
   }
   
   // next 数组
-  const nextY = 240;
+  const nextY = 265;
   const nextCells = [];
   for (let i = 0; i < pattern.length; i++) {
     const cell = drawChar(p, 100 + i * 45, nextY, '', NEXT_BG, '#fff');
@@ -302,7 +314,7 @@ let BEATS = [
   tw(jPtr.g, { o: 1 }, m('pointers'));
   
   // 说明区域
-  const explainY = 320;
+  const explainY = 335;
   let explain = T(p, '', { x: 400, y: explainY, size: 22, fill: TEXT_INK, anchor: 'middle'});
   
   // 逐步计算
@@ -355,7 +367,7 @@ let BEATS = [
   
   // 最终结果
   const result = T(p, `next = [${next.join(', ')}]`, { 
-    x: 400, y: 480, size: 26, weight: 600, fill: MATCH_COLOR, anchor: 'middle', o: 0 
+    x: 400, y: 495, size: 26, weight: 600, fill: MATCH_COLOR, anchor: 'middle', o: 0 
   });
   tw(result, { o: 1 }, m('result'));
 }, { audio: 'next-build' }],
@@ -363,7 +375,8 @@ let BEATS = [
 ['matching-intro', '匹配过程介绍', (m, dur) => {
   const p = panel(0);
 
-  T(p, 'KMP 匹配过程', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  const title = T(p, 'KMP 匹配过程', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
   
   const rules = [
     { title: '字符匹配', desc: 'i 和 j 都前进 → i++, j++', color: MATCH_COLOR, y: 180, mark: 'match' },
@@ -395,15 +408,17 @@ let BEATS = [
 ['matching-demo', 'KMP 匹配演示', (m, dur) => {
   const p = panel(0);
 
-  T(p, 'KMP 匹配演示', { x: 400, y: 50, size: 40, weight: 700, fill: TEXT_INK, o: 0 });
+  const title = T(p, 'KMP 匹配演示', { x: 400, y: 50, size: 40, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
   
   const text = 'ABABDABACDABABCABAA';
   const pattern = 'ABABCABAA';
   const next = [0, 0, 1, 2, 0, 1, 2, 3, 1];
   
-  // 绘制文本
-  const textY = 130;
-  T(p, '文本:', { x: 50, y: textY, size: 20, fill: TEXT_INK, anchor: 'end', o: 0 });
+  // 绘制文本（上提 12px：三个指针标签原先都贴在字框上）
+  const textY = 118;
+  const textLabel = T(p, '文本:', { x: 50, y: textY, size: 20, fill: TEXT_INK, anchor: 'end', o: 0 });
+  tw(textLabel, { o: 1 }, m('start'));
   const textChars = [];
   for (let i = 0; i < text.length; i++) {
     const char = drawChar(p, 70 + i * 28, textY, text[i], BG_GRAY, TEXT_COLOR);
@@ -412,8 +427,9 @@ let BEATS = [
   }
   
   // 绘制模式串
-  const patternY = 210;
-  T(p, '模式:', { x: 50, y: patternY, size: 20, fill: TEXT_INK, anchor: 'end', o: 0 });
+  const patternY = 220;
+  const patternLabel = T(p, '模式:', { x: 50, y: patternY, size: 20, fill: TEXT_INK, anchor: 'end', o: 0 });
+  tw(patternLabel, { o: 1 }, m('init'));
   const patternChars = [];
   for (let i = 0; i < pattern.length; i++) {
     const char = drawChar(p, 70 + i * 28, patternY, pattern[i], PATTERN_COLOR, '#fff');
@@ -421,10 +437,10 @@ let BEATS = [
     patternChars.push(char);
   }
   
-  // 指针
-  const iPtr = drawPointer(p, 70, textY + 50, 'i', CURRENT_COLOR);
+  // 指针（箭头圆点与标签都放进两行之间的空隙：标签在上一行之下，圆点在下一行之上）
+  const iPtr = drawPointer(p, 70, textY + 67, 'i', CURRENT_COLOR);
   tw(iPtr.g, { o: 1 }, m('init'));
-  const jPtr = drawPointer(p, 70, patternY + 50, 'j', POINTER_COLOR);
+  const jPtr = drawPointer(p, 70, patternY + 62, 'j', POINTER_COLOR);
   tw(jPtr.g, { o: 1 }, m('init'));
   
   // 说明
@@ -511,7 +527,8 @@ let BEATS = [
 ['code', '算法实现', (m, dur) => {
   const p = panel(0);
 
-  T(p, 'KMP 算法实现', { x: 400, y: 70, size: 42, weight: 700, fill: TEXT_INK, o: 0 });
+  const title = T(p, 'KMP 算法实现', { x: 400, y: 70, size: 42, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
   
   const code1 = [
     'def compute_next(pattern):',
@@ -543,7 +560,8 @@ let BEATS = [
   const codeY = 150;
   const lineHeight = 25;
   
-  T(p, '1. 计算 next 数组', { x: 120, y: codeY - 20, size: 24, weight: 600, fill: NEXT_BG, o: 0 });
+  const code1Label = T(p, '1. 计算 next 数组', { x: 120, y: codeY - 20, size: 24, weight: 600, fill: NEXT_BG, o: 0 });
+  tw(code1Label, { o: 1 }, m('compute'));
   code1.forEach((line, i) => {
     const text = T(p, line, { 
       x: 120, y: codeY + i * lineHeight, 
@@ -554,7 +572,8 @@ let BEATS = [
     tw(text, { o: 1 }, m(lineMarks[i]) + i * 0.1);
   });
   
-  T(p, '2. 执行匹配', { x: 480, y: codeY - 20, size: 24, weight: 600, fill: PATTERN_COLOR, o: 0 });
+  const code2Label = T(p, '2. 执行匹配', { x: 480, y: codeY - 20, size: 24, weight: 600, fill: PATTERN_COLOR, o: 0 });
+  tw(code2Label, { o: 1 }, m('match'));
   code2.forEach((line, i) => {
     const text = T(p, line, { 
       x: 480, y: codeY + i * lineHeight, 
@@ -569,7 +588,8 @@ let BEATS = [
 ['complexity', '复杂度分析', (m, dur) => {
   const p = panel(0);
 
-  T(p, '时间复杂度分析', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  const title = T(p, '时间复杂度分析', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
   
   const items = [
     { 
@@ -629,7 +649,8 @@ let BEATS = [
 ['applications', '应用场景', (m, dur) => {
   const p = panel(0);
 
-  T(p, 'KMP 的实际应用', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  const title = T(p, 'KMP 的实际应用', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
   
   const apps = [
     { icon: '📝', title: '文本编辑器', desc: '查找/替换功能', color: MATCH_COLOR, y: 170, mark: 'editor' },
@@ -647,7 +668,7 @@ let BEATS = [
       fill: color, stroke: TEXT_COLOR, 'stroke-width': 2, rx: 6, o: 0.3 
     }, g);
     
-    T(g, icon, { x: 0, y: 0, size: 32, anchor: 'middle' });
+    T(g, icon, { x: 0, y: 0, size: 32, anchor: 'middle', fill: TEXT_COLOR });
     T(g, title, { x: 60, y: -5, size: 26, weight: 600, fill: '#fff', anchor: 'start' });
     T(g, desc, { x: 60, y: 18, size: 20, fill: '#fff', anchor: 'start' });
     
@@ -664,7 +685,8 @@ let BEATS = [
 ['variants', '算法变体', (m, dur) => {
   const p = panel(0);
 
-  T(p, '其他字符串匹配算法', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  const title = T(p, '其他字符串匹配算法', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
   
   const algorithms = [
     { 
@@ -727,7 +749,8 @@ let BEATS = [
 ['optimization', '优化技巧', (m, dur) => {
   const p = panel(0);
 
-  T(p, '实现优化技巧', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  const title = T(p, '实现优化技巧', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
   
   const tips = [
     { text: '改进 next 数组为 nextval，避免冗余比较', mark: 'nextval' },
@@ -751,7 +774,8 @@ let BEATS = [
 ['edge-cases', '边界情况', (m, dur) => {
   const p = panel(0);
 
-  T(p, '需要注意的边界情况', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  const title = T(p, '需要注意的边界情况', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
   
   const cases = [
     { case: '空字符串', handle: '空模式串匹配任何位置', color: NEXT_BG, mark: 'empty' },
@@ -781,7 +805,8 @@ let BEATS = [
 ['finish', '总结', (m, dur) => {
   const p = panel(0);
 
-  T(p, 'KMP 算法总结', { x: 400, y: 80, size: 46, weight: 700, fill: TEXT_INK, o: 0 });
+  const title = T(p, 'KMP 算法总结', { x: 400, y: 80, size: 46, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
   
   const summary = [
     { icon: '💡', text: '核心思想：利用已匹配信息，避免回溯', color: MATCH_COLOR, y: 170, mark: 'core' },
@@ -799,7 +824,7 @@ let BEATS = [
       fill: color, stroke: TEXT_COLOR, 'stroke-width': 3, rx: 8, o: 0.3 
     }, g);
     
-    T(g, icon, { x: 0, y: 0, size: 32, anchor: 'middle' });
+    T(g, icon, { x: 0, y: 0, size: 32, anchor: 'middle', fill: TEXT_COLOR });
     const textElem = T(g, text, { x: 60, y: 0, size: 24, weight: 600, fill: '#fff', anchor: 'start' });
     textElem.setAttribute('dominant-baseline', 'central');
     

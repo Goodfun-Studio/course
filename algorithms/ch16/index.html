@@ -100,11 +100,14 @@ let BEATS = [
   
   concepts.forEach(({ title, desc, color, y, mark }) => {
     const t = m(mark);
+    // 卡片底 = 同色 20% 淡染。原先写的是静态 opacity:0.2 再 tw(o:1)，而 render() 按状态值
+    // 覆写 opacity 属性 —— 卡片实际是全不透明的，标题又用同一个 color，
+    // 于是「深度优先」橙字压在橙底上，对比度 1.00，肉眼等于没有标题。
     const box = mk('rect', { 
       x: 100, y: y - 30, width: 600, height: 70, 
-      fill: color, opacity: 0.2, rx: 10, o: 0 
+      fill: color, rx: 10, o: 0 
     }, p);
-    tw(box, { o: 1 }, t);
+    tw(box, { o: 0.2 }, t);
     
     const titleText = T(p, title, { 
       x: 120, y: y - 5, size: 32, weight: 700, fill: color, o: 0 
@@ -154,20 +157,18 @@ let BEATS = [
     tw(text, { o: 1 }, tMark + i * 0.2);
   });
   
-  // 高亮关键部分
+  // 高亮关键部分（两处都是旁白正在讲的重点，留到片尾作重点标记，不再中途熄灭）
   const highlight1 = mk('rect', {
     x: 95, y: 150 + 4 * 32 - 5, width: 180, height: 30,
     fill: VISITING, opacity: 0, rx: 5
   }, p);
-  tw(highlight1, { o: 0.2 }, m('neighbors'));
-  tw(highlight1, { o: 0 }, m('neighbors') + 1);
+  tw(highlight1, { o: 0.2 }, m('mark'));
   
   const highlight2 = mk('rect', {
     x: 95, y: 150 + 7 * 32 - 5, width: 350, height: 30,
     fill: VISITING, opacity: 0, rx: 5
   }, p);
-  tw(highlight2, { o: 0.2 }, m('neighbors') + 0.5);
-  tw(highlight2, { o: 0 }, m('neighbors') + 1.5);
+  tw(highlight2, { o: 0.2 }, m('neighbors'));
   
   const note = T(p, '简洁优雅，利用递归栈自动管理回溯', { 
     x: 400, y: 550, size: 28, weight: 600, fill: VISITING, anchor: 'middle', o: 0 
@@ -320,16 +321,24 @@ let BEATS = [
   prog(() => { orderText.remove(); orderText = T(p, 'A → B → D', { x: 520, y: 520, size: 24, fill: VISITED}); }, tD + 0.3, 0.01);
   
   // D 入栈
-  const stackD = drawStack(p, 50, 604, 120, 44);
-  const stackTextD = T(stackD.g, 'D', { x: 60, y: 22, size: 24, weight: 600, fill: '#fff', anchor: 'middle' });
-  stackTextD.setAttribute('dominant-baseline', 'central');
-  tw(stackD.g, { o: 1 }, tD + 0.4);
+  // 栈顶格位：D/E/F/G 依次占用同一个格位（弹出后下一个顶上），只换标签，
+  // 不再为每个节点新建一份重叠的框 —— 原先 G 那一份新框压在 F 的格位上，
+  // 只在片尾亮了 1.3 秒，旁白也没说「G 入栈」，于是它成了「建了但从未显示」的一员。
+  const stackTop = drawStack(p, 50, 604, 120, 44);
+  const stackTopText = T(stackTop.g, 'D', { x: 60, y: 22, size: 24, weight: 600, fill: '#fff', anchor: 'middle' });
+  stackTopText.setAttribute('dominant-baseline', 'central');
+  const setTop = (label, t0) => {
+    prog(q => { if (q === 1) stackTopText.textContent = label; }, t0 - 0.05, 0.01);
+    tw(stackTop.g, { o: 1 }, t0);
+  };
+  const popTop = t0 => tw(stackTop.g, { o: 0 }, t0);
+  setTop('D', tD + 0.4);
   
   const tBacktrackD = m('backtrack_d');
   // D 回溯
   tw(nodeElements['D'].circle, { c_fill: BACKTRACK }, tBacktrackD);
   tw(nodeElements['D'].circle, { c_fill: VISITED }, tBacktrackD + 0.3);
-  tw(stackD.g, { o: 0 }, tBacktrackD + 0.3);
+  popTop(tBacktrackD + 0.3);
   
   const tE = m('e');
   // 高亮边 B-E
@@ -342,16 +351,13 @@ let BEATS = [
   prog(() => { orderText.remove(); orderText = T(p, 'A → B → D → E', { x: 520, y: 520, size: 24, fill: VISITED}); }, tE + 0.3, 0.01);
   
   // E 入栈
-  const stackE = drawStack(p, 50, 604, 120, 44);
-  const stackTextE = T(stackE.g, 'E', { x: 60, y: 22, size: 24, weight: 600, fill: '#fff', anchor: 'middle' });
-  stackTextE.setAttribute('dominant-baseline', 'central');
-  tw(stackE.g, { o: 1 }, tE + 0.4);
+  setTop('E', tE + 0.4);
   
   const tBacktrackE = m('backtrack_e');
   // E 回溯
   tw(nodeElements['E'].circle, { c_fill: BACKTRACK }, tBacktrackE);
   tw(nodeElements['E'].circle, { c_fill: VISITED }, tBacktrackE + 0.3);
-  tw(stackE.g, { o: 0 }, tBacktrackE + 0.3);
+  popTop(tBacktrackE + 0.3);
   
   const tBacktrackB = m('backtrack_b');
   // B 回溯
@@ -386,15 +392,12 @@ let BEATS = [
   prog(() => { orderText.remove(); orderText = T(p, 'A → B → D → E → C → F', { x: 520, y: 520, size: 24, fill: VISITED}); }, tF + 0.3, 0.01);
   
   // F 入栈
-  const stackF = drawStack(p, 50, 604, 120, 44);
-  const stackTextF = T(stackF.g, 'F', { x: 60, y: 22, size: 24, weight: 600, fill: '#fff', anchor: 'middle' });
-  stackTextF.setAttribute('dominant-baseline', 'central');
-  tw(stackF.g, { o: 1 }, tF + 0.4);
+  setTop('F', tF + 0.4);
   
   // F 回溯 (没有明确的 backtrack_f 标记，使用 tF + 偏移)
   tw(nodeElements['F'].circle, { c_fill: BACKTRACK }, tF + 0.8);
   tw(nodeElements['F'].circle, { c_fill: VISITED }, tF + 1.1);
-  tw(stackF.g, { o: 0 }, tF + 1.1);
+  popTop(tF + 1.1);
   
   // 高亮边 C-G
   tw(edgeElements['C-G'], { c_stroke: EDGE_ACTIVE, 'stroke-width': 5, o: 1 }, tF + 1.5);
@@ -405,17 +408,14 @@ let BEATS = [
   tw(nodeElements['G'].circle, { c_fill: VISITED }, tF + 2.3);
   prog(() => { orderText.remove(); orderText = T(p, 'A → B → D → E → C → F → G', { x: 520, y: 520, size: 24, fill: VISITED}); }, tF + 2.3, 0.01);
   
-  // G 入栈
-  const stackG = drawStack(p, 50, 604, 120, 44);
-  const stackTextG = T(stackG.g, 'G', { x: 60, y: 22, size: 24, weight: 600, fill: '#fff', anchor: 'middle' });
-  stackTextG.setAttribute('dominant-baseline', 'central');
-  tw(stackG.g, { o: 1 }, tF + 2.4);
+  // G 入栈（同一个栈顶格位）
+  setTop('G', tF + 2.4);
   
   const tDone = m('done');
   // G 回溯
   tw(nodeElements['G'].circle, { c_fill: BACKTRACK }, tDone);
   tw(nodeElements['G'].circle, { c_fill: VISITED }, tDone + 0.3);
-  tw(stackG.g, { o: 0 }, tDone + 0.3);
+  popTop(tDone + 0.3);
   
   // C 回溯
   tw(nodeElements['C'].circle, { c_fill: BACKTRACK }, tDone + 0.5);
@@ -447,13 +447,17 @@ let BEATS = [
     ['适用场景', '拓扑排序、环检测、路径搜索', '最短路径、层序遍历']
   ];
   
-  const colX = [100, 300, 550];
+  const colX = [90, 350, 640];
   const startY = 160;
   const rowHeight = 60;
   
+  // 数据列居中：原先用 anchor:start、列间距只有 250，最后一行
+  // 「拓扑排序、环检测、路径搜索」直接压到 BFS 列的「最短路径、层序遍历」上
+  // （visual-audit --strict 报同排横向交叠 32px），因此改列心 + 居中 + 20 号字。
   headers.forEach((h, i) => {
     const text = T(p, h, { 
-      x: colX[i], y: startY, size: 28, weight: 700, fill: VISITING, o: 0 
+      x: colX[i], y: startY, size: 28, weight: 700, fill: VISITING, o: 0,
+      anchor: i === 0 ? 'start' : 'middle'
     });
     tw(text, { o: 1 }, m('structure'));
   });
@@ -464,7 +468,8 @@ let BEATS = [
     row.forEach((cell, ci) => {
       const text = T(p, cell, { 
         x: colX[ci], y: startY + (ri + 1) * rowHeight, 
-        size: 22, fill: TEXT_INK, o: 0 
+        size: ci === 0 ? 22 : 20, fill: TEXT_INK, o: 0,
+        anchor: ci === 0 ? 'start' : 'middle'
       });
       tw(text, { o: 1 }, tRow);
     });
@@ -592,15 +597,14 @@ let BEATS = [
     x: 95, y: 150 + 4 * 28 - 5, width: 180, height: 26,
     fill: VISITING, opacity: 0, rx: 5
   }, p);
+  // 高亮解释完就留在屏幕上，两句旁白各自标记一行
   tw(highlight1, { o: 0.2 }, m('complete'));
-  tw(highlight1, { o: 0 }, m('complete') + 1);
   
   const highlight2 = mk('rect', {
     x: 95, y: 150 + 11 * 28 - 5, width: 150, height: 26,
     fill: EDGE_ACTIVE, opacity: 0, rx: 5
   }, p);
   tw(highlight2, { o: 0.2 }, m('count'));
-  tw(highlight2, { o: 0 }, m('count') + 1);
   
   const note = T(p, '统计无向图中有多少个连通分量', { 
     x: 400, y: 540, size: 26, weight: 600, fill: VISITING, anchor: 'middle', o: 0 
@@ -691,11 +695,12 @@ let BEATS = [
   
   traversals.forEach(({ name, order, color, y, mark }) => {
     const t = m(mark);
+    // 同 concept：静态 opacity:0.2 会被 tw(o:1) 覆写成不透明，标题与底同色 → 看不见
     const box = mk('rect', { 
       x: 100, y: y - 40, width: 600, height: 80, 
-      fill: color, opacity: 0.2, rx: 10, o: 0 
+      fill: color, rx: 10, o: 0 
     }, p);
-    tw(box, { o: 1 }, t);
+    tw(box, { o: 0.2 }, t);
     
     const nameText = T(p, name, { 
       x: 120, y: y - 10, size: 32, weight: 700, fill: color, o: 0 

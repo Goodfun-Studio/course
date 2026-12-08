@@ -216,14 +216,17 @@ let BEATS = [
     { x: 1050, y: 640, size: 26, fill: RIGHT_COLOR, weight: 600, o: 0 });
   tw(sorted2, { o: 1 }, 13.0, 0.5);
   
+  /* 合并箭头与合并结果原定 15.0 / 15.5，而本 beat 只有 15.53 秒：
+     箭头刚露头就换 beat，结果那行字根本没出现 —— 分治的「合」这一步在画面上是空的。
+     整段前移到 13.2 / 13.8，讲完「合」还留 1.7 秒。 */
   const mergeArrow1 = drawArrow(p, 650, 660, 750, 700, MERGED_COLOR);
-  tw(mergeArrow1, { o: 1 }, 15.0, 0.4);
+  tw(mergeArrow1, { o: 1 }, 13.2, 0.4);
   const mergeArrow2 = drawArrow(p, 950, 660, 850, 700, MERGED_COLOR);
-  tw(mergeArrow2, { o: 1 }, 15.0, 0.4);
+  tw(mergeArrow2, { o: 1 }, 13.2, 0.4);
   
   const result = T(p, '[2, 3, 4, 5, 6, 7, 8, 9]', 
     { x: 800, y: 730, size: 30, fill: MERGED_COLOR, weight: 700, anchor: 'middle', o: 0 });
-  tw(result, { o: 1 }, 15.5, 0.7);
+  tw(result, { o: 1 }, 13.8, 0.7);
   
   clockRun(t => {
     if (t > 10) {

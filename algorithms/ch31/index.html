@@ -180,9 +180,11 @@ let BEATS = [
     tw(resultText, { o: 1 }, t + 0.47, 0.5);
     
     if (highlight) {
+      /* 「←」标明这一行是乘入步骤。原先 1.89 秒后就被淡出（一个闪示），
+         落到本 beat 的 10 点采样里一次都没采到；而这列标记本质是表格的旁注（哪几行是乘入），
+         留到下个 beat 才能让观众对完整张表。 */
       const arrow = T(p, '←', { x: 1280, y: rowY, size: 32, fill: POWER_COLOR, weight: 700, o: 0 });
       tw(arrow, { o: 1 }, t + 0.63, 0.4);
-      tw(arrow, { o: 0 }, t + 1.89, 0.3);
     }
     
     rowY += 45;

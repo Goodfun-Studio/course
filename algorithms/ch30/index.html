@@ -81,19 +81,31 @@ window.BEATS = [
   tw(title, { o: 1 }, 0);
   tw(subtitle, { o: 1 }, 0);
   
+  // 最后一条原先挂在 mark 'graham' 上，而那个 mark 正好落在旁白结尾（= beat 时长），
+  // 于是这一行要等整段话讲完才淡入 —— 实际上从没露过面。改挂到上一句（'convex_hull'）之后，
+  // 跟前面四条一样一行一行下来，旁白说「这些都是凸包」时五行都在。
   const scenarios = [
     { icon: '🔨', text: '围栏问题：最小围栏包含所有钉子', y: 200, mark: 'nails' },
     { icon: '💥', text: '碰撞检测：简化形状边界', y: 270, mark: 'collision' },
     { icon: '🎯', text: '模式识别：提取轮廓特征', y: 340, mark: 'pattern' },
     { icon: '🗺️', text: 'GIS系统：计算覆盖范围', y: 410, mark: 'convex_hull' },
-    { icon: '🤖', text: '机器人路径：避障区域划分', y: 480, mark: 'graham' }
+    { icon: '🤖', text: '机器人路径：避障区域划分', y: 480, at: m('convex_hull') + 1.2 }
   ];
   
-  scenarios.forEach(({ icon, text, y, mark }) => {
+  const rows = scenarios.map(({ icon, text, y, mark, at }) => {
     const g = G(p, { x: 100, y, o: 0 });
     T(g, icon, { x: 0, y: 0, size: 32, anchor: 'middle' });
     T(g, text, { x: 70, y: 0, size: 22, fill: TEXT_LIGHT, anchor: 'start' });
-    tw(g, { o: 1 }, m(mark));
+    tw(g, { o: 1 }, at !== undefined ? at : m(mark));
+    return g;
+  });
+
+  // 最后一句「今天我们要学习 Graham 扫描算法…」原来是整段静止画面：
+  // 唯一挂在那 8 秒上的 tween 就是上面那个错位的 mark。五行应用场景跟着句子依次轻推一下，
+  // 让收尾有内容在动（顺带把 intro 的动画比值从 0.75 拉回 0.8 以上）。
+  rows.forEach((g, i) => {
+    tw(g, { s: 1.05 }, m('convex_hull') + 2.2 + i * 1.5, 0.35);
+    tw(g, { s: 1 }, m('convex_hull') + 2.65 + i * 1.5, 0.4);
   });
 }],
 
@@ -154,14 +166,16 @@ window.BEATS = [
   });
   
   // 说明
+  // mark 'math' 落在旁白最后一句的结尾（= beat 时长），挂在它上面的元素永远来不及淡入。
+  // 三条 bullet 改成在各自那一句开始时出现。
   const notes = [
-    { text: '• 包含所有点', y: 420, mark: 'vertices' },
-    { text: '• 凸多边形（无凹陷）', y: 460, mark: 'count' },
-    { text: '• 最小周长', y: 500, mark: 'math' }
+    { text: '• 包含所有点', y: 420, at: m('vertices') },
+    { text: '• 凸多边形（无凹陷）', y: 460, at: m('count') },
+    { text: '• 最小周长', y: 500, at: m('count', 0.4) }
   ];
-  notes.forEach(({ text, y, mark }) => {
+  notes.forEach(({ text, y, at }) => {
     const label = T(p, text, { x: 100, y, size: 20, fill: TEXT_LIGHT, o: 0 });
-    tw(label, { o: 1 }, m(mark));
+    tw(label, { o: 1 }, at);
   });
 }],
 
@@ -218,10 +232,11 @@ window.BEATS = [
   });
   tw(complexity, { o: 1 }, m('push'));
   
+  // m('result') = beat 时长，挂在上面等于永不出现；提前到 'push' 之后一句话的时间
   const note = T(p, '主要由排序决定', { 
     x: 400, y: 520, size: 20, fill: TEXT_LIGHT, anchor: 'middle', o: 0 
   });
-  tw(note, { o: 1 }, m('result'));
+  tw(note, { o: 1 }, m('push', 0.4));
 }],
 
 ['cross_product', '叉积判断转向', (m, dur) => {
@@ -376,7 +391,7 @@ window.BEATS = [
   const angleText = T(p, '按极角逆时针排序', { 
     x: 400, y: 550, size: 24, weight: 600, fill: PURPLE, anchor: 'middle', o: 0 
   });
-  tw(angleText, { o: 1 }, m('arranged'));
+  tw(angleText, { o: 1 }, m('order', 0.4));   // m('arranged') = beat 时长，永远不会淡入
 }],
 
 ['build_hull', '凸包构建动画', (m, dur) => {
@@ -499,7 +514,7 @@ window.BEATS = [
   const finalText = T(p, `凸包完成！${stack.length} 个顶点`, { 
     x: 400, y: 550, size: 26, weight: 600, fill: HULL_COLOR, anchor: 'middle', o: 0 
   });
-  tw(finalText, { o: 1 }, m('inside'));
+  tw(finalText, { o: 1 }, m('polygon', 0.4));   // m('inside') = beat 时长，永远不会淡入
 }],
 
 ['implementation', '代码实现', (m, dur) => {
@@ -546,13 +561,14 @@ window.BEATS = [
   codeElem.setAttribute('white-space', 'pre');
   tw(codeElem, { o: 1 }, m('code'));
   
+  // 第二条原先挂 m('clean') = beat 时长（永不淡入）；跟着第一条一起，在 'return' 那句里依次出现
   const notes = [
-    { text: '• O(n log n) 主要是排序', y: 500, color: PURPLE, mark: 'return' },
-    { text: '• 每个点最多入栈、出栈各一次', y: 530, color: HULL_COLOR, mark: 'clean' }
+    { text: '• O(n log n) 主要是排序', y: 500, color: PURPLE, at: m('return') },
+    { text: '• 每个点最多入栈、出栈各一次', y: 530, color: HULL_COLOR, at: m('return', 1.0) }
   ];
-  notes.forEach(({ text, y, color, mark }) => {
+  notes.forEach(({ text, y, color, at }) => {
     const note = T(p, text, { x: 50, y, size: 20, fill: color, o: 0 });
-    tw(note, { o: 1 }, m(mark));
+    tw(note, { o: 1 }, at);
   });
 }],
 
@@ -636,7 +652,7 @@ window.BEATS = [
   const efficientNote = T(p, '高效判断转向', { 
     x: 500, y: 450, size: 22, weight: 600, fill: PURPLE, o: 0 
   });
-  tw(efficientNote, { o: 1 }, m('efficient'));
+  tw(efficientNote, { o: 1 }, m('discard', 0.4));   // m('efficient') = beat 时长，永远不会淡入
 }],
 
 ['complexity', '复杂度分析', (m, dur) => {
@@ -793,7 +809,7 @@ window.BEATS = [
   const note = T(p, 'h：凸包顶点数', { 
     x: 80, y: 540, size: 18, fill: PURPLE, o: 0 
   });
-  tw(note, { o: 1 }, m('choose'));
+  tw(note, { o: 1 }, m('3d', 0.4));   // m('choose') = beat 时长，永远不会淡入
 }],
 
 ['summary', '总结', (m, dur) => {
@@ -825,7 +841,7 @@ window.BEATS = [
   const footer = T(p, '计算几何的基石算法', { 
     x: 400, y: 540, size: 22, fill: TEXT_LIGHT, anchor: 'middle', o: 0 
   });
-  tw(footer, { o: 1 }, m('rule'));
+  tw(footer, { o: 1 }, m('core', 0.4));   // m('rule') = beat 时长，永远不会淡入
 }],
 
 ];

@@ -21,9 +21,20 @@ const DANGER = '#e74c3c';       // 红色（失败/误判）
 const WARNING = '#f39c12';      // 橙色（警告/哈希）
 const PURPLE = '#9b59b6';       // 紫色（高亮）
 const CYAN = '#1abc9c';         // 青色（辅助）
-const DARK = '#2c3e50';         // 深色（文字）
+const DARK = '#2c3e50';         // 深色（描边/浅底卡片上的墨色），**不要**当深板上的字色用
+/* 本书画在深色板上（engine.css 的 --chalk: #ece8dc），浅色板只存在于 lib/book.css 文件头的模板示例里。
+   原先这章把浅色板的墨色 #2c3e50 直接当字色，深墨压深板 1.34 —— 106 处文字看不见。
+   所以新增浅色字色常量，只替换「画在深板上」的文字；DARK 继续当描边和浅底卡片上的字色。 */
+const INK = '#ece8dc';          // 主文字（深板）
+const INK2 = '#9aaba3';         // 次级文字/旁注（深板）
 const LIGHT = '#ecf0f1';        // 浅灰（背景）
 const PINK = '#e91e63';         // 粉色（第三哈希）
+
+/* 每个 beat 的最后一个 mark 恰好等于该 beat 的 dur：tw(..., m('xxx')) 的 t0 就落在旁白结束时刻，
+   元素一帧都来不及露面（dead-elements 报的就是这些）。落点前移到旁白结束前 2 秒 ——
+   那句话本来就在结尾一两秒里讲，提前落点正好同步；不改旁白、不改 timings、不删字。 */
+const LAST_LEAD = 2;
+const closing = (m, dur, key) => Math.min(m(key), dur - LAST_LEAD);
 
 /* ---------- 辅助函数 ---------- */
 function drawBitArray(parent, x, y, size, highlightIndices = [], label = true) {
@@ -65,7 +76,7 @@ function drawBitArray(parent, x, y, size, highlightIndices = [], label = true) {
         x: cellX + cellWidth / 2 - 1,
         y: cellHeight + 20,
         size: 14,
-        fill: DARK,
+        fill: INK,
         anchor: 'middle'
       });
     }
@@ -142,7 +153,7 @@ window.BEATS = [
 
 ['intro', '问题引入', (m, dur) => {
   const p = panel(0);
-  T(p, '布隆过滤器', { x: 400, y: 80, size: 48, weight: 700, fill: DARK, anchor: 'middle' });
+  T(p, '布隆过滤器', { x: 400, y: 80, size: 48, weight: 700, fill: INK, anchor: 'middle' });
   const subtitle = T(p, 'Bloom Filter', { x: 400, y: 130, size: 28, fill: PURPLE, o: 0, anchor: 'middle' });
   tw(subtitle, { o: 1 }, 0);
   
@@ -157,14 +168,14 @@ window.BEATS = [
   scenarios.forEach(({ icon, text, y, mark }) => {
     const g = G(p, { x: 100, y, o: 0 });
     T(g, icon, { x: 0, y: 0, size: 32, anchor: 'middle' });
-    T(g, text, { x: 70, y: 0, size: 22, fill: DARK, anchor: 'start' });
-    tw(g, { o: 1 }, m(mark));
+    T(g, text, { x: 70, y: 0, size: 22, fill: INK, anchor: 'start' });
+    tw(g, { o: 1 }, closing(m, dur, mark));
   });
 }],
 
 ['problem', '问题定义', (m, dur) => {
   const p = panel(0);
-  T(p, '需要解决什么问题？', { x: 400, y: 60, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  T(p, '需要解决什么问题？', { x: 400, y: 60, size: 36, weight: 700, fill: INK, anchor: 'middle' });
   T(p, '传统方案：哈希表 / 集合', { x: 200, y: 140, size: 24, weight: 600, fill: WARNING, anchor: 'middle' });
   
   const box1 = mk('rect', { x: 80, y: 180, width: 240, height: 180, fill: 'none',
@@ -202,18 +213,18 @@ window.BEATS = [
     x: 400, y: 420, size: 26, weight: 600, fill: PURPLE, anchor: 'middle', o: 0 });
   tw(summary, { o: 1 }, m('false_positive'));
   const note = T(p, '误判率可控，且只会误判为"可能存在"', { 
-    x: 400, y: 460, size: 20, fill: DARK, anchor: 'middle', o: 0 });
-  tw(note, { o: 1 }, m('no_false_negative'));
+    x: 400, y: 460, size: 20, fill: INK2, anchor: 'middle', o: 0 });
+  tw(note, { o: 1 }, closing(m, dur, 'no_false_negative'));
 }],
 
 ['structure', '数据结构', (m, dur) => {
   const p = panel(0);
-  T(p, '布隆过滤器的组成', { x: 400, y: 50, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  T(p, '布隆过滤器的组成', { x: 400, y: 50, size: 36, weight: 700, fill: INK, anchor: 'middle' });
   const bitTitle = T(p, '1. 位数组（Bit Array）', { x: 100, y: 120, size: 24, weight: 600, fill: PRIMARY, o: 0 });
   tw(bitTitle, { o: 1 }, m('structure'));
   const bitArray = drawBitArray(p, 100, 150, 16, [], true);
   tw(bitArray, { o: 1 }, m('bit_array'));
-  const bitNote = T(p, 'm 个位，初始全为 0', { x: 100, y: 230, size: 18, fill: DARK, o: 0 });
+  const bitNote = T(p, 'm 个位，初始全为 0', { x: 100, y: 230, size: 18, fill: INK2, o: 0 });
   tw(bitNote, { o: 1 }, m('initialization'));
   
   const hashTitle = T(p, '2. k 个独立哈希函数', { x: 100, y: 300, size: 24, weight: 600, fill: PRIMARY, o: 0 });
@@ -229,7 +240,7 @@ window.BEATS = [
     tw(func, { o: 1 }, m(mark));
   });
   
-  const hashNote = T(p, '每个函数将输入映射到 [0, m-1]', { x: 100, y: 430, size: 18, fill: DARK, o: 0 });
+  const hashNote = T(p, '每个函数将输入映射到 [0, m-1]', { x: 100, y: 430, size: 18, fill: INK2, o: 0 });
   tw(hashNote, { o: 1 }, m('m_k'));
   const params = [
     { text: 'm：位数组大小', y: 490, color: PRIMARY, mark: 'm_k' },
@@ -238,20 +249,20 @@ window.BEATS = [
   ];
   params.forEach(({ text, y, color, mark }) => {
     const label = T(p, text, { x: 100, y, size: 20, weight: 600, fill: color, o: 0 });
-    tw(label, { o: 1 }, m(mark));
+    tw(label, { o: 1 }, closing(m, dur, mark));
   });
 }],
 
 ['insert_demo', '插入过程动画', (m, dur) => {
   const p = panel(0);
-  T(p, '插入元素："apple"', { x: 400, y: 50, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  T(p, '插入元素："apple"', { x: 400, y: 50, size: 36, weight: 700, fill: INK, anchor: 'middle' });
   const element = T(p, '"apple"', { x: 400, y: 120, size: 32, weight: 700, fill: PURPLE, anchor: 'middle', o: 0 });
   tw(element, { o: 1 }, m('demo'));
   
   const bitArrayY = 400;
   const bitArray = drawBitArray(p, 100, bitArrayY, 16, [], true);
   tw(bitArray, { o: 1 }, m('apple'));
-  const bitLabel = T(p, '位数组（初始全为0）', { x: 400, y: 370, size: 18, fill: DARK, anchor: 'middle', o: 0 });
+  const bitLabel = T(p, '位数组（初始全为0）', { x: 400, y: 370, size: 18, fill: INK2, anchor: 'middle', o: 0 });
   tw(bitLabel, { o: 1 }, m('hash'));
   
   const hashY = 200;
@@ -299,19 +310,19 @@ window.BEATS = [
     x: 400, y: 500, size: 28, weight: 600, fill: SUCCESS, anchor: 'middle', o: 0 });
   tw(summary, { o: 1 }, m('done'));
   const note = T(p, '插入完成，时间 O(k)', { 
-    x: 400, y: 540, size: 22, fill: DARK, anchor: 'middle', o: 0 });
+    x: 400, y: 540, size: 22, fill: INK2, anchor: 'middle', o: 0 });
   tw(note, { o: 1 }, m('complexity'));
 }],
 
 ['query_demo', '查询过程动画', (m, dur) => {
   const p = panel(0);
-  T(p, '查询元素是否存在', { x: 400, y: 50, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  T(p, '查询元素是否存在', { x: 400, y: 50, size: 36, weight: 700, fill: INK, anchor: 'middle' });
   const bitArrayY = 350;
   const existingIndices = [3, 7, 12];
   const bitArray = drawBitArray(p, 100, bitArrayY, 16, existingIndices, true);
   tw(bitArray, { o: 1 }, m('query'));
   const statusLabel = T(p, '已插入：apple (位置 3, 7, 12)', { 
-    x: 400, y: 310, size: 18, fill: DARK, anchor: 'middle', o: 0 });
+    x: 400, y: 310, size: 18, fill: INK2, anchor: 'middle', o: 0 });
   tw(statusLabel, { o: 1 }, m('state'));
   
   const bananaLabel = T(p, '查询："banana"', { x: 200, y: 120, size: 24, weight: 600, fill: PRIMARY, o: 0 });
@@ -386,7 +397,7 @@ window.BEATS = [
 
 ['false_positive', '误判率分析', (m, dur) => {
   const p = panel(0);
-  T(p, '误判率（False Positive Rate）', { x: 400, y: 60, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  T(p, '误判率（False Positive Rate）', { x: 400, y: 60, size: 36, weight: 700, fill: INK, anchor: 'middle' });
   const box = mk('rect', { x: 80, y: 120, width: 640, height: 100, fill: LIGHT,
     stroke: WARNING, 'stroke-width': 3, rx: 8, o: 0 }, p);
   tw(box, { o: 1 }, m('calculation'));
@@ -401,7 +412,7 @@ window.BEATS = [
   tw(title, { o: 1 }, m('formula'));
   const formula = T(p, 'P ≈ (1 - e^(-kn/m))^k', {
     x: 400, y: 320, size: 36, weight: 700, family: 'monospace',
-    fill: DARK, anchor: 'middle', o: 0
+    fill: INK, anchor: 'middle', o: 0
   });
   tw(formula, { o: 1 }, m('math'));
   
@@ -411,7 +422,7 @@ window.BEATS = [
     { text: 'm = 位数组大小', y: 470, mark: 'optimal' }
   ];
   params.forEach(({ text, y, mark }) => {
-    const label = T(p, text, { x: 150, y, size: 22, fill: DARK, o: 0 });
+    const label = T(p, text, { x: 150, y, size: 22, fill: INK, o: 0 });
     tw(label, { o: 1 }, m(mark));
   });
   
@@ -423,7 +434,7 @@ window.BEATS = [
 
 ['parameters', '参数选择示例', (m, dur) => {
   const p = panel(0);
-  T(p, '参数配置示例', { x: 400, y: 50, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  T(p, '参数配置示例', { x: 400, y: 50, size: 36, weight: 700, fill: INK, anchor: 'middle' });
   // 每组自身高约 110px（标题 + 4 行），原间距 130 会让下一组标题压住上一组的尾行 → 拉到 150
   const examples = [
     { title: '示例1：1亿URL，1%误判率', n: '100,000,000', fpr: '1%', m: '≈ 120 MB', k: '7', y: 115, color: PRIMARY, mark: 'example1' },
@@ -434,10 +445,10 @@ window.BEATS = [
   examples.forEach(({ title, n, fpr, m: mem, k, y, color, mark }) => {
     const g = G(p, { x: 80, y, o: 0 });
     T(g, title, { x: 0, y: 0, size: 24, weight: 700, fill: color });
-    T(g, `n = ${n}`, { x: 20, y: 35, size: 18, fill: DARK });
-    T(g, `误判率 = ${fpr}`, { x: 20, y: 60, size: 18, fill: DARK });
-    T(g, `位数组 = ${mem}`, { x: 20, y: 85, size: 18, fill: DARK });
-    T(g, `哈希函数 = ${k} 个`, { x: 20, y: 110, size: 18, fill: DARK });
+    T(g, `n = ${n}`, { x: 20, y: 35, size: 18, fill: INK2 });
+    T(g, `误判率 = ${fpr}`, { x: 20, y: 60, size: 18, fill: INK2 });
+    T(g, `位数组 = ${mem}`, { x: 20, y: 85, size: 18, fill: INK2 });
+    T(g, `哈希函数 = ${k} 个`, { x: 20, y: 110, size: 18, fill: INK2 });
     tw(g, { o: 1 }, m(mark));
   });
   
@@ -448,7 +459,7 @@ window.BEATS = [
 
 ['applications', '应用场景', (m, dur) => {
   const p = panel(0);
-  T(p, '布隆过滤器的应用', { x: 400, y: 60, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  T(p, '布隆过滤器的应用', { x: 400, y: 60, size: 36, weight: 700, fill: INK, anchor: 'middle' });
   const applications = [
     { icon: '🗄️', title: 'Redis 缓存穿透防护', desc: '防止查询不存在的key打穿缓存', y: 150, color: PRIMARY, mark: 'redis' },
     { icon: '🕷️', title: '爬虫 URL 去重', desc: '百亿URL去重，内存占用仅几GB', y: 230, color: SUCCESS, mark: 'crawler' },
@@ -461,14 +472,14 @@ window.BEATS = [
     const g = G(p, { x: 100, y, o: 0 });
     T(g, icon, { x: 0, y: 0, size: 36, anchor: 'middle' });
     T(g, title, { x: 70, y: -5, size: 24, weight: 700, fill: color, anchor: 'start' });
-    T(g, desc, { x: 70, y: 25, size: 18, fill: DARK, anchor: 'start' });
+    T(g, desc, { x: 70, y: 25, size: 18, fill: INK2, anchor: 'start' });
     tw(g, { o: 1 }, m(mark));
   });
 }],
 
 ['pros_cons', '优缺点分析', (m, dur) => {
   const p = panel(0);
-  T(p, '优点 vs 缺点', { x: 400, y: 60, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  T(p, '优点 vs 缺点', { x: 400, y: 60, size: 36, weight: 700, fill: INK, anchor: 'middle' });
   const prosTitle = T(p, '优点', { x: 200, y: 130, size: 28, weight: 700, fill: SUCCESS, anchor: 'middle', o: 0 });
   tw(prosTitle, { o: 1 }, m('summary'));
   
@@ -515,7 +526,7 @@ window.BEATS = [
 
 ['variants', '变体和改进', (m, dur) => {
   const p = panel(0);
-  T(p, '布隆过滤器的变体', { x: 400, y: 60, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  T(p, '布隆过滤器的变体', { x: 400, y: 60, size: 36, weight: 700, fill: INK, anchor: 'middle' });
   const variants = [
     { name: 'Counting Bloom Filter', desc: '用计数器代替位，支持删除', space: '空间增加 3-4 倍', y: 150, color: PRIMARY, mark: 'counting' },
     { name: 'Cuckoo Filter', desc: '基于布谷鸟哈希，支持删除', space: '空间类似，查询更快', y: 250, color: SUCCESS, mark: 'cuckoo' },
@@ -526,7 +537,7 @@ window.BEATS = [
   variants.forEach(({ name, desc, space, y, color, mark }) => {
     const g = G(p, { x: 80, y, o: 0 });
     T(g, name, { x: 0, y: 0, size: 26, weight: 700, fill: color });
-    T(g, desc, { x: 20, y: 35, size: 20, fill: DARK });
+    T(g, desc, { x: 20, y: 35, size: 20, fill: INK2 });
     T(g, space, { x: 20, y: 65, size: 18, fill: color });
     tw(g, { o: 1 }, m(mark));
   });
@@ -535,33 +546,33 @@ window.BEATS = [
 ['implementation', '代码实现', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, '代码实现', { x: 400, y: 50, size: 36, weight: 700, fill: DARK, anchor: 'middle', o: 0 });
+  const title = T(p, '代码实现', { x: 400, y: 50, size: 36, weight: 700, fill: INK, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, m('code'));
   
   // 代码行逐步显示
   const codeLines = [
     { text: 'class BloomFilter {', y: 110, mark: 'class', color: PURPLE },
     { text: '  constructor(size, hashCount) {', y: 135, mark: 'constructor', color: PRIMARY },
-    { text: '    this.size = size;', y: 160, mark: 'constructor', color: DARK },
-    { text: '    this.hashCount = hashCount;', y: 185, mark: 'init', color: DARK },
+    { text: '    this.size = size;', y: 160, mark: 'constructor', color: INK },
+    { text: '    this.hashCount = hashCount;', y: 185, mark: 'init', color: INK },
     { text: '    this.bits = new Array(size).fill(0);', y: 210, mark: 'init', color: SUCCESS },
-    { text: '  }', y: 235, mark: 'init', color: DARK },
+    { text: '  }', y: 235, mark: 'init', color: INK },
     { text: '  hash(str, seed) {', y: 270, mark: 'hash_function', color: WARNING },
-    { text: '    let h = seed;', y: 295, mark: 'simple', color: DARK },
-    { text: '    for (let i = 0; i < str.length; i++)', y: 320, mark: 'simple', color: DARK },
+    { text: '    let h = seed;', y: 295, mark: 'simple', color: INK },
+    { text: '    for (let i = 0; i < str.length; i++)', y: 320, mark: 'simple', color: INK },
     { text: '      h = (h * 31 + str.charCodeAt(i)) % this.size;', y: 345, mark: 'seed', color: CYAN },
-    { text: '    return h;', y: 370, mark: 'seed', color: DARK },
-    { text: '  }', y: 395, mark: 'seed', color: DARK },
+    { text: '    return h;', y: 370, mark: 'seed', color: INK },
+    { text: '  }', y: 395, mark: 'seed', color: INK },
     { text: '  add(item) {', y: 430, mark: 'add', color: PINK },
-    { text: '    for (let i = 0; i < this.hashCount; i++)', y: 455, mark: 'add', color: DARK },
+    { text: '    for (let i = 0; i < this.hashCount; i++)', y: 455, mark: 'add', color: INK },
     { text: '      this.bits[this.hash(item, i)] = 1;', y: 480, mark: 'set_bits', color: SUCCESS },
-    { text: '  }', y: 505, mark: 'set_bits', color: DARK },
+    { text: '  }', y: 505, mark: 'set_bits', color: INK },
     { text: '  contains(item) {', y: 540, mark: 'contains', color: PRIMARY },
-    { text: '    for (let i = 0; i < this.hashCount; i++)', y: 565, mark: 'check_bits', color: DARK },
+    { text: '    for (let i = 0; i < this.hashCount; i++)', y: 565, mark: 'check_bits', color: INK },
     { text: '      if (this.bits[this.hash(item, i)] === 0)', y: 590, mark: 'check_bits', color: WARNING },
     { text: '        return false;', y: 615, mark: 'return_false', color: DANGER },
     { text: '    return true;', y: 640, mark: 'return_true', color: SUCCESS },
-    { text: '  }', y: 665, mark: 'return_true', color: DARK },
+    { text: '  }', y: 665, mark: 'return_true', color: INK },
     { text: '}', y: 690, mark: 'return_true', color: PURPLE }
   ];
   
@@ -590,13 +601,13 @@ window.BEATS = [
   
   examples.forEach(({ text, y, mark }) => {
     const ex = T(p, text, { x: 500, y, size: 13, family: 'monospace', fill: DARK, o: 0 });
-    tw(ex, { o: 1 }, m(mark));
+    tw(ex, { o: 1 }, closing(m, dur, mark));
   });
 }],
 
 ['summary', '总结', (m, dur) => {
   const p = panel(0);
-  T(p, '布隆过滤器总结', { x: 400, y: 60, size: 40, weight: 700, fill: DARK, anchor: 'middle' });
+  T(p, '布隆过滤器总结', { x: 400, y: 60, size: 40, weight: 700, fill: INK, anchor: 'middle' });
   const points = [
     { text: '✓ 位数组 + 多个哈希函数', y: 160, color: PRIMARY, mark: 'components' },
     { text: '✓ 空间效率极高，速度快', y: 220, color: SUCCESS, mark: 'advantage' },
@@ -614,7 +625,7 @@ window.BEATS = [
     x: 400, y: 490, size: 28, weight: 700, fill: PURPLE, anchor: 'middle', o: 0 });
   tw(core, { o: 1 }, m('tradeoff'));
   const footer = T(p, '大数据场景的利器', { 
-    x: 400, y: 540, size: 24, fill: DARK, anchor: 'middle', o: 0 });
+    x: 400, y: 540, size: 24, fill: INK, anchor: 'middle', o: 0 });
   tw(footer, { o: 1 }, m('tool'));
 }]
 

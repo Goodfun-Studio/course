@@ -441,7 +441,10 @@ let BEATS = [
     x: 800, y: 720, size: 28, fill: '#43e97b', 
     weight: 600, anchor: 'middle', o: 0 
   });
-  tw(result, { o: 1 }, t, .5);
+  // 同 prim-demo：t 是累加器，可能超过 beat 时长（本 beat 10.46s），
+  // 那样这句结论的补间落在 beat 结束之后，永远不出现。
+  const _durK = (window.TIMINGS && TIMINGS['kruskal-demo'] && TIMINGS['kruskal-demo'].dur) || 10;
+  tw(result, { o: 1 }, Math.min(t, _durK - 1.2), .5);
 }],
 
 ['comparison', '三种算法比较', () => {

@@ -89,11 +89,11 @@ let BEATS = [
     const charX = 600;
     for (let j = 0; j < text.length; j++) {
       const char = text[j];
-      const box = mk('rect', { 
+      const box = put(mk('rect', { 
         x: charX + j * 40, y: suffixY - 25, 
         width: 35, height: 45, rx: 4, 
-        fill: 'none', stroke: SUFFIX_COLOR, 'stroke-width': 2, o: 0 
-      }, p);
+        fill: 'none', stroke: SUFFIX_COLOR, 'stroke-width': 2 
+      }, p), { o: 0 });
       tw(box, { o: 0.6 }, 20.13 + i * 3.66 + 1.10, 0.4);
     }
     
@@ -153,14 +153,14 @@ let BEATS = [
     const x = 400 + i * 70;
     
     // Index
-    const indexBox = mk('rect', { x: x, y: indexY, width: 60, height: 40, rx: 4, fill: INDEX_COLOR, o: 0 }, p);
+    const indexBox = put(mk('rect', { x: x, y: indexY, width: 60, height: 40, rx: 4, fill: INDEX_COLOR }, p), { o: 0 });
     tw(indexBox, { o: 0.8 }, 15.60 + i * 0.59, 0.4);
     
     const indexText = T(p, i.toString(), { x: x + 30, y: indexY + 28, size: 24, fill: 'white', anchor: 'middle', weight: 700, o: 0 });
     tw(indexText, { o: 1 }, 15.60 + i * 0.59, 0.4);
     
     // Character
-    const charBox = mk('rect', { x: x, y: suffixY, width: 60, height: 50, rx: 5, fill: STRING_COLOR, o: 0 }, p);
+    const charBox = put(mk('rect', { x: x, y: suffixY, width: 60, height: 50, rx: 5, fill: STRING_COLOR }, p), { o: 0 });
     tw(charBox, { o: 0.8 }, 31.21 + i * 0.59, 0.4);
     
     const char = T(p, str[i], { x: x + 30, y: suffixY + 35, size: 32, fill: 'white', anchor: 'middle', weight: 700, family: 'monospace', o: 0 });
@@ -222,7 +222,7 @@ let BEATS = [
   let leftY = 230;
   const leftBoxes = [];
   unsorted.forEach(({ i, text }, idx) => {
-    const box = mk('rect', { x: leftX, y: leftY, width: 220, height: 50, rx: 5, fill: SUFFIX_COLOR, o: 0 }, p);
+    const box = put(mk('rect', { x: leftX, y: leftY, width: 220, height: 50, rx: 5, fill: SUFFIX_COLOR }, p), { o: 0 });
     tw(box, { o: 0.7 }, 23.12 + idx * 1.02, 0.4);
     leftBoxes.push({ box, y: leftY, i, text });
     
@@ -237,10 +237,10 @@ let BEATS = [
   
   // Sorting process arrow
   const arrowY = 450;
-  const arrow1 = mk('line', { x1: 500, y1: arrowY, x2: 620, y2: arrowY, stroke: SORT_COLOR, 'stroke-width': 4, o: 0 }, p);
+  const arrow1 = put(mk('line', { x1: 500, y1: arrowY, x2: 620, y2: arrowY, stroke: SORT_COLOR, 'stroke-width': 4 }, p), { o: 0 });
   tw(arrow1, { o: 1 }, 17.00, 0.5);
   
-  const arrowHead = mk('polygon', { points: '620,440 650,450 620,460', fill: SORT_COLOR, o: 0 }, p);
+  const arrowHead = put(mk('polygon', { points: '620,440 650,450 620,460', fill: SORT_COLOR }, p), { o: 0 });
   tw(arrowHead, { o: 1 }, 17.00, 0.5);
   
   const sortLabel = T(p, '字典序排序', { x: 560, y: 430, size: 26, fill: SORT_COLOR, weight: 600, o: 0 });
@@ -272,20 +272,24 @@ let BEATS = [
     }
     
     // Animated curve from left to right
+    // 这条虚线弧是「这一个后缀从左边飞到右边的轨迹」，原来只在 startTime+0.2…+1.0 活 0.8 s：
+    // 一个 74 s 的 beat 里 0.8 s 一闪，人眼刚看到就没了（dead-elements 每 beat 采 10 点，采不到）。
+    // 现在飞到位后停 9 s 再退场（≈ 它自己那一段 + 下一行），画面上同时最多两条弧，
+    // 看得出「上一行刚搬去右边、正在搬这一行」，不会堆成一张网。
     const startX = leftX + 220;
     const startY = leftItem.y + 25;
     const endX = rightX;
     const endY = rightY + 25;
     
-    const curve = mk('path', {
+    const curve = put(mk('path', {
       d: `M ${startX},${startY} Q ${(startX+endX)/2},${(startY+endY)/2 - 60} ${endX},${endY}`,
-      stroke: SORT_COLOR, 'stroke-width': 3, fill: 'none', 'stroke-dasharray': '8,4', o: 0
-    }, p);
+      stroke: SORT_COLOR, 'stroke-width': 3, fill: 'none', 'stroke-dasharray': '8,4'
+    }, p), { o: 0 });
     tw(curve, { o: 0.8 }, startTime + 0.2, 0.5);
-    tw(curve, { o: 0 }, startTime + 1, 0.3);
+    tw(curve, { o: 0 }, startTime + 9.0, 0.6);
     
     // Right box appears
-    const box = mk('rect', { x: rightX, y: rightY, width: 220, height: 50, rx: 5, fill: ARRAY_COLOR, o: 0 }, p);
+    const box = put(mk('rect', { x: rightX, y: rightY, width: 220, height: 50, rx: 5, fill: ARRAY_COLOR }, p), { o: 0 });
     tw(box, { o: 0.8 }, startTime + 0.6, 0.5);
     
     const indexLabel = T(p, `[${i}]`, { x: rightX + 20, y: rightY + 33, size: 24, fill: 'white', weight: 700, family: 'monospace', o: 0 });
@@ -308,7 +312,7 @@ let BEATS = [
   const saValues = sorted.map(s => s.i);
   saValues.forEach((val, idx) => {
     const x = 550 + idx * 80;
-    const box = mk('rect', { x: x, y: saY - 30, width: 70, height: 55, rx: 5, fill: ARRAY_COLOR, o: 0 }, p);
+    const box = put(mk('rect', { x: x, y: saY - 30, width: 70, height: 55, rx: 5, fill: ARRAY_COLOR }, p), { o: 0 });
     tw(box, { o: 0.8 }, 56.10 + idx * 1.02, 0.4);
     
     const valText = T(p, val.toString(), { x: x + 35, y: saY + 5, size: 32, fill: 'white', anchor: 'middle', weight: 700, o: 0 });
@@ -477,7 +481,7 @@ let BEATS = [
     tw(rankText, { o: 1 }, startTime, 0.4);
     
     // Index
-    const indexBox = mk('rect', { x: 445, y: rowY - 25, width: 50, height: 40, rx: 5, fill: ARRAY_COLOR, o: 0 }, p);
+    const indexBox = put(mk('rect', { x: 445, y: rowY - 25, width: 50, height: 40, rx: 5, fill: ARRAY_COLOR }, p), { o: 0 });
     tw(indexBox, { o: 0.7 }, startTime + 0.2, 0.4);
     
     const indexText = T(p, index.toString(), { x: 470, y: rowY + 5, size: 26, fill: 'white', anchor: 'middle', weight: 700, o: 0 });
@@ -486,12 +490,11 @@ let BEATS = [
     // Suffix with character boxes
     const suffixX = 620;
     for (let j = 0; j < suffix.length; j++) {
-      const charBox = mk('rect', { 
+      const charBox = put(mk('rect', { 
         x: suffixX + j * 38, y: rowY - 25, 
         width: 35, height: 40, rx: 4, 
-        fill: common && j < common.length ? LCP_COLOR : SUFFIX_COLOR, 
-        o: 0 
-      }, p);
+        fill: common && j < common.length ? LCP_COLOR : SUFFIX_COLOR 
+      }, p), { o: 0 });
       tw(charBox, { o: 0.8 }, startTime + 2.33 + j * 0.47, 0.3);
       
       const char = T(p, suffix[j], { 
@@ -504,14 +507,17 @@ let BEATS = [
     }
     
     // Previous suffix comparison (if not first)
+    // 原来只在 0.9 s 里闪一下（startTime+0.7 → +1.5），旁白还没讲完就没了。
+    // 改成跟着「这一行」在场：留到下一行开始之后（+12.4 s，本 beat 每行 11.64 s），
+    // 观众能看清这一行在跟谁比。
     if (prev) {
       const prevLabel = T(p, `前：${prev}`, { x: 900, y: rowY, size: 22, fill: DIM_COLOR, o: 0 });
       tw(prevLabel, { o: 1 }, startTime + 0.7, 0.4);
-      tw(prevLabel, { o: 0 }, startTime + 1.5, 0.3);
+      tw(prevLabel, { o: 0 }, startTime + 12.4, 0.6);
     }
     
     // LCP value
-    const lcpBox = mk('rect', { x: 1095, y: rowY - 25, width: 60, height: 40, rx: 5, fill: LCP_COLOR, o: 0 }, p);
+    const lcpBox = put(mk('rect', { x: 1095, y: rowY - 25, width: 60, height: 40, rx: 5, fill: LCP_COLOR }, p), { o: 0 });
     tw(lcpBox, { o: 0.8 }, startTime + 1, 0.5);
     
     const lcpText = T(p, lcp.toString(), { x: 1125, y: rowY + 5, size: 28, fill: 'white', anchor: 'middle', weight: 700, o: 0 });
@@ -519,13 +525,14 @@ let BEATS = [
     
     // Highlight common prefix
     if (common && common.length > 0) {
-      const highlight = mk('rect', {
+      const highlight = put(mk('rect', {
         x: suffixX - 5, y: rowY - 30,
         width: common.length * 38, height: 50, rx: 6,
-        fill: 'none', stroke: LCP_COLOR, 'stroke-width': 3, o: 0
-      }, p);
+        fill: 'none', stroke: LCP_COLOR, 'stroke-width': 3
+      }, p), { o: 0 });
       tw(highlight, { o: 0.8 }, startTime + 0.9, 0.4);
-      tw(highlight, { o: 0 }, startTime + 1.6, 0.3);
+      // 原来 +1.6 就退场（只闪 0.7 s），跟上面的「前：xxx」一样改成跟着这一行在场。
+      tw(highlight, { o: 0 }, startTime + 12.4, 0.6);
     }
     
     rowY += 65;   // 6 行 × 65 = 230…555，整表落在 1600×900 画布内
@@ -533,7 +540,7 @@ let BEATS = [
   
   // Summary
   const summaryY = 710;
-  const summaryBox = mk('rect', { x: 250, y: summaryY, width: 1100, height: 70, rx: 10, fill: LCP_COLOR, o: 0 }, p);
+  const summaryBox = put(mk('rect', { x: 250, y: summaryY, width: 1100, height: 70, rx: 10, fill: LCP_COLOR }, p), { o: 0 });
   tw(summaryBox, { o: 0.15 }, 93.12, 0.6);
   
   const summaryText = T(p, 'LCP 数组：[-, 1, 3, 0, 0, 2]', { x: 800, y: summaryY + 45, size: 32, fill: COL.chalk, anchor: 'middle', weight: 600, family: 'monospace', o: 0 });
@@ -702,7 +709,7 @@ let BEATS = [
   
   // Conclusion
   const conclusionY = 580;
-  const box = mk('rect', { x: 250, y: conclusionY, width: 1100, height: 160, rx: 10, fill: INDEX_COLOR, o: 0 }, p);
+  const box = put(mk('rect', { x: 250, y: conclusionY, width: 1100, height: 160, rx: 10, fill: INDEX_COLOR }, p), { o: 0 });
   tw(box, { o: 0.12 }, 45.12, 0.6);
   
   const concTitle = T(p, '选择建议', { x: 800, y: conclusionY + 50, size: 32, fill: COL.chalk, anchor: 'middle', weight: 600, o: 0 });

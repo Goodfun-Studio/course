@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第四十五章 Rabin-Karp 滚动哈希字符串匹配</title>
+<link rel="stylesheet" href="../lib/engine.css">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/math.js"></script>
+<script src="audio/zh/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 45, title: 'Rabin-Karp 滚动哈希字符串匹配', language: 'zh', minutes: 11 };
+
+/* ---------- 配色 ---------- */
+const INK    = '#ecf0f1';
+const DIM    = '#8fa3b0';
+const PANEL  = '#22303f';
+const CELL   = '#1b2733';
+const GRID   = '#31465c';
+const BLUE   = '#4facfe';
+const GREEN  = '#43e97b';
+const RED    = '#ff6b6b';
+const GOLD   = '#f9c74f';
+const PURPLE = '#b388ff';
+const CYAN   = '#22d3ee';
+const ORANGE = '#fb923c';
+const MONO   = '"SF Mono","JetBrains Mono",Menlo,Consolas,monospace';
+
+/* ---------- 基础工具 ---------- */
+const cen = e => { e.setAttribute('dominant-baseline', 'central'); return e; };
+
+// t 省略 = 立刻可见；给定 t 则淡入
+function txt(p, str, x, y, t, o = {}) {
+  const { size = 22, fill = INK, anchor = 'middle', weight = 500, font = undefined } = o;
+  const e = T(p, str, { x, y, size, fill, anchor, weight, font, o: t === undefined ? 1 : 0 });
+  cen(e);
+  if (t !== undefined) tw(e, { o: 1 }, t, o.dur ?? .45);
+  return e;
+}
+function card(p, x, y, w, h, color, o = {}) {
+  const g = G(p, { x, y, o: 0 });
+  mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 14,
+    fill: o.fill ?? PANEL, stroke: color, 'stroke-width': o.sw ?? 2 }, g);
+  return g;
+}
+function pill(p, x, y, str, color, t, o = {}) {
+  const size = o.size ?? 21, h = o.h ?? 44;
+  const w = o.w ?? (uiW(str, size) + 40);
+  const g = G(p, { x, y, o: 0 });
+  mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 10,
+    fill: '#1a2634', stroke: color, 'stroke-width': 2 }, g);
+  cen(T(g, str, { x: 0, y: 0, size, fill: color, anchor: 'middle', weight: 600 }));
+  if (t !== undefined) tw(g, { o: 1 }, t, .45);
+  return g;
+}
+function arw(p, x1, x2, y, color, t, o = {}) {
+  const g = G(p, { o: 0 });
+  mk('line', { x1, y1: 0, x2: x2 - 10, y2: 0, stroke: color, 'stroke-width': o.sw ?? 2.5, 'stroke-linecap': 'round' }, g);
+  mk('polygon', { points: `${x2},0 ${x2 - 12},-6 ${x2 - 12},6`, fill: color }, g);
+  put(g, { x: 0, y });
+  if (t !== undefined) tw(g, { o: o.o ?? 1 }, t, .4);
+  return g;
+}
+function arwv(p, x, y1, y2, color, t, o = {}) {
+  const g = G(p, { o: 0 });
+  mk('line', { x1: 0, y1, x2: 0, y2: y2 - 10, stroke: color, 'stroke-width': o.sw ?? 2.5, 'stroke-linecap': 'round' }, g);
+  mk('polygon', { points: `0,${y2} -6,${y2 - 12} 6,${y2 - 12}`, fill: color }, g);
+  put(g, { x });
+  if (t !== undefined) tw(g, { o: o.o ?? 1 }, t, .4);
+  return g;
+}
+// 一行字符格子；返回的 g 可整体平移（tw 组上的 x）
+function cells(p, str, x0, y, step, cw, h, t, o = {}) {
+  const g = G(p);
+  const items = [];
+  [...str].forEach((c, i) => {
+    const cg = G(g, { x: x0 + i * step, y, o: 0 });
+    const rect = mk('rect', { x: -cw / 2 + 3, y: -h / 2, width: cw - 6, height: h, rx: 10,
+      fill: o.fill ?? CELL, stroke: o.stroke ?? GRID, 'stroke-width': 2 }, cg);
+    const tx = cen(T(cg, c, { x: 0, y: 2, size: o.size ?? 32, fill: o.color ?? INK, anchor: 'middle', weight: 700 }));
+    items.push({ g: cg, rect, tx, i });
+    tw(cg, { o: 1 }, (t ?? 0) + i * .06, .38);
+  });
+  return { g, items, x: i => x0 + i * step, cw, h, step };
+}
+function winbox(p, x, y, w, h, color, t) {
+  const g = G(p, { o: 0 });
+  g.rect = mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 14,
+    fill: 'none', stroke: color, 'stroke-width': 3, 'stroke-dasharray': '9 7' }, g);
+  put(g, { x, y });
+  if (t !== undefined) tw(g, { o: 1 }, t, .4);
+  return g;
+}
+// 可替换的数字/文字：到点删旧建新（引擎只认重绘）
+function live(p, x, y, o = {}) {
+  const box = { el: null };
+  const set = (str, t, st = {}) => {
+    prog(() => {
+      if (box.el) box.el.remove();
+      const e = T(p, str, { x, y, size: st.size ?? o.size ?? 24,
+        fill: st.fill ?? o.fill ?? INK, anchor: st.anchor ?? o.anchor ?? 'middle',
+        weight: st.weight ?? o.weight ?? 700, font: st.font });
+      cen(e);
+      box.el = e;
+    }, t, .01);
+  };
+  if (o.init !== undefined) set(o.init, o.t ?? 0);
+  return set;
+}
+function head(p, str, t, color, size) {
+  return txt(p, str, 800, 76, t, { size: size ?? 36, weight: 700, fill: color ?? INK });
+}
+// 表格行
+function rowBar(p, x, y, w, h, color, t, o = {}) {
+  const g = G(p, { x, y, o: 0 });
+  mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 12,
+    fill: o.fill ?? PANEL, stroke: color, 'stroke-width': o.sw ?? 1.6 }, g);
+  if (t !== undefined) tw(g, { o: 1 }, t, .42);
+  return g;
+}
+
+/* =========================================
+   BEATS
+   ========================================= */
+window.BEATS = [
+
+/* ---- 1. 问题引入 ---- */
+['intro', '问题：为什么朴素匹配慢', (m, dur) => {
+  const p = panel(0);
+  txt(p, 'Rabin-Karp 字符串匹配', 800, 96, m('q'), { size: 58, weight: 800 });
+  txt(p, '用哈希把「比较子串」变成「比较数字」', 800, 158, m('q') + .45, { size: 27, fill: BLUE });
+
+  txt(p, '文本 T', 120, 258, m('naive'), { size: 21, fill: DIM, anchor: 'start' });
+  const T1 = cells(p, 'bananabanana', 250, 288, 92, 92, 70, m('naive') + .1, { size: 32 });
+
+  txt(p, '模式 P', 120, 402, m('naive') + .5, { size: 21, fill: DIM, anchor: 'start' });
+  const P1 = cells(p, 'na', 250, 402, 92, 92, 70, m('naive') + .6, { size: 32, fill: '#1f2d3a', stroke: GOLD, color: GOLD });
+
+  const w1 = winbox(p, 296, 288, 2 * 92 + 12, 90, BLUE, m('naive') + .9);
+
+  // 右移一位
+  tw(w1, { x: 388 }, m('shift'), .45);
+  tw(P1.g, { x: 92 }, m('shift'), .45);
+  txt(p, '← 只挪一位，从头再比', 700, 350, m('shift') + .3, { size: 22, fill: DIM, anchor: 'start' });
+
+  // 比过的字符作废
+  [0, 1].forEach((i, k) => {
+    const e = T(p, '✗', { x: T1.x(i), y: 352, size: 22, fill: RED, anchor: 'middle', weight: 700, o: 0 });
+    tw(e, { o: 1 }, m('waste') + k * .18, .3);
+  });
+  txt(p, '比过的字符，信息全丢', 800, 470, m('waste') + .4, { size: 24, fill: RED });
+
+  const c1 = card(p, 800, 552, 980, 112, RED);
+  tw(c1, { o: 1 }, m('cost'), .5);
+  txt(c1, '最坏：每个对齐位置都要比 m 个字符', 0, -22, undefined, { size: 26, weight: 700, fill: RED });
+  txt(c1, '(n − m + 1) × m 次字符比较  →  O(n · m)', 0, 26, undefined, { size: 21, fill: DIM });
+
+  txt(p, 'n = 10⁶ 的日志，m = 20 的错误码 → 2 × 10⁷ 次比较', 700, 656, m('scale'), { size: 23, fill: GOLD });
+  pill(p, 1310, 656, '不比较字符，比数字', CYAN, m('idea'), { size: 18, w: 300, h: 38 });
+
+
+  const c2 = card(p, 800, 748, 1020, 96, GREEN);
+  tw(c2, { o: 1 }, m('number') - .3, .5);
+  txt(c2, '把每个长度为 m 的子串 → 一个整数', 0, -18, m('number'), { size: 24, weight: 700, fill: GREEN });
+  txt(c2, '比较两个整数，一次就够', 0, 26, m('compare'), { size: 21, fill: INK });
+
+  ['① 哈希定义', '② 滚动 O(1)', '③ 碰撞与验证'].forEach((s, i) => {
+    pill(p, 380 + i * 420, 838, s, [BLUE, GREEN, RED][i], m('plan') + i * .3, { size: 20, w: 300, h: 40 });
+  });
+}, {}],
+
+/* ---- 2. 朴素匹配演示 ---- */
+['naive-demo', '演示：朴素匹配的浪费', (m, dur) => {
+  const p = panel(0);
+  head(p, '朴素匹配：一位一位地挪', m('title'));
+
+  txt(p, 'T', 220, 300, m('setup'), { size: 24, fill: DIM });
+  const tx = cells(p, '31415926', 400, 300, 104, 92, 70, m('setup'), { size: 34 });
+  txt(p, 'P', 220, 430, m('setup') + .3, { size: 24, fill: GOLD });
+  const pt = cells(p, '26', 400, 430, 104, 92, 70, m('setup') + .4, { size: 34, fill: '#1f2d3a', stroke: GOLD, color: GOLD });
+
+  const wb = winbox(p, 400 + 52, 300, 104 + 92 + 12, 90, BLUE, m('setup') + .7);
+
+  const cnum = card(p, 1400, 300, 300, 214, BLUE);
+  tw(cnum, { o: 1 }, m('setup') + .6, .5);
+  txt(cnum, '比较次数', 0, -66, undefined, { size: 20, fill: DIM });
+  const num = live(cnum, 0, -6, { size: 56, fill: BLUE, init: '0', t: m('setup') + .7 });
+  txt(cnum, '对齐位置', 0, 58, undefined, { size: 18, fill: DIM });
+  const posn = live(cnum, 0, 90, { size: 26, fill: GOLD, init: '0', t: m('setup') + .7 });
+
+  // 7 次对齐：前两次跟着旁白说「第一/第二个位置」，其余在「每次失败只右移一格」之后铺开
+  let cnt = 0;
+  for (let k = 0; k <= 6; k++) {
+    const tk = k === 0 ? m('try1') : k === 1 ? m('try2') : m('shift') + (k - 2) * 1.55;
+    tw(wb, { x: 400 + k * 104 + 52 }, tk, .34);
+    tw(pt.g, { x: k * 104 }, tk, .34);
+    posn(String(k), tk + .2);
+    const hit = k === 6;
+    tw(tx.items[k].rect, { c_stroke: hit ? GREEN : RED, a_stroke_width: 3 }, tk + .34, .3);
+    cnt += 1;
+    if (hit) {
+      tw(tx.items[7].rect, { c_stroke: GREEN, a_stroke_width: 3 }, tk + .5, .3);
+      cnt = 8;
+    } else {
+      const x = T(p, '✗', { x: tx.x(k), y: 236, size: 22, fill: RED, anchor: 'middle', weight: 700, o: 0 });
+      tw(x, { o: 1 }, tk + .5, .26);
+      tw(x, { o: .8 }, tk + 1.0, .3);
+    }
+    num(String(cnt), tk + .5);
+  }
+  txt(p, '每次失败，之前比过的字符全部作废', 800, 520, m('lose'), { size: 23, fill: RED });
+
+  // 重叠示意
+  const ov = G(p, { o: 0 });
+  mk('rect', { x: 560, y: 580, width: 360, height: 40, rx: 10, fill: CELL, stroke: BLUE, 'stroke-width': 2 }, ov);
+  mk('rect', { x: 664, y: 580, width: 256, height: 40, rx: 8, fill: '#123a2a' }, ov);
+  mk('rect', { x: 664, y: 580, width: 360, height: 40, rx: 10, fill: 'none', stroke: GOLD, 'stroke-width': 2 }, ov);
+  cen(T(ov, '窗口 i', { x: 600, y: 566, size: 18, fill: BLUE, anchor: 'middle', weight: 600 }));
+  cen(T(ov, '窗口 i+1', { x: 1000, y: 566, size: 18, fill: GOLD, anchor: 'middle', weight: 600 }));
+  tw(ov, { o: 1 }, m('overlap'), .5);
+  txt(p, '重叠 m − 1 个字符：已经比过，却要重比', 792, 650, m('overlap') + .35, { size: 22, fill: GREEN });
+
+  txt(p, '重叠的信息被扔掉 —— 这就是浪费的来源', 800, 690, m('waste2'), { size: 23, fill: RED });
+
+  const gc = card(p, 800, 760, 940, 88, GREEN);
+  tw(gc, { o: 1 }, m('goal'), .5);
+  txt(gc, '如果每个字符只被处理 O(1) 次 → 整体 O(n + m)', 0, 0, undefined, { size: 26, weight: 700, fill: GREEN });
+
+  txt(p, '出路：不要每步从零数，把窗口「滚」起来', 800, 840, m('hook'), { size: 24, fill: GOLD });
+}, {}],
+
+/* ---- 3. 哈希定义 ---- */
+['hashdef', '把字符串变成数字', (m, dur) => {
+  const p = panel(0);
+  head(p, '字符串 → 数字：当成 b 进制数', m('title'), INK, 38);
+
+  txt(p, '字符 → 数字', 150, 196, m('char'), { size: 20, fill: DIM, anchor: 'start' });
+  const cr = cells(p, 'cat', 320, 250, 92, 84, 68, m('char'), { size: 32 });
+  [3, 1, 20].forEach((v, i) => {
+    const e = T(p, String(v), { x: cr.x(i), y: 330, size: 28, fill: PURPLE, anchor: 'middle', weight: 700, o: 0 });
+    cen(e);
+    tw(e, { o: 1 }, m('char') + .5 + i * .2, .35);
+  });
+
+  const fc = card(p, 1080, 240, 800, 180, GOLD);
+  tw(fc, { o: 1 }, m('polynomial'), .5);
+  txt(fc, 'h("cat") = 3·26² + 1·26 + 20', 0, -38, undefined, { size: 29, weight: 700, fill: GOLD });
+  txt(fc, '一般式：h(s) = Σ s[i] · b^(m−1−i)  mod M', 0, 40, m('formula'), { size: 23, fill: INK });
+
+  pill(p, 450, 430, 'b 要大于字符种类数（ASCII 常用 131）', BLUE, m('base'), { size: 20, w: 560 });
+  pill(p, 1150, 430, 'M 用大素数，越大碰撞越少', PURPLE, m('base') + .4, { size: 20, w: 520 });
+
+  const H = [['Horner 起点', '0'], ['h ← b·h + 3', '3'], ['h ← 26·3 + 1', '79'], ['h ← 26·79 + 20', '2074']];
+  H.forEach((d, i) => {
+    const x = 300 + i * 370;
+    const g = card(p, x, 604, 270, 108, i === 3 ? GREEN : GRID, { fill: CELL });
+    tw(g, { o: 1 }, m('horner') + i * .55, .45);
+    txt(g, d[0], 0, -28, undefined, { size: 17, fill: DIM });
+    txt(g, d[1], 0, 22, undefined, { size: 32, weight: 800, fill: i === 3 ? GREEN : INK });
+    if (i < 3) arw(p, x + 145, x + 225, 600, GRID, m('horner') + .3 + i * .55);
+  });
+
+  txt(p, '每一步：一次乘 + 一次加 → 算完整个串要 m 次运算', 800, 508, m('cost'), { size: 21, fill: GOLD });
+
+  txt(p, 'cat：3·26² + 1·26 + 20 = 2074', 800, 700, m('example'), { size: 23, fill: INK });
+  txt(p, '2074 mod 97 = 2074 − 21 × 97 = 37', 800, 745, m('mod'), { size: 22, fill: PURPLE });
+
+  const wc = card(p, 800, 812, 1200, 76, CYAN);
+  tw(wc, { o: 1 }, m('why_mod'), .5);
+  txt(wc, '取模后加、减、乘仍然对得上 —— 这才是能「滚动」的前提', 0, -12, undefined, { size: 20, weight: 600, fill: CYAN });
+  txt(wc, '同时把数值压到 M 以内，乘法不会溢出', 0, 22, undefined, { size: 18, fill: DIM });
+}, {}],
+
+/* ---- 4. 滚动推导 ---- */
+['roll', '滚动哈希：三步，与 m 无关', (m, dur) => {
+  const p = panel(0);
+  head(p, '滚动哈希：三步，与 m 无关', m('title'));
+
+  const r = cells(p, 'abcde', 630, 224, 96, 84, 70, m('title') + .4, { size: 32 });
+  txt(p, '旧窗口 h（长度 m）', 800, 150, m('title') + .8, { size: 19, fill: BLUE });
+
+  const oldW = winbox(p, 774, 224, 384, 88, BLUE, m('title') + .9);
+  const newW = winbox(p, 870, 224, 384, 88, GOLD, m('diff'));
+  txt(p, '新窗口 h′', 1064, 296, m('diff') + .3, { size: 19, fill: GOLD, anchor: 'start' });
+
+  txt(p, '重算：又是 m 次运算 —— 白省了', 800, 306, m('naive2'), { size: 21, fill: RED });
+  txt(p, '右移一位 = 去掉最高位 + 整体左移 + 加新位', 800, 348, m('observe'), { size: 23, fill: GOLD });
+
+  // 步骤视觉
+  tw(r.items[0].rect, { c_stroke: RED, a_stroke_width: 3 }, m('step1'), .35);
+  txt(p, '− s[i]·b^(m−1)', 570, 224, m('step1') + .2, { size: 19, fill: RED, anchor: 'end' });
+  arw(p, 620, 1020, 388, GREEN, m('step2'), { sw: 3 });
+  txt(p, '剩下的位整体左移 × b', 800, 126, m('step2') + .2, { size: 19, fill: GREEN });
+  tw(r.items[4].rect, { c_stroke: GREEN, a_stroke_width: 3 }, m('step3'), .35);
+  txt(p, '+ s[i+m]', 1078, 224, m('step3') + .2, { size: 19, fill: GREEN, anchor: 'start' });
+
+  const steps = [
+    ['① 减掉高位', '− s[i] · b^(m−1)', RED],
+    ['② 整体左移', '× b', BLUE],
+    ['③ 加上新位', '+ s[i+m]', GREEN]
+  ];
+  steps.forEach((s, i) => {
+    const g = card(p, 300 + i * 500, 470, 400, 150, s[2]);
+    tw(g, { o: 1 }, [m('step1'), m('step2'), m('step3')][i], .5);
+    txt(g, s[0], 0, -40, undefined, { size: 24, weight: 700, fill: s[2] });
+    txt(g, s[1], 0, 14, undefined, { size: 26, weight: 700, fill: INK });
+    txt(g, 'O(1)', 0, 52, undefined, { size: 18, fill: DIM });
+  });
+
+  txt(p, '三步各一次运算 —— 与窗口长度 m 无关', 800, 592, m('conclusion'), { size: 25, fill: GREEN });
+
+  const f = card(p, 800, 678, 1240, 96, GOLD);
+  tw(f, { o: 1 }, m('formula2'), .55);
+  txt(f, "h′ = ( ( h − s[i]·b^(m−1) ) · b + s[i+m] ) mod M", 0, 0, undefined, { size: 27, weight: 700, fill: GOLD });
+
+  pulse(f, m('magic'));
+  txt(p, '整个算法的魔法，都在这一行里', 800, 760, m('magic') + .2, { size: 23, fill: GOLD });
+
+  const ac = card(p, 800, 824, 900, 72, GREEN);
+  tw(ac, { o: 1 }, m('again'), .5);
+  txt(ac, '省掉的是一个 m 因子：O(n · m) → O(n)', 0, 0, undefined, { size: 23, weight: 700, fill: GREEN });
+}, {}],
+
+/* ---- 5. 滑窗演示（核心） ---- */
+['slide-demo', '演示：哈希跟着窗口滚', (m, dur) => {
+  const p = panel(0);
+  head(p, '滑窗演示：31415926 里找 26', m('demo'));
+
+  const pr = cells(p, '26', 240, 176, 68, 62, 58, m('setup'), { size: 26, fill: '#1f2d3a', stroke: GOLD, color: GOLD });
+  txt(p, '模式哈希 h(P) = 2·10 + 6 = 26', 360, 176, m('pat'), { size: 21, fill: GOLD, anchor: 'start' });
+
+  const tx = cells(p, '31415926', 300, 300, 100, 88, 76, m('setup') + .3, { size: 36 });
+  [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => {
+    txt(p, String(i), tx.x(i), 360, m('setup') + .8, { size: 15, fill: DIM });
+  });
+
+  const wb = winbox(p, 350, 300, 212, 88, BLUE, m('setup') + .9);
+
+  const hc = card(p, 1350, 300, 320, 180, BLUE);
+  tw(hc, { o: 1 }, m('setup') + .5, .5);
+  txt(hc, '窗口哈希', 0, -56, undefined, { size: 20, fill: DIM });
+  const hnum = live(hc, 0, 4, { size: 72, fill: BLUE, init: '31', t: m('setup') + .7 });
+
+  const fml = live(p, 800, 430, { size: 25, fill: GOLD, init: 'h = 2·10 + 6 = 26', t: m('pat') });
+  const stat = live(p, 800, 500, { size: 26, fill: INK, init: '第 0 个窗口', t: m('w1') - .6 });
+
+  // 7 个窗口
+  const steps = [
+    ['w1', 0, '31', '31 ≠ 26，继续'],
+    ['w2', 1, '14', 'h = (31 − 3·10)·10 + 4 = 14'],
+    ['w3', 2, '41', 'h = (14 − 1·10)·10 + 1 = 41'],
+    ['w4', 3, '15', 'h = (41 − 4·10)·10 + 5 = 15'],
+    ['w5', 4, '59', 'h = (15 − 1·10)·10 + 9 = 59'],
+    ['w6', 5, '92', 'h = (59 − 5·10)·10 + 2 = 92'],
+    ['w7', 6, '26', 'h = (92 − 9·10)·10 + 6 = 26']
+  ];
+  steps.forEach((s, k) => {
+    const t = m(s[0]);
+    tw(wb, { x: 300 + k * 100 + 50 }, t, .3);
+    hnum(s[2], t + .25);
+    if (k === 0) return;
+    fml(s[3], t + .3);
+    stat('第 ' + k + ' 个窗口：' + s[2], t + .3, { fill: INK, size: 24 });
+  });
+
+  // 哈希序列
+  steps.forEach((s, k) => {
+    const ch = pill(p, 260 + k * 112, 580, s[2], s[2] === '26' ? GREEN : DIM, m(s[0]) + .55, { size: 20, w: 96, h: 40 });
+    if (s[2] !== '26') tw(ch.children[0], { c_stroke: '#3a4d5e' }, m(s[0]) + .6, .3);
+  });
+
+  // 命中
+  tw(wb.rect, { c_stroke: GREEN }, m('hit') - .1, .4);
+  tw(tx.items[6].rect, { c_stroke: GREEN, a_stroke_width: 3.5 }, m('hit'), .35);
+  tw(tx.items[7].rect, { c_stroke: GREEN, a_stroke_width: 3.5 }, m('hit'), .35);
+  hnum('26', m('hit'), { fill: GREEN });
+  stat('哈希相等 —— 但还不能宣布', m('hit') + .2, { fill: GREEN, size: 26 });
+
+  // 回验
+  tw(pr.g, { o: 1 }, m('verify'), .4);
+  txt(p, '窗口 ↔ 模式', 560, 672, m('verify'), { size: 20, fill: DIM, anchor: 'start' });
+  txt(p, '2 = 2 ✓', 760, 672, m('verify') + .2, { size: 32, weight: 700, fill: GREEN });
+  txt(p, '6 = 6 ✓', 990, 672, m('verify') + .5, { size: 32, weight: 700, fill: GREEN });
+  stat('逐字符相同，确认命中', m('verify') + .7, { fill: GREEN, size: 24 });
+
+  const dc = card(p, 800, 760, 700, 84, GREEN);
+  tw(dc, { o: 1 }, m('done'), .5);
+  txt(dc, '匹配位置：6', 0, 0, undefined, { size: 30, weight: 800, fill: GREEN });
+
+  txt(p, '7 个窗口，7 次乘加 —— 没有一次内层循环', 800, 840, m('count'), { size: 22, fill: GOLD });
+}, {}],
+
+/* ---- 6. 前缀哈希 ---- */
+['prefix', '前缀哈希：任意区间 O(1)', (m, dur) => {
+  const p = panel(0);
+  head(p, '前缀哈希：任意子串 O(1)', m('title'));
+
+  txt(p, '如果有 100 个长度各不相同的模式呢？', 800, 130, m('problem'), { size: 23, fill: GOLD });
+  txt(p, '先预处理文本的前缀哈希 h[0..n]', 150, 202, m('prefix'), { size: 20, fill: BLUE, anchor: 'start' });
+
+  const tx = cells(p, '31415926', 300, 260, 96, 84, 66, m('prefix') + .2, { size: 30 });
+
+  const HV = ['0', '3', '31', '23', '37', '84', '73', '53', '51'];
+  HV.forEach((v, i) => {
+    const x = 300 + i * 96 - 48;
+    const g = G(p, { x, y: 375, o: 0 });
+    mk('rect', { x: -39, y: -24, width: 78, height: 48, rx: 8, fill: CELL, stroke: GRID, 'stroke-width': 1.5 }, g);
+    cen(T(g, 'h' + i, { x: 0, y: -11, size: 13, fill: DIM, anchor: 'middle' }));
+    cen(T(g, '=' + v, { x: 0, y: 12, size: 17, fill: PURPLE, anchor: 'middle', weight: 700 }));
+    tw(g, { o: 1 }, m('def') + i * .12, .35);
+  });
+  txt(p, 'h[i]', 150, 375, m('def') - .3, { size: 19, fill: DIM, anchor: 'start' });
+
+  txt(p, 'h[i+1] = (h[i] · b + s[i]) mod M', 800, 435, m('build'), { size: 21, fill: GOLD });
+
+  // 区间 [1,2]
+  const rg = winbox(p, 444, 260, 2 * 96 + 12, 74, GREEN, m('range'));
+  txt(p, '子串 "14" = 区间 [1, 2]', 800, 480, m('range') + .35, { size: 21, fill: GREEN });
+
+  const fc = card(p, 800, 540, 1120, 96, GOLD);
+  tw(fc, { o: 1 }, m('formula'), .5);
+  txt(fc, 'hash(l..r) = h[r+1] − h[l] · b^(r−l+1)   (mod M)', 0, 0, undefined, { size: 26, weight: 700, fill: GOLD });
+
+  txt(p, '23 − 3 · 10² = −277 ≡ 14 (mod 97)', 800, 628, m('formula') + .5, { size: 24, fill: PURPLE });
+
+  pill(p, 300, 700, '预处理 O(n)', BLUE, m('cost'), { size: 21, w: 340 });
+  pill(p, 800, 700, '每次查询 O(1)', GREEN, m('cost') + .35, { size: 21, w: 340 });
+  pill(p, 1300, 700, '空间：h 数组 + 幂表', PURPLE, m('space'), { size: 20, w: 380 });
+
+  txt(p, '任意长度的模式都能一次取到哈希，不必真的滑动窗口', 800, 800, m('why'), { size: 22, fill: CYAN });
+}, {}],
+
+/* ---- 7. 碰撞 ---- */
+['collision', '哈希碰撞：必要的，不是充分的', (m, dur) => {
+  const p = panel(0);
+  head(p, '哈希碰撞：不同的串，同一个数', m('title'));
+
+  txt(p, '把模数调到 M = 13：只有 13 种可能的哈希值', 800, 130, m('small'), { size: 23, fill: GOLD });
+
+  const A = cells(p, '26', 300, 220, 76, 68, 62, m('small') + .3, { size: 30 });
+  const B = cells(p, '13', 300, 400, 76, 68, 62, m('small') + .6, { size: 30 });
+
+  txt(p, '26 mod 13 = 0', 300, 290, m('example'), { size: 23, fill: PURPLE });
+  txt(p, '13 mod 13 = 0', 300, 470, m('example') + .4, { size: 23, fill: PURPLE });
+
+  const bc = card(p, 800, 350, 300, 220, GREEN, { fill: CELL });
+  tw(bc, { o: 1 }, m('collide'), .5);
+  txt(bc, '桶 0', 0, -80, undefined, { size: 20, fill: DIM });
+  txt(bc, '26', 0, -20, undefined, { size: 34, weight: 800, fill: GREEN });
+  txt(bc, '13', 0, 46, undefined, { size: 34, weight: 800, fill: GREEN });
+
+  const lnA = mk('line', { x1: 410, y1: 220, x2: 640, y2: 300, stroke: GREEN, 'stroke-width': 2.5, 'stroke-linecap': 'round' }, p);
+  const lnB = mk('line', { x1: 410, y1: 400, x2: 640, y2: 400, stroke: GREEN, 'stroke-width': 2.5, 'stroke-linecap': 'round' }, p);
+  put(lnA, { o: 0 }); put(lnB, { o: 0 });
+  tw(lnA, { o: .85 }, m('collide') + .2, .4);
+  tw(lnB, { o: .85 }, m('collide') + .35, .4);
+
+  const pc = card(p, 1300, 230, 380, 200, RED);
+  tw(pc, { o: 1 }, m('pigeon'), .5);
+  txt(pc, '抽屉原理', 0, -70, undefined, { size: 21, fill: RED, weight: 700 });
+  txt(pc, 'b^m = 100 个两字符串', 0, -28, undefined, { size: 20, fill: INK });
+  txt(pc, 'M = 13 个哈希值', 0, 8, undefined, { size: 20, fill: INK });
+  txt(pc, '平均 8 个串挤一格', 0, 52, undefined, { size: 20, fill: RED, weight: 700 });
+
+  txt(p, '串的长度越长、模数越小，碰撞越密', 1300, 372, m('math'), { size: 20, fill: DIM });
+  txt(p, '碰撞概率 ≈ 1 / M —— 消不掉，只能压低', 800, 505, m('math') + .4, { size: 21, fill: CYAN });
+
+  const nc = card(p, 800, 620, 900, 90, GOLD);
+  tw(nc, { o: 1 }, m('necessary'), .5);
+  txt(nc, '哈希相等只是必要条件，不是充分条件', 0, 0, undefined, { size: 26, weight: 700, fill: GOLD });
+
+  const fc2 = card(p, 800, 762, 900, 80, RED);
+  tw(fc2, { o: 1 }, m('false'), .5);
+  txt(fc2, '把相等当成匹配 → 报出假位置', 0, 0, undefined, { size: 26, weight: 700, fill: RED });
+}, {}],
+
+/* ---- 8. 回验 ---- */
+['verify', '命中之后必须回验', (m, dur) => {
+  const p = panel(0);
+  head(p, '命中之后：必须回验', m('title'));
+
+  const f1 = card(p, 330, 200, 340, 84, BLUE);
+  tw(f1, { o: 1 }, m('title') + .4, .45);
+  txt(f1, '哈希相等？', 0, 0, undefined, { size: 24, weight: 700, fill: BLUE });
+  const f2 = card(p, 800, 200, 340, 84, GOLD);
+  tw(f2, { o: 1 }, m('verify'), .45);
+  txt(f2, '逐字符验证', 0, 0, undefined, { size: 24, weight: 700, fill: GOLD });
+  const f3 = card(p, 1270, 200, 340, 84, GREEN);
+  tw(f3, { o: 1 }, m('success'), .45);
+  txt(f3, '记录匹配', 0, 0, undefined, { size: 24, weight: 700, fill: GREEN });
+  arw(p, 505, 620, 200, GRID, m('verify') + .1);
+  arw(p, 975, 1090, 200, GRID, m('success') + .1);
+
+  const ra = card(p, 800, 370, 1300, 76, RED, { fill: '#241f22' });
+  tw(ra, { o: 1 }, m('fail'), .5);
+  txt(ra, '窗口 "13"：hash 0 = 0 ✓ → 验 1 vs 2 ✗ → 不是匹配，继续', 0, 0, undefined, { size: 22, fill: RED });
+
+  const rb = card(p, 800, 462, 1300, 76, GREEN, { fill: '#1c2a24' });
+  tw(rb, { o: 1 }, m('success') + .3, .5);
+  txt(rb, '窗口 "26"：hash 26 = 26 ✓ → 2=2 ✓  6=6 ✓ → 位置 6', 0, 0, undefined, { size: 22, fill: GREEN });
+
+  const cc = card(p, 800, 600, 1150, 120, GOLD);
+  tw(cc, { o: 1 }, m('analysis'), .5);
+  txt(cc, '总代价 = n 次哈希比较 + 期望 (n/M) 次验证 × m', 0, -28, undefined, { size: 23, fill: INK });
+  txt(cc, '只要 M ≫ n·m，验证的代价可以忽略', 0, 26, m('bound'), { size: 22, fill: GOLD });
+
+  const ec = card(p, 800, 720, 420, 78, GREEN);
+  tw(ec, { o: 1 }, m('expect'), .5);
+  txt(ec, '期望 O(n + m)', 0, 0, undefined, { size: 28, weight: 800, fill: GREEN });
+
+  const cv = card(p, 800, 820, 1000, 76, RED);
+  tw(cv, { o: 1 }, m('caveat'), .5);
+  txt(cv, '但期望不是保证 —— 下一步看它怎么被打坏', 0, 0, undefined, { size: 22, weight: 600, fill: RED });
+}, {}],
+
+/* ---- 9. 与 KMP 对比 ---- */
+['vs_kmp', '和 KMP 比：各自的定位', (m, dur) => {
+  const p = panel(0);
+  head(p, '和 KMP 比：各自的定位', m('title'));
+
+  txt(p, '指标', 400, 180, m('title') + .3, { size: 20, fill: DIM, weight: 700 });
+  txt(p, 'KMP', 860, 180, m('kmp'), { size: 22, fill: BLUE, weight: 700 });
+  txt(p, 'Rabin-Karp', 1290, 180, m('rk'), { size: 22, fill: GREEN, weight: 700 });
+
+  const ROWS = [
+    ['最坏情况', 'O(n + m)  确定性', 'O(n · m)  可能退化'],
+    ['期望 / 平均', 'O(n + m)', 'O(n + m)'],
+    ['预处理', 'O(m) 失败函数', 'O(m) 哈希 + 幂'],
+    ['代码难度', '较高：失效后跳哪', '极低：一乘一减'],
+    ['流式读取', '需要随机访问文本', '可以边读边滚'],
+    ['多模式', '一个词扫描一遍', '一次扫完一张表']
+  ];
+  ROWS.forEach((r, i) => {
+    const y = 262 + i * 88;
+    const g = rowBar(p, 800, y, 1340, 72, GRID, m('kmp') + .2 + i * .3);
+    txt(g, r[0], -400, 0, undefined, { size: 21, fill: DIM, weight: 600 });
+    txt(g, r[1], 60, 0, undefined, { size: 21, fill: INK });
+    txt(g, r[2], 490, 0, undefined, { size: 21, fill: INK });
+  });
+
+  // 强调
+  const mk2 = (x, y, w, h, color, t) => {
+    const g = G(p, { x, y, o: 0 });
+    mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 10, fill: 'none', stroke: color, 'stroke-width': 2.5 }, g);
+    tw(g, { o: 1 }, t, .4);
+    return g;
+  };
+  const h1 = mk2(860, 262, 350, 64, BLUE, m('kmp') + 2.2);
+  const h2 = mk2(1290, 262, 350, 64, GREEN, m('rk') + 2.0);
+  const h3 = mk2(800, 350, 1320, 64, GOLD, m('tradeoff'));
+  tw(h3, { o: 0 }, m('tradeoff') + 2.4, .4);
+
+  tw(h1, { y: 526, o: 1 }, m('kmpcost'), .5);
+  const h4 = mk2(1290, 538, 350, 64, GREEN, m('rkcost'));
+  tw(h4, { x: 1290, y: 526, o: 1 }, m('rkcost') + .1, .5);
+  const h5 = mk2(800, 630, 1320, 64, CYAN, m('stream'));
+
+  const cc = card(p, 800, 810, 1100, 80, GOLD);
+  tw(cc, { o: 1 }, m('choose'), .5);
+  txt(cc, '更怕最坏情况 → KMP；更怕 bug / 要流式 → Rabin-Karp', 0, 0, undefined, { size: 22, weight: 700, fill: GOLD });
+}, {}],
+
+/* ---- 10. 多模式 ---- */
+['multipattern-demo', '优势：一次扫描，多个模式', (m, dur) => {
+  const p = panel(0);
+  head(p, '真正的优势：一次扫描，多个模式', m('title'));
+
+  const doc = card(p, 800, 185, 1300, 46, GRID, { fill: CELL });
+  tw(doc, { o: 1 }, m('title') + .3, .45);
+  txt(doc, '一篇 10⁶ 字符的文档', 0, 0, undefined, { size: 20, fill: DIM });
+
+  txt(p, '100 个敏感词', 300, 265, m('example'), { size: 21, fill: DIM });
+  const wordPills = ['违禁词 A', '违禁词 B', '违禁词 C', '违禁词 D'].map((s, i) =>
+    pill(p, 300, 320 + i * 55, s, ORANGE, m('kmponly') + i * .2, { size: 19, w: 280, h: 44 }));
+  wordPills.forEach((g, i) => {
+    tw(g.children[0], { c_stroke: GREEN }, m('lookup') + .3 + i * .55, .35);
+    tw(g.children[1], { c_fill: GREEN }, m('lookup') + .3 + i * .55, .35);
+  });
+  pill(p, 300, 540, '… 共 100 个', RED, m('kmponly') + .9, { size: 19, w: 280, h: 44 });
+
+  // 扫描标记
+  const sc = G(p, { x: 220, y: 185, o: 0 });
+  mk('rect', { x: -6, y: -34, width: 12, height: 68, rx: 6, fill: CYAN }, sc);
+  tw(sc, { o: 1 }, m('lookup'), .3);
+  tw(sc, { x: 1380 }, m('lookup') + .4, 4.2, lin);
+  tw(doc.children[0], { c_stroke: CYAN }, m('lookup') - .2, .4);
+  tw(doc.children[0], { c_stroke: GREEN }, m('total') - .2, .5);
+
+  const tb = card(p, 1230, 420, 520, 300, GREEN, { fill: CELL });
+  tw(tb, { o: 1 }, m('table'), .5);
+  txt(tb, '哈希表：哈希 → 词', 0, -110, undefined, { size: 20, fill: GREEN });
+  [['h₁', '违禁词 A'], ['h₂', '违禁词 B'], ['h₃', '违禁词 C'], ['…', '…']].forEach((d, i) => {
+    const y = -58 + i * 50;
+    const a = T(tb, d[0], { x: -160, y, size: 18, fill: DIM, anchor: 'start', o: 0 });
+    const b = T(tb, '→', { x: -70, y, size: 18, fill: DIM, anchor: 'start', o: 0 });
+    const c = T(tb, d[1], { x: 20, y, size: 19, fill: INK, anchor: 'start', o: 0 });
+    [a, b, c].forEach(e => { cen(e); tw(e, { o: 1 }, m('table') + .3 + i * .35, .35); });
+    tw(c, { c_fill: GREEN }, m('lookup') + .6 + i * .5, .4);
+  });
+
+  const ca = card(p, 500, 690, 520, 84, RED);
+  tw(ca, { o: 1 }, m('total'), .5);
+  txt(ca, 'KMP：100 × n 次扫描', 0, 0, undefined, { size: 23, weight: 700, fill: RED });
+
+  const cb = card(p, 1120, 690, 560, 84, GREEN);
+  tw(cb, { o: 1 }, m('total') + .4, .5);
+  txt(cb, 'Rabin-Karp：n + 100 · m', 0, 0, undefined, { size: 23, weight: 700, fill: GREEN });
+
+  txt(p, '长度不同：按长度分组，或直接用前缀哈希', 800, 790, m('prefix'), { size: 21, fill: GOLD });
+  txt(p, '这就是它在文本过滤、查重、抄袭检测里流行的原因', 800, 838, m('why'), { size: 22, fill: CYAN });
+}, {}],
+
+/* ---- 11. 最坏情况 ---- */
+['worstcase', '最坏情况：对抗输入', (m, dur) => {
+  const p = panel(0);
+  head(p, '最坏情况：对抗输入让哈希全撞', m('title'));
+
+  txt(p, '输入：一串相同的字符 → 每个窗口哈希都等于 0', 800, 128, m('construct'), { size: 22, fill: GOLD });
+
+  const tx = cells(p, 'aaaaaaaa', 300, 210, 96, 84, 66, m('construct') + .3, { size: 30 });
+  for (let i = 0; i < 8; i++) {
+    txt(p, '0', tx.x(i), 268, m('construct') + .5 + i * .3, { size: 20, fill: PURPLE, weight: 700 });
+  }
+
+  for (let i = 0; i < 8; i++) {
+    const t = m('construct') + 1.9 + i * .55;
+    const e = T(p, '✗', { x: tx.x(i), y: 318, size: 22, fill: RED, anchor: 'middle', weight: 700, o: 0 });
+    tw(e, { o: 1 }, t, .28);
+    tw(tx.items[i].rect, { c_stroke: RED, a_stroke_width: 2.5 }, t, .3);
+  }
+  txt(p, '每个位置都要验证，而且每次都失败', 800, 368, m('adversary'), { size: 22, fill: RED });
+
+  const b1 = G(p, { o: 0 });
+  mk('rect', { x: 260, y: 450, width: 300, height: 36, rx: 8, fill: '#18402c', stroke: GREEN, 'stroke-width': 2 }, b1);
+  cen(T(b1, '期望 n + m', { x: 320, y: 468, size: 20, fill: GREEN, anchor: 'start', weight: 700 }));
+  tw(b1, { o: 1 }, m('degrade'), .5);
+
+  const b2 = G(p, { o: 0 });
+  mk('rect', { x: 260, y: 510, width: 1000, height: 36, rx: 8, fill: '#3a1f1f', stroke: RED, 'stroke-width': 2 }, b2);
+  cen(T(b2, '最坏 n · m（= 朴素匹配）', { x: 262, y: 528, size: 20, fill: RED, anchor: 'start', weight: 700 }));
+  tw(b2, { o: 1 }, m('degrade') + .5, .5);
+
+  const c1 = card(p, 480, 660, 640, 150, GREEN);
+  tw(c1, { o: 1 }, m('random'), .5);
+  txt(c1, '防守一：随机基底', 0, -44, undefined, { size: 24, weight: 700, fill: GREEN });
+  txt(c1, '运行时随机取 b（不要写死 31）', 0, -2, undefined, { size: 20, fill: INK });
+  txt(c1, '攻击者不知道 b，构造不出碰撞', 0, 34, undefined, { size: 20, fill: DIM });
+
+  const c2 = card(p, 1180, 660, 640, 150, PURPLE);
+  tw(c2, { o: 1 }, m('unknown'), .5);
+  txt(c2, '防守二：双模数', 0, -44, undefined, { size: 24, weight: 700, fill: PURPLE });
+  txt(c2, '同时用 M₁、M₂ 两个模数', 0, -2, undefined, { size: 20, fill: INK });
+  txt(c2, '碰撞概率再压几个数量级', 0, 34, undefined, { size: 20, fill: DIM });
+
+  txt(p, '期望的线性是有前提的：输入不能由对手挑选', 800, 812, m('double'), { size: 22, fill: CYAN });
+}, {}],
+
+/* ---- 12. 实现 ---- */
+['code', '实现：四段，逐行看', (m, dur) => {
+  const p = panel(0);
+  head(p, '实现：四段，逐行看完', m('title'));
+
+  const panelBg = mk('rect', { x: 60, y: 140, width: 880, height: 720, rx: 14, fill: CELL, stroke: GRID, 'stroke-width': 1.5 }, p);
+  put(panelBg, { o: 0 });
+  tw(panelBg, { o: 1 }, m('title') + .3, .5);
+
+  const LINES = [
+    'const B = 131, M = 1000000007;          // 基数与模数',
+    '',
+    'function rabinKarp(text, pat) {',
+    '  const n = text.length, m = pat.length;',
+    '  if (m === 0 || m > n) return [];',
+    '',
+    '  let pw = 1;                             // b^(m−1)',
+    '  for (let i = 0; i < m - 1; i++) pw = pw * B % M;',
+    '',
+    '  let hp = 0, hw = 0;                     // 模式 / 首窗口',
+    '  for (let i = 0; i < m; i++) {',
+    '    hp = (hp * B + code(pat[i])) % M;',
+    '    hw = (hw * B + code(text[i])) % M;',
+    '  }',
+    '',
+    '  const hits = [];',
+    '  for (let i = 0; i + m <= n; i++) {        // 主循环',
+    '    if (hw === hp && equal(text, i, pat)) hits.push(i);',
+    '    if (i + m < n) {',
+    '      hw = (hw - code(text[i]) * pw % M + M) % M;   // 去高位',
+    '      hw = (hw * B + code(text[i + m])) % M;        // 左移 + 加新位',
+    '    }',
+    '  }',
+    '  return hits;',
+    '}'
+  ];
+  const Y0 = 168, DY = 28;
+  const hl = G(p, { x: 500, y: Y0, o: 0 });
+  mk('rect', { x: -430, y: -14, width: 860, height: 28, rx: 6, fill: '#2b3f36' }, hl);
+  LINES.forEach((s, i) => {
+    if (!s) return;
+    const e = T(p, s, { x: 84, y: Y0 + i * DY, size: 18, fill: INK, anchor: 'start', font: MONO, weight: 500, o: 0 });
+    tw(e, { o: 1 }, m('title') + .35 + i * .04, .18);
+  });
+
+  tw(hl, { o: .95 }, m('part1'), .3);
+  const goLine = (idx, t) => tw(hl, { y: Y0 + idx * DY }, t, .35);
+
+  const notes = [
+    ['① 幂与模式哈希', ['先算出 b^(m−1)', '这是「去掉最高位」要减的量'], BLUE, m('part1')],
+    ['② 首个窗口哈希', ['Horner 递推：乘 b 加下一位', 'O(m) 就把第一段算完'], GOLD, m('part2')],
+    ['③ 主循环先比哈希', ['相等才进 equal() 验证', '不等就只花一次整数比较'], PURPLE, m('part3')],
+    ['④ 三步更新', ['减高位 → 乘 b → 加新位', '每次都是常数时间'], GREEN, m('update')]
+  ];
+  notes.forEach((d, i) => {
+    const g = card(p, 1250, 200 + i * 148, 500, 128, d[2], { fill: PANEL });
+    tw(g, { o: 1 }, d[3], .5);
+    txt(g, d[0], 0, -38, undefined, { size: 22, weight: 700, fill: d[2] });
+    txt(g, d[1][0], 0, 4, undefined, { size: 18, fill: INK });
+    txt(g, d[1][1], 0, 34, undefined, { size: 18, fill: DIM });
+  });
+
+  goLine(6, m('part1'));
+  goLine(9, m('part2'));
+  goLine(16, m('part3'));
+  goLine(19, m('update'));
+  goLine(17, m('part4'));
+
+  txt(p, '−  负数取模：+ M 之后再 % M', 1250, 800, m('neg'), { size: 20, fill: ORANGE });
+
+  const l2 = live(p, 1250, 838, { size: 19, fill: GOLD, init: '哈希相等才回验（equal）', t: m('part4') });
+  l2('循环内：一乘一减一加一查表', m('inner'));
+  l2('全部：O(m) 预处理 + O(n) 扫描', m('all'));
+}, {}],
+
+/* ---- 13. 坑 ---- */
+['pitfalls', '五个坑', (m, dur) => {
+  const p = panel(0);
+  head(p, '五个坑', m('title'));
+
+  const rows = [
+    ['1', '溢出：乘法超出整数范围', '用 64 位，或浮点 + 素数模', RED, 'overflow'],
+    ['2', '负数取模得到负数', '先 + M 再 % M', ORANGE, 'negmod'],
+    ['3', '模数太小：碰撞变多', 'M 取大素数，或双模数', GOLD, 'modsmall'],
+    ['4', '字符没归一化：大小写 / 全角', '统一编码与大小写再算哈希', PURPLE, 'normalize'],
+    ['5', '基数和模数散落各处', '抽成常量，只改一处', BLUE, 'constants']
+  ];
+  rows.forEach((r, i) => {
+    const y = 180 + i * 118;
+    const g = rowBar(p, 800, y, 1360, 96, r[3], m(r[4]), .5);
+    mk('circle', { cx: -620, cy: 0, r: 22, fill: '#1a2634', stroke: r[3], 'stroke-width': 2 }, g);
+    cen(T(g, r[0], { x: -620, y: 0, size: 20, fill: r[3], anchor: 'middle', weight: 800 }));
+    cen(T(g, r[1], { x: -570, y: 0, size: 23, fill: INK, anchor: 'start', weight: 600 }));
+    cen(T(g, r[2], { x: 640, y: 0, size: 20, fill: r[3], anchor: 'end' }));
+  });
+
+  const sc = card(p, 800, 800, 1200, 76, GOLD);
+  tw(sc, { o: 1 }, m('symptom'), .5);
+  txt(sc, '症状都一样：偶尔漏掉一个匹配 —— 而测试往往只跑一遍', 0, 0, undefined, { size: 21, weight: 700, fill: GOLD });
+}, {}],
+
+/* ---- 14. 总结 ---- */
+['summary', '总结：三件套', (m, dur) => {
+  const p = panel(0);
+  head(p, '带走什么', m('summary'));
+
+  const items = [
+    ['① 字符串 = b 进制数', ['比较子串 → 比较整数', '一次比较就够'], BLUE],
+    ['② 三步滚动 O(1)', ['去高位 · 左移 · 加新位', '与 m 无关'], GREEN],
+    ['③ 碰撞必须回验', ['哈希相等是必要条件', '相等 ≠ 匹配'], RED]
+  ];
+  items.forEach((d, i) => {
+    const g = card(p, 350 + i * 450, 260, 400, 210, d[2]);
+    tw(g, { o: 1 }, [m('one'), m('two'), m('three')][i], .55);
+    txt(g, d[0], 0, -64, undefined, { size: 22, weight: 700, fill: d[2] });
+    txt(g, d[1][0], 0, -6, undefined, { size: 19, fill: INK });
+    txt(g, d[1][1], 0, 30, undefined, { size: 19, fill: DIM });
+  });
+
+  const cc = card(p, 800, 470, 900, 96, GOLD);
+  tw(cc, { o: 1 }, m('four'), .5);
+  txt(cc, '期望 O(n + m)　｜　最坏 O(n · m)', 0, 0, undefined, { size: 27, weight: 800, fill: GOLD });
+
+  ['简单', '可扩展', '一次多模式', '概率性保证'].forEach((s, i) => {
+    pill(p, 380 + i * 350, 600, s, i === 3 ? RED : PURPLE, m('five') + i * .22, { size: 20, w: 300 });
+  });
+
+  const nc = card(p, 800, 715, 1100, 96, CYAN);
+  tw(nc, { o: 1 }, m('next'), .5);
+  txt(nc, '下一步：把 100 个模式做成一台自动机（AC 自动机）', 0, 0, undefined, { size: 23, weight: 700, fill: CYAN });
+
+  txt(p, '核心只有一句：滚的是哈希，不是字符', 800, 832, m('next') + .4, { size: 24, fill: GREEN });
+}, {}]
+
+];
+
+BEATS = BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+window.BEATS = BEATS;
+boot();
+</script>
+<script src="../analytics-config.js"></script>
+<script src="../analytics.js"></script>
+</body>
+</html>

@@ -435,6 +435,56 @@ function checkRegistry(ch) {                                   // [9]
   return { ok: true, info: `L${ln}  ${line.slice(0, 96)}` };
 }
 
+// ── [10] 设计文档：存在 + 六节齐全 + 数字与实测对账 ───────────────────────
+// 手册第十三节承诺「ship-check 会检查 DESIGN.md 的 beat 数与时长」，此前只写在文档里没实现。
+// 判据：文档里 `| beat 数 | N |` 与 `| 总时长 | X s` 必须与 window.TIMINGS 实测一致
+// （时长容差 1%），且六节二级标题齐全。文档与实际不符 = 不合格。
+function checkDesign(ch, ctx) {
+  const f = path.join(ROOT, ch, 'DESIGN.md');
+  if (!fs.existsSync(f)) {
+    return { ok: false, why: [`缺 ${ch}/DESIGN.md（课程设计文档是交付物，见手册第十三节）`] };
+  }
+  const md = fs.readFileSync(f, 'utf8');
+  const why = [];
+
+  // 小节名允许同义：早期手写文档用的是「Beat 设计 / 核心动画重点 / 已知问题和修复」等，
+  // 实质内容等价，不该因为措辞不同判不合格。
+  const NEED = [
+    ['章节概览'],
+    ['时间轴约定', '时间轴'],
+    ['Beat 结构与内容', 'Beat 结构', 'Beat 设计', 'Beat'],
+    ['核心动画重点', '核心动画'],
+    ['各 beat 内容要点', '各 beat', '各Beat', '内容要点'],
+    ['已知问题和修复', '已知问题与修复', '已知问题'],
+  ];
+  const missing = NEED
+    .filter(alts => !alts.some(k => new RegExp(`^##\\s*[^\\n]*${k}`, 'm').test(md)))
+    .map(alts => alts[0]);
+  if (missing.length) why.push(`缺小节：${missing.join('、')}（六节结构见 DESIGN_TEMPLATE.md）`);
+
+  const tm = ctx.timings;
+  if (!tm) {
+    return { ok: false, why: [...why, '读不到 window.TIMINGS，无法对账'] };
+  }
+  const realBeats = Object.keys(tm).length;
+  const realDur = Object.values(tm).reduce((n, v) => n + (v.dur || 0), 0);
+
+  const mB = md.match(/^\|\s*beat\s*数\s*\|\s*\**\s*(\d+)/m);
+  if (!mB) why.push('「章节概览」表里找不到 `| beat 数 | N |`，无法对账');
+  else if (+mB[1] !== realBeats) why.push(`文档称 beat 数 ${mB[1]}，实测 ${realBeats}（差 ${Math.abs(+mB[1]-realBeats)}）`);
+
+  const mD = md.match(/^\|\s*总时长\s*\|\s*[^\d\n]*?(\d+(?:\.\d+)?)\s*s/m);
+  if (!mD) why.push('「章节概览」表里找不到 `| 总时长 | X s |`，无法对账');
+  else {
+    const claimed = parseFloat(mD[1]);
+    const dev = Math.abs(claimed - realDur) / (realDur || 1);
+    if (dev > 0.01) why.push(`文档称总时长 ${claimed}s，实测 ${realDur.toFixed(1)}s（偏差 ${(dev*100).toFixed(1)}% > 1%）`);
+  }
+
+  if (why.length) return { ok: false, why };
+  return { ok: true, info: `六节齐全；${realBeats} beats / ${realDur.toFixed(1)}s 与文档一致` };
+}
+
 // ── 单项 → 一行输出 ───────────────────────────────────────────────────
 const NAMES = {
   1: '动画指标（verify_ch）',
@@ -446,8 +496,9 @@ const NAMES = {
   7: 'timings 格式',
   8: '章节结构（末尾三句）',
   9: '目录登记（index.html units）',
+  10: '设计文档（DESIGN.md 与实测对账）',
 };
-const SHORT = { 1: '动画指标', 2: '视觉体检', 3: '死元素', 4: '对比度', 5: 'tw参数', 6: '音频', 7: 'timings格式', 8: '结构', 9: '目录登记' };
+const SHORT = { 1: '动画指标', 2: '视觉体检', 3: '死元素', 4: '对比度', 5: 'tw参数', 6: '音频', 7: 'timings格式', 8: '结构', 9: '目录登记', 10: '设计文档' };
 
 function runChapter(ch) {
   const htmlFile = path.join(ROOT, ch, 'index.html');
@@ -457,7 +508,7 @@ function runChapter(ch) {
   if (fs.existsSync(tf)) ctx.timingsSrc = loadTimings(tf);
   ctx.timings = ctx.timingsSrc.timings;
 
-  const order = FAST ? [5, 6, 7, 8, 9] : [1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const order = FAST ? [5, 6, 7, 8, 9, 10] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   const total = order.length;
   const results = [];
 
@@ -469,7 +520,7 @@ function runChapter(ch) {
 
   for (let i = 0; i < order.length; i++) {
     const k = order[i];
-    const label = `[${k}/${9}] ${NAMES[k]}`;
+    const label = `[${k}/${order.length}] ${NAMES[k]}`;
     // 进度打 stderr（stdout 只留结果，方便粘贴/--json）；TTY 下原位刷新，管道下逐行
     if (!JSONOUT) {
       if (process.stderr.isTTY) process.stderr.write(`${label} …\r`);
@@ -486,7 +537,8 @@ function runChapter(ch) {
                 : k === 6 ? checkAudio(ch, ctx)
                   : k === 7 ? checkTimings(ch, ctx)
                     : k === 8 ? checkStructure(ch, ctx)
-                      : checkRegistry(ch);
+                      : k === 9 ? checkRegistry(ch)
+                        : checkDesign(ch, ctx);
     } catch (e) {
       r = { ok: false, why: [`检查项内部异常：${e && e.message}`, (e && e.stack || '').split('\n')[1] || ''] };
     }

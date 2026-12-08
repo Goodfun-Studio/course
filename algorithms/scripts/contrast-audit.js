@@ -61,7 +61,16 @@ const ratio = (a,b) => { const A=lum(a), B=lum(b); if(A===null||B===null) return
       let worst = null; const all = [];
       for (const b of beats) {
         await page.evaluate(i => { P.playing=false; P.i=i; P.t=0; runBeat(i); }, b.i);
-        await page.waitForTimeout(200);
+        // 旧面板由引擎按「墙钟」退场（~0.4s 后设 display:none）。固定 260ms 在机器忙时不够，
+        // 会把上一 beat 的内容算进本 beat —— ch30/ch31/ch34/ch26/ch39 在批量连跑时因此假失败，
+        // 单独重跑又全绿。改成轮询等旧面板真的隐藏，既不慢也不抖。
+        await page.waitForFunction(() => {
+          const sc = document.getElementById('scene');
+          if (!sc) return true;
+          const kids = [...sc.children];
+          return kids.slice(0, -1).every(k => !k.style || k.style.display === 'none');
+        }, null, { timeout: 800 }).catch(() => {});
+        await page.waitForTimeout(60);
         const got = await page.evaluate(() => {
           const parseHexIn = h => {
             if (typeof h !== 'string' || !h.trim().startsWith('#')) return null;

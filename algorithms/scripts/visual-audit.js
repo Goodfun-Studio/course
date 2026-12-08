@@ -62,7 +62,16 @@ async function auditChapter(browser, ch) {
       await page.evaluate(i => { P.playing = false; P.i = i; P.t = 0; runBeat(i); }, b.i);
       // panel() 用 retire() 在「墙钟」上淡出旧面板（150ms）。不等它退场就采样，
       // 会把上一个 beat 的文字算成本 beat 的重叠 —— 这是审计脚本自己的坑，不是课程缺陷。
-      await page.waitForTimeout(260);
+      // 旧面板由引擎按「墙钟」退场（~0.4s 后设 display:none）。固定 260ms 在机器忙时不够，
+      // 会把上一 beat 的内容算进本 beat —— ch30/ch31/ch34/ch26/ch39 在批量连跑时因此假失败，
+      // 单独重跑又全绿。改成轮询等旧面板真的隐藏，既不慢也不抖。
+      await page.waitForFunction(() => {
+        const sc = document.getElementById('scene');
+        if (!sc) return true;
+        const kids = [...sc.children];
+        return kids.slice(0, -1).every(k => !k.style || k.style.display === 'none');
+      }, null, { timeout: 800 }).catch(() => {});
+      await page.waitForTimeout(60);
       const got = await page.evaluate(({ SAMPLES, OVERLAP_RATIO, OVERLAP_MIN_AREA, EMPTY_MIN, b, STRICT }) => {
       const vis = el => { let o = 1, e = el; while (e) { const a = e.getAttribute && e.getAttribute('opacity'); if (a != null) o *= parseFloat(a); e = e.parentElement; } return o; };
       const hasTransform = el => { let e = el; while (e && e.getAttribute) { if (e.getAttribute('transform')) return true; e = e.parentElement; } return false; };

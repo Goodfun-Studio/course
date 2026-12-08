@@ -1,5 +1,16 @@
 # 第13章：拓扑排序（Topological Sort）设计方案
 
+## 章节概览
+
+| 项 | 值 |
+|---|---|
+| 章节 ID | ch13 |
+| 主题 | 拓扑排序（Topological Sort） |
+| beat 数 | **14** |
+| 总时长 | **691.7 s ≈ 11.5 分钟**（`TIMINGS` 各 beat `dur` 求和） |
+| marks 总数 | **72** |
+
+
 **时长**：12分钟 | **Beat数**：14个
 
 ## Beat 结构与内容
@@ -49,3 +60,45 @@
 - READY_DARK/PROCESSING_DARK/DONE_DARK：白色背景上的文字色（已修复对比度）
 - HIGHLIGHT(红#e74c3c)：错误/高亮标记
 - EDGE_ACTIVE(蓝)/EDGE_DELETED(浅灰，已加深)：边的状态
+
+## 时间轴约定
+
+`dur` 取音频文件真实时长；`marks` 由 `generate_timings.py` 按 **`mark 字符下标 / 全文字数 × dur`** 比例估算，**不是语音边界**。因此 mark 与实际发音点存在偏差，单 beat 内最大可达半句长度。`cues` 全空。
+
+本章共 14 个 beat、72 个 mark。
+
+## 各 beat 内容要点
+
+| # | id | 标题 | 时长 | mark 数 |
+|---|---|---|---|---|
+| 1 | `intro` | 拓扑排序简介 | 14.4s | 1 |
+| 2 | `motivation` | 实际应用场景 | 32.4s | 5 |
+| 3 | `dag-concept` | DAG 有向无环图 | 37.6s | 5 |
+| 4 | `topo-definition` | 拓扑排序定义 | 29.2s | 5 |
+| 5 | `kahn-concept` | Kahn 算法原理 | 55.2s | 10 |
+| 6 | `kahn-example` | Kahn 算法简单示例 | 68.8s | 8 |
+| 7 | `kahn-demo` | Kahn 算法完整演示 | 108.4s | 10 |
+| 8 | `dfs-method` | DFS 拓扑排序 | 45.6s | 7 |
+| 9 | `dfs-example` | DFS 方法示例 | 63.1s | 5 |
+| 10 | `comparison` | 两种方法对比 | 38.9s | 1 |
+| 11 | `complexity` | 复杂度分析 | 41.7s | 2 |
+| 12 | `applications` | 应用场景 | 61.4s | 3 |
+| 13 | `uniqueness` | 唯一性问题 | 50.3s | 6 |
+| 14 | `summary` | 总结 | 44.7s | 4 |
+
+## 已知问题和修复
+
+### 已修
+
+| 问题 | 状态 |
+|---|---|
+| 4 处文字压文字（视觉体检 OVERLAP 4 → 0） | 已修（见 `VISUAL_AUDIT.md`）|
+
+### 未修 / 取舍
+
+| 项 | 说明 |
+|---|---|
+| marks 为**字符比例估算**，非语音边界 | 见「时间轴约定」：`generate_timings.py` 按 `字/全文字数 × dur` 计算，旁白实际断句点会有偏移。要精确需改用 edge-tts 的 WordBoundary 重建。 |
+| `cues` 全空 | 本批章节统一未使用 cues |
+| 动画时间仍有部分硬编码秒数 | 只有用户点名修复的 beat 改成了 mark 驱动 |
+| 目录页声明的分钟数与实测不符 | 见「章节概览」中的实测值 |

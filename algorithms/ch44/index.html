@@ -796,6 +796,9 @@ window.BEATS = [
   // 总权重
   const tot = card(p, 800, 706, 620, 96, GOLD);
   tw(tot, { o: 1 }, m('total'), .5);
+  // 底部状态行（y=812）和后面的强对偶卡片同位，总和卡上场时让它退场，
+  // 否则「D→2，B→1，A→3，C 保持 4」会整行压在「Σ l(x) + Σ l(y) = 」上。
+  if (st[0]) tw(st[0], { o: 0 }, m('total'), .4);
   txt(tot, '3 + 9 + 9 + 8 = 29', 0, -12, undefined, { size: 30, weight: 800, fill: GOLD });
   txt(tot, 'A→3　B→1　C→4　D→2', 0, 26, undefined, { size: 19, fill: INK });
 

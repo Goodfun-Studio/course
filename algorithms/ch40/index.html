@@ -143,11 +143,12 @@ let BEATS = [
   tw(ruleExplain, { o: 1 }, ar + 0.8, 0.5);
 
   const hb = m('height-bound');
-  const hbT = T(p, '树高 ≤ 1.44·log n  →  全部 O(log n)', { x: 800, y: 590, size: 28, fill: COL.good, anchor: 'middle', o: 0 });
+  /* 这一行原先摆在 y=590 的中线，正好压在叶子节点「2」「20」的标签上；挪到树右侧的空白位，不挤动树。 */
+  const hbT = T(p, '树高 ≤ 1.44·log n  →  全部 O(log n)', { x: 1245, y: 575, size: 26, fill: COL.good, anchor: 'middle', o: 0 });
   tw(hbT, { o: 1 }, hb, 0.6);
 
   const rp = m('rotate-preview');
-  const rpT = T(p, '失衡了怎么办？——旋转', { x: 800, y: 760, size: 30, fill: NEW_KEY, anchor: 'middle', weight: 600, o: 0 });
+  const rpT = T(p, '失衡了怎么办？——旋转', { x: 800, y: 790, size: 30, fill: NEW_KEY, anchor: 'middle', weight: 600, o: 0 });
   tw(rpT, { o: 1 }, rp, 0.7);
 }],
 
@@ -195,9 +196,11 @@ let BEATS = [
   /* 旋转动画：L 升到 (700,300)，P 降到 (840,520)，LR 挂到 P 左边 */
   const r1 = m('rotate-1');
   /* 画最终位置箭头提示 + 节点位移 */
-  /* colour highlight on the circle inside nL/nP */
-  tw(nL, { x: 700 - 560, y: 300 - 420 }, r1, 1.2, io);
-  tw(nP, { x: 840 - 700, y: 520 - 300 }, r1, 1.2, io);
+  /* 位移预览：引擎的 x/y 是绝对坐标，早先这里传的是差值，两个节点会被甩到画布外（负坐标）。
+     而前后两棵树的布局本来就互相压在对方的落点上，真做位移会和 nR 的标签对撞，
+     所以这里改成脉冲强调「L 提上来／P 降下去」，位置变化交给下面的 finalG 交代。 */
+  pulse(nL, r1);
+  pulse(nP, r1 + 0.6);
 
   const r2 = m('rotate-2');
   const sm = m('subtree-move');
@@ -211,35 +214,35 @@ let BEATS = [
   edge(newEdges, 560, 450, 470, 510);
   edge(newEdges, 840, 550, 700, 640);
   for (const e of bEdges) tw(e, { o: 0 }, r2, 0.5);
+  tw(newEdges, { o: 0 }, r2 + 1.0, 0.5);   // newEdges 只是过渡用的「补间近似」边，最终树上场后必须退场
   tw(beforeG, { o: 0 }, r2 + 0.6, 0.5);
   /* 把节点挪到新组里视觉上不可行，改为：旧组隐藏，新建最终树 */
-  /* 最终树 */
+  /* 最终树：20 为根，10/30 为左右子，5/25/40 挂在下面（对称） */
   const finalG = G(p, { o: 0 });
   tw(finalG, { o: 1 }, r2 + 1.0, 0.6);
-  const fPos = { L: [700, 300], LL: [560, 420], LR: [760, 480], P: [840, 550], R: [920, 640], N: [470, 530] };
-  /* 重新布一棵干净的树 */
   const fEdges = [
-    edge(finalG, 700, 330, 560, 390),   /* L-LL */
-    edge(finalG, 700, 330, 840, 520),   /* L-P */
-    edge(finalG, 560, 450, 470, 500),   /* LL-N */
-    edge(finalG, 840, 580, 760, 470),   /* P-LR (wrong dir, visual) */
-    edge(finalG, 840, 580, 920, 610),   /* P-R */
+    edge(finalG, 676, 321, 587, 397),   /* 20-10 */
+    edge(finalG, 724, 321, 813, 397),   /* 20-30 */
+    edge(finalG, 540, 445, 493, 502),   /* 10-5 */
+    edge(finalG, 821, 446, 781, 501),   /* 30-25 */
+    edge(finalG, 859, 446, 899, 501),   /* 30-40 */
   ];
   const fL = node(finalG, '20', 700, 300, ROT_KEY);
   const fLL = node(finalG, '10', 560, 420, ROT_KEY);
   const fN = node(finalG, '5', 470, 530, NEW_KEY);
-  const fP2 = node(finalG, '30', 840, 550, ROT_KEY);
-  const fLR = node(finalG, '25', 760, 460, NODE_KEY);
-  const fR = node(finalG, '40', 920, 640, NODE_KEY);
+  const fP2 = node(finalG, '30', 840, 420, ROT_KEY);
+  const fLR = node(finalG, '25', 760, 530, NODE_KEY);
+  const fR = node(finalG, '40', 920, 530, NODE_KEY);
 
   const af = m('after-bf');
   const bfNewRoot = bfLabel(finalG, 0, 700, 240, COL.good);
   tw(bfNewRoot, { o: 1 }, af, 0.5);
-  const bfPNew = bfLabel(finalG, 0, 840, 490, COL.good);
+  const bfPNew = bfLabel(finalG, 0, 840, 360, COL.good);
   tw(bfPNew, { o: 1 }, af + 0.4, 0.5);
 
   const rd = m('rotate-done');
   const done = T(p, '高度恢复，中序不变 ✓', { x: 800, y: 700, size: 30, fill: COL.good, anchor: 'middle', weight: 600, o: 0 });
+  tw(ann, { o: 0 }, rd, 0.5);   // 上一句让位，否则整行压在结论上
   tw(done, { o: 1 }, rd, 0.6);
 }],
 
@@ -273,12 +276,11 @@ let BEATS = [
   tw(bfRbefore, { o: 1 }, rs + 1.2, 0.5);
 
   const rst = m('rotate-start');
-  const ann = T(p, '修复：左旋（把 R 提上来）', { x: 800, y: 720, size: 30, fill: ROT_KEY, anchor: 'middle', weight: 600, o: 0 });
+  const ann = T(p, '修复：左旋（把 R 提上来）', { x: 800, y: 790, size: 30, fill: ROT_KEY, anchor: 'middle', weight: 600, o: 0 });
   tw(ann, { o: 1 }, rst, 0.6);
-  /* 位移预览 */
-  /* highlight via move animation */
-  tw(nR, { x: 700 - 840, y: 300 - 470 }, rst, 1.2, io);
-  tw(nP, { x: 560 - 700, y: 500 - 300 }, rst, 1.2, io);
+  /* 位移预览：同 LL，x/y 是绝对坐标，传差值会把节点甩出画布；改为脉冲强调 R 与 P。 */
+  pulse(nR, rst);
+  pulse(nP, rst + 0.6);
   const sm2 = m('subtree-move');
 
   /* 最终树 */
@@ -304,9 +306,10 @@ let BEATS = [
   tw(bfPfinal, { o: 1 }, af + 0.4, 0.5);
 
   const rdd = m('rotate-done');
-  const tip = T(p, '记忆诀：哪边重，把哪边提上来', { x: 800, y: 670, size: 28, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  const tip = T(p, '记忆诀：哪边重，把哪边提上来', { x: 800, y: 700, size: 28, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
   tw(tip, { o: 1 }, rdd, 0.6);
-  const done = T(p, 'LL↔RR 完全镜像对称 ✓', { x: 800, y: 730, size: 30, fill: COL.good, anchor: 'middle', weight: 600, o: 0 });
+  const done = T(p, 'LL↔RR 完全镜像对称 ✓', { x: 800, y: 745, size: 30, fill: COL.good, anchor: 'middle', weight: 600, o: 0 });
+  tw(ann, { o: 0 }, rdd + 0.8, 0.5);   // 上一句让位
   tw(done, { o: 1 }, rdd + 0.8, 0.6);
 }],
 
@@ -344,7 +347,8 @@ let BEATS = [
   tw(wrong, { o: 1 }, ww, 0.6);
 
   const da = m('double-announce');
-  const ann = T(p, '双旋：先对 L 左旋 → 转为 LL → 再对 P 右旋', { x: 800, y: 720, size: 28, fill: ROT_KEY, anchor: 'middle', weight: 600, o: 0 });
+  /* 埋在 y=720 的时候会压住三棵树的深层节点标签（25 在 (680,690)），挪到底部空带 */
+  const ann = T(p, '双旋：先对 L 左旋 → 转为 LL → 再对 P 右旋', { x: 800, y: 810, size: 28, fill: ROT_KEY, anchor: 'middle', weight: 600, o: 0 });
   tw(ann, { o: 1 }, da, 0.6);
 
   const f1 = m('first-rotate');
@@ -352,11 +356,11 @@ let BEATS = [
   const midG = G(p, { o: 0 });
   tw(midG, { o: 1 }, f1, 0.6);
   tw(beforeG, { o: 0 }, f1, 0.5);
-  edge(midG, 700, 330, 520, 470);
-  edge(midG, 700, 330, 870, 500);
-  edge(midG, 520, 500, 620, 580);
-  edge(midG, 520, 500, 420, 580);
-  edge(midG, 620, 610, 680, 680);
+  edge(midG, 680, 325, 542, 502);   /* 30-20 */
+  edge(midG, 719, 326, 849, 501);   /* 30-40 */
+  edge(midG, 495, 550, 448, 588);   /* 20-10 */
+  edge(midG, 543, 553, 655, 665);   /* 20-25：原先这条边从空处起笔，悬在空中 */
+  edge(midG, 397, 633, 355, 675);   /* 10-5 */
   const mP = node(midG, '30', 700, 300, NODE_KEY);
   const mM = node(midG, '20', 520, 530, ROT_KEY);
   const mL = node(midG, '10', 420, 610, ROT_KEY);
@@ -374,19 +378,21 @@ let BEATS = [
   /* 第二次：P 右旋，M 升为根 */
   const finalG = G(p, { o: 0 });
   tw(finalG, { o: 1 }, f2, 0.6);
+  tw(wrong, { o: 0 }, f2, 0.5);   // 「直接右旋？」是前文的假设错误提醒，主旋开始后不该还在
   tw(midG, { o: 0 }, f2, 0.5);
-  edge(finalG, 700, 330, 520, 470);
-  edge(finalG, 700, 330, 880, 470);
-  edge(finalG, 520, 500, 420, 580);
-  edge(finalG, 520, 500, 350, 660);
-  edge(finalG, 880, 500, 820, 590);
-  edge(finalG, 880, 500, 950, 590);
+  /* 最终树：20 为根，左 10（子 5）/ 右 30（子 25 左、40 右）。
+     原先 25 挂在 10 的左侧、30 的左边子树指向空处，和旁白「M 升为新根」矛盾。 */
+  edge(finalG, 676, 321, 587, 397);   /* 20-10 */
+  edge(finalG, 724, 321, 813, 397);   /* 20-30 */
+  edge(finalG, 540, 445, 493, 502);   /* 10-5 */
+  edge(finalG, 821, 446, 781, 501);   /* 30-25 */
+  edge(finalG, 859, 446, 899, 501);   /* 30-40 */
   const fM = node(finalG, '20', 700, 300, ROT_KEY);
-  const fL2 = node(finalG, '10', 520, 530, ROT_KEY);
-  const fA = node(finalG, '5', 420, 620, NODE_KEY);
-  const fN2 = node(finalG, '25', 350, 670, NEW_KEY);
-  const fP2 = node(finalG, '30', 880, 530, ROT_KEY);
-  const fR2 = node(finalG, '40', 950, 620, NODE_KEY);
+  const fL2 = node(finalG, '10', 560, 420, ROT_KEY);
+  const fA = node(finalG, '5', 470, 530, NODE_KEY);
+  const fN2 = node(finalG, '25', 760, 530, NEW_KEY);
+  const fP2 = node(finalG, '30', 840, 420, ROT_KEY);
+  const fR2 = node(finalG, '40', 920, 530, NODE_KEY);
   const note2 = T(finalG, '② P 右旋完成', { x: 200, y: 200, size: 26, fill: ROT_KEY, o: 0 });
   tw(note2, { o: 1 }, f2 + 1.2, 0.5);
 
@@ -398,7 +404,8 @@ let BEATS = [
   tw(middle, { o: 1 }, mr, 0.6);
 
   const rdd = m('rotate-done');
-  const done = T(p, '口诀：先反向转一步，再做主旋 ✓', { x: 800, y: 720, size: 28, fill: COL.good, anchor: 'middle', weight: 600, o: 0 });
+  const done = T(p, '口诀：先反向转一步，再做主旋 ✓', { x: 800, y: 810, size: 28, fill: COL.good, anchor: 'middle', weight: 600, o: 0 });
+  tw(ann, { o: 0 }, rdd, 0.5);   // 上一句让位
   tw(done, { o: 1 }, rdd, 0.6);
 }],
 
@@ -434,7 +441,7 @@ let BEATS = [
   tw(bfR, { o: 1 }, rs + 1.4, 0.5);
 
   const ww = m('wrong-way');
-  const wrong = T(p, '直接左旋？R 的左倾没解决 ✗', { x: 800, y: 760, size: 28, fill: BAD_COL, anchor: 'middle', o: 0 });
+  const wrong = T(p, '直接左旋？R 的左倾没解决 ✗', { x: 800, y: 790, size: 28, fill: BAD_COL, anchor: 'middle', o: 0 });
   tw(wrong, { o: 1 }, ww, 0.6);
 
   const f1 = m('first-rotate');
@@ -467,7 +474,6 @@ let BEATS = [
   edge(finalG, 700, 330, 880, 470);
   edge(finalG, 520, 500, 440, 580);
   edge(finalG, 520, 500, 610, 580);
-  edge(finalG, 880, 500, 820, 590);
   edge(finalG, 880, 500, 950, 590);
   const fM3 = node(finalG, '20', 700, 300, ROT_KEY);
   const fP3 = node(finalG, '10', 520, 530, ROT_KEY);
@@ -487,6 +493,9 @@ let BEATS = [
   const table = G(p, { o: 0 });
   tw(table, { o: 1 }, ft, 0.6);
   const th = T(table, '总览', { x: 800, y: 150, size: 30, fill: HIGHLIGHT, anchor: 'middle', weight: 600, o: 0 });
+  tw(def, { o: 0 }, ft, 0.5);            // RL 定义句已讲完，让位给总览标题（否则同一行对撞）
+  tw(wrong, { o: 0 }, ft, 0.5);          // 「直接左旋？」是前文的假设错误提醒，总览时不该还在
+  tw(finalG, { o: 0 }, ft + 0.2, 0.6);   // 总览表正好盖在整棵树上，树先退场
   tw(th, { o: 1 }, ft + 0.3, 0.4);
   const rows = [
     ['LL → 右旋（单旋）', COL.good],
@@ -575,7 +584,6 @@ let BEATS = [
   const f10b = node(fixG, '10', 970, 360, ROT_KEY);
   const f13b = node(fixG, '13', 900, 500, NODE_KEY);
   const f20b = node(fixG, '20', 1060, 500, NODE_KEY);
-  const f13v = node(fixG, '13', 900, 500, NODE_KEY);
   const bfFix = bfLabel(fixG, 0, 850, 170, COL.good);
   tw(bfFix, { o: 1 }, rt + 2.2, 0.5);
 
@@ -623,11 +631,12 @@ let BEATS = [
   tw(r2, { o: 0 }, bt + 0.8, 0.5);
 
   const mr = m('multi-rotate');
-  const keyDiff = T(p, '关键差异', { x: 800, y: 170, size: 32, fill: HIGHLIGHT, anchor: 'middle', weight: 600, o: 0 });
+  /* 这三行原先居中，第二行正好穿过示意树根节点「8」的标签；整块挪到右侧空栏。 */
+  const keyDiff = T(p, '关键差异', { x: 1240, y: 170, size: 32, fill: HIGHLIGHT, anchor: 'middle', weight: 600, o: 0 });
   tw(keyDiff, { o: 1 }, mr, 0.5);
-  const diff1 = T(p, '插入：至多一处失衡，旋转 1 次', { x: 800, y: 230, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  const diff1 = T(p, '插入：至多一处失衡，旋转 1 次', { x: 1240, y: 230, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
   tw(diff1, { o: 1 }, mr + 0.6, 0.5);
-  const diff2 = T(p, '删除：可能沿途多处失衡，旋转 O(log n) 次', { x: 800, y: 290, size: 26, fill: BAD_COL, anchor: 'middle', o: 0 });
+  const diff2 = T(p, '删除：可能沿途多处失衡，旋转 O(log n) 次', { x: 1240, y: 290, size: 26, fill: BAD_COL, anchor: 'middle', o: 0 });
   tw(diff2, { o: 1 }, mr + 1.2, 0.5);
 
   /* 多次旋转示意：几个脉冲 */
@@ -645,7 +654,7 @@ let BEATS = [
   tw(sjL, { o: 1 }, sj, 0.5);
 
   const st = m('still-log');
-  const stL = T(p, '每次旋转 O(1) → 整体仍 O(log n)', { x: 800, y: 360, size: 28, fill: COL.good, anchor: 'middle', weight: 600, o: 0 });
+  const stL = T(p, '每次旋转 O(1) → 整体仍 O(log n)', { x: 800, y: 760, size: 28, fill: COL.good, anchor: 'middle', weight: 600, o: 0 });
   tw(stL, { o: 1 }, st, 0.6);
 }],
 

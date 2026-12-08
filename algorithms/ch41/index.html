@@ -247,6 +247,9 @@ window.BEATS = [
 
   const baseCountTime = mk_('scan');
   const stepGap = (mk_('count_done') - baseCountTime) / 7;
+  // 每个格子「当前那个数字」的引用。同一个下标会被改多次（如 2 先 1 后 2），
+  // 早先只隐藏了初始的 lbl，后加的数字永远不退场，最后两个数叠在同一格里。
+  const cellNum = cntCells.map(c => c.lbl);
 
   countSteps.forEach((step, si) => {
     const useTime = baseCountTime + si * stepGap;
@@ -266,8 +269,9 @@ window.BEATS = [
       });
       newNum.setAttribute('dominant-baseline', 'central');
       tw(newNum, { o: 1 }, useTime + 0.3, 0.3);
-      // hide the old label so it doesn't clash
-      tw(cntCells[step.cIdx].lbl, { o: 0 }, useTime + 0.3, 0.1);
+      // 旧数字先退场（0.1–0.3s 内淡完），新数字 0.3s 才开始淡入，不会同时可见
+      tw(cellNum[step.cIdx], { o: 0 }, useTime + 0.1, 0.2);
+      cellNum[step.cIdx] = newNum;
     }
     tw(cntCells[step.cIdx].rect, { c_fill: COUNTING_CLR }, useTime + 1.6, 0.4);
   });

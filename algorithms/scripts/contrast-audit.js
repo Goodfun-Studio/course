@@ -17,11 +17,29 @@ const fs = require('fs');
 const ROOT = '/Users/ivywu/course/algorithms';
 const THRESHOLD = 2.0;
 
+// 支持 #rgb / #rgba / #rrggbb / #rrggbbaa —— 早先只认 6 位，
+// 于是 mk(..., {fill:'#fff'}) 画的白色圆圈背景根本看不见，
+// ch24 圈内深墨字母被误报成 1.34（假阳性，它其实是 12.6）。
+const parseHex = h => {
+  if (typeof h !== 'string') return null;
+  let s = h.trim();
+  if (!s.startsWith('#')) return null;
+  s = s.slice(1);
+  if (s.length === 3 || s.length === 4) s = s.split('').map(ch => ch + ch).join('');
+  if (s.length === 8) s = s.slice(0, 6);          // 忽略 alpha 通道（对比度只看 RGB）
+  if (s.length !== 6 || !/^[0-9a-f]{6}$/i.test(s)) return null;
+  return [0, 2, 4].map(i => parseInt(s.substr(i, 2), 16) / 255);
+};
 const lum = hex => {
-  const m = /^#([0-9a-f]{6})$/i.exec(hex); if (!m) return null;
-  const c = [0,2,4].map(i => parseInt(m[1].substr(i,2),16)/255)
-    .map(v => v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4));
-  return 0.2126*c[0] + 0.7152*c[1] + 0.0722*c[2];
+  const rgb = parseHex(hex); if (!rgb) return null;
+  const c = rgb.map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+const blend = (fg, bg, a) => {
+  const A = parseHex(fg), B = parseHex(bg);
+  if (!A || !B) return null;
+  return '#' + A.map((v, i) => Math.round((v * a + B[i] * (1 - a)) * 255)
+    .toString(16).padStart(2, '0')).join('');
 };
 const ratio = (a,b) => { const A=lum(a), B=lum(b); if(A===null||B===null) return null;
   return ((Math.max(A,B)+0.05)/(Math.min(A,B)+0.05)); };
@@ -44,6 +62,13 @@ const ratio = (a,b) => { const A=lum(a), B=lum(b); if(A===null||B===null) return
         await page.evaluate(i => { P.playing=false; P.i=i; P.t=0; runBeat(i); }, b.i);
         await page.waitForTimeout(200);
         const got = await page.evaluate(() => {
+          const parseHexIn = h => {
+            if (typeof h !== 'string' || !h.trim().startsWith('#')) return null;
+            let s = h.trim().slice(1);
+            if (s.length === 3 || s.length === 4) s = s.split('').map(x => x + x).join('');
+            if (s.length === 8) s = s.slice(0, 6);
+            return /^[0-9a-f]{6}$/i.test(s) ? s : null;
+          };
           const dur = (window.TIMINGS && TIMINGS[BEATS[P.i].id] && TIMINGS[BEATS[P.i].id].dur) || 12;
           P.t = dur; evalTo(dur);
           const vis = el => { let o=1,e=el; while(e){const a=e.getAttribute&&e.getAttribute('opacity'); if(a!=null)o*=parseFloat(a); e=e.parentElement;} return o; };
@@ -53,24 +78,31 @@ const ratio = (a,b) => { const A=lum(a), B=lum(b); if(A===null||B===null) return
             const s = (el.textContent||'').trim(); if (!s) return;
             const fill = el.getAttribute('fill'); if (!fill || !/^#[0-9a-f]{6}$/i.test(fill)) return;
             const bb = el.getBoundingClientRect(); if (bb.width < 2) return;
-            // 候选背景：板底色 + 任何覆盖文字中心的 rect
-            const bgs = ['#1d2b27', '#22322d'];
+            // 真实背景 = 覆盖文字中心的**最上层**形状（DOM 顺序靠后 = 更上层），
+            // 按它的有效 opacity 与板底色混合。早先取“所有候选里最好的那个”，
+            // 会漏掉「字色等于块色」这种完全隐形（ch22/ch23 各 7 处，ratio 1.00）。
+            const cx = (bb.left + bb.right) / 2, cy = (bb.top + bb.bottom) / 2;
+            let bgFill = null, bgOp = 1;
             document.querySelectorAll('rect,circle,ellipse,polygon').forEach(r => {
               const b = r.getBoundingClientRect();
-              const cx = (bb.left+bb.right)/2, cy = (bb.top+bb.bottom)/2;
-              if (cx>=b.left && cx<=b.right && cy>=b.top && cy<=b.bottom) {
-                const f = r.getAttribute('fill');
-                if (f && /^#[0-9a-f]{6}$/i.test(f)) bgs.push(f);
-              }
+              if (cx < b.left || cx > b.right || cy < b.top || cy > b.bottom) return;
+              const f = r.getAttribute('fill');
+              if (!f || f === 'none') return;
+              if (parseHexIn(f) === null) return;
+              let o = 1, e = r;
+              while (e) { const a = e.getAttribute && e.getAttribute('opacity'); if (a != null) o *= parseFloat(a); e = e.parentElement; }
+              bgFill = f; bgOp = o;                       // 后面的覆盖前面的
             });
-            out.push({ s: s.slice(0,14), fill, bgs });
+            out.push({ s: s.slice(0,14), fill, bgFill, bgOp });
           });
           return out;
         });
         for (const g of got) {
-          let best = 0, bestBg = null;
-          for (const bg of g.bgs) { const r = ratio(g.fill, bg); if (r && r > best) { best = r; bestBg = bg; } }
-          if (best > 0 && best < THRESHOLD) {
+          const board = '#1d2b27';
+          const eff = g.bgFill ? (blend(g.bgFill, board, Math.max(0, Math.min(1, g.bgOp))) || g.bgFill) : board;
+          const best = ratio(g.fill, eff);
+          const bestBg = g.bgFill ? `${g.bgFill}@${(+g.bgOp).toFixed(2)}→${eff}` : board;
+          if (best && best > 0 && best < THRESHOLD) {
             const rec = { ratio: +best.toFixed(2), text: g.s, fill: g.fill, bg: bestBg, beat: b.id };
             all.push(rec);
             if (!worst || best < worst.ratio) worst = rec;

@@ -1,162 +1,102 @@
 {
- "ch12": {
-  "count": 1,
-  "worst": {
-   "ratio": 1.34,
-   "text": "def heap_sort(",
-   "fill": "#2c3e50",
-   "bg": "#1d2b27",
-   "beat": "algorithm"
-  }
- },
- "ch13": {
-  "count": 1,
-  "worst": {
-   "ratio": 1.34,
-   "text": "有向图",
-   "fill": "#2c3e50",
-   "bg": "#1d2b27",
-   "beat": "dag-concept"
-  }
- },
- "ch16": {
-  "count": 114,
-  "worst": {
-   "ratio": 1.34,
-   "text": "🔄 强连通分量：Kosar",
-   "fill": "#2c3e50",
-   "bg": "#1d2b27",
-   "beat": "finish"
-  }
- },
- "ch17": {
-  "count": 47,
-  "worst": {
-   "ratio": 1.34,
-   "text": "简单的想法，巧妙的实现，优雅",
-   "fill": "#2c3e50",
-   "bg": "#1d2b27",
-   "beat": "finish"
-  }
- },
- "ch18": {
-  "count": 84,
-  "worst": {
-   "ratio": 1.34,
-   "text": "✓ 变体：带权重需要动态规划",
-   "fill": "#2c3e50",
-   "bg": "#1d2b27",
-   "beat": "summary"
-  }
- },
  "ch19": {
-  "count": 63,
+  "count": 17,
   "worst": {
-   "ratio": 1.34,
-   "text": "解决动态连通性问题的利器",
-   "fill": "#2c3e50",
-   "bg": "#1d2b27",
-   "beat": "finish"
-  }
- },
- "ch20": {
-  "count": 59,
-  "worst": {
-   "ratio": 1.34,
-   "text": "总结",
-   "fill": "#2c3e50",
-   "bg": "#1d2b27",
-   "beat": "finish"
+   "ratio": 1,
+   "text": "find(x)",
+   "fill": "#e74c3c",
+   "bg": "#e74c3c@1.00→#e74c3c",
+   "beat": "operations"
   }
  },
  "ch21": {
-  "count": 87,
+  "count": 12,
   "worst": {
-   "ratio": 1.34,
-   "text": "压缩 Trie 节省空间，后",
-   "fill": "#2c3e50",
-   "bg": "#1d2b27",
-   "beat": "finish"
+   "ratio": 1,
+   "text": "a",
+   "fill": "#3498db",
+   "bg": "#3498db@1.00→#3498db",
+   "beat": "insert-demo"
   }
  },
- "ch22": {
-  "count": 78,
+ "ch42": {
+  "count": 14,
   "worst": {
-   "ratio": 1.34,
-   "text": "贪心思想的经典案例，信息论在",
-   "fill": "#2c3e50",
-   "bg": "#1d2b27",
-   "beat": "limitations"
+   "ratio": 1.01,
+   "text": "for j = i+1; S",
+   "fill": "#f08c7a",
+   "bg": "#4facfe@1.00→#4facfe",
+   "beat": "merge_pseudo"
   }
  },
- "ch23": {
-  "count": 105,
+ "ch12": {
+  "count": 8,
   "worst": {
-   "ratio": 1.34,
-   "text": "性质3：无死锁，易于分析",
-   "fill": "#2c3e50",
-   "bg": "#1d2b27",
-   "beat": "condensation"
+   "ratio": 1.04,
+   "text": "④ 重复 n-1 次 → O",
+   "fill": "#2ecc71",
+   "bg": "#f39c12@1.00→#f39c12",
+   "beat": "algorithm"
   }
  },
- "ch24": {
-  "count": 64,
+ "ch17": {
+  "count": 5,
   "worst": {
-   "ratio": 1.34,
-   "text": "应用广泛：网络、匹配、图像、",
-   "fill": "#2c3e50",
-   "bg": "#1d2b27",
-   "beat": "summary"
+   "ratio": 1.04,
+   "text": "i",
+   "fill": "#f39c12",
+   "bg": "#2ecc71@1.00→#2ecc71",
+   "beat": "matching-demo"
   }
  },
- "ch25": {
-  "count": 66,
+ "ch44": {
+  "count": 2,
   "worst": {
-   "ratio": 1.34,
-   "text": "• 平衡了查询和更新效率",
-   "fill": "#2c3e50",
-   "bg": "#1d2b27",
-   "beat": "summary"
+   "ratio": 1.06,
+   "text": "失败：算 d，调顶标",
+   "fill": "#ff6b6b",
+   "bg": "#8fa3b0@1.00→#8fa3b0",
+   "beat": "theorem"
   }
  },
  "ch26": {
-  "count": 34,
+  "count": 22,
   "worst": {
-   "ratio": 1.34,
-   "text": "适合单点修改+区间求和的场景",
-   "fill": "#2c3e50",
-   "bg": "#1d2b27",
-   "beat": "summary"
+   "ratio": 1.07,
+   "text": "🎯",
+   "fill": "#ece8dc",
+   "bg": "#ecf0f1@1.00→#ecf0f1",
+   "beat": "applications"
+  }
+ },
+ "ch13": {
+  "count": 4,
+  "worst": {
+   "ratio": 1.09,
+   "text": "每个节点入队出队一次",
+   "fill": "#ece8dc",
+   "bg": "#e8f4f8@1.00→#e8f4f8",
+   "beat": "complexity"
+  }
+ },
+ "ch15": {
+  "count": 1,
+  "worst": {
+   "ratio": 1.14,
+   "text": "像水波一样，一圈圈向外扩散",
+   "fill": "#9aaba3",
+   "bg": "#2ecc71@1.00→#2ecc71",
+   "beat": "bfs-concept"
   }
  },
  "ch27": {
-  "count": 84,
+  "count": 21,
   "worst": {
-   "ratio": 1.34,
-   "text": "曼哈顿距离、欧几里得距离是常",
-   "fill": "#2c3e50",
-   "bg": "#1d2b27",
-   "beat": "finish"
-  }
- },
- "ch28": {
-  "count": 104,
-  "worst": {
-   "ratio": 1.34,
-   "text": "矩阵链乘法",
-   "fill": "#2c3e50",
-   "bg": "#1d2b27",
-   "beat": "finish"
-  }
- },
- "ch30": {
-  "count": 45,
-  "worst": {
-   "ratio": 1.34,
-   "text": "凸包算法总结",
-   "fill": "#2c3e50",
-   "bg": "#1d2b27",
-   "beat": "summary"
+   "ratio": 1.22,
+   "text": "f:14",
+   "fill": "#9b59b6",
+   "bg": "#e74c3c@1.00→#e74c3c",
+   "beat": "astar-demo"
   }
  },
  "ch38": {
@@ -169,44 +109,44 @@
    "beat": "summary"
   }
  },
- "ch39": {
-  "count": 90,
+ "ch14": {
+  "count": 8,
   "worst": {
-   "ratio": 1.34,
-   "text": "• 每找到一条，匹配数+1",
-   "fill": "#2c3e50",
-   "bg": "#1d2b27",
-   "beat": "summary"
-  }
- },
- "ch05": {
-  "count": 36,
-  "worst": {
-   "ratio": 1.58,
-   "text": "4",
-   "fill": "#34495e",
-   "bg": "#1d2b27",
-   "beat": "graph_intro"
-  }
- },
- "ch08": {
-  "count": 2,
-  "worst": {
-   "ratio": 1.58,
-   "text": "3",
-   "fill": "#34495e",
-   "bg": "#1d2b27",
-   "beat": "negative_cycle"
+   "ratio": 1.65,
+   "text": "0",
+   "fill": "#7f8c8d",
+   "bg": "#2ecc71@1.00→#2ecc71",
+   "beat": "dp-demo"
   }
  },
  "ch35": {
-  "count": 2,
+  "count": 1,
   "worst": {
-   "ratio": 1.58,
-   "text": "例如：10/2",
-   "fill": "#34495e",
-   "bg": "#1d2b27",
-   "beat": "cost-network"
+   "ratio": 1.72,
+   "text": "S",
+   "fill": "#ece8dc",
+   "bg": "#2ecc71@1.00→#2ecc71",
+   "beat": "mcmf-animation"
+  }
+ },
+ "ch23": {
+  "count": 1,
+  "worst": {
+   "ratio": 1.74,
+   "text": "SCC1 → SCC2，但 ",
+   "fill": "#e74c3c",
+   "bg": "#f39c12@1.00→#f39c12",
+   "beat": "scc-concept"
+  }
+ },
+ "ch28": {
+  "count": 4,
+  "worst": {
+   "ratio": 1.8,
+   "text": "基本情况：dp[i][i] ",
+   "fill": "#2ecc71",
+   "bg": "#d5f5e3@1.00→#d5f5e3",
+   "beat": "dp-state"
   }
  }
 }

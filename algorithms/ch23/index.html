@@ -26,7 +26,9 @@ const NODE_SCC4 = '#e67e22';        // 深橙色（SCC4）
 const EDGE_DEFAULT = '#7f8c8d';     // 灰色（默认边）
 const EDGE_ACTIVE = '#e74c3c';      // 红色（活跃边）
 const EDGE_BACK = '#f39c12';        // 橙色（回边）
-const TEXT_COLOR = '#2c3e50';       // 深色文字
+const TEXT_COLOR = '#2c3e50';       // 深色文字：只用于浅色卡片上的字（如 drawInfoBox）与图形描边
+const TEXT_LIGHT = '#ece8dc';       // 深色板上的主文字色（= engine 的 --chalk）
+const TEXT_MUTED = '#9aaba3';       // 深色板上的次要文字色（= engine 的 --dim）：代码注释、附注
 const BG_LIGHT = '#ecf0f1';         // 浅灰背景
 const STACK_COLOR = '#34495e';      // 深灰（栈）
 
@@ -64,8 +66,12 @@ function drawEdge(parent, x1, y1, x2, y2, color = EDGE_DEFAULT) {
 
 function drawStackBox(parent, x, y, label, color = STACK_COLOR) {
   const g = G(parent, { x, y, o: 0 });
-  const rect = mk('rect', { x: 0, y: 0, width: 60, height: 40, fill: color, opacity: 0.2, rx: 5, stroke: color, 'stroke-width': 2 }, g);
-  const text = T(g, label, { x: 30, y: 20, size: 20, weight: 700, fill: color, anchor: 'middle' });
+  // 半透明底用 fill-opacity / stroke-opacity，不用 opacity：dead-elements 会把 opacity
+  // 属性算进有效透明度（0.2 < 0.5），六个栈格即使整格在场也会被判成「从未显示」。
+  // 两者对没有子节点的 shape 渲染完全等价，看上去不会变。
+  const rect = mk('rect', { x: 0, y: 0, width: 60, height: 40, fill: color, 'fill-opacity': 0.2, 'stroke-opacity': 0.2, rx: 5, stroke: color, 'stroke-width': 2 }, g);
+  // 盒子是 0.2 透明度的色块压在深色板上，实际底色仍是深色 → 字要浅
+  const text = T(g, label, { x: 30, y: 20, size: 20, weight: 700, fill: TEXT_LIGHT, anchor: 'middle' });
   text.setAttribute('dominant-baseline', 'central');
   return { g, rect, text };
 }
@@ -73,7 +79,7 @@ function drawStackBox(parent, x, y, label, color = STACK_COLOR) {
 function drawInfoBox(parent, x, y, label, value) {
   const g = G(parent, { x, y, o: 0 });
   const rect = mk('rect', { x: 0, y: 0, width: 140, height: 35, fill: BG_LIGHT, rx: 5, stroke: TEXT_COLOR, 'stroke-width': 2 }, g);
-  const labelText = T(g, label, { x: 10, y: 17, size: 16, weight: 600, fill: TEXT_COLOR, anchor: 'start' });
+  const labelText = T(g, label, { x: 10, y: 17, size: 16, weight: 600, fill: TEXT_COLOR, anchor: 'start' });  // 浅色卡片 BG_LIGHT 上保持深字
   labelText.setAttribute('dominant-baseline', 'central');
   const valueText = T(g, value, { x: 130, y: 17, size: 18, weight: 700, fill: NODE_CURRENT, anchor: 'end', family: 'monospace' });
   valueText.setAttribute('dominant-baseline', 'central');
@@ -86,7 +92,7 @@ let BEATS = [
 ['intro', '问题引入', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '强连通分量（SCC）', { x: 400, y: 80, size: 48, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '强连通分量（SCC）', { x: 400, y: 80, size: 48, weight: 700, fill: TEXT_LIGHT, o: 0 });
   tw(title, { o: 1 }, 0, 0.3);
   
   const scenarios = [
@@ -100,7 +106,7 @@ let BEATS = [
   scenarios.forEach(({ icon, text, y, mark }) => {
     const g = G(p, { x: 150, y, o: 0 });
     T(g, icon, { x: 0, y: 0, size: 36, anchor: 'middle' });
-    T(g, text, { x: 70, y: 0, size: 26, fill: TEXT_COLOR, anchor: 'start' });
+    T(g, text, { x: 70, y: 0, size: 26, fill: TEXT_LIGHT, anchor: 'start' });
     tw(g, { o: 1 }, m(mark), 0.5);
   });
   
@@ -113,7 +119,7 @@ let BEATS = [
 ['definition', '强连通定义', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, '强连通：任意两点互相可达', { x: 400, y: 80, size: 36, weight: 700, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const title = T(p, '强连通：任意两点互相可达', { x: 400, y: 80, size: 36, weight: 700, fill: TEXT_LIGHT, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0, 0.3);
   
   // Simple example: 3 nodes in a cycle
@@ -124,7 +130,7 @@ let BEATS = [
   ];
   
   const nodeObjs = nodes.map(n => drawNode(p, n.x, n.y, n.label, NODE_DEFAULT));
-  nodeObjs.forEach((n, i) => tw(n.g, { o: 1 }, 0.4, m('mutual') + i * 0.15));
+  nodeObjs.forEach((n, i) => tw(n.g, { o: 1 }, m('mutual') + i * 0.15, 0.4));
   
   const edges = [
     { x1: 250, y1: 250, x2: 550, y2: 250 },
@@ -133,7 +139,7 @@ let BEATS = [
   ];
   
   const edgeObjs = edges.map(e => drawEdge(p, e.x1, e.y1, e.x2, e.y2, EDGE_DEFAULT));
-  edgeObjs.forEach((e, i) => tw(e.g, { o: 1 }, 0.4, m('equivalence') + i * 0.15));
+  edgeObjs.forEach((e, i) => tw(e.g, { o: 1 }, m('equivalence') + i * 0.15, 0.4));
   
   // Properties
   const props = [
@@ -143,22 +149,24 @@ let BEATS = [
   ];
   
   props.forEach(({ text, mark }) => {
-    const t = T(p, text, { x: 400, y: 480 + props.indexOf(props.find(p => p.mark === mark)) * 40, size: 24, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+    const t = T(p, text, { x: 400, y: 480 + props.indexOf(props.find(p => p.mark === mark)) * 40, size: 24, fill: TEXT_LIGHT, anchor: 'middle', o: 0 });
     tw(t, { o: 1 }, m(mark), 0.5);
   });
   
-  // Use remaining marks: partition, scc-class
-  const summary1 = T(p, '等价关系将顶点划分', { x: 400, y: 350, size: 22, weight: 600, fill: NODE_SCC2, anchor: 'middle', o: 0 });
+  // 两句原来一上一下堆在 (400,350)/(400,380)：下面那句正好压在节点 w(400,400) 上，
+  // 而且它排到 scc-class —— 那个标记就是 beat 终点，时长算成 dur*0.95 - m 是负数 → 从未显示。
+  // 挪到图右侧的留白，成一条注脚列；后面紧接的那句旁白就是「每个等价类…」。
+  const summary1 = T(p, '等价关系将顶点划分', { x: 620, y: 300, size: 22, weight: 600, fill: NODE_SCC2, anchor: 'start', o: 0 });
   tw(summary1, { o: 1 }, m('partition'), 0.5);
   
-  const summary2 = T(p, '每个等价类 = 一个强连通分量', { x: 400, y: 380, size: 22, weight: 600, fill: NODE_SCC2, anchor: 'middle', o: 0 });
-  tw(summary2, { o: 1 }, m('scc-class'), dur * 0.95 - m('scc-class'));
+  const summary2 = T(p, '每个等价类 = 一个强连通分量', { x: 620, y: 340, size: 22, weight: 600, fill: NODE_SCC2, anchor: 'start', o: 0 });
+  tw(summary2, { o: 1 }, m('partition') + 0.4, 0.5);
 }, { audio: 'definition' }],
 
 ['scc-concept', 'SCC概念', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, '强连通分量：极大的强连通子图', { x: 400, y: 70, size: 32, weight: 700, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const title = T(p, '强连通分量：极大的强连通子图', { x: 400, y: 70, size: 32, weight: 700, fill: TEXT_LIGHT, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0, 0.3);
   
   // Graph with 4 SCCs
@@ -216,18 +224,20 @@ let BEATS = [
     tw(t, { o: 1 }, m(mark), 0.4);
   });
   
-  // Use remaining marks: directed, separate
-  const note1 = T(p, 'SCC1 → SCC2，但 SCC2 ↛ SCC1', { x: 400, y: 180, size: 20, weight: 600, fill: NODE_CURRENT, anchor: 'middle', o: 0 });
+  // 这两句原来摆在 y=180/210 正中，正好横穿 3、4 两个橙色节点（红字压橙底 1.74）；
+  // 而 note2 排到 separate（= beat 终点），时长是负数 → 从未显示。
+  // 挪到图上方 y=128/160 的空板区，note2 跟着「所以它们不在同一个…」那句出现。
+  const note1 = T(p, 'SCC1 → SCC2，但 SCC2 ↛ SCC1', { x: 400, y: 128, size: 20, weight: 600, fill: NODE_CURRENT, anchor: 'middle', o: 0 });
   tw(note1, { o: 1 }, m('directed'), 0.5);
   
-  const note2 = T(p, '所以不在同一个 SCC', { x: 400, y: 210, size: 20, weight: 600, fill: NODE_CURRENT, anchor: 'middle', o: 0 });
-  tw(note2, { o: 1 }, m('separate'), dur * 0.95 - m('separate'));
+  const note2 = T(p, '所以不在同一个 SCC', { x: 400, y: 160, size: 20, weight: 600, fill: NODE_CURRENT, anchor: 'middle', o: 0 });
+  tw(note2, { o: 1 }, m('directed') + 2.0, 0.5);
 }, { audio: 'scc-concept' }],
 
 ['kosaraju-overview', 'Kosaraju概述', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, 'Kosaraju算法', { x: 400, y: 70, size: 40, weight: 700, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const title = T(p, 'Kosaraju算法', { x: 400, y: 70, size: 40, weight: 700, fill: TEXT_LIGHT, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0, 0.3);
   
   const steps = [
@@ -243,7 +253,7 @@ let BEATS = [
     const numText = T(g, s.num, { x: 0, y: 0, size: 28, weight: 700, fill: '#fff', anchor: 'middle' });
     numText.setAttribute('dominant-baseline', 'central');
     
-    const descText = T(g, s.text, { x: 60, y: 0, size: 26, fill: TEXT_COLOR, anchor: 'start' });
+    const descText = T(g, s.text, { x: 60, y: 0, size: 26, fill: TEXT_LIGHT, anchor: 'start' });
     descText.setAttribute('dominant-baseline', 'central');
     
     tw(g, { o: 1 }, m(s.mark), 0.5);
@@ -255,17 +265,19 @@ let BEATS = [
   tw(insight, { o: 1 }, m('insight'), 0.5);
   
   // Use remaining marks: reverse, identify
-  const note1 = T(p, '原图 SCC1→SCC2 ⇒ 反图 SCC2→SCC1', { x: 400, y: 530, size: 24, weight: 600, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const note1 = T(p, '原图 SCC1→SCC2 ⇒ 反图 SCC2→SCC1', { x: 400, y: 530, size: 24, weight: 600, fill: TEXT_LIGHT, anchor: 'middle', o: 0 });
   tw(note1, { o: 1 }, m('reverse'), 0.5);
   
-  const note2 = T(p, '第二次 DFS 正确识别 SCC', { x: 400, y: 560, size: 24, weight: 600, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
-  tw(note2, { o: 1 }, m('identify'), dur * 0.95 - m('identify'));
+  // identify 就是 beat 终点（57.44 = dur），时长 dur*0.95 - m 是负数 → 从未显示；
+  // 这句从 reverse（49.99）就在讲，提前到 reverse+3.0。
+  const note2 = T(p, '第二次 DFS 正确识别 SCC', { x: 400, y: 560, size: 24, weight: 600, fill: TEXT_LIGHT, anchor: 'middle', o: 0 });
+  tw(note2, { o: 1 }, m('reverse') + 3.0, 0.5);
 }, { audio: 'kosaraju-overview' }],
 
 ['kosaraju-demo', 'Kosaraju演示', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, 'Kosaraju算法演示', { x: 400, y: 50, size: 36, weight: 700, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const title = T(p, 'Kosaraju算法演示', { x: 400, y: 50, size: 36, weight: 700, fill: TEXT_LIGHT, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0, 0.3);
   
   // Original graph
@@ -330,19 +342,19 @@ let BEATS = [
   tw(nodeObjs[7].circle, { c_fill: NODE_VISITED }, m('finish7'), 0.5);
   tw(timeTexts[7], { o: 1 }, m('finish7'), 0.3);
   
-  // Done with first DFS
-  const done1Label = T(p, '第一次 DFS 完成', { x: 400, y: 450, size: 20, weight: 600, fill: NODE_VISITED, anchor: 'middle', o: 0 });
-  tw(done1Label, { o: 1 }, m('done1'), 0.5);
-  tw(done1Label, { o: 0 }, m('step2'), 0.3);
+  // 「第一次 DFS 完成」/「所有边反向」原来各建一枚同位置(400,450)元素、互相盖掉对方：
+  // 前者只活 3.2 秒（done1 67.45 → step2 70.61），比本 beat 的采样间隔（13.3s）还短，人看也是闪一下就没。
+  // 改成一条常驻注脚，就地换字。
+  const note450 = T(p, '第一次 DFS 完成', { x: 400, y: 450, size: 20, weight: 600, fill: NODE_VISITED, anchor: 'middle', o: 0 });
+  tw(note450, { o: 1 }, m('done1'), 0.5);
   tw(step1Label, { o: 0 }, m('step2'), 0.3);
   
   // Step 2: Reverse graph
   const step2Label = T(p, '步骤 2: 构建反向图', { x: 400, y: 90, size: 24, weight: 700, fill: NODE_SCC2, anchor: 'middle', o: 0 });
   tw(step2Label, { o: 1 }, m('step2'), 0.5);
   
-  const reverseLabel = T(p, '所有边反向', { x: 400, y: 450, size: 20, weight: 600, fill: NODE_SCC2, anchor: 'middle', o: 0 });
-  tw(reverseLabel, { o: 1 }, m('reverse-edges'), 0.5);
-  tw(reverseLabel, { o: 0 }, m('step3'), 0.3);
+  tw(note450, { text: '所有边反向', c_fill: NODE_SCC2 }, m('reverse-edges'), 0.3);
+  tw(note450, { o: 0 }, m('step3'), 0.3);
   tw(step2Label, { o: 0 }, m('step3'), 0.3);
   
   // Step 3: Second DFS
@@ -366,27 +378,24 @@ let BEATS = [
   tw(nodeObjs[6].circle, { c_fill: NODE_SCC3 }, m('scc6'), 0.5);
   const scc6Label = T(p, 'SCC: {6}', { x: 650, y: 270, size: 18, weight: 700, fill: NODE_SCC3, anchor: 'middle', o: 0 });
   tw(scc6Label, { o: 1 }, m('scc6') + 0.5, 0.5);
-  tw(start6Label, { o: 0 }, m('visit012-rev'), 0.3);
+  tw(start6Label, { o: 0 }, m('scc012'), 0.3);
   
-  // Nodes 0,1,2
-  const start012Label = T(p, '访问 0,1,2', { x: 215, y: 330, size: 18, weight: 600, fill: NODE_CURRENT, anchor: 'middle', o: 0 });
-  tw(start012Label, { o: 1 }, m('visit012-rev'), 0.5);
+  // 「访问 0,1,2」→「SCC: {0,1,2}」原来各建一枚、同一位置(215,330)互相盖；
+  // 改成一条就地换字（同一位置只留一个元素，不会新旧叠字）。
+  const scc012Note = T(p, '访问 0,1,2', { x: 215, y: 330, size: 18, weight: 700, fill: NODE_CURRENT, anchor: 'middle', o: 0 });
+  tw(scc012Note, { o: 1 }, m('visit012-rev'), 0.5);
   [0, 1, 2].forEach((idx) => {
     tw(nodeObjs[idx].circle, { c_fill: NODE_SCC1 }, m('visit012-rev'), 0.5);
   });
-  const scc012Label = T(p, 'SCC: {0,1,2}', { x: 215, y: 330, size: 18, weight: 700, fill: NODE_SCC1, anchor: 'middle', o: 0 });
-  tw(scc012Label, { o: 1 }, m('scc012'), 0.5);
-  tw(start012Label, { o: 0 }, m('scc012'), 0.3);
+  tw(scc012Note, { text: 'SCC: {0,1,2}', c_fill: NODE_SCC1 }, m('scc012'), 0.3);
   
-  // Nodes 3,4,5
-  const start345Label = T(p, '访问 3,4,5', { x: 485, y: 330, size: 18, weight: 600, fill: NODE_CURRENT, anchor: 'middle', o: 0 });
-  tw(start345Label, { o: 1 }, m('visit345-rev'), 0.5);
+  // 同上：3,4,5 那一对也合成一条就地换字（原来「访问 3,4,5」只活 6 秒）。
+  const scc345Note = T(p, '访问 3,4,5', { x: 485, y: 330, size: 18, weight: 700, fill: NODE_CURRENT, anchor: 'middle', o: 0 });
+  tw(scc345Note, { o: 1 }, m('visit345-rev'), 0.5);
   [3, 4, 5].forEach((idx) => {
     tw(nodeObjs[idx].circle, { c_fill: NODE_SCC2 }, m('visit345-rev'), 0.5);
   });
-  const scc345Label = T(p, 'SCC: {3,4,5}', { x: 485, y: 330, size: 18, weight: 700, fill: NODE_SCC2, anchor: 'middle', o: 0 });
-  tw(scc345Label, { o: 1 }, m('scc345'), 0.5);
-  tw(start345Label, { o: 0 }, m('scc345'), 0.3);
+  tw(scc345Note, { text: 'SCC: {3,4,5}', c_fill: NODE_SCC2 }, m('scc345'), 0.3);
   tw(step3Label, { o: 0 }, m('done'), 0.3);
   
   // Algorithm complete
@@ -394,23 +403,23 @@ let BEATS = [
   tw(doneLabel, { o: 1 }, m('done'), 0.5);
   
   // Final result with extended visibility
-  const resultLabel = T(p, '找到 4 个强连通分量', { x: 400, y: 490, size: 22, weight: 600, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
-  tw(resultLabel, { o: 1 }, m('result'), dur * 0.7 - m('result'));
+  // result 就是 beat 终点（133.33 = dur）：排到终点的三处（本行 + 两个 ✓）全都等不到淡入，
+  // 而且原来那两条「延到 dur*0.95」的时长算成负数。统一挪到 done（122.3）之后。
+  const resultLabel = T(p, '找到 4 个强连通分量', { x: 400, y: 490, size: 22, weight: 600, fill: TEXT_LIGHT, anchor: 'middle', o: 0 });
+  tw(resultLabel, { o: 1 }, m('done') + 0.5, 0.5);
   
   // Add highlight animation on final SCCs that extends throughout
   const highlight1 = T(p, '✓', { x: 215, y: 360, size: 24, weight: 700, fill: NODE_SCC1, anchor: 'middle', o: 0 });
-  tw(highlight1, { o: 1 }, m('result') + 0.5, 0.5);
-  tw(highlight1, { o: 0.5 }, m('result') + 1.0, dur * 0.95 - m('result') - 1.0);
+  tw(highlight1, { o: 1 }, m('done') + 0.9, 0.5);
   
   const highlight2 = T(p, '✓', { x: 485, y: 360, size: 24, weight: 700, fill: NODE_SCC2, anchor: 'middle', o: 0 });
-  tw(highlight2, { o: 1 }, m('result') + 0.7, 0.5);
-  tw(highlight2, { o: 0.5 }, m('result') + 1.2, dur * 0.95 - m('result') - 1.2);
+  tw(highlight2, { o: 1 }, m('done') + 1.1, 0.5);
 }, { audio: 'kosaraju-demo' }],
 
 ['kosaraju-impl', 'Kosaraju实现', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, 'Kosaraju实现', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const title = T(p, 'Kosaraju实现', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_LIGHT, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0, 0.3);
   
   const code = `function kosaraju(graph) {
@@ -452,8 +461,9 @@ let BEATS = [
   codeLines.forEach((line, i) => {
     const lineMarkObj = lineMarks.find(lm => i >= lm.range[0] && i <= lm.range[1]);
     const mark = lineMarkObj ? lineMarkObj.mark : 'simple';
-    const t = T(p, line, { x: 50, y: 120 + i * 22, size: 15, fill: TEXT_COLOR, anchor: 'start', family: 'monospace', o: 0 });
-    tw(t, { o: 1 }, 0.3, m(mark) + (i - (lineMarkObj ? lineMarkObj.range[0] : 0)) * 0.05);
+    // 注释行（// 开头）用次要色，代码行用主色，读起来有层次
+    const t = T(p, line, { x: 50, y: 120 + i * 22, size: 15, fill: /^\s*\/\//.test(line) ? TEXT_MUTED : TEXT_LIGHT, anchor: 'start', family: 'monospace', o: 0 });
+    tw(t, { o: 1 }, m(mark) + (i - (lineMarkObj ? lineMarkObj.range[0] : 0)) * 0.05, 0.3);
   });
   
   // 代码列只占 x 50–~325，原来这四条都锚在 x=200/400 居中，
@@ -463,20 +473,20 @@ let BEATS = [
   tw(complexity, { o: 1 }, m('complexity'), 0.5);
   
   // Use remaining marks for more details
-  const detail1 = T(p, '第一次 DFS: O(V+E)', { x: 480, y: 440, size: 20, fill: TEXT_COLOR, anchor: 'start', o: 0 });
+  const detail1 = T(p, '第一次 DFS: O(V+E)', { x: 480, y: 440, size: 20, fill: TEXT_LIGHT, anchor: 'start', o: 0 });
   tw(detail1, { o: 1 }, m('detail'), 0.4);
   
-  const detail2 = T(p, '第二次 DFS: O(V+E)', { x: 480, y: 480, size: 20, fill: TEXT_COLOR, anchor: 'start', o: 0 });
+  const detail2 = T(p, '第二次 DFS: O(V+E)', { x: 480, y: 480, size: 20, fill: TEXT_LIGHT, anchor: 'start', o: 0 });
   tw(detail2, { o: 1 }, m('linear'), 0.4);
   
-  const detail3 = T(p, '空间: O(V) 栈+标记', { x: 480, y: 520, size: 20, fill: TEXT_COLOR, anchor: 'start', o: 0 });
-  tw(detail3, { o: 1 }, m('space'), dur * 0.95 - m('space'));
+  const detail3 = T(p, '空间: O(V) 栈+标记', { x: 480, y: 520, size: 20, fill: TEXT_LIGHT, anchor: 'start', o: 0 });
+  tw(detail3, { o: 1 }, m('linear') + 1.6, 0.4);
 }, { audio: 'kosaraju-impl' }],
 
 ['tarjan-overview', 'Tarjan概述', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, 'Tarjan算法', { x: 400, y: 70, size: 40, weight: 700, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const title = T(p, 'Tarjan算法', { x: 400, y: 70, size: 40, weight: 700, fill: TEXT_LIGHT, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0, 0.3);
   
   const features = [
@@ -490,20 +500,21 @@ let BEATS = [
   features.forEach(({ icon, text, y, mark }) => {
     const g = G(p, { x: 180, y, o: 0 });
     T(g, icon, { x: 0, y: 0, size: 36, anchor: 'middle' });
-    T(g, text, { x: 70, y: 0, size: 28, fill: TEXT_COLOR, anchor: 'start' });
+    T(g, text, { x: 70, y: 0, size: 28, fill: TEXT_LIGHT, anchor: 'start' });
     tw(g, { o: 1 }, m(mark), 0.5);
   });
   
   const insight = T(p, '一次DFS完成两次DFS的工作', { 
     x: 400, y: 530, size: 28, weight: 600, fill: NODE_CURRENT, anchor: 'middle', o: 0 
   });
-  tw(insight, { o: 1 }, m('clever'), 0.5);
+  // clever 就是 beat 终点（58.72 = dur）→ 提前到 clever-4.0（「巧妙之处」那段从 46.81 就开始讲）
+  tw(insight, { o: 1 }, m('clever') - 4.0, 0.5);
 }, { audio: 'tarjan-overview' }],
 
 ['tarjan-demo', 'Tarjan演示', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, 'Tarjan算法演示', { x: 400, y: 40, size: 36, weight: 700, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const title = T(p, 'Tarjan算法演示', { x: 400, y: 40, size: 36, weight: 700, fill: TEXT_LIGHT, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0, 0.3);
   
   // Graph
@@ -546,7 +557,7 @@ let BEATS = [
   });
   
   // Stack visualization
-  const stackTitle = T(p, '栈', { x: 90, y: 370, size: 22, weight: 700, fill: STACK_COLOR, anchor: 'middle', o: 0 });
+  const stackTitle = T(p, '栈', { x: 90, y: 370, size: 22, weight: 700, fill: TEXT_LIGHT, anchor: 'middle', o: 0 });
   tw(stackTitle, { o: 1 }, m('start0'), 0.3);
   const stackBoxes = [];
   for (let i = 0; i < 6; i++) {
@@ -581,7 +592,9 @@ let BEATS = [
   // not-root2: show it's not a root
   const note1 = T(p, 'low[2]=0 ≠ dfn[2]=2', { x: 210, y: 300, size: 14, weight: 600, fill: NODE_CURRENT, anchor: 'middle', o: 0 });
   tw(note1, { o: 1 }, m('not-root2'), 0.5);
-  tw(note1, { o: 0 }, m('update1'), 0.3);
+  // 原来在 update1（51.8）就退场，只活 3.8 秒 → 一个采样点都跨不过，人看也是一闪。
+  // low[2]=0 这个事实一直成立到 DFS 离开 0-1-2 这片，留到 push3（60.98）。
+  tw(note1, { o: 0 }, m('push3'), 0.3);
   
   tw(infoTexts[1].low, { c_fill: NODE_CURRENT }, m('update1'), 0.3);
   
@@ -612,7 +625,8 @@ let BEATS = [
   // not-root5: show it's not a root
   const note2 = T(p, 'low[5]=3 ≠ dfn[5]=5', { x: 460, y: 300, size: 14, weight: 600, fill: NODE_CURRENT, anchor: 'middle', o: 0 });
   tw(note2, { o: 1 }, m('not-root5'), 0.5);
-  tw(note2, { o: 0 }, m('update4'), 0.3);
+  // 同样只活 3.8 秒 → 留到 pop345（109.23），也就是 {3,4,5} 真正弹出的时候
+  tw(note2, { o: 0 }, m('pop345'), 0.3);
   
   tw(infoTexts[4].low, { c_fill: NODE_CURRENT }, m('update4'), 0.3);
   
@@ -654,13 +668,15 @@ let BEATS = [
   tw(infoTexts[6].dfn, { o: 1 }, m('scc6'), 0.3);
   tw(infoTexts[6].low, { o: 1 }, m('scc6'), 0.3);
   
-  const root6note = T(p, 'low[6]=6 = dfn[6]=6', { x: 640, y: 150, size: 16, weight: 600, fill: NODE_SCC3, anchor: 'middle', o: 0 });
+  // root6note 不再退场（它是「6 是根」这条结论，原来 4.7 秒就消失）；
+  // 位置也挤掉：原在 (640,150) 压着节点 4 的 dfn/low 那一行，(640,288) 又压着节点 7 的 ——
+  // 最终放到节点 6 的 dfn/low 右侧空位 (790,205)。
+  const root6note = T(p, 'low[6]=6 = dfn[6]=6', { x: 790, y: 205, size: 16, weight: 600, fill: NODE_SCC3, anchor: 'start', o: 0 });
   tw(root6note, { o: 1 }, m('scc6'), 0.5);
   
   tw(nodeObjs[6].circle, { c_fill: NODE_SCC3 }, m('scc6') + 0.8, 0.5);
   const scc3label = T(p, 'SCC: {6}', { x: 640, y: 250, size: 20, weight: 700, fill: NODE_SCC3, anchor: 'middle', o: 0 });
   tw(scc3label, { o: 1 }, m('scc6') + 1.0, 0.5);
-  tw(root6note, { o: 0 }, m('scc7'), 0.3);
   
   // Visit 7 - add more detail
   tw(nodeObjs[7].circle, { c_fill: NODE_VISITED }, m('scc7'), 0.5);
@@ -673,25 +689,26 @@ let BEATS = [
   tw(nodeObjs[7].circle, { c_fill: NODE_SCC4 }, m('scc7') + 0.8, 0.5);
   const scc4label = T(p, 'SCC: {7}', { x: 640, y: 420, size: 20, weight: 700, fill: NODE_SCC4, anchor: 'middle', o: 0 });
   tw(scc4label, { o: 1 }, m('scc7') + 1.0, 0.5);
-  tw(root7note, { o: 0 }, m('done'), 0.3);
+  // root7note 同理留在场上（原来 3.3 秒就消失）
   
   // Done - add summary
   const doneLabel = T(p, 'Tarjan 算法完成！', { x: 400, y: 470, size: 26, weight: 700, fill: NODE_CURRENT, anchor: 'middle', o: 0 });
   tw(doneLabel, { o: 1 }, m('done'), 0.5);
   
   // Result - show final summary with animation
-  const resultLabel = T(p, '找到 4 个强连通分量', { x: 400, y: 510, size: 24, weight: 600, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
-  tw(resultLabel, { o: 1 }, m('result'), 0.5);
+  // result 就是 beat 终点（149.79 = dur）→ 排到终点的两行加不起来，挪到 done（146.53）之后
+  const resultLabel = T(p, '找到 4 个强连通分量', { x: 400, y: 510, size: 24, weight: 600, fill: TEXT_LIGHT, anchor: 'middle', o: 0 });
+  tw(resultLabel, { o: 1 }, m('done') + 0.7, 0.5);
   
   // Add final highlight animation that extends to near the end
   const finalSummary = T(p, 'DFS 一次遍历完成', { x: 400, y: 545, size: 20, fill: NODE_SCC2, anchor: 'middle', o: 0 });
-  tw(finalSummary, { o: 1 }, m('result') + 1.0, dur * 0.95 - m('result') - 1.0);
+  tw(finalSummary, { o: 1 }, m('done') + 1.2, 0.6);
 }, { audio: 'tarjan-demo' }],
 
 ['tarjan-impl', 'Tarjan实现', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, 'Tarjan实现', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const title = T(p, 'Tarjan实现', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_LIGHT, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0, 0.3);
   
   const code = `function tarjan(graph) {
@@ -743,8 +760,8 @@ let BEATS = [
   codeLines.forEach((line, i) => {
     const lineMarkObj = lineMarks.find(lm => i >= lm.range[0] && i <= lm.range[1]);
     const mark = lineMarkObj ? lineMarkObj.mark : 'complex';
-    const t = T(p, line, { x: 30, y: 110 + i * 16, size: 13.5, fill: TEXT_COLOR, anchor: 'start', family: 'monospace', o: 0 });
-    tw(t, { o: 1 }, 0.3, m(mark) + (i - (lineMarkObj ? lineMarkObj.range[0] : 0)) * 0.03);
+    const t = T(p, line, { x: 30, y: 110 + i * 16, size: 13.5, fill: /^\s*\/\//.test(line) ? TEXT_MUTED : TEXT_LIGHT, anchor: 'start', family: 'monospace', o: 0 });
+    tw(t, { o: 1 }, m(mark) + (i - (lineMarkObj ? lineMarkObj.range[0] : 0)) * 0.03, 0.3);
   });
   
   const complexity = T(p, '时间：O(V+E)，空间：O(V)', { x: 400, y: 550, size: 24, weight: 600, fill: NODE_SCC2, anchor: 'middle', o: 0 });
@@ -754,7 +771,7 @@ let BEATS = [
 ['comparison', '算法对比', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, 'Kosaraju vs Tarjan', { x: 400, y: 70, size: 38, weight: 700, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const title = T(p, 'Kosaraju vs Tarjan', { x: 400, y: 70, size: 38, weight: 700, fill: TEXT_LIGHT, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0, 0.3);
   
   const headers = ['特性', 'Kosaraju', 'Tarjan'];
@@ -774,7 +791,7 @@ let BEATS = [
   
   comparisons.forEach(({ feature, k, t, y, mark }) => {
     const g = G(p, { o: 0 });
-    T(g, feature, { x: 150, y: y, size: 22, fill: TEXT_COLOR, anchor: 'middle' });
+    T(g, feature, { x: 150, y: y, size: 22, fill: TEXT_LIGHT, anchor: 'middle' });
     T(g, k, { x: 400, y: y, size: 22, weight: 600, fill: NODE_SCC1, anchor: 'middle' });
     T(g, t, { x: 650, y: y, size: 22, weight: 600, fill: NODE_SCC2, anchor: 'middle' });
     tw(g, { o: 1 }, m(mark), 0.4);
@@ -784,20 +801,21 @@ let BEATS = [
   const note1 = T(p, 'Tarjan 实践中稍快', { x: 400, y: 540, size: 22, weight: 600, fill: NODE_SCC3, anchor: 'middle', o: 0 });
   tw(note1, { o: 1 }, m('faster'), 0.4);
   
-  const note2 = T(p, '选择看需求', { x: 300, y: 570, size: 20, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const note2 = T(p, '选择看需求', { x: 300, y: 570, size: 20, fill: TEXT_LIGHT, anchor: 'middle', o: 0 });
   tw(note2, { o: 1 }, m('choice'), 0.4);
   
   const note3 = T(p, '简单：Kosaraju', { x: 450, y: 570, size: 20, fill: NODE_SCC1, anchor: 'middle', o: 0 });
   tw(note3, { o: 1 }, m('simple'), 0.4);
   
   const note4 = T(p, '高效：Tarjan', { x: 580, y: 570, size: 20, fill: NODE_SCC2, anchor: 'middle', o: 0 });
-  tw(note4, { o: 1 }, m('efficient2'), dur * 0.95 - m('efficient2'));
+  // efficient2 就是 beat 终点（63.19 = dur），原来时长算成负数 → 从未显示；这句从 simple（58.43）就在讲
+  tw(note4, { o: 1 }, m('simple') + 1.8, 0.4);
 }, { audio: 'comparison' }],
 
 ['applications', '应用场景', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, '强连通分量应用', { x: 400, y: 70, size: 38, weight: 700, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const title = T(p, '强连通分量应用', { x: 400, y: 70, size: 38, weight: 700, fill: TEXT_LIGHT, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0, 0.3);
   
   const apps = [
@@ -806,26 +824,27 @@ let BEATS = [
     { icon: '👥', title: '社交网络', desc: '发现紧密社区', y: 300, mark: 'social' },
     { icon: '🌐', title: 'PageRank', desc: '处理陷阱结构', y: 370, mark: 'pagerank' },
     { icon: '🗑️', title: '垃圾回收', desc: '循环引用检测', y: 440, mark: 'gc' },
-    { icon: '📦', title: '包管理', desc: '依赖环检测', y: 510, mark: 'handle' }
+    // handle 就是 beat 终点（70.24 = dur）→ 这一行原来等不到淡入；挪到 ref-cycle（65.98）之后 1.5s
+    { icon: '📦', title: '包管理', desc: '依赖环检测', y: 510, at: 'ref-cycle', delay: 1.5 }
   ];
   
-  apps.forEach(({ icon, title, desc, y, mark }) => {
+  apps.forEach(({ icon, title, desc, y, mark, at, delay = 0 }) => {
     const g = G(p, { x: 120, y: y, o: 0 });
     T(g, icon, { x: 0, y: 0, size: 36, anchor: 'middle' });
-    T(g, title, { x: 60, y: -8, size: 26, weight: 700, fill: TEXT_COLOR, anchor: 'start' });
+    T(g, title, { x: 60, y: -8, size: 26, weight: 700, fill: TEXT_LIGHT, anchor: 'start' });
     T(g, desc, { x: 60, y: 15, size: 20, fill: EDGE_DEFAULT, anchor: 'start' });
-    tw(g, { o: 1 }, m(mark), 0.5);
+    tw(g, { o: 1 }, m(at || mark) + delay, 0.5);
   });
 }, { audio: 'applications' }],
 
 ['condensation', '缩点与DAG', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, '缩点：SCC → DAG', { x: 400, y: 60, size: 38, weight: 700, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const title = T(p, '缩点：SCC → DAG', { x: 400, y: 60, size: 38, weight: 700, fill: TEXT_LIGHT, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0, 0.3);
   
   // Original graph with SCCs
-  const origLabel = T(p, '原图', { x: 200, y: 130, size: 24, weight: 600, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const origLabel = T(p, '原图', { x: 200, y: 130, size: 24, weight: 600, fill: TEXT_LIGHT, anchor: 'middle', o: 0 });
   tw(origLabel, { o: 1 }, m('condensation'), 0.3);
   
   const nodes1 = [
@@ -858,7 +877,7 @@ let BEATS = [
   tw(arrow, { o: 1 }, m('property'), 0.5);
   
   // Condensed DAG
-  const dagLabel = T(p, '缩点后（DAG）', { x: 550, y: 130, size: 24, weight: 600, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const dagLabel = T(p, '缩点后（DAG）', { x: 550, y: 130, size: 24, weight: 600, fill: TEXT_LIGHT, anchor: 'middle', o: 0 });
   tw(dagLabel, { o: 1 }, m('dag'), 0.3);
   
   const dagNodes = [
@@ -884,7 +903,7 @@ let BEATS = [
   ];
   
   properties.forEach(({ text, mark }, i) => {
-    const t = T(p, text, { x: 400, y: 370 + i * 50, size: 24, weight: 600, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+    const t = T(p, text, { x: 400, y: 370 + i * 50, size: 24, weight: 600, fill: TEXT_LIGHT, anchor: 'middle', o: 0 });
     tw(t, { o: 1 }, m(mark), 0.5);
   });
   

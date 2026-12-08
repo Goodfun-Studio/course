@@ -23,7 +23,10 @@ const NODE_MERGED   = '#9b59b6';
 const EDGE_COLOR    = '#34495e';
 const CODE_0        = '#f39c12';
 const CODE_1        = '#16a085';
-const TEXT_COLOR    = '#2c3e50';
+const TEXT_COLOR    = '#2c3e50';   // 只留给浅色卡片上的字与图形描边（板上文字不要用它）
+const TEXT_LIGHT    = '#ece8dc';   // 深色板上的主文字色（= engine 的 --chalk）
+const TEXT_MUTED    = '#9aaba3';   // 深色板上的次要文字色（= engine 的 --dim）：代码注释、附注
+const TEXT_ON_FILL  = '#1b2320';   // 亮色实底块上的字（= engine 的 --on-fill）：这几处色块被 tw(o:1) 推成不透明
 const BG_LIGHT      = '#ecf0f1';
 
 /* ---------- 辅助函数 ---------- */
@@ -58,7 +61,7 @@ function drawEdge(parent, x1, y1, x2, y2, label, color) {
 function drawCodeBox(parent, x, y, char, code, color) {
   const g = G(parent, { x, y, o: 0 });
   mk('rect', { x: 0, y: 0, width: 100, height: 50, fill: color, opacity: 0.2, rx: 5, stroke: color, 'stroke-width': 2 }, g);
-  const charText = T(g, char, { x: 20, y: 25, size: 24, weight: 700, fill: TEXT_COLOR, anchor: 'middle' });
+  const charText = T(g, char, { x: 20, y: 25, size: 24, weight: 700, fill: TEXT_LIGHT, anchor: 'middle' });
   charText.setAttribute('dominant-baseline', 'central');
   const codeText = T(g, code, { x: 65, y: 25, size: 20, weight: 600, fill: color, anchor: 'middle', family: 'monospace' });
   codeText.setAttribute('dominant-baseline', 'central');
@@ -80,23 +83,26 @@ let BEATS = [
 ['intro', '问题引入', (m, dur) => {
   const p = panel(0);
 
-  T(p, '霍夫曼编码（Huffman Coding）', { x: 400, y: 100, size: 48, weight: 700, fill: TEXT_COLOR, o: 0 });
+  // 只建一枚标题：原来先建一枚临时标题、再建第二枚去淡入，第一枚永远留在 o:0。
+  const introTitle = T(p, '霍夫曼编码（Huffman Coding）', { x: 400, y: 100, size: 48, weight: 700, fill: TEXT_LIGHT, o: 0 });
   // [[huffman]] 4.1s – 标题淡入
-  tw(T(p, '霍夫曼编码（Huffman Coding）', { x: 400, y: 100, size: 48, weight: 700, fill: TEXT_COLOR, o: 0 }), { o: 1 }, m('huffman'));
+  tw(introTitle, { o: 1 }, m('huffman'));
 
   const scenarios = [
     { icon: '📦', text: 'ZIP 文件压缩',  y: 200, mark: 'compress' },
     { icon: '🖼️', text: 'JPEG 图像压缩', y: 270, mark: 'core'     },
     { icon: '🎵', text: 'MP3 音频压缩',  y: 340, mark: 'morse'    },
     { icon: '📡', text: '摩尔斯电码',    y: 410, mark: 'ratio'    },
-    { icon: '🎥', text: 'H.264 视频压缩',y: 480, mark: 'today'    }
+    // 原来挂 today，而 today 正好等于本 beat 时长（38.35 = dur）→ 这一行等不到淡入。
+    // 挪到 ratio 之后 0.9s：旁白最后一句就在这一段里，这一行还能在场 6 秒多。
+    { icon: '🎥', text: 'H.264 视频压缩',y: 480, mark: 'ratio', delay: 0.9 }
   ];
 
-  scenarios.forEach(({ icon, text, y, mark }) => {
+  scenarios.forEach(({ icon, text, y, mark, delay = 0 }) => {
     const g = G(p, { x: 150, y, o: 0 });
     T(g, icon, { x: 0, y: 0, size: 40, anchor: 'middle' });
-    T(g, text,  { x: 80, y: 0, size: 28, fill: TEXT_COLOR, anchor: 'start' });
-    tw(g, { o: 1 }, m(mark));
+    T(g, text,  { x: 80, y: 0, size: 28, fill: TEXT_LIGHT, anchor: 'start' });
+    tw(g, { o: 1 }, m(mark) + delay);
   });
 
   // [[ratio]] 31.09s – 核心思想文字
@@ -111,46 +117,49 @@ let BEATS = [
   const p = panel(0);
 
   // [[fixed]] 2.49s
-  const title = T(p, '固定长度编码的问题', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '固定长度编码的问题', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_LIGHT, o: 0 });
   tw(title, { o: 1 }, m('fixed'));
 
   const chars = ['A','B','C','D','E','F'];
   const codes = ['000','001','010','011','100','101'];
   const freqs = [45, 13, 12, 16, 9, 5];
-  const rowMarks = ['six','three','abc','waste','same','reduce'];
+  // 原来 F 行挂 reduce，而 reduce 就是本 beat 的终点（40.03 = dur）→ F 整行从未出现；
+  // 旁白在 same 那句里同时说到 A 频繁、F 不常见，E 和 F 两行跟着同一句出现。
+  const rowMarks = ['six','three','abc','waste','same','same'];
 
   // [[six]] 7.05s – 标签
-  const label = T(p, '6个字符，固定3位编码：', { x: 100, y: 150, size: 28, weight: 600, fill: TEXT_COLOR, o: 0 });
+  const label = T(p, '6个字符，固定3位编码：', { x: 100, y: 150, size: 28, weight: 600, fill: TEXT_LIGHT, o: 0 });
   tw(label, { o: 1 }, m('six'));
 
   chars.forEach((char, i) => {
     const y = 200 + i * 60;
     const g = G(p, { x: 100, y, o: 0 });
     T(g, char,               { x: 0,   y: 0, size: 32, weight: 700, fill: NODE_LEAF, anchor: 'start' });
-    T(g, '→',                { x: 50,  y: 0, size: 28, fill: TEXT_COLOR, anchor: 'middle' });
+    T(g, '→',                { x: 50,  y: 0, size: 28, fill: TEXT_LIGHT, anchor: 'middle' });
     T(g, codes[i],           { x: 120, y: 0, size: 28, weight: 600, fill: CODE_1, anchor: 'start', family: 'monospace' });
-    T(g, `频率: ${freqs[i]}`,{ x: 250, y: 0, size: 24, fill: TEXT_COLOR, anchor: 'start' });
+    T(g, `频率: ${freqs[i]}`,{ x: 250, y: 0, size: 24, fill: TEXT_LIGHT, anchor: 'start' });
     tw(g, { o: 1 }, m(rowMarks[i] || 'reduce'));
   });
 
-  // [[same]] 33.39s – 问题说明
+  // [[same]] 33.39s – 问题说明（F 行现在会真的出现了，行距从 40 拉到 54，不再挤着 F 那一行）
   const problem = T(p, '问题：A 出现45次，F 出现5次，编码长度却一样！', {
-    x: 400, y: 540, size: 28, weight: 600, fill: NODE_SELECTED, anchor: 'middle', o: 0
+    x: 400, y: 554, size: 28, weight: 600, fill: NODE_SELECTED, anchor: 'middle', o: 0
   });
   tw(problem, { o: 1 }, m('same'));
 
-  // [[reduce]] 40.03s
+  // [[reduce]] 40.03s 正好是 beat 终点 → 原来要等旁白讲完才开始淡入，永远不出现。
+  // 这句旁白从 same（33.39）就在讲，提前到 38.03，收尾前留 2 秒可读。
   const hint = T(p, '让高频字符用更短编码，总体长度大幅减少', {
-    x: 400, y: 590, size: 24, weight: 500, fill: NODE_LEAF, anchor: 'middle', o: 0
+    x: 400, y: 606, size: 24, weight: 500, fill: NODE_LEAF, anchor: 'middle', o: 0
   });
-  tw(hint, { o: 1 }, m('reduce'));
+  tw(hint, { o: 1 }, m('reduce') - 2.0);
 }, { audio: 'fixed-length' }],
 
 /* ── 3. variable-length ───────────────────────────────────── */
 ['variable-length', '变长编码', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '变长编码：频率决定长度', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '变长编码：频率决定长度', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_LIGHT, o: 0 });
   tw(title, { o: 1 }, m('variable'));
 
   // [[freq]] 8.29s – 核心思想
@@ -167,9 +176,9 @@ let BEATS = [
     const g = G(p, { x: 150, y, o: 0 });
     const box = mk('rect', { x: 0, y: -30, width: 500, height: 60, fill: NODE_LEAF, opacity: 0.1, rx: 8 }, g);
     T(g, char,               { x:  20, y: 0, size: 36, weight: 700, fill: NODE_LEAF, anchor: 'start' });
-    T(g, '→',               { x:  90, y: 0, size: 32, fill: TEXT_COLOR, anchor: 'middle' });
+    T(g, '→',               { x:  90, y: 0, size: 32, fill: TEXT_LIGHT, anchor: 'middle' });
     T(g, codes[i],           { x: 180, y: 0, size: 32, weight: 700, fill: CODE_1, anchor: 'start', family: 'monospace' });
-    T(g, `(频率: ${freqs[i]})`,{ x: 320, y: 0, size: 26, fill: TEXT_COLOR, anchor: 'start' });
+    T(g, `(频率: ${freqs[i]})`,{ x: 320, y: 0, size: 26, fill: TEXT_LIGHT, anchor: 'start' });
     tw(g, { o: 1 }, m(rowMks[i]));
   });
 
@@ -179,18 +188,18 @@ let BEATS = [
   });
   tw(problem, { o: 1 }, m('ambiguity'));
 
-  // [[prefix]] 29.11s
+  // [[prefix]] 29.11s 就是 beat 终点 → 挪到那句「答案是前缀编码」讲到的时候（confusion 之后 0.8s）
   const solution = T(p, '✅ 解决：前缀编码（Prefix Code）', {
     x: 400, y: 550, size: 32, weight: 700, fill: NODE_LEAF, anchor: 'middle', o: 0
   });
-  tw(solution, { o: 1 }, m('prefix'));
+  tw(solution, { o: 1 }, m('confusion') + 0.8);
 }, { audio: 'variable-length' }],
 
 /* ── 4. prefix-code ───────────────────────────────────────── */
 ['prefix-code', '前缀编码', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '前缀编码（Prefix Code）', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '前缀编码（Prefix Code）', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_LIGHT, o: 0 });
   tw(title, { o: 1 }, m('definition'));
 
   // [[definition]] 5.22s
@@ -213,14 +222,15 @@ let BEATS = [
     tw(lbl, { o: 1 }, m(exMks[i]));
 
     codes.forEach((code, j) => {
-      const box = mk('rect', {
+      const box = put(mk('rect', {
         x: 100 + j * 140, y: y + 10, width: 120, height: 50,
-        fill: color, opacity: 0.2, rx: 5, stroke: color, 'stroke-width': 2, o: 0
-      }, p);
+        fill: color, rx: 5, stroke: color, 'stroke-width': 2
+      }, p), { o: 0 });
       tw(box, { o: 1 }, m(exMks[i]) + 0.15 * j);
 
+      // 这块底色实为不透明（见下），字必须用深色才能看见
       const text = T(p, code, {
-        x: 160 + j * 140, y: y + 35, size: 28, weight: 700, fill: color,
+        x: 160 + j * 140, y: y + 35, size: 28, weight: 700, fill: TEXT_ON_FILL,
         anchor: 'middle', family: 'monospace', o: 0
       });
       text.setAttribute('dominant-baseline', 'central');
@@ -234,18 +244,18 @@ let BEATS = [
   });
   tw(benefit, { o: 1 }, m('scan'));
 
-  // [[optimal]] 30.72s
+  // [[optimal]] 30.72s 就是 beat 终点 → 这句结论从 huffman（25.7）就在讲，提前到 26.5
   const opt = T(p, '霍夫曼编码 = 最优前缀编码', {
     x: 400, y: 560, size: 30, weight: 700, fill: NODE_MERGED, anchor: 'middle', o: 0
   });
-  tw(opt, { o: 1 }, m('optimal'));
+  tw(opt, { o: 1 }, m('huffman') + 0.8);
 }, { audio: 'prefix-code' }],
 
 /* ── 5. huffman-tree-demo ─────────────────────────────────── */
 ['huffman-tree-demo', '构建霍夫曼树（核心动画）', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '构建霍夫曼树：贪心合并', { x: 400, y: 50, size: 40, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '构建霍夫曼树：贪心合并', { x: 400, y: 50, size: 40, weight: 700, fill: TEXT_LIGHT, o: 0 });
   tw(title, { o: 1 }, m('build'));
 
   // [[build]] 2.63s – 初始节点
@@ -271,7 +281,7 @@ let BEATS = [
   tw(freqLabel, { o: 1 }, m('freq'));
 
   // [[queue]] 22.49s – 队列说明
-  const queueLabel = T(p, '优先队列（最小堆）：每次取最小两个合并', { x: 880, y: 205, size: 22, weight: 600, fill: TEXT_COLOR, anchor: 'start', o: 0 });
+  const queueLabel = T(p, '优先队列（最小堆）：每次取最小两个合并', { x: 880, y: 205, size: 22, weight: 600, fill: TEXT_LIGHT, anchor: 'start', o: 0 });
   tw(queueLabel, { o: 1 }, m('queue'));
 
   // [[step1]] 29.38s – 合并 F(5) + E(9) = 14
@@ -287,7 +297,7 @@ let BEATS = [
   tw(edge_E.g,  { o: 1 }, m('step1') + 1.0);
 
   // [[back]] 31.0s – 新节点入队
-  const backLabel = T(p, '新节点 FE(14) 放回队列', { x: 880, y: 300, size: 22, fill: TEXT_COLOR, anchor: 'start', o: 0 });
+  const backLabel = T(p, '新节点 FE(14) 放回队列', { x: 880, y: 300, size: 22, fill: TEXT_LIGHT, anchor: 'start', o: 0 });
   tw(backLabel, { o: 1 }, m('back'));
 
   // [[step2]] 37.89s – 合并 C(12) + B(13) = 25
@@ -344,18 +354,18 @@ let BEATS = [
   });
   tw(done, { o: 1 }, m('done'));
 
-  // [[tree]] 66.67s
+  // [[tree]] 66.67s 就是 beat 终点 → 挪到 done（63.63）之后 0.8s，边讲边在
   const treeNote = T(p, '这棵树就是最优前缀编码的基础', {
-    x: 400, y: 690, size: 26, weight: 500, fill: TEXT_COLOR, anchor: 'middle', o: 0
+    x: 400, y: 690, size: 26, weight: 500, fill: TEXT_LIGHT, anchor: 'middle', o: 0
   });
-  tw(treeNote, { o: 1 }, m('tree'));
+  tw(treeNote, { o: 1 }, m('done') + 0.8);
 }, { audio: 'huffman-tree-demo' }],
 
 /* ── 6. tree-to-code ──────────────────────────────────────── */
 ['tree-to-code', '从树到编码', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '生成霍夫曼编码', { x: 400, y: 70, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '生成霍夫曼编码', { x: 400, y: 70, size: 44, weight: 700, fill: TEXT_LIGHT, o: 0 });
   tw(title, { o: 1 }, m('simple'));
 
   // [[rule]] 7.44s – 规则
@@ -415,7 +425,7 @@ let BEATS = [
     { char: 'F', code: '1110', y: 500, color: NODE_LEAF     }
   ];
 
-  const tblLbl = T(p, '编码表：', { x: 50, y: 150, size: 28, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const tblLbl = T(p, '编码表：', { x: 50, y: 150, size: 28, weight: 700, fill: TEXT_LIGHT, o: 0 });
   tw(tblLbl, { o: 1 }, m('codes'));
 
   codesData.forEach(({ char, code, y, color }, i) => {
@@ -436,20 +446,20 @@ let BEATS = [
 ['encode-decode-demo', '编码解码演示（核心动画）', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '编码与解码过程', { x: 400, y: 50, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '编码与解码过程', { x: 400, y: 50, size: 44, weight: 700, fill: TEXT_LIGHT, o: 0 });
   tw(title, { o: 1 }, m('demo'));
 
   // [[text]] 7.08s – 原始文本
-  const textLabel = T(p, '原始文本：', { x: 50, y: 120, size: 28, weight: 600, fill: TEXT_COLOR, o: 0 });
+  const textLabel = T(p, '原始文本：', { x: 50, y: 120, size: 28, weight: 600, fill: TEXT_LIGHT, o: 0 });
   tw(textLabel, { o: 1 }, m('text'));
 
   const textChars = ['A','A','B','D','A','C'];
   const srcBoxes = [], srcTexts = [];
   textChars.forEach((char, i) => {
-    const box = mk('rect', {
+    const box = put(mk('rect', {
       x: 200 + i * 80, y: 95, width: 60, height: 50,
-      fill: NODE_LEAF, opacity: 0.2, rx: 5, stroke: NODE_LEAF, 'stroke-width': 2, o: 0
-    }, p);
+      fill: NODE_LEAF, rx: 5, stroke: NODE_LEAF, 'stroke-width': 2
+    }, p), { o: 0 });
     tw(box, { o: 1 }, m('text') + i * 0.15);
     const charText = T(p, char, { x: 230 + i * 80, y: 120, size: 32, weight: 700, fill: NODE_LEAF, anchor: 'middle', o: 0 });
     charText.setAttribute('dominant-baseline', 'central');
@@ -463,7 +473,7 @@ let BEATS = [
   tw(tableLabel, { o: 1 }, m('lookup'));
 
   // [[encode]] 19.22s – 编码过程
-  const encLabel = T(p, '编码过程：', { x: 50, y: 240, size: 28, weight: 600, fill: TEXT_COLOR, o: 0 });
+  const encLabel = T(p, '编码过程：', { x: 50, y: 240, size: 28, weight: 600, fill: TEXT_LIGHT, o: 0 });
   tw(encLabel, { o: 1 }, m('encode'));
 
   // Spread 6 encoding rows evenly from encode(19.22) to concat(23.06) ≈ 0.64s each
@@ -472,7 +482,7 @@ let BEATS = [
   textChars.forEach((char, i) => {
     const code = codeMap[char];
     const t = m('encode') + (encodeSpan / textChars.length) * i;
-    const arrow = T(p, `${char} →`, { x: xOffset - 40, y: 265 + i * 38, size: 24, weight: 600, fill: TEXT_COLOR, o: 0 });
+    const arrow = T(p, `${char} →`, { x: xOffset - 40, y: 265 + i * 38, size: 24, weight: 600, fill: TEXT_LIGHT, o: 0 });
     tw(arrow, { o: 1 }, t);
 
     // 正在编码的那一个源字符高亮（原来看不出“现在轮到谁”）
@@ -505,14 +515,14 @@ let BEATS = [
 
   // [[decode]] 34.19s – 切解码面板
   const p2 = panel(1);
-  const decTitle = T(p2, '解码过程', { x: 400, y: 50, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const decTitle = T(p2, '解码过程', { x: 400, y: 50, size: 44, weight: 700, fill: TEXT_LIGHT, o: 0 });
   tw(decTitle, { o: 1 }, m('decode'));
 
   const binInput = T(p2, '输入：00101110100', { x: 400, y: 120, size: 28, weight: 600, fill: CODE_1, anchor: 'middle', family: 'monospace', o: 0 });
   tw(binInput, { o: 1 }, m('decode') + 0.3);
 
   // [[scan]] 37.83s
-  const scanLabel = T(p2, '从左到右扫描，从根走树：', { x: 50, y: 170, size: 26, weight: 600, fill: TEXT_COLOR, o: 0 });
+  const scanLabel = T(p2, '从左到右扫描，从根走树：', { x: 50, y: 170, size: 26, weight: 600, fill: TEXT_LIGHT, o: 0 });
   tw(scanLabel, { o: 1 }, m('scan'));
 
   // [[walk]] 41.47s – 遍历说明
@@ -532,7 +542,7 @@ let BEATS = [
   decodeSteps.forEach(({ desc, char, mark }, i) => {
     const stepG = G(p2, { x: 80, y: 250 + i * 50, o: 0 });
     T(stepG, desc, { x: 0, y: 0, size: 24, weight: 600, fill: NODE_INTERNAL, anchor: 'start' });
-    T(stepG, '→',  { x: 180, y: 0, size: 24, fill: TEXT_COLOR, anchor: 'middle' });
+    T(stepG, '→',  { x: 180, y: 0, size: 24, fill: TEXT_LIGHT, anchor: 'middle' });
     mk('rect', { x: 220, y: -20, width: 50, height: 40, fill: NODE_LEAF, opacity: 0.3, rx: 5, stroke: NODE_LEAF, 'stroke-width': 2 }, stepG);
     const ct = T(stepG, char, { x: 245, y: 0, size: 28, weight: 700, fill: NODE_LEAF, anchor: 'middle' });
     ct.setAttribute('dominant-baseline', 'central');
@@ -541,18 +551,18 @@ let BEATS = [
     tw(stepG, { o: 1 }, m(mark) + delay);
   });
 
-  // [[done]] 65.54s
+  // [[done]] 65.54s 就是 beat 终点 → 挪到 rest（60.48）之后 0.8s，跟着「最终解码出」那句出现
   const result = T(p2, '解码结果：A A B D A C ✅', {
     x: 400, y: 580, size: 32, weight: 700, fill: NODE_LEAF, anchor: 'middle', o: 0
   });
-  tw(result, { o: 1 }, m('done'));
+  tw(result, { o: 1 }, m('rest') + 0.8);
 }, { audio: 'encode-decode-demo' }],
 
 /* ── 8. implementation ────────────────────────────────────── */
 ['implementation', '算法实现', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '霍夫曼编码实现', { x: 400, y: 70, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '霍夫曼编码实现', { x: 400, y: 70, size: 44, weight: 700, fill: TEXT_LIGHT, o: 0 });
   tw(title, { o: 1 }, m('three'));
 
   const steps = [
@@ -568,21 +578,22 @@ let BEATS = [
     const lbl = T(p, stitle, { x: 80, y: y - 10, size: 26, weight: 700, fill: color, o: 0 });
     tw(lbl, { o: 1 }, m(mark));
     code.split('\n').forEach((line, j) => {
-      const lt = T(p, line, { x: 100, y: y + 20 + j * 22, size: 16, fill: TEXT_COLOR, family: 'monospace', o: 0 });
+      // 注释行（Python 的 # 开头）用次要色，代码行用主色，读起来有层次
+      const lt = T(p, line, { x: 100, y: y + 20 + j * 22, size: 16, fill: /^\s*#/.test(line) ? TEXT_MUTED : TEXT_LIGHT, family: 'monospace', o: 0 });
       tw(lt, { o: 1 }, m(mark) + 0.2 + j * 0.1);
     });
   });
 
-  // [[simple]] 45.86s
+  // [[simple]] 45.86s 就是 beat 终点 → 这句从 leaf（42.18）开始讲，提前到 43.18
   const note = T(p, '有了编码表，编码和解码都是简单查表', { x: 400, y: 700, size: 24, weight: 500, fill: NODE_LEAF, anchor: 'middle', o: 0 });
-  tw(note, { o: 1 }, m('simple'));
+  tw(note, { o: 1 }, m('leaf') + 1.0);
 }, { audio: 'implementation' }],
 
 /* ── 9. complexity ────────────────────────────────────────── */
 ['complexity', '复杂度分析', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '时间与空间复杂度', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '时间与空间复杂度', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_LIGHT, o: 0 });
   tw(title, { o: 1 }, m('complexity'));
 
   const rows = [
@@ -596,18 +607,18 @@ let BEATS = [
 
   // Header
   const hdr = G(p, { o: 0 });
-  T(hdr, '阶段', { x: 100, y: 140, size: 24, weight: 700, fill: TEXT_COLOR });
+  T(hdr, '阶段', { x: 100, y: 140, size: 24, weight: 700, fill: TEXT_LIGHT });
   T(hdr, '时间', { x: 320, y: 140, size: 24, weight: 700, fill: NODE_SELECTED });
   T(hdr, '空间', { x: 500, y: 140, size: 24, weight: 700, fill: NODE_INTERNAL });
-  T(hdr, '说明', { x: 650, y: 140, size: 24, weight: 700, fill: TEXT_COLOR });
+  T(hdr, '说明', { x: 650, y: 140, size: 24, weight: 700, fill: TEXT_LIGHT });
   tw(hdr, { o: 1 }, m('complexity'));
 
   rows.forEach(({ phase, time, space, desc, y, mark }) => {
     const row = G(p, { o: 0 });
-    T(row, phase, { x: 100, y, size: 22, weight: 600, fill: TEXT_COLOR,    anchor: 'start' });
+    T(row, phase, { x: 100, y, size: 22, weight: 600, fill: TEXT_LIGHT,    anchor: 'start' });
     T(row, time,  { x: 320, y, size: 22, weight: 700, fill: NODE_SELECTED, anchor: 'start', family: 'monospace' });
     T(row, space, { x: 500, y, size: 22, weight: 700, fill: NODE_INTERNAL, anchor: 'start', family: 'monospace' });
-    T(row, desc,  { x: 650, y, size: 18, fill: TEXT_COLOR, anchor: 'start' });
+    T(row, desc,  { x: 650, y, size: 18, fill: TEXT_LIGHT, anchor: 'start' });
     tw(row, { o: 1 }, m(mark));
   });
 
@@ -619,16 +630,16 @@ let BEATS = [
   T(totalRow, 'O(n+m)', { x: 500, y: 645, size: 24, weight: 700, fill: NODE_MERGED, family: 'monospace' });
   tw(totalRow, { o: 1 }, m('total'));
 
-  // [[space]] 47.45s
-  const spaceNote = T(p, '空间复杂度 O(n)：存储树和编码表', { x: 400, y: 690, size: 22, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
-  tw(spaceNote, { o: 1 }, m('space'));
+  // [[space]] 47.45s 就是 beat 终点 → 这句从 decode（42.87）开始讲，提前到 43.87
+  const spaceNote = T(p, '空间复杂度 O(n)：存储树和编码表', { x: 400, y: 690, size: 22, fill: TEXT_LIGHT, anchor: 'middle', o: 0 });
+  tw(spaceNote, { o: 1 }, m('decode') + 1.0);
 }, { audio: 'complexity' }],
 
 /* ── 10. optimality ───────────────────────────────────────── */
 ['optimality', '最优性证明', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '为什么霍夫曼编码最优？', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '为什么霍夫曼编码最优？', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_LIGHT, o: 0 });
   tw(title, { o: 1 }, m('why'));
 
   const proofSteps = [
@@ -641,24 +652,24 @@ let BEATS = [
   ];
 
   proofSteps.forEach(({ step, text, y, color, mark }) => {
-    const box = mk('rect', { x: 70, y: y - 25, width: 660, height: 60, fill: color, opacity: 0.15, rx: 8, stroke: color, 'stroke-width': 2, o: 0 }, p);
+    const box = put(mk('rect', { x: 70, y: y - 25, width: 660, height: 60, fill: color, rx: 8, stroke: color, 'stroke-width': 2 }, p), { o: 0 });
     tw(box, { o: 1 }, m(mark));
-    const s = T(p, step, { x: 90, y: y - 5, size: 26, weight: 700, fill: color, o: 0 });
+    const s = T(p, step, { x: 90, y: y - 5, size: 26, weight: 700, fill: TEXT_ON_FILL, o: 0 });
     tw(s, { o: 1 }, m(mark) + 0.1);
-    const t = T(p, text, { x: 180, y: y + 18, size: 20, fill: TEXT_COLOR, o: 0 });
+    const t = T(p, text, { x: 180, y: y + 18, size: 20, fill: TEXT_ON_FILL, o: 0 });
     tw(t, { o: 1 }, m(mark) + 0.2);
   });
 
-  // [[optimal]] 51.41s
+  // [[optimal]] 51.41s 就是 beat 终点 → 「这就是它的最优性」从 induction（49.47）讲，提前到 49.91
   const concl = T(p, '✅ 霍夫曼编码 = 最优前缀编码', { x: 400, y: 610, size: 30, weight: 700, fill: NODE_MERGED, anchor: 'middle', o: 0 });
-  tw(concl, { o: 1 }, m('optimal'));
+  tw(concl, { o: 1 }, m('optimal') - 1.5);
 }, { audio: 'optimality' }],
 
 /* ── 11. applications ─────────────────────────────────────── */
 ['applications', '应用场景', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '霍夫曼编码的广泛应用', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '霍夫曼编码的广泛应用', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_LIGHT, o: 0 });
   tw(title, { o: 1 }, m('wide'));
 
   const apps = [
@@ -674,20 +685,20 @@ let BEATS = [
     const g = G(p, { x: 120, y, o: 0 });
     T(g, icon, { x: 0,   y: -8, size: 48, anchor: 'middle' });
     T(g, name, { x: 80,  y: -8, size: 32, weight: 700, fill: NODE_LEAF, anchor: 'start' });
-    T(g, desc, { x: 80,  y: 20, size: 22, fill: TEXT_COLOR, anchor: 'start' });
+    T(g, desc, { x: 80,  y: 20, size: 22, fill: TEXT_LIGHT, anchor: 'start' });
     tw(g, { o: 1 }, m(mark));
   });
 
-  // [[foundation]] 43.63s
+  // [[foundation]] 43.63s 就是 beat 终点 → 这句从 fax（39.93）开始讲，提前到 40.63
   const summary = T(p, '霍夫曼编码是数据压缩的基石', { x: 400, y: 650, size: 30, weight: 700, fill: NODE_MERGED, anchor: 'middle', o: 0 });
-  tw(summary, { o: 1 }, m('foundation'));
+  tw(summary, { o: 1 }, m('foundation') - 3.0);
 }, { audio: 'applications' }],
 
 /* ── 12. limitations ──────────────────────────────────────── */
 ['limitations', '局限性与总结', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '局限性', { x: 400, y: 70, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '局限性', { x: 400, y: 70, size: 44, weight: 700, fill: TEXT_LIGHT, o: 0 });
   tw(title, { o: 1 }, m('limit'));
 
   const limits = [
@@ -700,12 +711,12 @@ let BEATS = [
   limits.forEach(({ icon, text, y, mark }) => {
     const g = G(p, { x: 100, y, o: 0 });
     T(g, icon, { x:  0, y: 0, size: 36, anchor: 'middle' });
-    T(g, text, { x: 70, y: 0, size: 26, fill: TEXT_COLOR, anchor: 'start' });
+    T(g, text, { x: 70, y: 0, size: 26, fill: TEXT_LIGHT, anchor: 'start' });
     tw(g, { o: 1 }, m(mark));
   });
 
   // [[arithmetic]] 34.51s – 算术编码说明
-  const arithNote = T(p, '算术编码能突破整数位限制，达到接近熵的压缩率', { x: 400, y: 410, size: 22, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const arithNote = T(p, '算术编码能突破整数位限制，达到接近熵的压缩率', { x: 400, y: 410, size: 22, fill: TEXT_LIGHT, anchor: 'middle', o: 0 });
   tw(arithNote, { o: 1 }, m('entropy'));
 
   // [[summary]] 51.11s
@@ -725,12 +736,12 @@ let BEATS = [
   });
 
   // [[classic]] 58.1s
-  const classic = T(p, '贪心思想的经典案例，信息论在工程中的完美应用', { x: 400, y: 690, size: 22, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const classic = T(p, '贪心思想的经典案例，信息论在工程中的完美应用', { x: 400, y: 690, size: 22, fill: TEXT_LIGHT, anchor: 'middle', o: 0 });
   tw(classic, { o: 1 }, m('classic'));
 
-  // [[master]] 62.69s
+  // [[master]] 62.69s 就是 beat 终点 → 这句从 classic（58.1）开始讲，提前到 58.9
   const master = T(p, '掌握霍夫曼编码，你就掌握了数据压缩的精髓', { x: 400, y: 730, size: 26, weight: 700, fill: NODE_MERGED, anchor: 'middle', o: 0 });
-  tw(master, { o: 1 }, m('master'));
+  tw(master, { o: 1 }, m('classic') + 0.8);
 }, { audio: 'limitations' }]
 
 ];

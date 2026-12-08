@@ -1,0 +1,49 @@
+$ node algorithms/scripts/dead-elements.js ch22 ch23
+ch22  ✓  从未显示的元素   0  涉及 beat 0
+ch23  ✓  从未显示的元素   0  涉及 beat 0
+
+合计 0 个从未显示的元素；有问题章节 0 个
+
+$ node algorithms/scripts/visual-audit.js --strict ch22 ch23
+ch22  ✓  OVERLAP 0 | OUTSIDE 0 | ORIGIN 0 | EMPTY 0 | ERROR 0
+ch23  ✓  OVERLAP 0 | OUTSIDE 0 | ORIGIN 0 | EMPTY 0 | ERROR 0
+
+合计 0 条；有问题章节 0 个
+
+$ node algorithms/scripts/contrast-audit.js ch22 ch23
+
+对比度 <2 的章节: 0/2
+
+$ node verify_ch.js ch22
+ch22 (标准B)  12 beats
+beat                       | ratio | 覆盖  | 变色 | 判定
+  intro                     | 0.85 ✓ | 0.850 ✓ |   -  ✓ | 合格
+  fixed-length              | 0.97 ✓ | 0.962 ✓ |   -  ✓ | 合格
+  variable-length           | 0.94 ✓ | 0.934 ✓ |   -  ✓ | 合格
+  prefix-code               | 0.88 ✓ | 0.885 ✓ |   -  ✓ | 合格
+  huffman-tree-demo         | 0.98 ✓ | 0.975 ✓ |   9  ✓ | 合格
+  tree-to-code              | 0.90 ✓ | 0.900 ✓ |   -  ✓ | 合格
+  encode-decode-demo        | 0.94 ✓ | 0.950 ✓ |   6  ✓ | 合格
+  implementation            | 0.95 ✓ | 0.963 ✓ |   -  ✓ | 合格
+  complexity                | 0.94 ✓ | 0.938 ✓ |   -  ✓ | 合格
+  optimality                | 0.98 ✓ | 0.988 ✓ |   -  ✓ | 合格
+  applications              | 0.94 ✓ | 0.950 ✓ |   -  ✓ | 合格
+  limitations               | 0.95 ✓ | 0.950 ✓ |   -  ✓ | 合格
+→ 比值不达标 0, 覆盖不达标 0, demo无变色 0 | JS错误: 无
+
+$ node verify_ch.js ch23
+ch23 (标准B)  12 beats
+beat                       | ratio | 覆盖  | 变色 | 判定
+  intro                     | 0.88 ✓ | 0.875 ✓ |   -  ✓ | 合格
+  definition                | 0.94 ✓ | 0.938 ✓ |   -  ✓ | 合格
+  scc-concept               | 0.96 ✓ | 0.962 ✓ |   -  ✓ | 合格
+  kosaraju-overview         | 0.93 ✓ | 0.938 ✓ |   -  ✓ | 合格
+  kosaraju-demo             | 0.93 ✓ | 0.937 ✓ |  14  ✓ | 合格
+  kosaraju-impl             | 0.94 ✓ | 0.950 ✓ |   -  ✓ | 合格
+  tarjan-overview           | 0.94 ✓ | 0.938 ✓ |   -  ✓ | 合格
+  tarjan-demo               | 0.99 ✓ | 1.000 ✓ |  21  ✓ | 合格
+  tarjan-impl               | 0.95 ✓ | 0.950 ✓ |   -  ✓ | 合格
+  comparison                | 0.96 ✓ | 0.963 ✓ |   -  ✓ | 合格
+  applications              | 0.97 ✓ | 0.975 ✓ |   -  ✓ | 合格
+  condensation              | 0.89 ✓ | 0.887 ✓ |   -  ✓ | 合格
+→ 比值不达标 0, 覆盖不达标 0, demo无变色 0 | JS错误: 无

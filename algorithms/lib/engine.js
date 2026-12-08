@@ -282,7 +282,7 @@ function mk(tag, attrs = {}, parent) {
 // Every animated element keeps a small state object; render() writes it to the DOM.
 // Keys: x y s r o (transform/opacity), d (0..1 stroke drawn), a_<attr> numeric attr, c_<attr> hex colour.
 function st(e) { return e._st || (e._st = { x: 0, y: 0, s: 1, r: 0, o: 1 }); }
-function put(e, o) { Object.assign(st(e), o); render(e); return e; }
+function put(e, o) { Object.assign(st(e), normState(o)); render(e); return e; }
 // Unchanged transform/opacity are not rewritten: per-frame updates of still elements cost repaints (notably in Firefox).
 function render(e) {
   const s = e._st, tf = s.x || s.y || s.s !== 1 || s.r ? `translate(${s.x},${s.y}) rotate(${s.r}) scale(${s.s})` : null;
@@ -581,7 +581,22 @@ const io = p => p < .5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2;
 const out = p => 1 - (1 - p) ** 3;
 const back = p => 1 + 2.2 * (p - 1) ** 3 + 1.2 * (p - 1) ** 2;
 const lin = p => p;
-function tw(e, to, t0, dur = .6, ease = io) { TW.push({ e, to, t0, dur, ease }); }
+// 状态对象里的 fill / stroke / opacity 与创建期属性同名但语义不同：
+// 在 tw()/put() 的“状态”位置上，它们只可能是“把这个属性动画到某值”，不是创建属性。
+// 过去它们被静默忽略（render 只认 a_/c_ 前缀），导致全库 576 处颜色动画空转；
+// 这里统一归一化成引擎真正认的键，写 c_fill 还是 fill 都能生效。
+// text / textContent 也一样：状态里出现就是“到点替换文字”。
+const STATE_ALIAS = { fill: 'c_fill', stroke: 'c_stroke', opacity: 'o', text: '_text', textContent: '_text' };
+function normState(o) {
+  if (!o || typeof o !== 'object') return o;
+  let hit = false;
+  for (const k in o) if (STATE_ALIAS[k]) { hit = true; break; }
+  if (!hit) return o;
+  const out = {};
+  for (const k in o) out[STATE_ALIAS[k] || k] = o[k];
+  return out;
+}
+function tw(e, to, t0, dur = .6, ease = io) { TW.push({ e, to: normState(to), t0, dur, ease }); }
 function prog(pf, t0, dur, ease = io) { TW.push({ pf, t0, dur, ease }); }
 const show = (e, t0, dur = .5, ease) => tw(e, { o: 1 }, t0, dur, ease);
 const hide = (e, t0, dur = .5, ease) => tw(e, { o: 0 }, t0, dur, ease);
@@ -607,6 +622,7 @@ function evalTo(t, list = TW) {
         const s = st(w.e);
         w.from = {};
         for (const k in w.to) {
+          if (k === '_text') continue;
           const v = s[k] ?? fromAttr(w.e, k);
           if (v !== null && v !== undefined) { w.from[k] = v; continue; }
           // 元素上没有该属性：
@@ -623,7 +639,11 @@ function evalTo(t, list = TW) {
     const p = w.dur ? Math.min(1, (t - w.t0) / w.dur) : 1, q = w.ease(p);
     if (w.e) {
       const s = st(w.e);
-      for (const k in w.to) s[k] = k.startsWith('c_') ? mix(w.from[k], w.to[k], q) : w.from[k] + (w.to[k] - w.from[k]) * q;
+      for (const k in w.to) {
+        if (k === '_text') continue;
+        s[k] = k.startsWith('c_') ? mix(w.from[k], w.to[k], q) : w.from[k] + (w.to[k] - w.from[k]) * q;
+      }
+      if ('_text' in w.to) { const v = String(w.to._text); if (w.e.textContent !== v) w.e.textContent = v; }
       render(w.e);
     } else w.pf(q);
     if (p >= 1) w.done = 1;

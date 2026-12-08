@@ -57,6 +57,7 @@ function drawBitArray(parent, x, y, size, highlightIndices = [], label = true) {
       anchor: 'middle'
     });
     text.setAttribute('dominant-baseline', 'central');
+    (g._cells || (g._cells = []))[i] = { rect, text, value };
     
     // 绘制索引
     if (label) {
@@ -282,6 +283,12 @@ window.BEATS = [
       fill: color, stroke: DARK, 'stroke-width': 3, rx: 3, o: 0
     }, p);
     tw(highlight, { o: 0.8 }, m(marks[i]));
+    // 格子本身也要变：底色转成该哈希函数的颜色、数字 0→1
+    const cell = bitArray._cells && bitArray._cells[idx];
+    if (cell) {
+      tw(cell.rect, { c_fill: color }, m(marks[i]), 0.35);
+      tw(cell.text, { _text: '1', c_fill: '#ffffff' }, m(marks[i]), 0.35);
+    }
     const bitText = T(p, '1', {
       x: cellX + 16, y: bitArrayY + 20, size: 20, weight: 700,
       fill: '#fff', anchor: 'middle', o: 0
@@ -325,12 +332,20 @@ window.BEATS = [
     const cellX = 100 + idx * 35 + 17;
     const arrow = drawArrow(p, 300, hashY + i * 30, cellX, bitArrayY - 10, color);
     tw(arrow, { o: 1 }, m(marks1[i]));
+    // 被检查的格子本身标出（原来看不出箭头指的是哪一格）
+    const cell = bitArray._cells && bitArray._cells[idx];
+    if (cell) tw(cell.rect, { c_stroke: color, a_stroke_width: 3 }, m(marks1[i]), 0.3);
   });
   
   const result1 = T(p, '位置 2 为 0 → 一定不存在 ✓', {
     x: 200, y: 280, size: 22, weight: 600, fill: SUCCESS, o: 0
   });
   tw(result1, { o: 1 }, m('certain'));
+  // 位置 2 为 0 → 判定“一定不存在”，把这一格标红
+  if (bitArray._cells && bitArray._cells[2]) {
+    tw(bitArray._cells[2].rect, { c_fill: DANGER }, m('certain'), 0.35);
+    tw(bitArray._cells[2].text, { c_fill: '#ffffff' }, m('certain'), 0.35);
+  }
   
   const cherryLabel = T(p, '查询："cherry"', { x: 600, y: 120, size: 24, weight: 600, fill: PRIMARY, o: 0 });
   tw(cherryLabel, { o: 1 }, m('cherry'));
@@ -347,6 +362,8 @@ window.BEATS = [
     const cellX = 100 + idx * 35 + 17;
     const arrow = drawArrow(p, 650, hashY + i * 30, cellX, bitArrayY - 10, color);
     tw(arrow, { o: 1 }, m(marks2[i]));
+    const cell = bitArray._cells && bitArray._cells[idx];
+    if (cell) tw(cell.rect, { c_stroke: color, a_stroke_width: 3 }, m(marks2[i]), 0.3);
   });
   
   const result2 = T(p, '所有位都是 1 → 可能存在 ⚠', {
@@ -357,6 +374,11 @@ window.BEATS = [
     x: 600, y: 310, size: 18, fill: DANGER, o: 0
   });
   tw(falsePositive, { o: 1 }, m('coincidence'));
+  // 三个位都是 1 却查不到 → 把这三格标成“误判”色
+  queryIndices2.forEach(idx => {
+    const cell = bitArray._cells && bitArray._cells[idx];
+    if (cell) tw(cell.rect, { c_fill: DANGER }, m('false_positive'), 0.4);
+  });
   
   const summary = T(p, '返回"不存在" → 100%准确；返回"可能存在" → 有误判', {
     x: 400, y: 500, size: 22, weight: 600, fill: PURPLE, anchor: 'middle', o: 0

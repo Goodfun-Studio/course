@@ -147,7 +147,7 @@ let BEATS = [
     tw(stone, { o: 1 }, 2.56 + i * 0.19, 0.3);
   }
   
-  const count1 = T(p, '3个', { x: 300, y: 400, size: 32, fill: PLAYER1_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  let count1 = T(p, '3个', { x: 300, y: 400, size: 32, fill: PLAYER1_COLOR, anchor: 'middle', weight: 600, o: 0 });
   tw(count1, { o: 1 }, 3.20, 0.4);
   
   // 第二堆 (5个)
@@ -158,7 +158,7 @@ let BEATS = [
     tw(stone, { o: 1 }, 4.48 + i * 0.19, 0.3);
   }
   
-  const count2 = T(p, '5个', { x: 800, y: 520, size: 32, fill: PLAYER1_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  let count2 = T(p, '5个', { x: 800, y: 520, size: 32, fill: PLAYER1_COLOR, anchor: 'middle', weight: 600, o: 0 });
   tw(count2, { o: 1 }, 5.12, 0.4);
   
   // 第三堆 (7个)
@@ -169,18 +169,23 @@ let BEATS = [
     tw(stone, { o: 1 }, 6.40 + i * 0.19, 0.3);
   }
   
-  const count3 = T(p, '7个', { x: 1300, y: 640, size: 32, fill: PLAYER1_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  let count3 = T(p, '7个', { x: 1300, y: 640, size: 32, fill: PLAYER1_COLOR, anchor: 'middle', weight: 600, o: 0 });
   tw(count3, { o: 1 }, 7.04, 0.4);
   
   // 先手操作
   const move1 = T(p, '先手：从第三堆取5个', { x: 800, y: 700, size: 30, fill: PLAYER2_COLOR, anchor: 'middle', weight: 600, o: 0 });
   tw(move1, { o: 1 }, 8.96, 0.6);
   
-  // 移除5个石子
+  // 移除5个石子：先染成“被取走”的颜色再淡出（原来看不出发生了什么）
   for (let i = 0; i < 5; i++) {
+    tw(stones3[i], { c_fill: PLAYER2_COLOR }, 9.96 + i * 0.26, 0.18);
     tw(stones3[i], { o: 0 }, 10.24 + i * 0.26, 0.3);
   }
-  tw(count3, { text: '2个' }, 12.16, 0.4);
+  // 引擎不支持 { text } 状态键，计数必须 remove + 重建
+  prog(() => {
+    count3.remove();
+    count3 = T(p, '2个', { x: 1300, y: 640, size: 32, fill: PLAYER2_COLOR, anchor: 'middle', weight: 600 });
+  }, 12.16, 0.01);
   
   // 局面变化
   const state1 = T(p, '局面：(3, 5, 2)', { x: 800, y: 730, size: 28, fill: XOR_COLOR, anchor: 'middle', o: 0 });
@@ -190,11 +195,15 @@ let BEATS = [
   const move2 = T(p, '后手：从第二堆取4个', { x: 800, y: 700, size: 30, fill: PLAYER1_COLOR, anchor: 'middle', weight: 600, o: 0 });
   tw(move2, { o: 1 }, 15.36, 0.6);
   
-  // 移除4个石子
+  // 移除4个石子：同样先染色再淡出
   for (let i = 0; i < 4; i++) {
+    tw(stones2[i], { c_fill: PLAYER1_COLOR }, 16.36 + i * 0.26, 0.18);
     tw(stones2[i], { o: 0 }, 16.64 + i * 0.26, 0.3);
   }
-  tw(count2, { text: '1个' }, 17.92, 0.4);
+  prog(() => {
+    count2.remove();
+    count2 = T(p, '1个', { x: 800, y: 520, size: 32, fill: PLAYER1_COLOR, anchor: 'middle', weight: 600 });
+  }, 17.92, 0.01);
   
   const state2 = T(p, '局面：(3, 1, 2)', { x: 800, y: 730, size: 28, fill: XOR_COLOR, anchor: 'middle', o: 0 });
   tw(state2, { o: 1 }, 19.20, 0.5);
@@ -368,6 +377,7 @@ let BEATS = [
   
   const sg0_val = T(p, 'SG(0) = 0', { x: 250, y: 320, size: 28, fill: SG_COLOR, weight: 600, family: 'monospace', o: 0 });
   tw(sg0_val, { o: 1 }, 6.62, 0.5);
+  tw(sg0_state, { c_fill: SG_COLOR }, 6.90, 0.4);   // 该状态已算出 SG 值：橙→绿
   
   // SG(1)
   const sg1_state = T(p, '状态1：1个石子', { x: 200, y: 400, size: 28, fill: XOR_COLOR, o: 0 });
@@ -381,6 +391,8 @@ let BEATS = [
   
   const sg1_val = T(p, 'SG(1) = 1', { x: 250, y: 550, size: 28, fill: SG_COLOR, weight: 600, family: 'monospace', o: 0 });
   tw(sg1_val, { o: 1 }, 13.24, 0.5);
+  tw(sg1_state, { c_fill: SG_COLOR }, 13.52, 0.4);
+  tw(sg1_mex, { c_fill: SG_COLOR }, 13.52, 0.4);
   
   // SG(2)
   const sg2_state = T(p, '状态2：2个石子', { x: 850, y: 220, size: 28, fill: XOR_COLOR, o: 0 });
@@ -394,6 +406,8 @@ let BEATS = [
   
   const sg2_val = T(p, 'SG(2) = 2', { x: 900, y: 370, size: 28, fill: SG_COLOR, weight: 600, family: 'monospace', o: 0 });
   tw(sg2_val, { o: 1 }, 19.86, 0.5);
+  tw(sg2_state, { c_fill: SG_COLOR }, 20.14, 0.4);
+  tw(sg2_mex, { c_fill: SG_COLOR }, 20.14, 0.4);
   
   // 游戏图
   const graph_title = T(p, '游戏状态图', { x: 800, y: 480, size: 34, fill: WIN_COLOR, anchor: 'middle', weight: 600, o: 0 });

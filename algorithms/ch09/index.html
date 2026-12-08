@@ -581,6 +581,20 @@ let BEATS = [
   });
   tw(hint1, { o: 1 }, m('diagonal'), 0.7);
 
+  // 旁白这里在讲“对角线 = 0、无边 = ∞”，原来画面上没有任何对应变化。
+  // 对角线格子高亮 + ∞ 格子标红，才是这段解说的重点。
+  nodeKeys.forEach(k => {
+    const cell = matrix._cells[`${k}-${k}`];
+    if (cell) tw(cell.rect, { c_fill: CELL_FINAL }, m('diagonal') + 0.2, 0.4);
+  });
+  nodeKeys.forEach(i => nodeKeys.forEach(j => {
+    if (initialDist[i][j] !== Infinity) return;
+    const cell = matrix._cells[`${i}-${j}`];
+    if (!cell) return;
+    tw(cell.text, { c_fill: INF_COLOR }, m('inf'), 0.4);
+    tw(cell.rect, { c_fill: CELL_CHECKING }, m('inf'), 0.4);
+  }));
+
   // m('inf')=12.1 → 提示2
   const hint2 = T(p, '接下来逐个中转点 k 迭代，更新矩阵...', {
     x: 800, y: 670, size: 22, fill: PRIMARY, weight: 600, anchor: 'middle', o: 0

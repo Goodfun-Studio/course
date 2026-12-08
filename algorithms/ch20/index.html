@@ -378,13 +378,37 @@ let BEATS = [
   const tailsY = 180;
   T(p, 'tails:', { x: 50, y: tailsY + 30, size: 22, weight: 600, fill: TAILS, anchor: 'start' });
   
-  // 辅助函数：绘制 tails 数组
-  function drawTails(values, startTime) {
+  // 辅助函数：绘制 / 更新 tails 数组
+  // 原实现每次调用都“再画一组框”，于是 drawTails([10]) 之后 drawTails([9])
+  // 会在同一位置叠出两个数字；而且全程没有任何颜色变化。
+  // 改成：框只创建一次，之后原地替换数字，并用变色闪一下表示“这一格被更新”。
+  const tailSlots = [];
+  function setTails(values, t, changedIdx) {
     values.forEach((val, i) => {
-      const box = G(p, { x: 150 + i * 60, y: tailsY, o: 0 });
-      mk('rect', { x: 0, y: 0, width: 55, height: 50, fill: TAILS, opacity: 0.3, stroke: TAILS, 'stroke-width': 2, rx: 5 }, box);
-      T(box, val.toString(), { x: 27.5, y: 25, size: 22, weight: 700, fill: '#fff', anchor: 'middle' });
-      tw(box, { o: 1 }, startTime);
+      let slot = tailSlots[i];
+      if (!slot) {
+        const box = G(p, { x: 150 + i * 60, y: tailsY, o: 0 });
+        const rect = mk('rect', { x: 0, y: 0, width: 55, height: 50, fill: TAILS, opacity: 0.3, stroke: TAILS, 'stroke-width': 2, rx: 5 }, box);
+        const text = T(box, val.toString(), { x: 27.5, y: 25, size: 22, weight: 700, fill: '#fff', anchor: 'middle' });
+        slot = tailSlots[i] = { box, rect, text, val };
+        tw(box, { o: 1 }, t);
+        // 新追加的格子：从当前色闪一下高亮
+        tw(slot.rect, { c_stroke: HIGHLIGHT }, t + 0.15, 0.25);
+        tw(slot.rect, { c_stroke: TAILS }, t + 0.5, 0.35);
+        return;
+      }
+      if (slot.val === val) return;
+      slot.val = val;
+      // 数字变了：remove + 重建（引擎不支持 text 状态键）
+      prog(() => {
+        slot.text.remove();
+        slot.text = T(slot.box, val.toString(), { x: 27.5, y: 25, size: 22, weight: 700, fill: '#fff', anchor: 'middle' });
+      }, t, 0.01);
+      // 被替换的格子：填充变高亮再回落 + 描边加粗
+      tw(slot.rect, { c_fill: HIGHLIGHT }, t, 0.25);
+      tw(slot.rect, { c_fill: TAILS }, t + 0.55, 0.4);
+      tw(slot.rect, { c_stroke: HIGHLIGHT }, t, 0.25);
+      tw(slot.rect, { c_stroke: TAILS }, t + 0.55, 0.4);
     });
   }
   
@@ -396,7 +420,7 @@ let BEATS = [
     x: 50, y: stepY, size: 20, weight: 600, fill: CURRENT, anchor: 'start', o: 0 
   });
   tw(step1, { o: 1 }, m('step1'));
-  drawTails([10], m('step1'));
+  setTails([10], m('step1'), 0);
   tw(step1, { o: 0 }, m('step2'));
   
   // Step 2: 9
@@ -404,7 +428,7 @@ let BEATS = [
     x: 50, y: stepY, size: 20, weight: 600, fill: CURRENT, anchor: 'start', o: 0 
   });
   tw(step2, { o: 1 }, m('step2'));
-  drawTails([9], m('step2'));
+  setTails([9], m('step2'), 0);
   tw(step2, { o: 0 }, m('step3'));
   
   // Step 3: 2
@@ -412,7 +436,7 @@ let BEATS = [
     x: 50, y: stepY, size: 20, weight: 600, fill: CURRENT, anchor: 'start', o: 0 
   });
   tw(step3, { o: 1 }, m('step3'));
-  drawTails([2], m('step3'));
+  setTails([2], m('step3'), 0);
   tw(step3, { o: 0 }, m('step4'));
   
   // Step 4: 5
@@ -420,7 +444,7 @@ let BEATS = [
     x: 50, y: stepY, size: 20, weight: 600, fill: SUCCESS, anchor: 'start', o: 0 
   });
   tw(step4, { o: 1 }, m('step4'));
-  drawTails([2, 5], m('step4'));
+  setTails([2, 5], m('step4'), 1);
   tw(step4, { o: 0 }, m('step5'));
   
   // Step 5: 3
@@ -428,7 +452,7 @@ let BEATS = [
     x: 50, y: stepY, size: 20, weight: 600, fill: CURRENT, anchor: 'start', o: 0 
   });
   tw(step5, { o: 1 }, m('step5'));
-  drawTails([2, 3], m('step5'));
+  setTails([2, 3], m('step5'), 1);
   tw(step5, { o: 0 }, m('step6'));
   
   // Step 6: 7
@@ -436,7 +460,7 @@ let BEATS = [
     x: 50, y: stepY, size: 20, weight: 600, fill: SUCCESS, anchor: 'start', o: 0 
   });
   tw(step6, { o: 1 }, m('step6'));
-  drawTails([2, 3, 7], m('step6'));
+  setTails([2, 3, 7], m('step6'), 2);
   tw(step6, { o: 0 }, m('step7'));
   
   // Step 7: 101
@@ -444,7 +468,7 @@ let BEATS = [
     x: 50, y: stepY, size: 20, weight: 600, fill: SUCCESS, anchor: 'start', o: 0 
   });
   tw(step7, { o: 1 }, m('step7'));
-  drawTails([2, 3, 7, 101], m('step7'));
+  setTails([2, 3, 7, 101], m('step7'), 3);
   tw(step7, { o: 0 }, m('step8'));
   
   // Step 8: 18
@@ -452,7 +476,7 @@ let BEATS = [
     x: 50, y: stepY, size: 20, weight: 600, fill: CURRENT, anchor: 'start', o: 0 
   });
   tw(step8, { o: 1 }, m('step8'));
-  drawTails([2, 3, 7, 18], m('step8'));
+  setTails([2, 3, 7, 18], m('step8'), 3);
   tw(step8, { o: 0 }, m('step8') + 3);
   
   // 最终答案

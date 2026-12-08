@@ -473,7 +473,9 @@ window.BEATS = [
   const r2Arr   = [802, 2, 24, 45, 66, 170, 75, 90];
   const r3Arr   = [2, 24, 45, 66, 75, 90, 170, 802];
 
-  const rowColors = [PRIMARY, COUNTING_CLR, WARNING, SUCCESS];
+  // 第 4 行原来是直接以 SUCCESS 创建，而“完成”动画也是 c_fill: SUCCESS，
+  // 起点=终点 → 永远看不到变化。让它先以 WARNING 出现，done 时再变绿。
+  const rowColors = [PRIMARY, COUNTING_CLR, WARNING, WARNING];
   const rowY = [95, 240, 390, 540];
   const rowLabels = ['初始', '个位后', '十位后', '百位后'];
   const rowMarks = ['initial', 'after_round1', 'after_round2', 'final_sorted'];

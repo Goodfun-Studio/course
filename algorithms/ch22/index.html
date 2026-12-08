@@ -439,6 +439,7 @@ let BEATS = [
   tw(textLabel, { o: 1 }, m('text'));
 
   const textChars = ['A','A','B','D','A','C'];
+  const srcBoxes = [], srcTexts = [];
   textChars.forEach((char, i) => {
     const box = mk('rect', {
       x: 200 + i * 80, y: 95, width: 60, height: 50,
@@ -448,6 +449,7 @@ let BEATS = [
     const charText = T(p, char, { x: 230 + i * 80, y: 120, size: 32, weight: 700, fill: NODE_LEAF, anchor: 'middle', o: 0 });
     charText.setAttribute('dominant-baseline', 'central');
     tw(charText, { o: 1 }, m('text') + i * 0.15 + 0.1);
+    srcBoxes.push(box); srcTexts.push(charText);
   });
 
   // [[lookup]] 14.56s – 编码表
@@ -467,6 +469,14 @@ let BEATS = [
     const t = m('encode') + (encodeSpan / textChars.length) * i;
     const arrow = T(p, `${char} →`, { x: xOffset - 40, y: 265 + i * 38, size: 24, weight: 600, fill: TEXT_COLOR, o: 0 });
     tw(arrow, { o: 1 }, t);
+
+    // 正在编码的那一个源字符高亮（原来看不出“现在轮到谁”）
+    tw(srcBoxes[i], { c_stroke: NODE_SELECTED }, t, 0.2);
+    tw(srcBoxes[i], { c_fill: NODE_SELECTED }, t, 0.2);
+    tw(srcTexts[i], { c_fill: NODE_SELECTED }, t, 0.2);
+    tw(srcBoxes[i], { c_stroke: NODE_LEAF }, t + 0.65, 0.3);
+    tw(srcBoxes[i], { c_fill: NODE_LEAF }, t + 0.65, 0.3);
+    tw(srcTexts[i], { c_fill: NODE_LEAF }, t + 0.65, 0.3);
     code.split('').forEach((bit, j) => {
       const bitBox = drawBinaryBit(p, xOffset + j * 35, 245 + i * 38, bit, bit === '0' ? CODE_0 : CODE_1);
       tw(bitBox.g, { o: 1 }, t + 0.1 + j * 0.08);

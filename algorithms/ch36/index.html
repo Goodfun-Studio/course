@@ -273,6 +273,11 @@ let BEATS = [
   
   const straddle1 = T(p, '✓ P3、P4在线段1两侧', { x: 900, y: 330, size: 28, fill: CROSS_COLOR, weight: 600, o: 0 });
   tw(straddle1, { o: 1 }, 5.9, 0.6);
+  // 判定“两侧跨立”成立时，两条线段本身变绿（原来看不出结论已经成立）
+  tw(seg1, { c_stroke: CROSS_COLOR }, 5.9, 0.5);
+  tw(seg2, { c_stroke: CROSS_COLOR }, 5.9, 0.5);
+  tw(p3, { c_fill: CROSS_COLOR }, 5.9, 0.5);
+  tw(p4, { c_fill: CROSS_COLOR }, 5.9, 0.5);
   
   // 清理向量，测试反向
   tw(vec12.line, { o: 0 }, 6.5, 0.2);
@@ -294,6 +299,8 @@ let BEATS = [
   
   const straddle2 = T(p, '✓ P1、P2在线段2两侧', { x: 1100, y: 440, size: 28, fill: CROSS_COLOR, weight: 600, o: 0 });
   tw(straddle2, { o: 1 }, 8, 0.6);
+  tw(seg1, { c_stroke: CROSS_COLOR }, 8, 0.4);
+  tw(seg2, { c_stroke: CROSS_COLOR }, 8, 0.4);
   
   // 交点
   const intersectPt = drawPoint(p, 400, 250, '#ffeb3b', 10);

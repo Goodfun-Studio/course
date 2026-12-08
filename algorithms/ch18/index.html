@@ -21,7 +21,8 @@ const REJECTED = '#e74c3c';      // 红色（被拒绝）
 const CANDIDATE = '#f39c12';     // 橙色（候选）
 const NEUTRAL = '#95a5a6';       // 灰色（中性）
 const TIMELINE_BG = '#3498db';   // 蓝色（时间轴）
-const TEXT_COLOR = '#2c3e50';    // 深色文字
+const TEXT_COLOR = '#2c3e50';    // 深色文字（只用于描边、浅色卡片上的字）
+const TEXT_INK = '#ece8dc';      // 深色板上的正文/标题（= engine.css 的 --chalk）
 const HIGHLIGHT = '#9b59b6';     // 紫色（高亮）
 const PROOF_COLOR = '#1abc9c';   // 青色（证明）
 
@@ -52,7 +53,7 @@ function drawActivity(parent, x, y, start, end, label, color = NEUTRAL, width = 
   // 时间标注
   const timeText = T(g, `${start}-${end}`, { 
     x: actX + actWidth / 2, y: 30, 
-    size: 14, fill: TEXT_COLOR, anchor: 'middle' 
+    size: 14, fill: TEXT_INK, anchor: 'middle' 
   });
   
   return { g, rect, text, timeText };
@@ -77,7 +78,7 @@ function drawTimeline(parent, x, y, hours = 24, width = 500) {
     
     T(g, `${i}:00`, { 
       x: tickX, y: 20, 
-      size: 14, fill: TEXT_COLOR, anchor: 'middle' 
+      size: 14, fill: TEXT_INK, anchor: 'middle' 
     });
   }
   
@@ -111,7 +112,7 @@ let BEATS = [
 ['intro', '问题引入', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '活动选择问题（贪心算法）', { x: 400, y: 80, size: 48, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '活动选择问题（贪心算法）', { x: 400, y: 80, size: 48, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, m('greedy'));
 
   const scenarios = [
@@ -124,7 +125,7 @@ let BEATS = [
   scenarios.forEach(({ icon, text, y, mark }) => {
     const g = G(p, { x: 120, y, o: 0 });
     T(g, icon, { x: 0, y: 0, size: 40, anchor: 'middle' });
-    T(g, text, { x: 80, y: 0, size: 28, fill: TEXT_COLOR, anchor: 'start' });
+    T(g, text, { x: 80, y: 0, size: 28, fill: TEXT_INK, anchor: 'start' });
     tw(g, { o: 1 }, m(mark));
   });
 
@@ -137,16 +138,16 @@ let BEATS = [
 ['problem-definition', '问题定义', (m, dur) => {
   const p = panel(0);
 
-  T(p, '问题定义', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  T(p, '问题定义', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
 
   // 分步显示：每行对应一个旁白标记
-  const titleDesc = T(p, '给定 n 个活动，每个活动有：', { x: 100, y: 160, size: 26, fill: TEXT_COLOR, anchor: 'start', o: 0 });
+  const titleDesc = T(p, '给定 n 个活动，每个活动有：', { x: 100, y: 160, size: 26, fill: TEXT_INK, anchor: 'start', o: 0 });
   tw(titleDesc, { o: 1 }, m('define'));
 
-  const sText = T(p, '  • 开始时间 sᵢ', { x: 100, y: 195, size: 26, fill: TEXT_COLOR, anchor: 'start', o: 0 });
+  const sText = T(p, '  • 开始时间 sᵢ', { x: 100, y: 195, size: 26, fill: TEXT_INK, anchor: 'start', o: 0 });
   tw(sText, { o: 1 }, m('activities'));
 
-  const fText = T(p, '  • 结束时间 fᵢ', { x: 100, y: 230, size: 26, fill: TEXT_COLOR, anchor: 'start', o: 0 });
+  const fText = T(p, '  • 结束时间 fᵢ', { x: 100, y: 230, size: 26, fill: TEXT_INK, anchor: 'start', o: 0 });
   tw(fText, { o: 1 }, m('activities') + 0.15);
 
   const compatText = T(p, '如果两个活动时间不重叠，则称它们兼容', { x: 100, y: 265, size: 26, fill: CANDIDATE, anchor: 'start', o: 0 });
@@ -189,7 +190,7 @@ let BEATS = [
 ['greedy-concept', '贪心思想', (m, dur) => {
   const p = panel(0);
 
-  T(p, '贪心算法思想', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  T(p, '贪心算法思想', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
 
   // 局部最优 @ local
   const y0 = 180;
@@ -197,7 +198,7 @@ let BEATS = [
   tw(box0, { o: 0.3 }, m('local'));
   const t0a = T(p, '局部最优', { x: 400, y: y0, size: 32, weight: 700, fill: CANDIDATE, anchor: 'middle', o: 0 });
   tw(t0a, { o: 1 }, m('local'));
-  const t0b = T(p, '每一步都做最优选择', { x: 400, y: y0 + 35, size: 24, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const t0b = T(p, '每一步都做最优选择', { x: 400, y: y0 + 35, size: 24, fill: TEXT_INK, anchor: 'middle', o: 0 });
   tw(t0b, { o: 1 }, m('local') + 0.2);
 
   // 全局最优 @ forward
@@ -206,7 +207,7 @@ let BEATS = [
   tw(box1, { o: 0.3 }, m('forward'));
   const t1a = T(p, '全局最优', { x: 400, y: y1, size: 32, weight: 700, fill: SELECTED, anchor: 'middle', o: 0 });
   tw(t1a, { o: 1 }, m('forward'));
-  const t1b = T(p, '希望局部最优导致全局最优', { x: 400, y: y1 + 35, size: 24, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const t1b = T(p, '希望局部最优导致全局最优', { x: 400, y: y1 + 35, size: 24, fill: TEXT_INK, anchor: 'middle', o: 0 });
   tw(t1b, { o: 1 }, m('forward') + 0.2);
 
   // 贪心选择性质 @ greedy_property
@@ -215,12 +216,12 @@ let BEATS = [
   tw(box2, { o: 0.3 }, m('greedy_property'));
   const t2a = T(p, '贪心选择性质', { x: 400, y: y2, size: 32, weight: 700, fill: TIMELINE_BG, anchor: 'middle', o: 0 });
   tw(t2a, { o: 1 }, m('greedy_property'));
-  const t2b = T(p, '局部最优选择不影响子问题', { x: 400, y: y2 + 35, size: 24, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const t2b = T(p, '局部最优选择不影响子问题', { x: 400, y: y2 + 35, size: 24, fill: TEXT_INK, anchor: 'middle', o: 0 });
   tw(t2b, { o: 1 }, m('greedy_property') + 0.2);
 
   // 旁白在 [[subproblem]] / [[accumulate]] 处各讲一句，原先这两段画面上没有对应内容
   const subNote = T(p, '局部最优不影响剩余子问题的最优解', {
-    x: 400, y: 505, size: 26, fill: TEXT_COLOR, anchor: 'middle', o: 0
+    x: 400, y: 505, size: 26, fill: TEXT_INK, anchor: 'middle', o: 0
   });
   tw(subNote, { o: 1 }, m('subproblem'), 0.6);
 
@@ -239,7 +240,7 @@ let BEATS = [
 ['wrong-strategy-1', '错误策略1：按开始时间', (m, dur) => {
   const p = panel(0);
 
-  T(p, '策略1：选择开始时间最早的', { x: 400, y: 60, size: 40, weight: 700, fill: TEXT_COLOR, o: 0 });
+  T(p, '策略1：选择开始时间最早的', { x: 400, y: 60, size: 40, weight: 700, fill: TEXT_INK, o: 0 });
   T(p, '直觉：越早开始，留给后面的时间越多', { x: 400, y: 110, size: 24, fill: NEUTRAL, anchor: 'middle', o: 0 });
 
   const timeline = drawTimeline(p, 150, 200, 12, 500);
@@ -282,7 +283,7 @@ let BEATS = [
 ['wrong-strategy-2', '错误策略2：按持续时间', (m, dur) => {
   const p = panel(0);
 
-  T(p, '策略2：选择持续时间最短的', { x: 400, y: 60, size: 40, weight: 700, fill: TEXT_COLOR, o: 0 });
+  T(p, '策略2：选择持续时间最短的', { x: 400, y: 60, size: 40, weight: 700, fill: TEXT_INK, o: 0 });
   T(p, '直觉：短活动占用少，能选更多', { x: 400, y: 110, size: 24, fill: NEUTRAL, anchor: 'middle', o: 0 });
 
   const timeline = drawTimeline(p, 150, 200, 12, 500);
@@ -325,7 +326,7 @@ let BEATS = [
 ['correct-strategy', '正确策略：按结束时间', (m, dur) => {
   const p = panel(0);
 
-  T(p, '策略3：选择结束时间最早的', { x: 400, y: 60, size: 40, weight: 700, fill: TEXT_COLOR, o: 0 });
+  T(p, '策略3：选择结束时间最早的', { x: 400, y: 60, size: 40, weight: 700, fill: TEXT_INK, o: 0 });
   T(p, '关键：越早结束，给后续留的空间越大', { x: 400, y: 110, size: 24, fill: SELECTED, anchor: 'middle', o: 0 });
 
   const timeline = drawTimeline(p, 150, 200, 12, 500);
@@ -364,7 +365,7 @@ let BEATS = [
 ['greedy-demo', '贪心选择过程动画', (m, dur) => {
   const p = panel(0);
 
-  T(p, '贪心算法演示', { x: 400, y: 50, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  T(p, '贪心算法演示', { x: 400, y: 50, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
 
   const timeline = drawTimeline(p, 100, 140, 16, 600);
   tw(timeline, { o: 1 }, m('demo'));
@@ -390,7 +391,7 @@ let BEATS = [
 
   const sorted = [...activities].sort((a, b) => a.end - b.end);
 
-  T(p, '排序后（按结束时间）：', { x: 100, y: 700, size: 20, weight: 600, fill: TEXT_COLOR, o: 0 });
+  T(p, '排序后（按结束时间）：', { x: 100, y: 700, size: 20, weight: 600, fill: TEXT_INK, o: 0 });
   const sortedText = T(p, '', { x: 310, y: 700, size: 20, fill: HIGHLIGHT, anchor: 'start', o: 0 });
   sortedText.textContent = sorted.map(a => a.id).join(' → ');
   tw(sortedText, { o: 1 }, m('order'));
@@ -429,7 +430,7 @@ let BEATS = [
 ['algorithm', '算法实现', (m, dur) => {
   const p = panel(0);
 
-  T(p, '算法实现', { x: 400, y: 60, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  T(p, '算法实现', { x: 400, y: 60, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
 
   const code = [
     'function activitySelection(activities):',
@@ -452,7 +453,7 @@ let BEATS = [
     const indent = line.match(/^(\s*)/)[0].length;
     const text = T(p, line, {
       x: 80 + indent * 8, y: 140 + i * 32,
-      size: 20, fill: TEXT_COLOR, anchor: 'start',
+      size: 20, fill: TEXT_INK, anchor: 'start',
       family: 'Monaco, monospace', o: 0
     });
     tw(text, { o: 1 }, m('simple') + i * 0.15);
@@ -461,7 +462,7 @@ let BEATS = [
 
   // 时间复杂度 @ time
   const yT = 580;
-  const labelT = T(p, '时间复杂度：', { x: 100, y: yT, size: 26, weight: 600, fill: TEXT_COLOR, anchor: 'start', o: 0 });
+  const labelT = T(p, '时间复杂度：', { x: 100, y: yT, size: 26, weight: 600, fill: TEXT_INK, anchor: 'start', o: 0 });
   tw(labelT, { o: 1 }, m('time'));
   const valT = T(p, 'O(n log n)', { x: 320, y: yT, size: 28, weight: 700, fill: HIGHLIGHT, anchor: 'start', o: 0 });
   tw(valT, { o: 1 }, m('time'));
@@ -470,7 +471,7 @@ let BEATS = [
 
   // 空间复杂度 @ space
   const yS = 640;
-  const labelS = T(p, '空间复杂度：', { x: 100, y: yS, size: 26, weight: 600, fill: TEXT_COLOR, anchor: 'start', o: 0 });
+  const labelS = T(p, '空间复杂度：', { x: 100, y: yS, size: 26, weight: 600, fill: TEXT_INK, anchor: 'start', o: 0 });
   tw(labelS, { o: 1 }, m('space'));
   const valS = T(p, 'O(1)', { x: 320, y: yS, size: 28, weight: 700, fill: HIGHLIGHT, anchor: 'start', o: 0 });
   tw(valS, { o: 1 }, m('space'));
@@ -484,7 +485,7 @@ let BEATS = [
 ['proof', '正确性证明', (m, dur) => {
   const p = panel(0);
 
-  T(p, '正确性证明（交换论证）', { x: 400, y: 60, size: 42, weight: 700, fill: TEXT_COLOR, o: 0 });
+  T(p, '正确性证明（交换论证）', { x: 400, y: 60, size: 42, weight: 700, fill: TEXT_INK, o: 0 });
 
   const steps = [
     { text: '假设：最优解 OPT 不包含结束最早的活动 a₁', mark: 'assume' },
@@ -506,7 +507,7 @@ let BEATS = [
     const isAssume = text.startsWith('假设');
     const size = isEmpty ? 10 : (isConclusion || isAssume) ? 26 : 24;
     const weight = (isConclusion || isAssume) ? 700 : 400;
-    const color = isConclusion ? PROOF_COLOR : TEXT_COLOR;
+    const color = isConclusion ? PROOF_COLOR : TEXT_INK;
 
     const t = T(p, text, {
       x: 100, y: 140 + i * 38,
@@ -527,7 +528,7 @@ let BEATS = [
 ['applications', '应用场景', (m, dur) => {
   const p = panel(0);
 
-  T(p, '实际应用', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  T(p, '实际应用', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
 
   // 会议室管理 @ meeting
   const y0 = 180;
@@ -537,7 +538,7 @@ let BEATS = [
   tw(ic0, { o: 1 }, m('meeting'));
   const ti0 = T(p, '会议室管理', { x: 180, y: y0 - 10, size: 28, weight: 700, fill: SELECTED, anchor: 'start', o: 0 });
   tw(ti0, { o: 1 }, m('meeting'));
-  const de0 = T(p, '一个会议室，多个会议申请，如何安排最多会议？', { x: 180, y: y0 + 25, size: 20, fill: TEXT_COLOR, anchor: 'start', o: 0 });
+  const de0 = T(p, '一个会议室，多个会议申请，如何安排最多会议？', { x: 180, y: y0 + 25, size: 20, fill: TEXT_INK, anchor: 'start', o: 0 });
   tw(de0, { o: 1 }, m('meeting') + 0.2);
 
   // CPU任务调度 @ cpu
@@ -548,7 +549,7 @@ let BEATS = [
   tw(ic1, { o: 1 }, m('cpu'));
   const ti1 = T(p, 'CPU任务调度', { x: 180, y: y1 - 10, size: 28, weight: 700, fill: TIMELINE_BG, anchor: 'start', o: 0 });
   tw(ti1, { o: 1 }, m('cpu'));
-  const de1 = T(p, '单核CPU，多个任务，选择最多可执行任务', { x: 180, y: y1 + 25, size: 20, fill: TEXT_COLOR, anchor: 'start', o: 0 });
+  const de1 = T(p, '单核CPU，多个任务，选择最多可执行任务', { x: 180, y: y1 + 25, size: 20, fill: TEXT_INK, anchor: 'start', o: 0 });
   tw(de1, { o: 1 }, m('cpu') + 0.2);
 
   // 课程安排 @ course
@@ -559,7 +560,7 @@ let BEATS = [
   tw(ic2, { o: 1 }, m('course'));
   const ti2 = T(p, '课程安排', { x: 180, y: y2 - 10, size: 28, weight: 700, fill: CANDIDATE, anchor: 'start', o: 0 });
   tw(ti2, { o: 1 }, m('course'));
-  const de2 = T(p, '同一教室，多门课程，排最多的课', { x: 180, y: y2 + 25, size: 20, fill: TEXT_COLOR, anchor: 'start', o: 0 });
+  const de2 = T(p, '同一教室，多门课程，排最多的课', { x: 180, y: y2 + 25, size: 20, fill: TEXT_INK, anchor: 'start', o: 0 });
   tw(de2, { o: 1 }, m('course') + 0.2);
 
   // 电视节目安排 @ tv
@@ -570,7 +571,7 @@ let BEATS = [
   tw(ic3, { o: 1 }, m('tv'));
   const ti3 = T(p, '电视节目安排', { x: 180, y: y3 - 10, size: 28, weight: 700, fill: HIGHLIGHT, anchor: 'start', o: 0 });
   tw(ti3, { o: 1 }, m('tv'));
-  const de3 = T(p, '一个频道，多个节目，播放最多节目', { x: 180, y: y3 + 25, size: 20, fill: TEXT_COLOR, anchor: 'start', o: 0 });
+  const de3 = T(p, '一个频道，多个节目，播放最多节目', { x: 180, y: y3 + 25, size: 20, fill: TEXT_INK, anchor: 'start', o: 0 });
   tw(de3, { o: 1 }, m('tv') + 0.2);
 
   // 延伸到末尾
@@ -580,7 +581,7 @@ let BEATS = [
 ['greedy-vs-dp', '贪心 vs 动态规划', (m, dur) => {
   const p = panel(0);
 
-  T(p, '贪心算法 vs 动态规划', { x: 400, y: 60, size: 42, weight: 700, fill: TEXT_COLOR, o: 0 });
+  T(p, '贪心算法 vs 动态规划', { x: 400, y: 60, size: 42, weight: 700, fill: TEXT_INK, o: 0 });
 
   const headers = ['', '贪心算法', '动态规划'];
   const rows = [
@@ -626,7 +627,7 @@ let BEATS = [
         x: x + colWidth / 2, y,
         size: j === 0 ? 22 : 20,
         weight: j === 0 ? 600 : 400,
-        fill: TEXT_COLOR, anchor: 'middle', o: 0
+        fill: TEXT_INK, anchor: 'middle', o: 0
       });
       text.setAttribute('dominant-baseline', 'central');
       tw(text, { o: 1 }, m(mark));
@@ -645,7 +646,7 @@ let BEATS = [
 ['variants', '变体问题', (m, dur) => {
   const p = panel(0);
 
-  T(p, '活动选择的变体', { x: 400, y: 70, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  T(p, '活动选择的变体', { x: 400, y: 70, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
 
   // 带权重的活动选择 @ weighted
   const y0 = 160;
@@ -653,7 +654,7 @@ let BEATS = [
   tw(box0, { o: 0.18 }, m('weighted'));
   const ti0 = T(p, '带权重的活动选择', { x: 400, y: y0, size: 30, weight: 700, fill: REJECTED, anchor: 'middle', o: 0 });
   tw(ti0, { o: 1 }, m('weighted'));
-  const de0 = T(p, '每个活动有价值，选择总价值最大的子集', { x: 400, y: y0 + 40, size: 22, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const de0 = T(p, '每个活动有价值，选择总价值最大的子集', { x: 400, y: y0 + 40, size: 22, fill: TEXT_INK, anchor: 'middle', o: 0 });
   tw(de0, { o: 1 }, m('weighted') + 0.2);
   const so0 = T(p, '解法：需要用动态规划，贪心不再适用', { x: 400, y: y0 + 75, size: 20, fill: NEUTRAL, anchor: 'middle', o: 0 });
   tw(so0, { o: 1 }, m('dp'));
@@ -664,7 +665,7 @@ let BEATS = [
   tw(box1, { o: 0.18 }, m('multiple'));
   const ti1 = T(p, '多个会议室', { x: 400, y: y1, size: 30, weight: 700, fill: SELECTED, anchor: 'middle', o: 0 });
   tw(ti1, { o: 1 }, m('multiple'));
-  const de1 = T(p, '给定k个会议室，安排所有活动需要几个？', { x: 400, y: y1 + 40, size: 22, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const de1 = T(p, '给定k个会议室，安排所有活动需要几个？', { x: 400, y: y1 + 40, size: 22, fill: TEXT_INK, anchor: 'middle', o: 0 });
   tw(de1, { o: 1 }, m('multiple') + 0.2);
   const so1 = T(p, '解法：贪心：按开始时间排序，用堆维护会议室', { x: 400, y: y1 + 75, size: 20, fill: NEUTRAL, anchor: 'middle', o: 0 });
   tw(so1, { o: 1 }, m('greedy'));
@@ -675,7 +676,7 @@ let BEATS = [
   tw(box2, { o: 0.18 }, m('dependencies'));
   const ti2 = T(p, '活动选择与任务调度', { x: 400, y: y2, size: 30, weight: 700, fill: CANDIDATE, anchor: 'middle', o: 0 });
   tw(ti2, { o: 1 }, m('dependencies'));
-  const de2 = T(p, '活动有依赖关系，某些活动必须在其他活动之后', { x: 400, y: y2 + 40, size: 22, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  const de2 = T(p, '活动有依赖关系，某些活动必须在其他活动之后', { x: 400, y: y2 + 40, size: 22, fill: TEXT_INK, anchor: 'middle', o: 0 });
   tw(de2, { o: 1 }, m('dependencies') + 0.2);
   const so2 = T(p, '解法：拓扑排序 + 贪心/动态规划', { x: 400, y: y2 + 75, size: 20, fill: NEUTRAL, anchor: 'middle', o: 0 });
   tw(so2, { o: 1 }, m('topo'));
@@ -687,7 +688,7 @@ let BEATS = [
 ['summary', '总结', (m, dur) => {
   const p = panel(0);
 
-  T(p, '总结', { x: 400, y: 70, size: 48, weight: 700, fill: TEXT_COLOR, o: 0 });
+  T(p, '总结', { x: 400, y: 70, size: 48, weight: 700, fill: TEXT_INK, o: 0 });
 
   const points = [
     { text: '✓ 活动选择：选择最多不冲突的活动', mark: 'problem' },
@@ -702,7 +703,7 @@ let BEATS = [
   points.forEach(({ text, mark }, i) => {
     const t = T(p, text, {
       x: 120, y: 170 + i * 60,
-      size: 28, weight: 500, fill: TEXT_COLOR, anchor: 'start', o: 0
+      size: 28, weight: 500, fill: TEXT_INK, anchor: 'start', o: 0
     });
     tw(t, { o: 1 }, m(mark));
   });

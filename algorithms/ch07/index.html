@@ -145,7 +145,10 @@ let BEATS = [
   tw(sub, { o: 1 }, .6, .6);
   
   // Draw a simple graph
-  const graph = drawGraph(p, { nodeOpacity: 0, edgeOpacity: 0, offsetX: 100 });
+  // 原来传 nodeOpacity:0/edgeOpacity:0，子元素本身是 0，而 graph.g 自己 opacity=1，
+  // 于是 tw(graph.g,{o:1}) 是空转、乘积恒 0——整张图从头到尾不显示。
+  const graph = drawGraph(p, { nodeOpacity: 1, edgeOpacity: 1, offsetX: 100 });
+  put(graph.g, { o: 0 });
   tw(graph.g, { o: 1 }, 1.5, .8, out);
   
   const note = T(p, '网络设计的核心问题', { x: 800, y: 730, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
@@ -219,7 +222,8 @@ let BEATS = [
   tw(title, { o: 1 }, 0.16, 0.94, out);
   
   // Draw graph
-  const graph = drawGraph(p, { nodeOpacity: 0, edgeOpacity: 0, offsetY: -30 });
+  const graph = drawGraph(p, { nodeOpacity: 1, edgeOpacity: 1, offsetY: -30 });
+  put(graph.g, { o: 0 });
   tw(graph.g, { o: 1 }, 0.79, 0.94, out);
   
   // Boruvka animation: each node picks its lightest edge in parallel
@@ -311,7 +315,8 @@ let BEATS = [
   tw(title, { o: 1 }, .1, .6, out);
   
   // Draw graph
-  const graph = drawGraph(p, { nodeOpacity: 0, edgeOpacity: 0, offsetY: -30 });
+  const graph = drawGraph(p, { nodeOpacity: 1, edgeOpacity: 1, offsetY: -30 });
+  put(graph.g, { o: 0 });
   tw(graph.g, { o: 1 }, .5, .6, out);
   
   // Prim animation: start from A, grow the tree step by step

@@ -1,0 +1,110 @@
+#!/usr/bin/env node
+/**
+ * dead-elements.js —— 第六类缺陷：建了但从来没显示过的元素
+ *
+ * verify_ch / visual-audit / contrast-audit 全部只看「可见元素」，
+ * 于是 `T(p, '标题', { ..., o: 0 })` 之后忘了 tw(..., {o:1}) 这类错误，
+ * 三个门禁都不会报——元素就在那里，只是永远不显示。
+ * 实测 ch17 14 个 beat 里 13 个、ch18 13 个里 12 个的**标题**是这么丢的。
+ *
+ * 判据：在每个 beat 的采样过程中记录「是否曾经可见（有效 opacity > 0.5）」；
+ * 采样结束时仍在 DOM 里、但从未可见过、且有可见内容的元素 → DEAD。
+ *
+ * 用法：node algorithms/scripts/dead-elements.js [chNN …] [--json]
+ */
+const { chromium } = require('playwright');
+const fs = require('fs');
+const ROOT = '/Users/ivywu/course/algorithms';
+const SAMPLES = 10;
+const EVER_VISIBLE = 0.5;   // 曾超过这个值才算“露过面”
+const DEAD_MAX = 0.05;      // 结束时仍低于这个值才可能是“死的”
+
+const only = process.argv.slice(2).filter(a => /^ch\d+$/.test(a));
+const JSON_OUT = process.argv.includes('--json');
+
+async function run(browser, ch) {
+  const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+  const dead = [];
+  try {
+    await page.goto(`file://${ROOT}/${ch}/index.html?t=${Date.now()}`);
+    await page.waitForTimeout(650);
+    await page.click('#coverGo', { timeout: 1200 }).catch(() => {});
+    await page.waitForTimeout(200);
+    const beats = await page.evaluate(() => (window.BEATS || []).map((b, i) => ({
+      id: b.id, i, dur: (window.TIMINGS && TIMINGS[b.id] && TIMINGS[b.id].dur) || 12,
+    })));
+
+    for (const b of beats) {
+      await page.evaluate(i => { P.playing = false; P.i = i; P.t = 0; runBeat(i); }, b.i);
+      await page.waitForTimeout(250);      // 旧面板 retire 走墙钟
+      const got = await page.evaluate(({ dur, SAMPLES, EVER_VISIBLE, DEAD_MAX }) => {
+        const op = el => { let o = 1, e = el; while (e) { const a = e.getAttribute && e.getAttribute('opacity'); if (a != null) o *= parseFloat(a); e = e.parentElement; } return o; };
+        const SEL = 'text,rect,circle,line,path,polygon,polyline,ellipse';
+        const seen = new WeakSet();
+        for (let s = 1; s <= SAMPLES; s++) {
+          const t = dur * (s / SAMPLES);
+          P.t = t; evalTo(t);
+          document.querySelectorAll(SEL).forEach(el => { if (op(el) > EVER_VISIBLE) seen.add(el); });
+        }
+        // 若同一 beat 里存在「内容相同、位置相近」的可见元素，说明这份内容其实露过面，
+        // 只是当前这个副本被取代了 —— 那是重复代码，不是「内容缺失」，不算 DEAD。
+        const visibleTexts = [];
+        document.querySelectorAll('text').forEach(el => {
+          if (op(el) <= EVER_VISIBLE) return;
+          const s = (el.textContent || '').trim(); if (!s) return;
+          const bb = el.getBoundingClientRect();
+          visibleTexts.push({ s, y: (bb.top + bb.bottom) / 2 });
+        });
+        // 最后一帧之后再判：仍不可见且从未可见过
+        const out = [];
+        document.querySelectorAll(SEL).forEach(el => {
+          if (seen.has(el)) return;
+          if (op(el) > DEAD_MAX) return;
+          const tag = el.tagName.toLowerCase();
+          const txt = tag === 'text' ? (el.textContent || '').trim() : '';
+          if (tag === 'text' && !txt) return;
+          const bb = el.getBoundingClientRect();
+          if (bb.width < 2 || bb.height < 2) return;
+          if (tag === 'text') {
+            const cy = (bb.top + bb.bottom) / 2;
+            if (visibleTexts.some(v => v.s === txt && Math.abs(v.y - cy) < 22)) return;   // 内容已被别处显示
+          }
+          // 被丢弃的旧面板子元素不算（retire 会把整块 display:none）
+          let e = el, hidden = false;
+          while (e) { if (e.style && e.style.display === 'none') { hidden = true; break; } e = e.parentElement; }
+          if (hidden) return;
+          out.push({ tag, txt: txt.slice(0, 20), w: Math.round(bb.width), h: Math.round(bb.height) });
+        });
+        return out;
+      }, { dur: b.dur, SAMPLES, EVER_VISIBLE, DEAD_MAX });
+      got.forEach(g => dead.push({ beat: b.id, ...g }));
+    }
+  } catch (e) {
+    dead.push({ beat: '-', tag: 'ERROR', txt: String(e.message).slice(0, 70) });
+  }
+  await page.close();
+  return dead;
+}
+
+(async () => {
+  const chapters = only.length ? only : fs.readdirSync(ROOT).filter(d => /^ch\d+$/.test(d)).sort();
+  const browser = await chromium.launch();
+  const summary = {};
+  for (const ch of chapters) {
+    const dead = await run(browser, ch);
+    summary[ch] = dead;
+    if (!JSON_OUT) {
+      const byBeat = {};
+      dead.forEach(d => { byBeat[d.beat] = (byBeat[d.beat] || 0) + 1; });
+      const beatsHit = Object.keys(byBeat).length;
+      console.log(`${ch}  ${dead.length ? '⚠︎' : '✓'}  从未显示的元素 ${String(dead.length).padStart(3)}  涉及 beat ${beatsHit}`);
+      dead.slice(0, 4).forEach(d => console.log(`      ${d.beat}  <${d.tag}>${d.txt ? '「' + d.txt + '」' : ` ${d.w}×${d.h}`}`));
+    }
+  }
+  await browser.close();
+  if (JSON_OUT) fs.writeFileSync(`${ROOT}/dead-findings.json`, JSON.stringify(summary, null, 1));
+  else {
+    const t = Object.values(summary).reduce((n, v) => n + v.length, 0);
+    console.log(`\n合计 ${t} 个从未显示的元素；有问题章节 ${Object.entries(summary).filter(([, v]) => v.length).length} 个`);
+  }
+})();

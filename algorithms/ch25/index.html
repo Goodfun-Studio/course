@@ -27,6 +27,7 @@ const COLOR_HIGHLIGHT = '#e74c3c';
 const COLOR_QUERY_PATH = '#f39c12';
 const COLOR_ARRAY = '#ecf0f1';
 const COLOR_TEXT = '#2c3e50';
+const TEXT_INK = '#ece8dc';   // 深色板上的正文墨色（COLOR_TEXT 是浅色板墨色，勿用于板上文字）
 
 /* ---------- 辅助函数 ---------- */
 function drawSegmentTree(parent, data, options = {}) {
@@ -126,7 +127,7 @@ function intro() {
   
   // 问题展示
   const problem1 = T(p, '区间求和', {x: 500, y: 220, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 32,
     'text-anchor': 'middle',
     o: 0
@@ -134,7 +135,7 @@ function intro() {
   tl(problem1, 14.48, { o: 1 }, '>0.3');
   
   const problem2 = T(p, '区间最值', {x: 500, y: 280, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 32,
     'text-anchor': 'middle',
     o: 0
@@ -142,7 +143,7 @@ function intro() {
   tl(problem2, 14.48, { o: 1 }, '>0.2');
   
   const problem3 = T(p, '区间更新', {x: 500, y: 340, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 32,
     'text-anchor': 'middle',
     o: 0
@@ -189,7 +190,7 @@ function problem() {
   
   // 操作1：区间查询
   const op1Label = T(p, '操作1：查询区间[1,4]的和', {x: 500, y: 260, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 28,
     'text-anchor': 'middle',
     o: 0
@@ -211,7 +212,7 @@ function problem() {
   
   // 操作2：单点更新
   const op2Label = T(p, '操作2：将位置2的值改为7', {x: 500, y: 420, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 28,
     'text-anchor': 'middle',
     o: 0
@@ -286,7 +287,7 @@ function structure() {
   
   // 说明文字
   const desc1 = T(p, '完全二叉树，每个节点存储区间信息', {x: 500, y: 520, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 26,
     'text-anchor': 'middle',
     o: 0
@@ -318,7 +319,7 @@ function build_intro() {
   
   // 原始数组
   const arrLabel = T(p, '原始数组:', {x: 200, y: 180, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 24,
     'text-anchor': 'start',
     o: 0
@@ -331,7 +332,7 @@ function build_intro() {
   
   // 构建策略
   const strategy = T(p, '自底向上构建：', {x: 500, y: 350, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 28,
     'font-weight': 'bold',
     'text-anchor': 'middle',
@@ -340,7 +341,7 @@ function build_intro() {
   tl(strategy, '>2.76', { o: 1 });
   
   const step1 = T(p, '1. 叶子节点 = 数组元素', {x: 500, y: 420, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 26,
     'text-anchor': 'middle',
     o: 0
@@ -348,7 +349,7 @@ function build_intro() {
   tl(step1, '>1.65', { o: 1 });
   
   const step2 = T(p, '2. 父节点 = 左子 + 右子', {x: 500, y: 480, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 26,
     'text-anchor': 'middle',
     o: 0
@@ -356,7 +357,7 @@ function build_intro() {
   tl(step2, '>1.10', { o: 1 });
   
   const step3 = T(p, '3. 逐层向上合并', {x: 500, y: 540, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 26,
     'text-anchor': 'middle',
     o: 0
@@ -522,7 +523,7 @@ function query_intro() {
   
   // 查询目标
   const target = T(p, '目标：查询区间 [2, 5] 的和', {x: 500, y: 180, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 28,
     'text-anchor': 'middle',
     o: 0
@@ -531,7 +532,7 @@ function query_intro() {
   
   // 策略步骤
   const step1 = T(p, '1. 从根节点开始递归', {x: 150, y: 280, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 26,
     'text-anchor': 'start',
     o: 0
@@ -539,13 +540,13 @@ function query_intro() {
   tl(step1, 14.48, { o: 1 }, '>0.4');
   
   const step2 = T(p, '2. 当前节点区间完全包含在', {x: 150, y: 350, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 26,
     'text-anchor': 'start',
     o: 0
   });
   const step2b = T(p, '目标区间内？直接返回', {x: 180, y: 390, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 26,
     'text-anchor': 'start',
     o: 0
@@ -554,7 +555,7 @@ function query_intro() {
   tl(step2b, 14.48, { o: 1 }, '>0.1');
   
   const step3 = T(p, '3. 否则递归访问左右子节点', {x: 150, y: 470, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 26,
     'text-anchor': 'start',
     o: 0
@@ -562,7 +563,7 @@ function query_intro() {
   tl(step3, 14.48, { o: 1 }, '>0.3');
   
   const step4 = T(p, '4. 合并左右子树的结果', {x: 150, y: 540, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 26,
     'text-anchor': 'start',
     o: 0
@@ -698,7 +699,7 @@ function query_demo() {
   tl(result, 17.38, { o: 1 }, '>0.6');
   
   const note = T(p, '只访问了 4 个节点，复杂度 O(log n)', {x: 500, y: 650, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 24,
     'text-anchor': 'middle',
     o: 0
@@ -720,7 +721,7 @@ function update_point() {
   
   // 更新操作
   const operation = T(p, '操作：将位置 3 的值改为 10', {x: 500, y: 180, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 28,
     'text-anchor': 'middle',
     o: 0
@@ -729,7 +730,7 @@ function update_point() {
   
   // 步骤
   const step1 = T(p, '1. 从根节点向下找到叶子节点', {x: 150, y: 280, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 26,
     'text-anchor': 'start',
     o: 0
@@ -737,7 +738,7 @@ function update_point() {
   tl(step1, 14.48, { o: 1 }, '>0.4');
   
   const step2 = T(p, '2. 修改叶子节点的值', {x: 150, y: 350, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 26,
     'text-anchor': 'start',
     o: 0
@@ -745,7 +746,7 @@ function update_point() {
   tl(step2, 14.48, { o: 1 }, '>0.3');
   
   const step3 = T(p, '3. 向上回溯，更新所有祖先节点', {x: 150, y: 420, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 26,
     'text-anchor': 'start',
     o: 0
@@ -754,7 +755,7 @@ function update_point() {
   
   // 路径示意
   const pathLabel = T(p, '更新路径（红色）：', {x: 500, y: 520, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 24,
     'text-anchor': 'middle',
     o: 0
@@ -795,7 +796,7 @@ function lazy_intro() {
   
   // 问题
   const problem = T(p, '区间更新的挑战：', {x: 500, y: 180, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 28,
     'text-anchor': 'middle',
     o: 0
@@ -803,7 +804,7 @@ function lazy_intro() {
   tl(problem, 14.48, { o: 1 }, '>0.3');
   
   const challenge = T(p, '给区间 [l, r] 的所有元素都加上 x', {x: 500, y: 240, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 26,
     'text-anchor': 'middle',
     o: 0
@@ -829,7 +830,7 @@ function lazy_intro() {
   tl(solution, 14.48, { o: 1 }, '>0.5');
   
   const idea1 = T(p, '1. 在内部节点打上「延迟更新」标记', {x: 500, y: 470, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 26,
     'text-anchor': 'middle',
     o: 0
@@ -837,7 +838,7 @@ function lazy_intro() {
   tl(idea1, 14.48, { o: 1 }, '>0.3');
   
   const idea2 = T(p, '2. 暂时不下传到子节点', {x: 500, y: 530, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 26,
     'text-anchor': 'middle',
     o: 0
@@ -845,7 +846,7 @@ function lazy_intro() {
   tl(idea2, 14.48, { o: 1 }, '>0.2');
   
   const idea3 = T(p, '3. 访问子节点时再下推标记', {x: 500, y: 590, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 26,
     'text-anchor': 'middle',
     o: 0
@@ -875,7 +876,7 @@ function lazy_demo() {
   tl(title, 14.48, { o: 1 }, '<');
   
   const operation = T(p, '操作：给区间 [1, 4] 的元素都加 2', {x: 500, y: 120, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 26,
     'text-anchor': 'middle',
     o: 0
@@ -948,7 +949,7 @@ function lazy_demo() {
   
   // 说明
   const explain = T(p, '标记的节点：暂不下传，等访问时再推', {x: 500, y: 600, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 24,
     'text-anchor': 'middle',
     o: 0
@@ -988,7 +989,7 @@ function implementation() {
   tl(tech1, 14.48, { o: 1 }, '>0.3');
   
   const detail1 = T(p, '节点 i 的左儿子 = 2i + 1', {x: 180, y: 250, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 24,
     'text-anchor': 'start',
     o: 0
@@ -996,7 +997,7 @@ function implementation() {
   tl(detail1, 14.48, { o: 1 }, '>0.2');
   
   const detail2 = T(p, '节点 i 的右儿子 = 2i + 2', {x: 180, y: 300, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 24,
     'text-anchor': 'start',
     o: 0
@@ -1026,7 +1027,7 @@ function implementation() {
   const funcs = ['build()', 'query()', 'update()'];
   funcs.forEach((func, i) => {
     const text = T(p, `• ${func}`, {
-      x: 180, y: 530 + i * 50, fill: COLOR_TEXT,
+      x: 180, y: 530 + i * 50, fill: TEXT_INK,
       'font-size': 24,
       'text-anchor': 'start',
       o: 0
@@ -1084,7 +1085,7 @@ function complexity() {
     tl(complexityText, 11.59, { o: 1 }, '>0.1');
     
     const descText = T(p, item.desc, {
-      x: 500, y: item.y, fill: COLOR_TEXT,
+      x: 500, y: item.y, fill: TEXT_INK,
       'font-size': 22,
       'text-anchor': 'start',
       o: 0
@@ -1133,7 +1134,7 @@ function applications() {
     tl(titleText, 14.48, { o: 1 }, `>0.3+${i * 0.2}`);
     
     const descText = T(p, app.desc, {
-      x: 230, y: app.y + 40, fill: COLOR_TEXT,
+      x: 230, y: app.y + 40, fill: TEXT_INK,
       'font-size': 24,
       'text-anchor': 'start',
       o: 0
@@ -1142,7 +1143,7 @@ function applications() {
   });
   
   const summary = T(p, '只要涉及「动态区间操作」', {x: 500, y: 630, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 26,
     'text-anchor': 'middle',
     o: 0
@@ -1200,7 +1201,7 @@ function vs_fenwick() {
   
   items.forEach((item, i) => {
     const aspectText = T(p, item.aspect, {
-      x: 100, y: item.y, fill: COLOR_TEXT,
+      x: 100, y: item.y, fill: TEXT_INK,
       'font-size': 24,
       'font-weight': 'bold',
       'text-anchor': 'start',
@@ -1209,7 +1210,7 @@ function vs_fenwick() {
     tl(aspectText, 11.59, { o: 1 }, `>0.2+${i * 0.15}`);
     
     const segText = T(p, item.seg, {
-      x: 250, y: item.y, fill: COLOR_TEXT,
+      x: 250, y: item.y, fill: TEXT_INK,
       'font-size': 22,
       'text-anchor': 'middle',
       o: 0
@@ -1217,7 +1218,7 @@ function vs_fenwick() {
     tl(segText, 11.59, { o: 1 }, '>0.1');
     
     const fenText = T(p, item.fen, {
-      x: 750, y: item.y, fill: COLOR_TEXT,
+      x: 750, y: item.y, fill: TEXT_INK,
       'font-size': 22,
       'text-anchor': 'middle',
       o: 0
@@ -1227,7 +1228,7 @@ function vs_fenwick() {
   
   // 建议
   const suggestion = T(p, '选择建议：能用树状数组就用，', {x: 500, y: 650, 
-    fill: COLOR_TEXT,
+    fill: TEXT_INK,
     'font-size': 26,
     'text-anchor': 'middle',
     o: 0
@@ -1266,7 +1267,7 @@ function summary() {
   
   points.forEach((point, i) => {
     const text = T(p, `• ${point}`, {
-      x: 150, y: 220 + i * 80, fill: COLOR_TEXT,
+      x: 150, y: 220 + i * 80, fill: TEXT_INK,
       'font-size': 28,
       'text-anchor': 'start',
       o: 0

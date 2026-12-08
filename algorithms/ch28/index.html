@@ -21,6 +21,7 @@ const SUCCESS   = '#2ecc71';
 const WARNING   = '#f39c12';
 const PURPLE    = '#9b59b6';
 const DARK      = '#2c3e50';
+const TEXT_INK  = '#ece8dc';   // 深色板上的正文墨色（DARK 只用于描边/浅色卡片上的字）
 const LIGHT_BG  = '#ecf0f1';
 const HIGHLIGHT = '#e67e22';
 
@@ -58,7 +59,7 @@ window.BEATS = [
   const p = panel(0);
 
   // 标题
-  const title = T(p, '矩阵链乘法', { x: 400, y: 75, size: 48, weight: 700, fill: DARK, anchor: 'middle', o: 0 });
+  const title = T(p, '矩阵链乘法', { x: 400, y: 75, size: 48, weight: 700, fill: TEXT_INK, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0.3, 0.6);
 
   // 矩阵链示例 — 出现在 m('problem')
@@ -66,13 +67,13 @@ window.BEATS = [
   const dims   = ['10×20','20×30','30×15','15×25'];
   names.forEach((name, i) => {
     const gm = drawMatrix(p, 130 + i * 150, 200, 0, 0, name);
-    T(p, dims[i], { x: 130 + i * 150, y: 240, size: 13, fill: DARK, anchor: 'middle', o: 0 });
+    T(p, dims[i], { x: 130 + i * 150, y: 240, size: 13, fill: TEXT_INK, anchor: 'middle', o: 0 });
     tw(gm, { o: 1 }, m('problem') + i * 0.25, 0.5);
     // 显示维度标签
     const dl = p.lastChild;
     tw(dl, { o: 1 }, m('problem') + i * 0.25 + 0.1, 0.5);
     if (i < names.length - 1) {
-      const x = T(p, '×', { x: 205 + i * 150, y: 200, size: 28, weight: 700, fill: DARK, o: 0 });
+      const x = T(p, '×', { x: 205 + i * 150, y: 200, size: 28, weight: 700, fill: TEXT_INK, o: 0 });
       tw(x, { o: 1 }, m('matrices') + i * 0.2, 0.4);
     }
   });
@@ -89,7 +90,7 @@ window.BEATS = [
   });
   tw(diffA, { o: 1 }, m('difference'), 0.5);
   const diffB = T(p, '乘法次数可能相差数十倍', {
-    x: 400, y: 420, size: 22, fill: DARK, anchor: 'middle', o: 0
+    x: 400, y: 420, size: 22, fill: TEXT_INK, anchor: 'middle', o: 0
   });
   tw(diffB, { o: 1 }, m('difference') + 0.5, 0.5);
 
@@ -103,7 +104,7 @@ window.BEATS = [
 ['example', '具体示例', (m, dur) => {
   const p = panel(0);
 
-  T(p, '示例：三个矩阵相乘', { x: 400, y: 55, size: 34, weight: 700, fill: DARK, anchor: 'middle' });
+  T(p, '示例：三个矩阵相乘', { x: 400, y: 55, size: 34, weight: 700, fill: TEXT_INK, anchor: 'middle' });
 
   // 矩阵 — m('example')
   const mA = drawMatrix(p, 160, 130, 10, 30, 'A');
@@ -112,14 +113,14 @@ window.BEATS = [
   tw(mA, { o: 1 }, m('example'),       0.4);
   tw(mB, { o: 1 }, m('example') + 0.3, 0.4);
   tw(mC, { o: 1 }, m('example') + 0.6, 0.4);
-  const tx1 = T(p, '×', { x: 235, y: 130, size: 28, fill: DARK, o: 0 });
-  const tx2 = T(p, '×', { x: 385, y: 130, size: 28, fill: DARK, o: 0 });
+  const tx1 = T(p, '×', { x: 235, y: 130, size: 28, fill: TEXT_INK, o: 0 });
+  const tx2 = T(p, '×', { x: 385, y: 130, size: 28, fill: TEXT_INK, o: 0 });
   tw(tx1, { o: 1 }, m('example') + 0.2, 0.3);
   tw(tx2, { o: 1 }, m('example') + 0.5, 0.3);
 
   // 尺寸标注 — m('sizes')
   const sizeNote = T(p, 'A: 10×30   B: 30×5   C: 5×60', {
-    x: 400, y: 180, size: 20, fill: DARK, anchor: 'middle', o: 0
+    x: 400, y: 180, size: 20, fill: TEXT_INK, anchor: 'middle', o: 0
   });
   tw(sizeNote, { o: 1 }, m('sizes'), 0.5);
 
@@ -131,7 +132,7 @@ window.BEATS = [
 
   // 两种方案 — m('ways')
   const waysTitle = T(p, '两种括号方案：', {
-    x: 400, y: 270, size: 22, weight: 600, fill: DARK, anchor: 'middle', o: 0
+    x: 400, y: 270, size: 22, weight: 600, fill: TEXT_INK, anchor: 'middle', o: 0
   });
   tw(waysTitle, { o: 1 }, m('ways'), 0.4);
 
@@ -140,8 +141,8 @@ window.BEATS = [
   tw(w1t, { o: 1 }, m('first_way'), 0.4);
 
   // 步骤 A×B — m('ab_then_c')
-  const s1a = T(p, '① A×B: 10×30×5 = 1500 次', { x: 170, y: 350, size: 18, fill: DARK, o: 0 });
-  const s1b = T(p, '② 结果×C: 10×5×60 = 3000 次', { x: 170, y: 378, size: 18, fill: DARK, o: 0 });
+  const s1a = T(p, '① A×B: 10×30×5 = 1500 次', { x: 170, y: 350, size: 18, fill: TEXT_INK, o: 0 });
+  const s1b = T(p, '② 结果×C: 10×5×60 = 3000 次', { x: 170, y: 378, size: 18, fill: TEXT_INK, o: 0 });
   tw(s1a, { o: 1 }, m('ab_then_c'),       0.4);
   tw(s1b, { o: 1 }, m('ab_then_c') + 0.5, 0.4);
 
@@ -154,8 +155,8 @@ window.BEATS = [
   tw(w2t, { o: 1 }, m('second_way'), 0.4);
 
   // 步骤 B×C — m('a_then_bc')
-  const s2a = T(p, '① B×C: 30×5×60 = 9000 次', { x: 560, y: 350, size: 18, fill: DARK, o: 0 });
-  const s2b = T(p, '② A×结果: 10×30×60 = 18000 次', { x: 560, y: 378, size: 18, fill: DARK, o: 0 });
+  const s2a = T(p, '① B×C: 30×5×60 = 9000 次', { x: 560, y: 350, size: 18, fill: TEXT_INK, o: 0 });
+  const s2b = T(p, '② A×结果: 10×30×60 = 18000 次', { x: 560, y: 378, size: 18, fill: TEXT_INK, o: 0 });
   tw(s2a, { o: 1 }, m('a_then_bc'),       0.4);
   tw(s2b, { o: 1 }, m('a_then_bc') + 0.5, 0.4);
 
@@ -173,7 +174,7 @@ window.BEATS = [
 ['problem-def', '问题定义', (m, dur) => {
   const p = panel(0);
 
-  T(p, '问题定义', { x: 400, y: 55, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  T(p, '问题定义', { x: 400, y: 55, size: 36, weight: 700, fill: TEXT_INK, anchor: 'middle' });
 
   // 正式定义 — m('definition')
   const defLine = T(p, '正式定义矩阵链乘法问题', {
@@ -182,8 +183,8 @@ window.BEATS = [
   tw(defLine, { o: 1 }, m('definition'), 0.5);
 
   // 输入 — m('input')
-  const input1 = T(p, '输入：n 个矩阵 A₁, A₂, ..., Aₙ', { x: 80, y: 165, size: 22, fill: DARK, o: 0 });
-  const input2 = T(p, '矩阵 Aᵢ 的维度：pᵢ₋₁ × pᵢ', { x: 80, y: 200, size: 22, fill: DARK, o: 0 });
+  const input1 = T(p, '输入：n 个矩阵 A₁, A₂, ..., Aₙ', { x: 80, y: 165, size: 22, fill: TEXT_INK, o: 0 });
+  const input2 = T(p, '矩阵 Aᵢ 的维度：pᵢ₋₁ × pᵢ', { x: 80, y: 200, size: 22, fill: TEXT_INK, o: 0 });
   tw(input1, { o: 1 }, m('input'),       0.5);
   tw(input2, { o: 1 }, m('input') + 0.8, 0.5);
 
@@ -206,7 +207,7 @@ window.BEATS = [
     'A₃: p[2]×p[3] = 5×60',
   ];
   exItems.forEach((txt, i) => {
-    const t = T(p, txt, { x: 100, y: 348 + i * 32, size: 19, fill: DARK, o: 0 });
+    const t = T(p, txt, { x: 100, y: 348 + i * 32, size: 19, fill: TEXT_INK, o: 0 });
     tw(t, { o: 1 }, m('example') + 0.4 + i * 0.4, 0.4);
   });
 
@@ -232,11 +233,11 @@ window.BEATS = [
 ['dp-state', 'DP状态定义', (m, dur) => {
   const p = panel(0);
 
-  T(p, 'DP 状态定义', { x: 400, y: 55, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  T(p, 'DP 状态定义', { x: 400, y: 55, size: 36, weight: 700, fill: TEXT_INK, anchor: 'middle' });
 
   // 关键是定义状态 — m('state')
   const stateIntro = T(p, '动态规划的关键：定义状态', {
-    x: 400, y: 115, size: 26, fill: DARK, anchor: 'middle', o: 0
+    x: 400, y: 115, size: 26, fill: TEXT_INK, anchor: 'middle', o: 0
   });
   tw(stateIntro, { o: 1 }, m('state'), 0.5);
 
@@ -251,7 +252,7 @@ window.BEATS = [
   tw(defText,  { o: 1 },       m('definition'), 0.5);
 
   const range = T(p, '范围：1 ≤ i ≤ j ≤ n', {
-    x: 400, y: 230, size: 20, fill: DARK, anchor: 'middle', o: 0
+    x: 400, y: 230, size: 20, fill: TEXT_INK, anchor: 'middle', o: 0
   });
   tw(range, { o: 1 }, m('definition') + 0.8, 0.4);
 
@@ -287,11 +288,11 @@ window.BEATS = [
 ['dp-transition', '状态转移', (m, dur) => {
   const p = panel(0);
 
-  T(p, '状态转移方程', { x: 400, y: 55, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  T(p, '状态转移方程', { x: 400, y: 55, size: 36, weight: 700, fill: TEXT_INK, anchor: 'middle' });
 
   // 状态转移介绍 — m('transition')
   const transIntro = T(p, '计算 dp[i][j] 的方法', {
-    x: 400, y: 110, size: 24, fill: DARK, anchor: 'middle', o: 0
+    x: 400, y: 110, size: 24, fill: TEXT_INK, anchor: 'middle', o: 0
   });
   tw(transIntro, { o: 1 }, m('transition'), 0.4);
 
@@ -303,9 +304,9 @@ window.BEATS = [
 
   // 两部分 — m('two_parts')
   const part1 = T(p, '左部分：Aᵢ … Aₖ', { x: 200, y: 230, size: 22, fill: SUCCESS, anchor: 'middle', o: 0 });
-  const cost1 = T(p, '代价：dp[i][k]',    { x: 200, y: 262, size: 20, fill: DARK,    anchor: 'middle', o: 0 });
+  const cost1 = T(p, '代价：dp[i][k]',    { x: 200, y: 262, size: 20, fill: TEXT_INK,    anchor: 'middle', o: 0 });
   const part2 = T(p, '右部分：Aₖ₊₁ … Aⱼ', { x: 590, y: 230, size: 22, fill: SUCCESS, anchor: 'middle', o: 0 });
-  const cost2 = T(p, '代价：dp[k+1][j]',   { x: 590, y: 262, size: 20, fill: DARK,    anchor: 'middle', o: 0 });
+  const cost2 = T(p, '代价：dp[k+1][j]',   { x: 590, y: 262, size: 20, fill: TEXT_INK,    anchor: 'middle', o: 0 });
   tw(part1, { o: 1 }, m('two_parts'),       0.4);
   tw(cost1, { o: 1 }, m('two_parts') + 0.4, 0.4);
   tw(part2, { o: 1 }, m('two_parts') + 0.2, 0.4);
@@ -325,7 +326,7 @@ window.BEATS = [
 
   // 枚举取min — m('enumerate')
   const enumText = T(p, '对所有 k ∈ [i, j-1] 枚举，取最小值', {
-    x: 400, y: 445, size: 22, fill: DARK, anchor: 'middle', o: 0
+    x: 400, y: 445, size: 22, fill: TEXT_INK, anchor: 'middle', o: 0
   });
   tw(enumText, { o: 1 }, m('enumerate'), 0.5);
 
@@ -343,11 +344,11 @@ window.BEATS = [
 ['dp-table', 'DP表格结构', (m, dur) => {
   const p = panel(0);
 
-  T(p, 'DP 表格填充顺序', { x: 400, y: 55, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  T(p, 'DP 表格填充顺序', { x: 400, y: 55, size: 36, weight: 700, fill: TEXT_INK, anchor: 'middle' });
 
   // 介绍填充过程 — m('filling')
   const fillIntro = T(p, '看 DP 表格的填充过程', {
-    x: 400, y: 110, size: 24, fill: DARK, anchor: 'middle', o: 0
+    x: 400, y: 110, size: 24, fill: TEXT_INK, anchor: 'middle', o: 0
   });
   tw(fillIntro, { o: 1 }, m('filling'), 0.4);
 
@@ -362,8 +363,8 @@ window.BEATS = [
   // 表头
   const hdrGrp = G(p, { o: 0 });
   for (let i = 1; i <= 4; i++) {
-    T(hdrGrp, String(i), { x: tableX + i * cs, y: tableY - 22, size: 16, weight: 600, fill: DARK, anchor: 'middle' });
-    T(hdrGrp, String(i), { x: tableX - 22,    y: tableY + i * cs, size: 16, weight: 600, fill: DARK, anchor: 'middle' });
+    T(hdrGrp, String(i), { x: tableX + i * cs, y: tableY - 22, size: 16, weight: 600, fill: TEXT_INK, anchor: 'middle' });
+    T(hdrGrp, String(i), { x: tableX - 22,    y: tableY + i * cs, size: 16, weight: 600, fill: TEXT_INK, anchor: 'middle' });
   }
   // 对角线（基本情况）
   for (let i = 1; i <= 4; i++) {
@@ -403,7 +404,7 @@ window.BEATS = [
 ['fill-demo', 'DP表格填充演示', (m, dur) => {
   const p = panel(0);
 
-  T(p, 'DP 表格填充演示', { x: 400, y: 38, size: 30, weight: 700, fill: DARK, anchor: 'middle' });
+  T(p, 'DP 表格填充演示', { x: 400, y: 38, size: 30, weight: 700, fill: TEXT_INK, anchor: 'middle' });
 
   const pText = T(p, 'p = [10, 20, 30, 40, 50]', { x: 400, y: 70, size: 18, fill: PRIMARY, anchor: 'middle' });
 
@@ -412,12 +413,12 @@ window.BEATS = [
 
   // 创建表头和单元格
   for (let i = 1; i <= 4; i++) {
-    T(p, String(i), { x: tableX + i * cs, y: tableY - 18, size: 14, weight: 600, fill: DARK, anchor: 'middle' });
-    T(p, String(i), { x: tableX - 18,    y: tableY + i * cs, size: 14, weight: 600, fill: DARK, anchor: 'middle' });
+    T(p, String(i), { x: tableX + i * cs, y: tableY - 18, size: 14, weight: 600, fill: TEXT_INK, anchor: 'middle' });
+    T(p, String(i), { x: tableX - 18,    y: tableY + i * cs, size: 14, weight: 600, fill: TEXT_INK, anchor: 'middle' });
   }
 
   // 演示开始 — m('demo')
-  const demoNote = T(p, '逐步填充每个格子', { x: infoX + 160, y: infoY - 5, size: 20, weight: 600, fill: DARK, anchor: 'middle', o: 0 });
+  const demoNote = T(p, '逐步填充每个格子', { x: infoX + 160, y: infoY - 5, size: 20, weight: 600, fill: TEXT_INK, anchor: 'middle', o: 0 });
   tw(demoNote, { o: 1 }, m('demo'), 0.4);
 
   // 对角线 — 提前显示
@@ -469,9 +470,9 @@ window.BEATS = [
   const c34 = drawDPCell(p, tableX + 3 * cs, tableY + 4 * cs, '', WARNING);
   tw(c34.g, { o: 1 }, m('calc_34') - 0.5, 0.4);
   tw(r23show, { o: 0 }, m('calc_34') - 0.3, 0.3);
-  const info34 = T(p, 'dp[3][4]，k=3', { x: infoX + 160, y: infoY + 70, size: 18, fill: DARK, anchor: 'middle', o: 0 });
+  const info34 = T(p, 'dp[3][4]，k=3', { x: infoX + 160, y: infoY + 70, size: 18, fill: TEXT_INK, anchor: 'middle', o: 0 });
   tw(info34, { o: 1 }, m('calc_34') - 0.3, 0.3);
-  const calc34 = T(p, '0 + 0 + 30×40×50 = 60000', { x: infoX + 160, y: infoY + 100, size: 17, fill: DARK, anchor: 'middle', o: 0 });
+  const calc34 = T(p, '0 + 0 + 30×40×50 = 60000', { x: infoX + 160, y: infoY + 100, size: 17, fill: TEXT_INK, anchor: 'middle', o: 0 });
   tw(calc34, { o: 1 }, m('calc_34'), 0.4);
 
   // 结果 — m('result_34')
@@ -544,7 +545,7 @@ window.BEATS = [
   // dp[1][4] 格子 — m('cell_14')
   const c14 = drawDPCell(p, tableX + cs, tableY + 4 * cs, '', WARNING);
   tw(c14.g, { o: 1 }, m('cell_14'), 0.4);
-  const info14 = T(p, 'dp[1][4]，枚举 k=1, 2, 3', { x: infoX + 160, y: infoY + 70, size: 18, fill: DARK, anchor: 'middle', o: 0 });
+  const info14 = T(p, 'dp[1][4]，枚举 k=1, 2, 3', { x: infoX + 160, y: infoY + 70, size: 18, fill: TEXT_INK, anchor: 'middle', o: 0 });
   tw(info14, { o: 1 }, m('cell_14'), 0.3);
 
   // k=1 — m('k1_14')
@@ -580,7 +581,7 @@ window.BEATS = [
 ['implementation', '代码实现', (m, dur) => {
   const p = panel(0);
 
-  T(p, '代码实现', { x: 400, y: 55, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  T(p, '代码实现', { x: 400, y: 55, size: 36, weight: 700, fill: TEXT_INK, anchor: 'middle' });
 
   // 看代码 — m('code')
   const codeLines = [
@@ -606,7 +607,7 @@ window.BEATS = [
   ];
   const codeGrp = G(p, { o: 0 });
   codeLines.forEach((line, i) => {
-    T(codeGrp, line, { x: 55, y: 108 + i * 22, size: 13, fill: DARK, font: 'Monaco,Courier,monospace' });
+    T(codeGrp, line, { x: 55, y: 108 + i * 22, size: 13, fill: TEXT_INK, font: 'Monaco,Courier,monospace' });
   });
   tw(codeGrp, { o: 1 }, m('code'), 0.6);
 
@@ -618,7 +619,7 @@ window.BEATS = [
 
   // 更新 — m('update')
   const updateNote = T(p, '计算代价，更新最小值，记录分割点 s[i][j]', {
-    x: 560, y: 400, size: 18, fill: DARK, anchor: 'middle', o: 0
+    x: 560, y: 400, size: 18, fill: TEXT_INK, anchor: 'middle', o: 0
   });
   tw(updateNote, { o: 1 }, m('update'), 0.5);
 
@@ -638,11 +639,11 @@ window.BEATS = [
 ['backtrack', '回溯括号方案', (m, dur) => {
   const p = panel(0);
 
-  T(p, '回溯最优括号方案', { x: 400, y: 55, size: 34, weight: 700, fill: DARK, anchor: 'middle' });
+  T(p, '回溯最优括号方案', { x: 400, y: 55, size: 34, weight: 700, fill: TEXT_INK, anchor: 'middle' });
 
   // 重建方案 — m('reconstruct')
   const recIntro = T(p, '如何重建最优括号方案？', {
-    x: 400, y: 110, size: 24, fill: DARK, anchor: 'middle', o: 0
+    x: 400, y: 110, size: 24, fill: TEXT_INK, anchor: 'middle', o: 0
   });
   tw(recIntro, { o: 1 }, m('reconstruct'), 0.4);
 
@@ -664,13 +665,13 @@ window.BEATS = [
   ];
   const codeGrp = G(p, { o: 0 });
   codeLines.forEach((line, i) => {
-    T(codeGrp, line, { x: 80, y: 200 + i * 26, size: 16, fill: DARK, font: 'Monaco,Courier,monospace' });
+    T(codeGrp, line, { x: 80, y: 200 + i * 26, size: 16, fill: TEXT_INK, font: 'Monaco,Courier,monospace' });
   });
   tw(codeGrp, { o: 1 }, m('base'), 0.5);
 
   // 递归说明 — m('recursion')
   const recNote = T(p, '递归左右两部分，用括号括起来', {
-    x: 560, y: 280, size: 20, fill: DARK, anchor: 'middle', o: 0
+    x: 620, y: 280, size: 20, fill: TEXT_INK, anchor: 'middle', o: 0
   });
   tw(recNote, { o: 1 }, m('recursion'), 0.4);
 
@@ -698,11 +699,11 @@ window.BEATS = [
 ['applications', '实际应用', (m, dur) => {
   const p = panel(0);
 
-  T(p, '实际应用', { x: 400, y: 55, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  T(p, '实际应用', { x: 400, y: 55, size: 36, weight: 700, fill: TEXT_INK, anchor: 'middle' });
 
   // 实用性 — m('practical')
   const pracIntro = T(p, '矩阵链乘法在实际中非常有用', {
-    x: 400, y: 110, size: 24, fill: DARK, anchor: 'middle', o: 0
+    x: 400, y: 110, size: 24, fill: TEXT_INK, anchor: 'middle', o: 0
   });
   tw(pracIntro, { o: 1 }, m('practical'), 0.5);
 
@@ -736,11 +737,11 @@ window.BEATS = [
 ['comparison', '与其他DP对比', (m, dur) => {
   const p = panel(0);
 
-  T(p, 'DP 问题对比', { x: 400, y: 55, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  T(p, 'DP 问题对比', { x: 400, y: 55, size: 36, weight: 700, fill: TEXT_INK, anchor: 'middle' });
 
   // 对比框架标题 — m('comparison')
   const cmpIntro = T(p, '与其他 DP 问题的比较', {
-    x: 400, y: 110, size: 24, fill: DARK, anchor: 'middle', o: 0
+    x: 400, y: 110, size: 24, fill: TEXT_INK, anchor: 'middle', o: 0
   });
   tw(cmpIntro, { o: 1 }, m('comparison'), 0.4);
 
@@ -749,7 +750,7 @@ window.BEATS = [
   const colX    = [130, 280, 440, 600];
   const hdrGrp  = G(p, { o: 0 });
   headers.forEach((h, i) => {
-    T(hdrGrp, h, { x: colX[i], y: 155, size: 18, weight: 700, fill: DARK, anchor: 'middle' });
+    T(hdrGrp, h, { x: colX[i], y: 155, size: 18, weight: 700, fill: TEXT_INK, anchor: 'middle' });
   });
   tw(hdrGrp, { o: 1 }, m('comparison') + 0.3, 0.4);
 
@@ -774,7 +775,7 @@ window.BEATS = [
   // 区间DP特点 — m('state')
   const stateTitle = T(p, '区间 DP 特点', { x: 400, y: 365, size: 26, weight: 700, fill: WARNING, anchor: 'middle', o: 0 });
   tw(stateTitle, { o: 1 }, m('state'), 0.4);
-  const st1 = T(p, 'dp[i][j] 表示区间 [i,j] 的最优解', { x: 400, y: 405, size: 20, fill: DARK, anchor: 'middle', o: 0 });
+  const st1 = T(p, 'dp[i][j] 表示区间 [i,j] 的最优解', { x: 400, y: 405, size: 20, fill: TEXT_INK, anchor: 'middle', o: 0 });
   tw(st1, { o: 1 }, m('state') + 0.5, 0.4);
 
   // 填表顺序 — m('order')
@@ -795,11 +796,11 @@ window.BEATS = [
 ['optimization', '优化策略', (m, dur) => {
   const p = panel(0);
 
-  T(p, '优化策略', { x: 400, y: 55, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  T(p, '优化策略', { x: 400, y: 55, size: 36, weight: 700, fill: TEXT_INK, anchor: 'middle' });
 
   // 优化空间 — m('optimization')
   const optIntro = T(p, '矩阵链乘法的优化空间', {
-    x: 400, y: 110, size: 24, fill: DARK, anchor: 'middle', o: 0
+    x: 400, y: 110, size: 24, fill: TEXT_INK, anchor: 'middle', o: 0
   });
   tw(optIntro, { o: 1 }, m('optimization'), 0.4);
 
@@ -834,7 +835,7 @@ window.BEATS = [
     '缓存：记忆化避免重复计算',
   ];
   pracItems.forEach((txt, i) => {
-    const t = T(p, txt, { x: 430, y: 220 + i * 40, size: 18, fill: DARK, o: 0 });
+    const t = T(p, txt, { x: 430, y: 220 + i * 40, size: 18, fill: TEXT_INK, o: 0 });
     tw(t, { o: 1 }, m('practical') + 0.4 + i * 0.4, 0.4);
   });
 
@@ -848,35 +849,35 @@ window.BEATS = [
 ['variants', '问题变体', (m, dur) => {
   const p = panel(0);
 
-  T(p, '问题变体', { x: 400, y: 55, size: 36, weight: 700, fill: DARK, anchor: 'middle' });
+  T(p, '问题变体', { x: 400, y: 55, size: 36, weight: 700, fill: TEXT_INK, anchor: 'middle' });
 
   // 变体介绍 — m('variants')
   const varIntro = T(p, '矩阵链乘法的一些变体', {
-    x: 400, y: 110, size: 24, fill: DARK, anchor: 'middle', o: 0
+    x: 400, y: 110, size: 24, fill: TEXT_INK, anchor: 'middle', o: 0
   });
   tw(varIntro, { o: 1 }, m('variants'), 0.4);
 
   // 环形 — m('circular')
   const v1t = T(p, '环形矩阵链', { x: 130, y: 170, size: 23, weight: 600, fill: PRIMARY, o: 0 });
-  const v1d = T(p, '首尾相连，枚举断开点', { x: 130, y: 200, size: 18, fill: DARK, o: 0 });
+  const v1d = T(p, '首尾相连，枚举断开点', { x: 130, y: 200, size: 18, fill: TEXT_INK, o: 0 });
   tw(v1t, { o: 1 }, m('circular'),       0.4);
   tw(v1d, { o: 1 }, m('circular') + 0.3, 0.4);
 
   // 带转置 — m('transpose')
   const v2t = T(p, '带转置的矩阵链', { x: 130, y: 255, size: 23, weight: 600, fill: SUCCESS, o: 0 });
-  const v2d = T(p, '矩阵可转置，扩展状态空间', { x: 130, y: 285, size: 18, fill: DARK, o: 0 });
+  const v2d = T(p, '矩阵可转置，扩展状态空间', { x: 130, y: 285, size: 18, fill: TEXT_INK, o: 0 });
   tw(v2t, { o: 1 }, m('transpose'),       0.4);
   tw(v2d, { o: 1 }, m('transpose') + 0.3, 0.4);
 
   // 非标准代价 — m('non_standard')
   const v3t = T(p, '非标准代价', { x: 130, y: 340, size: 23, weight: 600, fill: SECONDARY, o: 0 });
-  const v3d = T(p, '稀疏矩阵，修改代价函数', { x: 130, y: 370, size: 18, fill: DARK, o: 0 });
+  const v3d = T(p, '稀疏矩阵，修改代价函数', { x: 130, y: 370, size: 18, fill: TEXT_INK, o: 0 });
   tw(v3t, { o: 1 }, m('non_standard'),       0.4);
   tw(v3d, { o: 1 }, m('non_standard') + 0.3, 0.4);
 
   // 前k优解 — m('k_optimal')
   const v4t = T(p, '前 k 优解', { x: 130, y: 425, size: 23, weight: 600, fill: PURPLE, o: 0 });
-  const v4d = T(p, '维护每个状态的 top-k 候选', { x: 130, y: 455, size: 18, fill: DARK, o: 0 });
+  const v4d = T(p, '维护每个状态的 top-k 候选', { x: 130, y: 455, size: 18, fill: TEXT_INK, o: 0 });
   tw(v4t, { o: 1 }, m('k_optimal'),       0.4);
   tw(v4d, { o: 1 }, m('k_optimal') + 0.3, 0.4);
 
@@ -895,7 +896,7 @@ window.BEATS = [
   const p = panel(0);
 
   // 标题 — m('classic')
-  const title = T(p, '矩阵链乘法', { x: 400, y: 70, size: 42, weight: 700, fill: DARK, anchor: 'middle', o: 0 });
+  const title = T(p, '矩阵链乘法', { x: 400, y: 70, size: 42, weight: 700, fill: TEXT_INK, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, m('classic') - 1.5, 0.8);
 
   const subtitle = T(p, '动态规划经典问题', { x: 400, y: 115, size: 26, fill: PRIMARY, anchor: 'middle', o: 0 });

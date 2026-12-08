@@ -22,7 +22,8 @@ const VISITED = '#2ecc71';      // 绿色（已访问）
 const BACKTRACK = '#f1c40f';    // 黄色（回溯）
 const EDGE_ACTIVE = '#e74c3c';  // 红色（正在遍历的边）
 const STACK_BG = '#3498db';     // 蓝色（栈背景）
-const TEXT_COLOR = '#2c3e50';   // 深色文字
+const TEXT_COLOR = '#2c3e50';   // 深色文字（只用于描边、浅色卡片上的字，别当深底上的正文色）
+const TEXT_INK = '#ece8dc';     // 深色板上的正文/标题（= engine.css 的 --chalk）
 
 /* ---------- 辅助函数 ---------- */
 function drawNode(parent, x, y, label, color = UNVISITED) {
@@ -62,7 +63,7 @@ let BEATS = [
 ['intro', '问题引入', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '深度优先搜索（DFS）', { x: 400, y: 100, size: 48, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '深度优先搜索（DFS）', { x: 400, y: 100, size: 48, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, 0);
   
   const scenarios = [
@@ -75,7 +76,7 @@ let BEATS = [
   scenarios.forEach(({ icon, text, mark }, i) => {
     const g = G(p, { x: 150, y: 200 + i * 80, o: 0 });
     T(g, icon, { x: 0, y: 0, size: 40, anchor: 'middle' });
-    T(g, text, { x: 80, y: 0, size: 28, fill: TEXT_COLOR, anchor: 'start' });
+    T(g, text, { x: 80, y: 0, size: 28, fill: TEXT_INK, anchor: 'start' });
     tw(g, { o: 1 }, m(mark));
   });
   
@@ -88,7 +89,7 @@ let BEATS = [
 ['concept', 'DFS 基本思想', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, 'DFS 基本思想', { x: 400, y: 100, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, 'DFS 基本思想', { x: 400, y: 100, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, 0);
   
   const concepts = [
@@ -111,13 +112,13 @@ let BEATS = [
     tw(titleText, { o: 1 }, t);
     
     const descText = T(p, desc, { 
-      x: 120, y: y + 25, size: 24, fill: TEXT_COLOR, o: 0 
+      x: 120, y: y + 25, size: 24, fill: TEXT_INK, o: 0 
     });
     tw(descText, { o: 1 }, t);
   });
   
   const process = T(p, '过程：从起点开始 → 访问未访问的邻居 → 递归 → 回溯', { 
-    x: 400, y: 500, size: 26, fill: TEXT_COLOR, anchor: 'middle', o: 0 
+    x: 400, y: 500, size: 26, fill: TEXT_INK, anchor: 'middle', o: 0 
   });
   tw(process, { o: 1 }, m('process'));
   
@@ -128,7 +129,7 @@ let BEATS = [
 ['recursive', '递归实现', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '递归实现', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '递归实现', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, 0);
   
   const code = `def dfs_recursive(graph, node, visited=None):
@@ -148,7 +149,7 @@ let BEATS = [
   const tMark = m('mark');
   lines.forEach((line, i) => {
     const text = T(p, line, { 
-      x: 100, y: 150 + i * 32, size: 20, fill: TEXT_COLOR, family: 'monospace', o: 0 
+      x: 100, y: 150 + i * 32, size: 20, fill: TEXT_INK, family: 'monospace', o: 0 
     });
     tw(text, { o: 1 }, tMark + i * 0.2);
   });
@@ -192,7 +193,7 @@ let BEATS = [
 ['iterative', '迭代实现', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '迭代实现（显式栈）', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '迭代实现（显式栈）', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, 0);
   
   const code = `def dfs_iterative(graph, start):
@@ -217,7 +218,7 @@ let BEATS = [
   const lines = code.split('\n');
   lines.forEach((line, i) => {
     const text = T(p, line, { 
-      x: 80, y: 140 + i * 26, size: 18, fill: TEXT_COLOR, family: 'monospace', o: 0 
+      x: 80, y: 140 + i * 26, size: 18, fill: TEXT_INK, family: 'monospace', o: 0 
     });
     tw(text, { o: 1 }, m('stack') + i * 0.08);
   });
@@ -231,7 +232,7 @@ let BEATS = [
 ['dfs-demo', 'DFS 遍历演示', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, 'DFS 遍历演示', { x: 400, y: 60, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, 'DFS 遍历演示', { x: 400, y: 60, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, 0);
   
   // 图结构：7个节点
@@ -269,11 +270,11 @@ let BEATS = [
   });
   
   // 调用栈显示（栈帧竖直罗列，原先各层只差 15px，标签互相重叠）
-  const stackLabel = T(p, '调用栈:', { x: 50, y: 520, size: 24, weight: 600, fill: TEXT_COLOR, o: 0 });
+  const stackLabel = T(p, '调用栈:', { x: 50, y: 520, size: 24, weight: 600, fill: TEXT_INK, o: 0 });
   tw(stackLabel, { o: 1 }, tStart);
   
   // 遍历顺序显示
-  const orderLabel = T(p, '遍历顺序:', { x: 400, y: 520, size: 24, weight: 600, fill: TEXT_COLOR, o: 0 });
+  const orderLabel = T(p, '遍历顺序:', { x: 400, y: 520, size: 24, weight: 600, fill: TEXT_INK, o: 0 });
   tw(orderLabel, { o: 1 }, tStart);
   
   let orderText = T(p, '', { x: 520, y: 520, size: 24, fill: VISITED});
@@ -434,7 +435,7 @@ let BEATS = [
 ['comparison', 'DFS vs BFS', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, 'DFS vs BFS 对比', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, 'DFS vs BFS 对比', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, 0);
   
   const headers = ['特性', 'DFS', 'BFS'];
@@ -463,7 +464,7 @@ let BEATS = [
     row.forEach((cell, ci) => {
       const text = T(p, cell, { 
         x: colX[ci], y: startY + (ri + 1) * rowHeight, 
-        size: 22, fill: TEXT_COLOR, o: 0 
+        size: 22, fill: TEXT_INK, o: 0 
       });
       tw(text, { o: 1 }, tRow);
     });
@@ -476,7 +477,7 @@ let BEATS = [
 ['path-finding', '应用：路径查找', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '应用：路径查找', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '应用：路径查找', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, 0);
   
   const code = `def find_path(graph, start, target, path=None):
@@ -499,7 +500,7 @@ let BEATS = [
   const lines = code.split('\n');
   lines.forEach((line, i) => {
     const text = T(p, line, { 
-      x: 80, y: 140 + i * 26, size: 18, fill: TEXT_COLOR, family: 'monospace', o: 0 
+      x: 80, y: 140 + i * 26, size: 18, fill: TEXT_INK, family: 'monospace', o: 0 
     });
     tw(text, { o: 1 }, m('record') + i * 0.06);
   });
@@ -513,7 +514,7 @@ let BEATS = [
 ['cycle-detection', '应用：环检测', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '应用：环检测', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '应用：环检测', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, 0);
   
   const code = `def has_cycle(graph):
@@ -543,7 +544,7 @@ let BEATS = [
   const lines = code.split('\n');
   lines.forEach((line, i) => {
     const text = T(p, line, { 
-      x: 70, y: 130 + i * 22, size: 17, fill: TEXT_COLOR, family: 'monospace', o: 0 
+      x: 70, y: 130 + i * 22, size: 17, fill: TEXT_INK, family: 'monospace', o: 0 
     });
     tw(text, { o: 1 }, m('two_sets') + i * 0.05);
   });
@@ -557,7 +558,7 @@ let BEATS = [
 ['components', '应用：连通分量', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '应用：连通分量', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '应用：连通分量', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, 0);
   
   const code = `def count_components(graph):
@@ -581,7 +582,7 @@ let BEATS = [
   const tSimple = m('simple');
   lines.forEach((line, i) => {
     const text = T(p, line, { 
-      x: 100, y: 150 + i * 28, size: 19, fill: TEXT_COLOR, family: 'monospace', o: 0 
+      x: 100, y: 150 + i * 28, size: 19, fill: TEXT_INK, family: 'monospace', o: 0 
     });
     tw(text, { o: 1 }, tSimple + i * 0.15);
   });
@@ -613,7 +614,7 @@ let BEATS = [
 ['timestamps', 'DFS 时间戳', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, 'DFS 的三个时间戳', { x: 400, y: 100, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, 'DFS 的三个时间戳', { x: 400, y: 100, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, 0);
   
   const concepts = [
@@ -651,7 +652,7 @@ let BEATS = [
     tw(titleText, { o: 1 }, t);
     
     const descText = T(p, desc, { 
-      x: 120, y: y + 40, size: 24, fill: TEXT_COLOR, o: 0 
+      x: 120, y: y + 40, size: 24, fill: TEXT_INK, o: 0 
     });
     tw(descText, { o: 1 }, t + 0.2);
   });
@@ -679,7 +680,7 @@ let BEATS = [
 ['tree-traversal', '树的遍历', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '树的遍历（DFS 变体）', { x: 400, y: 100, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '树的遍历（DFS 变体）', { x: 400, y: 100, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, 0);
   
   const traversals = [
@@ -702,7 +703,7 @@ let BEATS = [
     tw(nameText, { o: 1 }, t);
     
     let orderText = T(p, order, { 
-      x: 120, y: y + 20, size: 26, fill: TEXT_COLOR, o: 0 
+      x: 120, y: y + 20, size: 26, fill: TEXT_INK, o: 0 
     });
     tw(orderText, { o: 1 }, t);
   });
@@ -716,7 +717,7 @@ let BEATS = [
 ['techniques', '实现技巧', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '实现技巧', { x: 400, y: 100, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '实现技巧', { x: 400, y: 100, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, 0);
   
   const tips = [
@@ -735,7 +736,7 @@ let BEATS = [
     tw(bullet, { o: 1 }, t);
     
     const textEl = T(p, text, { 
-      x: 140, y: 200 + i * 70, size: 26, fill: TEXT_COLOR, o: 0 
+      x: 140, y: 200 + i * 70, size: 26, fill: TEXT_INK, o: 0 
     });
     tw(textEl, { o: 1 }, t);
   });
@@ -744,7 +745,7 @@ let BEATS = [
 ['finish', '总结', (m, dur) => {
   const p = panel(0);
 
-  const title = T(p, '深度优先搜索（DFS）', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_COLOR, o: 0 });
+  const title = T(p, '深度优先搜索（DFS）', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, 0);
   
   const applications = [
@@ -758,7 +759,7 @@ let BEATS = [
   
   applications.forEach(({ text, mark }, i) => {
     const textEl = T(p, text, { 
-      x: 120, y: 180 + i * 55, size: 26, fill: TEXT_COLOR, o: 0 
+      x: 120, y: 180 + i * 55, size: 26, fill: TEXT_INK, o: 0 
     });
     tw(textEl, { o: 1 }, m(mark));
   });

@@ -402,3 +402,121 @@ ch24 的 Ford-Fulkerson 演示里三个流量标签 `2/4`(395–421)、`0/3`(417
 
 **判断口诀**：创建期属性用 `mk`/`T` 的参数名，动画期状态用 `tw` 的 `a_*`/`c_*`/`x,y,s,r,o`。
 两边不通用。写完拿工具过一遍，别靠肉眼。
+
+---
+
+## 十三、交付前一键验收：`ship-check.js`（2026-12）
+
+前面十二章是一堆单点工具：`verify_ch` 管动画指标、`visual-audit` 管几何、`dead-elements`
+管没露面的元素、`contrast-audit` 管字看不清、`tween-args` 管参数写反。但**交付前真正要跑
+的是九件事**，其中三件（音频个数、timings 格式、目录登记）以前根本没脚本管，全靠人肉数。
+
+`algorithms/scripts/ship-check.js` 把它们串成一次执行，逐项打印实际数值，出错时给出
+行号 / beat 名 / 数值对比，末尾一行汇总。
+
+```bash
+cd ~/course
+node algorithms/scripts/ship-check.js ch45                    # 单章
+node algorithms/scripts/ship-check.js ch45 ch46 ch47          # 批量
+node algorithms/scripts/ship-check.js ch45 --fast             # 只跑 5 个静态项（约 1.5s）
+node algorithms/scripts/ship-check.js ch45 --json             # 机器可读，给 CI / worker 用
+node algorithms/scripts/ship-check.js ch90 --root /tmp/xxx/root  # 在仓库外样本上跑（自测）
+```
+
+九项与对应门禁：
+
+| # | 检查 | 判据 | 失败时会给什么 |
+|---|------|------|----------------|
+| 1 | 动画指标 | `verify_ch.js` 末行三项均 0、JS 错误「无」 | 不合格 beat 的 ratio/覆盖数值 |
+| 2 | 视觉体检 | `visual-audit.js --strict` 五项全 0 | 命中的元素对与交叠像素 |
+| 3 | 死元素 | `dead-elements.js` 0 | `<text>` 内容 + 所属 beat |
+| 4 | 对比度 | `contrast-audit.js` 0 条 | 最差比值 + 字色/底色 |
+| 5 | tw 参数 | `tween-args.js` 0 处 | 行号 + 写反的 t0/dur |
+| 6 | 音频真实性 | mp3 个数 == `window.BEATS.length`；ffprobe 实测 vs `TIMINGS[id].dur` | 缺哪个 mp3、哪条差几秒 |
+| 7 | timings 格式 | 必须是 `window.TIMINGS`，每个 beat 有 dur/marks/cues | 行号 + 是哪个 beat 缺什么 |
+| 8 | 章节结构 | 末尾 `BEATS = BEATS.map(` → `window.BEATS =` → `boot()` 紧挨 | 缺哪句、在第几行 |
+| 9 | 目录登记 | `algorithms/index.html` 的 units 有 `chNN/index.html` | 缺条目时给出可直接粘贴的一行 |
+
+### [6] 音频时长为什么不是「直接差 ≤ 0.15s」
+
+timings 的 `dur` 普遍比 mp3 实测**长一个统一 tail**（ch44 实测：14 个 beat 全部 +1.00s，
+ch41/ch24 是 +0.00s）。直接拿 `|dur - 实测| ≤ 0.15` 判，会把 14 个 beat 全判错。
+所以脚本先取全章 `(dur - 实测)` 的**中位数**当本章 tail，再要求每个 beat 相对该 tail
+的偏差 ≤ 0.15s；同时要求 tail ∈ [-0.15, 3.0]（小于 -0.15 = 音频比 timings 还长、旁白会被切；
+大于 3 = 尾部死等）。这样「少放 / 换错 / 0 字节」一定抓得到，统一 tail 不误报。
+
+### 只会说 pass 的脚本没有价值：负样本自测
+
+```bash
+cd ~/course
+node algorithms/scripts/ship-check-selftest.js ch44          # 约 60s
+```
+
+它在**仓库外**（`/tmp/ship-selftest`）复制一个真实章节当干净基线，先断言 9/9；再注入
+9 类故意缺陷（删一个 mp3、换一段时长不同的音频、tw 的 t0/dur 写反、删目录登记、
+`o:0` 且没 tw 的死元素、与底色同色的文字、同坐标两行字、`window.TIMINGS` 改成
+`const TIMINGS`、删掉 `BEATS = BEATS.map(`），逐条断言**对应门禁确实报 fail，且失败信息
+带得出 beat 名 / 行号 / 数值差**。任何一条没被抓到，自测就红。
+
+> 这是 `tween-args.js` 那次的教训：扫描器第一版报 0 处，真值 85 处，而「报 0」被当成了
+> 「真没有」。所以 `ship-check.js` 对每个子脚本都做了「解析不到汇总行 → 报 fail 并贴原始
+> 输出尾部」的处理，绝不因为没找到失败字样就判过。
+
+### 在现有 45 章上的基线（2026-12-08，`--fast` 静态 5 项）
+
+37/45 通过静态 5 项。剩下的 8 章都是**真问题**，不是脚本误报：
+
+| 章 | 失败项 | 实况 |
+|---|---|---|
+| ch20 / ch25 | [6] | `audio/zh/` 里一个 mp3 都没有（0 个 vs 12/15 个 beat）|
+| ch17 | [6] | 多个 mp3 是 **0 字节**空文件 |
+| ch16 / ch18 | [6] | timings 的 dur 比 mp3 实测长 8–16s，且各 beat 不一致（旁白会整段漂移）|
+| ch02 | [7]/[8] | timings 写成 `const TIMINGS`（window 上没有）；且缺 `BEATS.map` 步骤 |
+| ch01 | [8] | 老章遗留：`window.BEATS = BEATS` 直接挂元组数组，没有 map 转对象 |
+| ch45 | [9] | 未登记到 `algorithms/index.html` 的 units（目录页点不进这一章）|
+
+ch01/ch02 的 [8] 是 38 章返工之前的老写法：引擎能容忍，但**新章一律按九项全绿要求**。
+
+### 交付动作顺序（更新第七章）
+
+1. 写完一个 beat 就 `node algorithms/scripts/ship-check.js chNN --fast`（秒级，先保静态）
+2. 整章完成 → 完整 9 项跑一遍，全绿
+3. 改动过任何门禁脚本 → `node algorithms/scripts/ship-check-selftest.js` 必须绿
+4. 贴交付报告时把 `ship-check` 的末尾汇总行一起贴上（`chNN: 9/9 通过`）
+
+---
+
+## 十三、课程设计文档（DESIGN.md）是交付物，不是可选项
+
+**2026-12-08 起：每章必须同时交 `DESIGN.md`，缺它不算交付。**
+
+理由很直接：内容做完之后，唯一能让**没有参与制作的人**快速判断
+「这一章讲了什么、每个 beat 为什么这么切、动画的意图是什么」的东西，就是这份文档。
+只有 `index.html` 的话，验收方只能看到「动画在动」，判断不了「该动的地方动对了没有」。
+
+### 必须包含的六节
+
+| 节 | 内容 | 为什么验收要看 |
+|---|---|---|
+| 章节概览 | beat 数 / 总时长 / marks 总数 / 音频来源 | 一眼判断规模是否合理 |
+| 时间轴约定 | mark 怎么来的（WordBoundary 还是估算）、有哪些坑 | 声画同步的可信度 |
+| Beat 结构 | 表格：`id` / 标题 / 时长 / mark 数 | 与实际 `TIMINGS` 对账 |
+| 核心动画 | 挑一个最关键的 beat 展开：图形结构、动画要素、规格 | 判断「重点有没有讲透」 |
+| 各 beat 内容要点 | 每 beat 讲什么 + 画面重点 | 判断教学顺序是否合理 |
+| 已知问题 | 修过什么、还有什么没做、哪些是刻意取舍 | 区分「缺陷」与「设计」 |
+
+### 三条硬性要求
+
+1. **数字必须来自文件，不许凭印象写。** beat 数、时长、mark 数一律从
+   `window.BEATS` / `window.TIMINGS` 读取或解析得出；写不清楚的就写「未记录」。
+2. **区分「缺陷」和「取舍」。** 比如 ch43 的删除只给结论不展开动画——那是**取舍**，
+   必须写在「已知问题」里说明理由，否则验收方会当成漏做。
+3. **核心动画那一节要写到能被复现的程度**：图形怎么画、用哪些辅助函数、
+   每个 mark 对应什么画面动作。只写「演示了插入过程」等于没写。
+
+### 验收侧怎么用
+
+- `algorithms/scripts/ship-check.js` 会检查 `DESIGN.md` 存在，且**文档里的 beat 数、总时长
+  与 `window.TIMINGS` 实测一致**（容差 1%）。
+- 文档与实际不符 = 不合格。文档写「13 个 beat」，实际 14 个，就是在骗验收方。
+- 已有模板：`algorithms/DESIGN_TEMPLATE.md`；样板章：`algorithms/ch43/DESIGN.md`。

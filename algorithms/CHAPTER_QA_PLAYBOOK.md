@@ -287,8 +287,13 @@ node verify_ch.js chNN                        # 才是最后一步
 **已加入门禁（第三项指标）**：`verify_ch.js` 现在逐 beat 统计颜色变化次数，
 `id`/`title` 含 demo/演示 的 beat 必须 **> 0**。
 
-**修复要点**：
-1. 只改 `tw()` / `put()` 的**状态对象**：`fill:`→`c_fill:`、`stroke:`→`c_stroke:`、`opacity:`→`o:`
+**修复要点（2026-12 更新：引擎已原生支持别名，改名不再是必须）**：
+引擎在 `tw()` / `put()` 入口就把 `fill`→`c_fill`、`stroke`→`c_stroke`、`opacity`→`o`、
+`text`/`textContent`→到点替换文字统一归一化。原因是 ch25 用的 GSAP 风格包装层 `tl()`
+把 props 直接透传给 `tw()`，逐文件改名覆盖不到它，那三章的 demo 依旧是静态的。
+**新写代码两种写法都可以**；`mk()` / `T()` 等创建期属性对象仍然用裸 `fill`。
+
+1. ~~只改 `tw()` / `put()` 的**状态对象**~~（历史做法，保留记录）：`fill:`→`c_fill:`、`stroke:`→`c_stroke:`、`opacity:`→`o:`
 2. **不要动创建期属性对象**（`mk(...)`、`T(...)`、`path(attrs)`）——那里的裸 `fill` 是对的
 3. 颜色打在 `<g>` 上不会影响自带 `fill` 的子元素；要打内层形状，例如
    `tw(node.querySelector('rect'), { c_fill: C })`
@@ -296,3 +301,16 @@ node verify_ch.js chNN                        # 才是最后一步
 
 **引擎已加固**：颜色 tween 取不到起点时，`c_fill` 回落到黑色（SVG 默认），
 其它回落到目标值，不再抛 `Cannot read properties of null (reading slice)`。
+
+### 9.1 其余“颜色动画空转”的三种变体（都已遇到并修掉）
+
+| 变体 | 现象 | 判法 |
+|------|------|------|
+| 起点=终点 | 元素**创建时就是目标色**，再 `tw(..., {c_fill: 同色})` | 看创建属性，别只看有没有 tw |
+| 打在分组上 | `tw(group, {c_fill})` 而子元素自带 `fill` | 改打内层形状：`node.querySelector('rect')` |
+| 空转助手函数 | 每次调用都**重新画一组**元素（ch20 `drawTails`） | 同一位置出现两个数字/两份元素 |
+| 乘法归零 | 子元素 `opacity:0` + 父组淡入 → 乘积恒 0（ch07 `finish`） | 全组不可见，但 tw 数量很多 |
+
+**另外**：`{ text: '新值' }`、`{ textContent: ... }` 过去都被静默忽略（ch37 计数、ch25 节点值
+永远停在旧值/`?`）。引擎现已支持，但**改文字仍推荐 `prog(remove + 重建)`**，
+因为那时你还能顺带处理布局。

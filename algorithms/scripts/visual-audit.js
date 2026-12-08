@@ -28,6 +28,7 @@ const SAMPLES = 5;          // 每个 beat 采样点
 const OVERLAP_RATIO = 0.4;
 const OVERLAP_MIN_AREA = 120;
 const EMPTY_MIN = 6;
+const STRICT = process.argv.includes('--strict');   // 同行为窄条相交也判（定稿后转默认）
 
 const args = process.argv.slice(2);
 const JSON_OUT = args.includes('--json');
@@ -49,7 +50,7 @@ async function auditChapter(browser, ch) {
       // panel() 用 retire() 在「墙钟」上淡出旧面板（150ms）。不等它退场就采样，
       // 会把上一个 beat 的文字算成本 beat 的重叠 —— 这是审计脚本自己的坑，不是课程缺陷。
       await page.waitForTimeout(260);
-      const got = await page.evaluate(({ SAMPLES, OVERLAP_RATIO, OVERLAP_MIN_AREA, EMPTY_MIN, b }) => {
+      const got = await page.evaluate(({ SAMPLES, OVERLAP_RATIO, OVERLAP_MIN_AREA, EMPTY_MIN, b, STRICT }) => {
       const vis = el => { let o = 1, e = el; while (e) { const a = e.getAttribute && e.getAttribute('opacity'); if (a != null) o *= parseFloat(a); e = e.parentElement; } return o; };
       const hasTransform = el => { let e = el; while (e && e.getAttribute) { if (e.getAttribute('transform')) return true; e = e.parentElement; } return false; };
 
@@ -98,6 +99,14 @@ async function auditChapter(browser, ch) {
               if (w <= 0 || h <= 0) continue;
               const inter = w * h;
               const smaller = Math.min((A.r - A.l) * (A.bo - A.t), (B.r - B.l) * (B.bo - B.t));
+              // 同一行且横向相交 ≥3px 必是真糊在一起：正常排版里相邻文字是左右排开、不重叠的。
+              // 面积阈值抓不到这种窄条相交（ch24 三个流量标签 2/4 0/3 0/2 只交 92px²，
+              // 视觉上糊成「2/10/3/2」，工具当时报 0）。
+              const sameLine = Math.abs((A.t + A.bo) / 2 - (B.t + B.bo) / 2) < 0.35 * Math.min(A.bo - A.t, B.bo - B.t);
+              if (STRICT && sameLine && w >= 3) {
+                out.push({ kind: 'OVERLAP', beat: at, detail: `「${A.txt}」×「${B.txt}」同一行横向交叠 ${Math.round(w)}px` });
+                continue;
+              }
               if (inter > OVERLAP_RATIO * smaller && inter > OVERLAP_MIN_AREA) {
                 out.push({ kind: 'OVERLAP', beat: at, detail: `「${A.txt}」×「${B.txt}」相交 ${Math.round(inter)}px²` });
               }
@@ -107,7 +116,7 @@ async function auditChapter(browser, ch) {
         if (lastCount < EMPTY_MIN) out.push({ kind: 'EMPTY', beat: b.id, detail: `结束时可见元素仅 ${lastCount} 个` });
       }
       return out;
-      }, { SAMPLES, OVERLAP_RATIO, OVERLAP_MIN_AREA, EMPTY_MIN, b });
+      }, { SAMPLES, OVERLAP_RATIO, OVERLAP_MIN_AREA, EMPTY_MIN, b, STRICT });
       got.forEach(r => res.push(r));
     }
 

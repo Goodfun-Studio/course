@@ -25,7 +25,12 @@
   }
 
   // 1) 注入官方 loader（全页只注入一次）
-  if (!document.querySelector('script[data-adsense-loader]')) {
+  //    页面 <head> 里通常已经有一段静态的 AdSense 代码片段（审核要求它出现在源码里），
+  //    那种情况下不要再注入一份，否则同一个 client 会被加载两次。
+  var alreadyLoaded = document.querySelector('script[data-adsense-loader]')
+    || Array.prototype.some.call(document.querySelectorAll('script[src]'),
+         function (el) { return el.src.indexOf('adsbygoogle.js') >= 0; });
+  if (!alreadyLoaded) {
     var s = document.createElement('script');
     s.async = true;
     s.crossOrigin = 'anonymous';

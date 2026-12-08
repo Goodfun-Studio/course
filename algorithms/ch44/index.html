@@ -98,13 +98,18 @@ const TIGHT_FILL = '#123a2a', DIM_FILL = '#151c24', GRID_STROKE = '#31465c';
 
 function board44(p) {
   const b = { cells: [], rowG: [], colG: [], rowC: [], colC: [], nl: [], nr: [], edges: {}, mk: {} };
-  // 边先画，压在节点下面
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
-    const e = mk('line', { x1: GX + 26, y1: GY + i * GAP, x2: RX - 26, y2: GY + j * GAP,
-      stroke: CELL, 'stroke-width': 2 }, p);
-    put(e, { o: 0 });
-    b.edges[i + ',' + j] = e;
-  }
+  // 边要压在节点/矩阵下面，所以图层先开一个空组占住 z 序；但线只在 edgeOn 真正用到时才建。
+  // 16 条边里每 beat 只有少数是等号边，其余建成就是 opacity 0 永远不露面的死元素。
+  const edgeLayer = G(p);
+  const edgeOf = (i, j) => {
+    const k = i + ',' + j;
+    if (!b.edges[k]) {
+      const e = mk('line', { x1: GX + 26, y1: GY + i * GAP, x2: RX - 26, y2: GY + j * GAP,
+        stroke: CELL, 'stroke-width': 2 }, edgeLayer);
+      b.edges[k] = put(e, { o: 0 });
+    }
+    return b.edges[k];
+  };
   // 矩阵
   for (let i = 0; i < 4; i++) {
     const cy = MY + i * CH + CH / 2;
@@ -173,10 +178,10 @@ function board44(p) {
     if (g) { tw(g, { o: 0 }, t, .3); delete b.mk[i + ',' + j]; }
     tw(c.rect, { c_stroke: GRID_STROKE, a_stroke_width: 2 }, t, .35);
   };
-  b.edgeOn = (i, j, t, color, w) => tw(b.edges[i + ',' + j],
+  b.edgeOn = (i, j, t, color, w) => tw(edgeOf(i, j),
     { o: 1, c_stroke: color ?? GREEN, a_stroke_width: w ?? 2.5 }, t, .4);
-  b.edgeOff = (i, j, t) => tw(b.edges[i + ',' + j],
-    { o: .1, c_stroke: '#2a3a49', a_stroke_width: 2 }, t, .35);
+  b.edgeOff = (i, j, t) => { const e = b.edges[i + ',' + j]; if (e) tw(e,
+    { o: .1, c_stroke: '#2a3a49', a_stroke_width: 2 }, t, .35); };
   return b;
 }
 
@@ -553,7 +558,7 @@ window.BEATS = [
   statusLine(p, st, 'B 的等号边也只有任务 1 —— 已被 A 占用', m('row_b') + .5, RED);
 
   // 交错树
-  tw(b.edges['1,0'], { c_stroke: BLUE, a_stroke_width: 3.5, o: 1 }, m('tree'), .4);
+  b.edgeOn(1, 0, m('tree'), BLUE, 3.5);
   ring(p, GX, GY + GAP, 34, BLUE, m('tree') + .2, { sw: 2.5 });
   ring(p, RX, GY, 30, BLUE, m('tree') + .45, { sw: 2.5, dash: '4 4' });
   ln(p, RX - 30, GY - 4, GX + 30, GY + GAP - 6, BLUE, m('tree') + .7, { sw: 2.5, dash: '6 5' });
@@ -639,7 +644,9 @@ window.BEATS = [
   b.mark(0, 0, 0, GOLD); b.mark(1, 1, 0, GOLD);
   b.edgeOn(0, 0, 0, GOLD, 5); b.edgeOn(1, 1, 0, GOLD, 5);
   const st = { };
-  statusLine(p, st, 'A→1，B→2 已配好', 0.6, DIM, 22);
+  // 原本是第一条 statusLine，但它 0.6s 出现、3.4s 就被下一句顶掉，短到取样都抓不到；
+  // 而且这一行的语义是「本轮起始状态」，整轮都成立 —— 改成常驻底注，让旁白讲它的时候它一直在。
+  frameNote(p, 'A→1，B→2 已配好', 800, 856, 0.6, DIM, 21);
 
   // C 直接匹配
   tw(b.rowC[2], { c_stroke: GOLD, a_stroke_width: 3 }, m('c_match'), .4);

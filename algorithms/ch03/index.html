@@ -556,22 +556,25 @@ let BEATS = [
   put(table, { o: 1 });
   
   // 7.6s: 第一行逐个填充 0,1,2,3
+  // 高亮框只做一个、跟着走格子。原先每格各画一个、亮 0.4s 就灭：太快读不到，
+  // 而且峰值 opacity 只到 0.5（看着等于没亮）。
+  const cur = highlightCell(table, 0, 0, 60, INSERT);
+  put(cur, { o: 0 });
+  tw(cur, { o: 0.85 }, 7.6, 0.3);
   for (let j = 0; j <= str2.length; j++) {
     const val = setCellValue(table, 0, j, j, 60);
     tw(val, { o: 1 }, 7.6 + j * 1.5, 0.4);
-    const hl = highlightCell(table, 0, j, 60, INSERT);
-    tw(hl, { o: 0.5 }, 7.6 + j * 1.5, 0.3);
-    tw(hl, { o: 0 }, 8.0 + j * 1.5, 0.3);
+    tw(cur, { x: j * 60, y: 0 }, 7.6 + j * 1.5, 0.3);
   }
   
-  // 18.5s: 第一列逐个填充
+  // 18.5s: 第一列逐个填充（同一光标接着往下走，颜色换成「删除」）
+  tw(cur, { c_stroke: DELETE }, 18.5, 0.3);
   for (let i = 1; i <= str1.length; i++) {
     const val = setCellValue(table, i, 0, i, 60);
     tw(val, { o: 1 }, 18.5 + i * 1.5, 0.4);
-    const hl = highlightCell(table, i, 0, 60, DELETE);
-    tw(hl, { o: 0.5 }, 18.5 + i * 1.5, 0.3);
-    tw(hl, { o: 0 }, 18.9 + i * 1.5, 0.3);
+    tw(cur, { x: 0, y: i * 60 }, 18.5 + i * 1.5, 0.3);
   }
+  tw(cur, { o: 0 }, 30.5, 0.6);      // 讲“地基”时收掉
   
   const explain1 = T(p, '第一行：空串 → SAT，需要插入 0/1/2/3 个字符', 
     { x: 800, y: 580, size: 26, fill: INSERT, anchor: 'middle', o: 0 });
@@ -677,6 +680,11 @@ let BEATS = [
   tw(minRule, { o: 1 }, 46.8, 0.5);
   
   // 52.2s 开始逐格填充，每格约 3s
+  // 同样只用一个光标框：原先每格自画一个、亮 2s 就灭 —— 85s 的 beat 里闪 9 下，
+  // 观众跟不住是哪一格，鼠标一走也看不见了。光标从第一格开始、一直追到右下角。
+  const cursor = highlightCell(table, 0, 0, 50, HIGHLIGHT);
+  put(cursor, { o: 0, x: 50, y: 50 });
+  tw(cursor, { o: 0.85 }, 52.2, 0.4);
   let fillTime = 52.2;
   for (let i = 1; i <= str1.length; i++) {
     for (let j = 1; j <= str2.length; j++) {
@@ -687,9 +695,7 @@ let BEATS = [
         dp[i - 1][j - 1] + cost
       );
       
-      const highlight = highlightCell(table, i, j, 50);
-      tw(highlight, { o: 0.8 }, fillTime, 0.4);
-      tw(highlight, { o: 0 }, fillTime + 2.0, 0.4);
+      tw(cursor, { x: j * 50, y: i * 50 }, fillTime, 0.35);
       
       const val = setCellValue(table, i, j, dp[i][j], 50);
       tw(val, { o: 1 }, fillTime + 0.3, 0.5);
@@ -699,7 +705,7 @@ let BEATS = [
         const compLabel = T(p, `比较 ${str1[i-1]} ≠ ${str2[j-1]}`, 
           { x: 550, y: 580, size: 20, fill: '#ff6b6b', o: 0 });
         tw(compLabel, { o: 1 }, fillTime + 0.2, 0.5);
-        tw(compLabel, { o: 0 }, fillTime + 2.5, 0.3);
+        tw(compLabel, { o: 0 }, 73.6, 0.5);   // 停在“取最小值”那句再收走，别闪一下就没了
       }
       
       fillTime += 3.2;
@@ -709,6 +715,7 @@ let BEATS = [
   // 75.8s: 右下角是二
   const finalBox = highlightCell(table, 3, 3, 50, HIGHLIGHT);
   tw(finalBox, { o: 1 }, 75.8, 0.6);
+  tw(cursor, { o: 0 }, 75.8, 0.8);      // 光标交棒给答案框
   
   const finalLabel = T(p, '右下角：答案 = 2', 
     { x: 550, y: 630, size: 26, fill: HIGHLIGHT, weight: 700, o: 0 });

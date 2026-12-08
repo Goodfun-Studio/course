@@ -13,6 +13,12 @@
 <script src="audio/zh/timings.js"></script>
 <script>
 'use strict';
+// 本章的 timings.js 把表放在脚本作用域的 const 上（其它章是 window.TIMINGS = …）。
+// 引擎读的是裸 TIMINGS，播放没问题，但审计脚本读的是 window.TIMINGS，读不到就退回 12s 的
+// 兜底值，于是每 beat 只采样到 12s —— 12s 之后才出现的元素全被误判成「从未显示」。
+// 挂上去，让工具量到真实的 beat 长度。
+window.TIMINGS = TIMINGS;
+
 const CHAPTER = { number: 2, title: 'N-Queens 问题', minutes: 10, language: 'zh' };
 
 /* ---------- 颜色方案 ---------- */
@@ -116,15 +122,20 @@ const BEATS = [
   const calc8 = T(p, '8×8: 16,777,216 种', { x: 800, y: 270, size: 32, fill: '#e74c3c', anchor: 'middle', o: 0 });
   tw(calc8, { o: 1 }, m('calc'), 0.4);
   
-  // 快速闪过几个无效配置
+  // 演示三个无效配置。原先是「亮 0.2s 就灭」的闪烁（12 个皇后各自闪一下，一眨眼就过去了，
+  // 观众根本读不出摆法）。改成 4 个皇后一直亮着、整体跳到下一个错误摆法，每个配置停 ~1.7s。
   const invalid = [[0,0,0,0], [0,1,0,1], [0,1,2,3]];
+  const tFlash = m('calc') + 0.5;
+  const queens = invalid[0].map((col, row) => drawQueen(p, row, col, 4, 360));
+  queens.forEach((q, row) => tw(q, { o: 1 }, tFlash + row * 0.08, 0.25));
   invalid.forEach((config, i) => {
+    if (!i) return;                                   // 第一个配置就是初始摆法
+    const t1 = tFlash + i * 1.7;
     config.forEach((col, row) => {
-      const q = drawQueen(p, row, col, 4, 360);
-      tw(q, { o: 1 }, m('calc') + 0.5 + i * 1.0, 0.2);
-      tw(q, { o: 0 }, m('calc') + 0.5 + i * 1.0 + 0.6, 0.3);
+      tw(queens[row], { x: boardX(4) + col * CELL_SIZE + CELL_SIZE / 2 }, t1, 0.35);
     });
   });
+  queens.forEach(q => tw(q, { o: 0 }, tFlash + 4.9, 0.5));   // m('slow')-1.0 之前收掉
   
   const hint = T(p, '需要更聪明的方法', { x: 800, y: 700, size: 36, fill: '#3498db', weight: 600, anchor: 'middle', o: 0 });
   tw(hint, { o: 1 }, m('slow'), 0.5);

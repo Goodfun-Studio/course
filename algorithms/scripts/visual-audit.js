@@ -43,7 +43,19 @@ async function auditChapter(browser, ch) {
     await page.click('#coverGo', { timeout: 1200 }).catch(() => {});
     await page.waitForTimeout(250);
 
-    const beats = await page.evaluate(() => (window.BEATS || []).map((b, i) => ({ id: b.id, i, dur: (window.TIMINGS && TIMINGS[b.id] && TIMINGS[b.id].dur) || 12 })));
+    const beats = await page.evaluate(() => {
+      // 读不到 timings 就报错，不要静默退回 12s —— ch02 的 timings 写的是
+      // `const TIMINGS`（全库唯一），window.TIMINGS 不存在；静默按 12s 量会把
+      // 12s 之后才出现的内容判错。
+      const durOf = id => {
+        const T = (typeof window !== 'undefined' && window.TIMINGS)
+               || (typeof TIMINGS !== 'undefined' ? TIMINGS : null);
+        const d = T && T[id] && T[id].dur;
+        if (!d) throw new Error(`no timings for beat ${id}`);
+        return d;
+      };
+      return (window.BEATS || []).map((b, i) => ({ id: b.id, i, dur: durOf(b.id) }));
+    });
     const res = [];
     for (const b of beats) {
       await page.evaluate(i => { P.playing = false; P.i = i; P.t = 0; runBeat(i); }, b.i);

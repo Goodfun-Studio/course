@@ -1,0 +1,52 @@
+# deadfix 门禁自检 2026-12-08 12:26:21
+# 范围：ch01 ch05 ch06 ch08 ch10 ch29 ch31 ch34 ch36 ch40 ch41 ch43
+
+## 1) dead-elements
+ch01  ✓  从未显示的元素   0  涉及 beat 0
+ch05  ✓  从未显示的元素   0  涉及 beat 0
+ch06  ✓  从未显示的元素   0  涉及 beat 0
+ch08  ✓  从未显示的元素   0  涉及 beat 0
+ch10  ✓  从未显示的元素   0  涉及 beat 0
+ch29  ✓  从未显示的元素   0  涉及 beat 0
+ch31  ✓  从未显示的元素   0  涉及 beat 0
+ch34  ✓  从未显示的元素   0  涉及 beat 0
+ch36  ✓  从未显示的元素   0  涉及 beat 0
+ch40  ✓  从未显示的元素   0  涉及 beat 0
+ch41  ✓  从未显示的元素   0  涉及 beat 0
+ch43  ✓  从未显示的元素   0  涉及 beat 0
+
+合计 0 个从未显示的元素；有问题章节 0 个
+
+## 2) visual-audit --strict
+ch01  ✓  OVERLAP 0 | OUTSIDE 0 | ORIGIN 0 | EMPTY 0 | ERROR 0
+ch05  ✓  OVERLAP 0 | OUTSIDE 0 | ORIGIN 0 | EMPTY 0 | ERROR 0
+ch06  ✓  OVERLAP 0 | OUTSIDE 0 | ORIGIN 0 | EMPTY 0 | ERROR 0
+ch08  ✓  OVERLAP 0 | OUTSIDE 0 | ORIGIN 0 | EMPTY 0 | ERROR 0
+ch10  ✓  OVERLAP 0 | OUTSIDE 0 | ORIGIN 0 | EMPTY 0 | ERROR 0
+ch29  ✓  OVERLAP 0 | OUTSIDE 0 | ORIGIN 0 | EMPTY 0 | ERROR 0
+ch31  ✓  OVERLAP 0 | OUTSIDE 0 | ORIGIN 0 | EMPTY 0 | ERROR 0
+ch34  ✓  OVERLAP 0 | OUTSIDE 0 | ORIGIN 0 | EMPTY 0 | ERROR 0
+ch36  ✓  OVERLAP 0 | OUTSIDE 0 | ORIGIN 0 | EMPTY 0 | ERROR 0
+ch40  ✓  OVERLAP 0 | OUTSIDE 0 | ORIGIN 0 | EMPTY 0 | ERROR 0
+ch41  ✓  OVERLAP 0 | OUTSIDE 0 | ORIGIN 0 | EMPTY 0 | ERROR 0
+ch43  ✓  OVERLAP 0 | OUTSIDE 0 | ORIGIN 0 | EMPTY 0 | ERROR 0
+
+合计 0 条；有问题章节 0 个
+
+## 3) contrast-audit
+
+对比度 <2 的章节: 0/12
+
+## 4) verify_ch 逐章
+ch01: → 比值不达标 0, 覆盖不达标 0, demo无变色 0 | JS错误: 无
+ch05: → 比值不达标 0, 覆盖不达标 0, demo无变色 0 | JS错误: 无
+ch06: → 比值不达标 0, 覆盖不达标 0, demo无变色 0 | JS错误: 无
+ch08: → 比值不达标 0, 覆盖不达标 0, demo无变色 0 | JS错误: 无
+ch10: → 比值不达标 0, 覆盖不达标 0, demo无变色 0 | JS错误: 无
+ch29: → 比值不达标 0, 覆盖不达标 0, demo无变色 0 | JS错误: 无
+ch31: → 比值不达标 0, 覆盖不达标 0, demo无变色 0 | JS错误: 无
+ch34: → 比值不达标 0, 覆盖不达标 0, demo无变色 0 | JS错误: 无
+ch36: → 比值不达标 0, 覆盖不达标 0, demo无变色 0 | JS错误: 无
+ch40: → 比值不达标 0, 覆盖不达标 0, demo无变色 0 | JS错误: 无
+ch41: → 比值不达标 0, 覆盖不达标 0, demo无变色 0 | JS错误: 无
+ch43: → 比值不达标 0, 覆盖不达标 0, demo无变色 0 | JS错误: 无

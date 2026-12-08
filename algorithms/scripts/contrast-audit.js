@@ -69,7 +69,11 @@ const ratio = (a,b) => { const A=lum(a), B=lum(b); if(A===null||B===null) return
             if (s.length === 8) s = s.slice(0, 6);
             return /^[0-9a-f]{6}$/i.test(s) ? s : null;
           };
-          const dur = (window.TIMINGS && TIMINGS[BEATS[P.i].id] && TIMINGS[BEATS[P.i].id].dur) || 12;
+          // 读不到就报错，不要静默退回 12s：ch02 的 timings 是 `const TIMINGS`，
+          // window.TIMINGS 不存在，静默按 12s 量会把 12s 之后的内容判错。
+          const TT = window.TIMINGS || (typeof TIMINGS !== 'undefined' ? TIMINGS : null);
+          const dur = TT && TT[BEATS[P.i].id] && TT[BEATS[P.i].id].dur;
+          if (!dur) throw new Error('no timings for beat ' + BEATS[P.i].id);
           P.t = dur; evalTo(dur);
           const vis = el => { let o=1,e=el; while(e){const a=e.getAttribute&&e.getAttribute('opacity'); if(a!=null)o*=parseFloat(a); e=e.parentElement;} return o; };
           const out = [];

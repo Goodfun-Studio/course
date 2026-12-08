@@ -107,6 +107,13 @@ function drawBipartiteGraph(parent, leftNodes, rightNodes, edges, matchedEdges =
   return { g, edgeElements, leftVertices, rightVertices, positions };
 }
 
+/* ---------- 收尾字幕的时间落点 ---------- */
+// timings 里每个 beat 的最后一个 mark 都恰好等于 dur（旁白结束的那一刻），
+// 照它发 tw 等于永不可见：11 个 beat 的收尾字幕一帧都没在画面上出现过。
+// 不动的只能是 dur 本身，所以把落点前移到结束前 LAST_LEAD 秒，和这句话一起出现。
+const LAST_LEAD = 2;
+const closing = (m, dur, key) => Math.min(m(key), dur - LAST_LEAD);
+
 /* ---------- Beats ---------- */
 window.BEATS = [
 
@@ -167,7 +174,7 @@ window.BEATS = [
   tw(problemLabel, { o: 1 }, m('problem'));
   
   const algoLabel = T(p, '匈牙利算法可以高效解决', { x: 400, y: 630, size: 16, fill: TEXT_LIGHT, o: 0, anchor: 'middle' });
-  tw(algoLabel, { o: 1 }, m('hungarian'));
+  tw(algoLabel, { o: 1 }, closing(m, dur, 'hungarian'));
 }, {}],
 
 ['bipartite_def', '二分图定义', (m, dur) => {
@@ -238,7 +245,7 @@ window.BEATS = [
   tw(maxMatch, { o: 1 }, m('maximum'));
   
   const perfect = T(p, '完美匹配：所有顶点都被匹配', { x: 450, y: 590, size: 16, fill: TEXT_LIGHT, o: 0, anchor: 'start' });
-  tw(perfect, { o: 1 }, m('perfect'));
+  tw(perfect, { o: 1 }, closing(m, dur, 'perfect'));
 }, {}],
 
 ['alternating_path', '交替路与增广路', (m, dur) => {
@@ -319,7 +326,7 @@ window.BEATS = [
   }
   
   const coreLabel = T(p, '增广路是算法的核心！', { x: 400, y: 600, size: 22, weight: 700, fill: PURPLE, o: 0, anchor: 'middle' });
-  tw(coreLabel, { o: 1 }, m('core'));
+  tw(coreLabel, { o: 1 }, closing(m, dur, 'core'));
 }, {}],
 
 ['augment_demo', '增广路演示（第1轮）', (m, dur) => {
@@ -387,6 +394,8 @@ window.BEATS = [
   const edgeC3 = drawEdge(p, leftX, leftNodes[2].y, rightX, rightNodes[2].y, GRAY, 2);
   edgeC3.setAttribute('opacity', '0');
   prog(() => { edgeC3.setAttribute('opacity', '1'); }, m('c_edges'), 0.01);
+  // 边是节点之后才建的，直接 append 会盖在圆和字母上；挪到第一个节点之前，压在节点下面。
+  [edgeA1, edgeA2, edgeB1, edgeC2, edgeC3].forEach(e => p.insertBefore(e, leftNodes[0].node));
   
   // 从A开始找增广路
   const startA = T(p, '→ 从A开始', { x: 100, y: 480, size: 18, weight: 600, fill: PRIMARY, o: 0, anchor: 'start' });
@@ -440,6 +449,7 @@ window.BEATS = [
   workers.forEach((w, i) => {
     const y = startY + i * spacing;
     const node = drawVertex(p, leftX, y, w, PRIMARY);
+    tw(node, { o: 1 }, 0, .3);
     leftNodes.push({ x: leftX, y, label: w, node });
   });
   
@@ -448,6 +458,7 @@ window.BEATS = [
   tasks.forEach((t, i) => {
     const y = startY + i * spacing;
     const node = drawVertex(p, rightX, y, t, CYAN);
+    tw(node, { o: 1 }, 0, .3);
     rightNodes.push({ x: rightX, y, label: t, node });
   });
   
@@ -459,6 +470,8 @@ window.BEATS = [
   const edgeB1 = drawEdge(p, leftX, leftNodes[1].y, rightX, rightNodes[0].y, GRAY, 2);
   const edgeC2 = drawEdge(p, leftX, leftNodes[2].y, rightX, rightNodes[1].y, GRAY, 2);
   const edgeC3 = drawEdge(p, leftX, leftNodes[2].y, rightX, rightNodes[2].y, GRAY, 2);
+  // 边是节点之后才建的，直接 append 会盖在圆和字母上；挪到第一个节点之前，压在节点下面。
+  [edgeA1, edgeA2, edgeB1, edgeC2, edgeC3].forEach(e => p.insertBefore(e, leftNodes[0].node));
   
   // 当前状态标签
   const statusLabel = T(p, '当前：A-1已匹配', { x: 100, y: 150, size: 16, fill: DANGER, anchor: 'start' });
@@ -534,7 +547,7 @@ window.BEATS = [
   tw(magic, { o: 1 }, m('magic'));
   
   const rearrange = T(p, '通过重新分配，增加匹配数', { x: 400, y: 660, size: 16, fill: TEXT_LIGHT, o: 0, anchor: 'middle' });
-  tw(rearrange, { o: 1 }, m('rearrange'));
+  tw(rearrange, { o: 1 }, closing(m, dur, 'rearrange'));
 }, {}],
 
 ['augment_round3', '增广路演示（第3轮）', (m, dur) => {
@@ -555,6 +568,7 @@ window.BEATS = [
   workers.forEach((w, i) => {
     const y = startY + i * spacing;
     const node = drawVertex(p, leftX, y, w, PRIMARY);
+    tw(node, { o: 1 }, 0, .3);
     leftNodes.push({ x: leftX, y, label: w, node });
   });
   
@@ -563,6 +577,7 @@ window.BEATS = [
   tasks.forEach((t, i) => {
     const y = startY + i * spacing;
     const node = drawVertex(p, rightX, y, t, CYAN);
+    tw(node, { o: 1 }, 0, .3);
     rightNodes.push({ x: rightX, y, label: t, node });
   });
   
@@ -574,6 +589,8 @@ window.BEATS = [
   const edgeA1 = drawEdge(p, leftX, leftNodes[0].y, rightX, rightNodes[0].y, GRAY, 2);
   const edgeC2 = drawEdge(p, leftX, leftNodes[2].y, rightX, rightNodes[1].y, GRAY, 2);
   const edgeC3 = drawEdge(p, leftX, leftNodes[2].y, rightX, rightNodes[2].y, GRAY, 2);
+  // 边是节点之后才建的，直接 append 会盖在圆和字母上；挪到第一个节点之前，压在节点下面。
+  [edgeB1, edgeA2, edgeA1, edgeC2, edgeC3].forEach(e => p.insertBefore(e, leftNodes[0].node));
   
   // 当前状态
   const status = T(p, '当前：B-1, A-2已匹配', { x: 100, y: 150, size: 16, fill: DANGER, anchor: 'start' });
@@ -646,7 +663,7 @@ window.BEATS = [
   tw(allMatched, { o: 1 }, m('all_matched'));
   
   const perfect = T(p, '→ 完美匹配', { x: 400, y: 660, size: 18, weight: 600, fill: PURPLE, o: 0, anchor: 'middle' });
-  tw(perfect, { o: 1 }, m('perfect_matching'));
+  tw(perfect, { o: 1 }, closing(m, dur, 'perfect_matching'));
 }, {}],
 
 ['hungarian_algo', '匈牙利算法伪代码', (m, dur) => {
@@ -733,7 +750,7 @@ window.BEATS = [
   
   // 结果说明
   const resultLabel = T(p, 'matchU 和 matchV 记录最大匹配', { x: 400, y: 630, size: 20, weight: 600, fill: PURPLE, o: 0, anchor: 'middle' });
-  tw(resultLabel, { o: 1 }, m('result'));
+  tw(resultLabel, { o: 1 }, closing(m, dur, 'result'));
 }, {}],
 
 ['complexity', '时间复杂度', (m, dur) => {
@@ -777,7 +794,7 @@ window.BEATS = [
   tw(spaceLabel, { o: 1 }, m('space'));
   
   const bookkeeping = T(p, '记录匹配关系和访问标记', { x: 120, y: 645, size: 18, fill: TEXT_LIGHT, o: 0, anchor: 'start' });
-  tw(bookkeeping, { o: 1 }, m('bookkeeping'));
+  tw(bookkeeping, { o: 1 }, closing(m, dur, 'bookkeeping'));
 }, {}],
 
 ['applications', '实际应用', (m, dur) => {
@@ -836,7 +853,7 @@ window.BEATS = [
   tw(rideshare, { o: 1 }, m('rideshare'));
   
   const rideshareDetail = T(p, '司机和乘客的匹配', { x: 120, y: y + 30, size: 18, fill: TEXT_LIGHT, o: 0, anchor: 'start' });
-  tw(rideshareDetail, { o: 1 }, m('driver_passenger'));
+  tw(rideshareDetail, { o: 1 }, closing(m, dur, 'driver_passenger'));
 }, {}],
 
 ['variants', '扩展问题', (m, dur) => {
@@ -879,7 +896,7 @@ window.BEATS = [
   tw(onlineDetail, { o: 1 }, m('online'));
   
   const onlineAlgo = T(p, '→ 在线算法研究领域', { x: 120, y: y + 55, size: 18, fill: PURPLE, o: 0, anchor: 'start' });
-  tw(onlineAlgo, { o: 1 }, m('online_algorithms'));
+  tw(onlineAlgo, { o: 1 }, closing(m, dur, 'online_algorithms'));
 }, {}],
 
 ['implementation', '代码实现', (m, dur) => {
@@ -936,7 +953,7 @@ window.BEATS = [
       o: 0,
       anchor: 'start'
     });
-    tw(line, { o: 1 }, m(mark));
+    tw(line, { o: 1 }, closing(m, dur, mark));
     codeY += lineHeight;
   });
 }, {}],
@@ -992,7 +1009,7 @@ window.BEATS = [
   tw(classic, { o: 1 }, m('classic'));
   
   const masterLabel = T(p, '掌握它，就掌握了二分图匹配的核心', { x: 400, y: 670, size: 20, fill: TEXT_LIGHT, o: 0, anchor: 'middle' });
-  tw(masterLabel, { o: 1 }, m('master'));
+  tw(masterLabel, { o: 1 }, closing(m, dur, 'master'));
 }]
 
 ];

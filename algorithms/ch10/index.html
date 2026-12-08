@@ -100,10 +100,11 @@ let BEATS = [
     { x: 800, y: 450, size: 32, fill: PRIMARY, anchor: 'middle', o: 0 });
   tw(def, { o: 1 }, 5.5, 0.7);
   
+  // 三条卖点在同一行，原先右对齐那条压住了中间那条的文字，这里拉开间距
   const features = G(p, { x: 800, y: 550, o: 0 });
-  T(features, '✓ 稳定排序', { x: -200, y: 0, size: 28, fill: LEFT_COLOR, weight: 600 });
+  T(features, '✓ 稳定排序', { x: -330, y: 0, size: 28, fill: LEFT_COLOR, weight: 600 });
   T(features, '✓ O(n log n) 保证', { x: 0, y: 0, size: 28, fill: RIGHT_COLOR, weight: 600, anchor: 'middle' });
-  T(features, '✓ 适合外部排序', { x: 200, y: 0, size: 28, fill: MERGED_COLOR, weight: 600, anchor: 'end' });
+  T(features, '✓ 适合外部排序', { x: 420, y: 0, size: 28, fill: MERGED_COLOR, weight: 600, anchor: 'end' });
   tw(features, { o: 1 }, 9.0, 0.8);
   
   const apps = T(p, '应用场景：链表排序 · 外部排序 · 需要稳定性的场景', 

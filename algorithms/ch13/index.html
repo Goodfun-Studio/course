@@ -817,7 +817,8 @@ let BEATS = [
   drawDirectedEdge(multiG, -150, -40, 0, 40);
   drawDirectedEdge(multiG, -150, -40, 150, 40);
   
-  T(multiG, 'B 和 C 可以任意顺序', { x: 0, y: 110, size: 20, fill: DIM, anchor: 'middle' });
+  // 说明文字放到图右侧同一行，原先压在图的标题下面
+  T(multiG, 'B 和 C 可以任意顺序', { x: 240, y: 40, size: 20, fill: DIM, anchor: 'start' });
   
   tw(multiG, { o: 1 }, m('parallel'), 0.7);
   

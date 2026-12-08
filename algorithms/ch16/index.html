@@ -175,13 +175,13 @@ let BEATS = [
   
   // automatic 标记：新增内容
   const note2 = T(p, '递归返回时自然回到上一层，不需手动管理栈', { 
-    x: 400, y: 510, size: 24, fill: STACK_BG, anchor: 'middle', o: 0 
+    x: 400, y: 600, size: 24, fill: STACK_BG, anchor: 'middle', o: 0 
   });
   tw(note2, { o: 1 }, m('automatic'));
   
   // common 标记：新增内容
   const note3 = T(p, '最常见的写法，简单直观，适合大多数场景', { 
-    x: 400, y: 485, size: 24, fill: EDGE_ACTIVE, anchor: 'middle', o: 0 
+    x: 400, y: 650, size: 24, fill: EDGE_ACTIVE, anchor: 'middle', o: 0 
   });
   tw(note3, { o: 1 }, m('common'));
   
@@ -268,7 +268,7 @@ let BEATS = [
     tw(nodeElements[label].g, { o: 1 }, tStart + 0.3 + i * 0.05);
   });
   
-  // 调用栈显示
+  // 调用栈显示（栈帧竖直罗列，原先各层只差 15px，标签互相重叠）
   const stackLabel = T(p, '调用栈:', { x: 50, y: 520, size: 24, weight: 600, fill: TEXT_COLOR, o: 0 });
   tw(stackLabel, { o: 1 }, tStart);
   
@@ -286,9 +286,9 @@ let BEATS = [
   tw(nodeElements['A'].circle, { c_fill: VISITED }, tA + 0.3);
   prog(() => { orderText.remove(); orderText = T(p, 'A', { x: 520, y: 520, size: 24, fill: VISITED}); }, tA + 0.3, 0.01);
   
-  // A 入栈
-  const stackA = drawStack(p, 50, 560);
-  const stackTextA = T(stackA.g, 'A', { x: 60, y: 30, size: 24, weight: 600, fill: '#fff', anchor: 'middle' });
+  // A 入栈（栈底）
+  const stackA = drawStack(p, 50, 700, 120, 44);
+  const stackTextA = T(stackA.g, 'A', { x: 60, y: 22, size: 24, weight: 600, fill: '#fff', anchor: 'middle' });
   stackTextA.setAttribute('dominant-baseline', 'central');
   tw(stackA.g, { o: 1 }, tA + 0.4);
   
@@ -303,8 +303,8 @@ let BEATS = [
   prog(() => { orderText.remove(); orderText = T(p, 'A → B', { x: 520, y: 520, size: 24, fill: VISITED}); }, tB + 0.3, 0.01);
   
   // B 入栈
-  const stackB = drawStack(p, 50, 545);
-  const stackTextB = T(stackB.g, 'B', { x: 60, y: 30, size: 24, weight: 600, fill: '#fff', anchor: 'middle' });
+  const stackB = drawStack(p, 50, 652, 120, 44);
+  const stackTextB = T(stackB.g, 'B', { x: 60, y: 22, size: 24, weight: 600, fill: '#fff', anchor: 'middle' });
   stackTextB.setAttribute('dominant-baseline', 'central');
   tw(stackB.g, { o: 1 }, tB + 0.4);
   
@@ -319,8 +319,8 @@ let BEATS = [
   prog(() => { orderText.remove(); orderText = T(p, 'A → B → D', { x: 520, y: 520, size: 24, fill: VISITED}); }, tD + 0.3, 0.01);
   
   // D 入栈
-  const stackD = drawStack(p, 50, 530);
-  const stackTextD = T(stackD.g, 'D', { x: 60, y: 30, size: 24, weight: 600, fill: '#fff', anchor: 'middle' });
+  const stackD = drawStack(p, 50, 604, 120, 44);
+  const stackTextD = T(stackD.g, 'D', { x: 60, y: 22, size: 24, weight: 600, fill: '#fff', anchor: 'middle' });
   stackTextD.setAttribute('dominant-baseline', 'central');
   tw(stackD.g, { o: 1 }, tD + 0.4);
   
@@ -341,8 +341,8 @@ let BEATS = [
   prog(() => { orderText.remove(); orderText = T(p, 'A → B → D → E', { x: 520, y: 520, size: 24, fill: VISITED}); }, tE + 0.3, 0.01);
   
   // E 入栈
-  const stackE = drawStack(p, 50, 530);
-  const stackTextE = T(stackE.g, 'E', { x: 60, y: 30, size: 24, weight: 600, fill: '#fff', anchor: 'middle' });
+  const stackE = drawStack(p, 50, 604, 120, 44);
+  const stackTextE = T(stackE.g, 'E', { x: 60, y: 22, size: 24, weight: 600, fill: '#fff', anchor: 'middle' });
   stackTextE.setAttribute('dominant-baseline', 'central');
   tw(stackE.g, { o: 1 }, tE + 0.4);
   
@@ -369,8 +369,8 @@ let BEATS = [
   prog(() => { orderText.remove(); orderText = T(p, 'A → B → D → E → C', { x: 520, y: 520, size: 24, fill: VISITED}); }, tC + 0.3, 0.01);
   
   // C 入栈
-  const stackC = drawStack(p, 50, 545);
-  const stackTextC = T(stackC.g, 'C', { x: 60, y: 30, size: 24, weight: 600, fill: '#fff', anchor: 'middle' });
+  const stackC = drawStack(p, 50, 652, 120, 44);
+  const stackTextC = T(stackC.g, 'C', { x: 60, y: 22, size: 24, weight: 600, fill: '#fff', anchor: 'middle' });
   stackTextC.setAttribute('dominant-baseline', 'central');
   tw(stackC.g, { o: 1 }, tC + 0.4);
   
@@ -385,8 +385,8 @@ let BEATS = [
   prog(() => { orderText.remove(); orderText = T(p, 'A → B → D → E → C → F', { x: 520, y: 520, size: 24, fill: VISITED}); }, tF + 0.3, 0.01);
   
   // F 入栈
-  const stackF = drawStack(p, 50, 530);
-  const stackTextF = T(stackF.g, 'F', { x: 60, y: 30, size: 24, weight: 600, fill: '#fff', anchor: 'middle' });
+  const stackF = drawStack(p, 50, 604, 120, 44);
+  const stackTextF = T(stackF.g, 'F', { x: 60, y: 22, size: 24, weight: 600, fill: '#fff', anchor: 'middle' });
   stackTextF.setAttribute('dominant-baseline', 'central');
   tw(stackF.g, { o: 1 }, tF + 0.4);
   
@@ -405,8 +405,8 @@ let BEATS = [
   prog(() => { orderText.remove(); orderText = T(p, 'A → B → D → E → C → F → G', { x: 520, y: 520, size: 24, fill: VISITED}); }, tF + 2.3, 0.01);
   
   // G 入栈
-  const stackG = drawStack(p, 50, 530);
-  const stackTextG = T(stackG.g, 'G', { x: 60, y: 30, size: 24, weight: 600, fill: '#fff', anchor: 'middle' });
+  const stackG = drawStack(p, 50, 604, 120, 44);
+  const stackTextG = T(stackG.g, 'G', { x: 60, y: 22, size: 24, weight: 600, fill: '#fff', anchor: 'middle' });
   stackTextG.setAttribute('dominant-baseline', 'central');
   tw(stackG.g, { o: 1 }, tF + 2.4);
   
@@ -505,7 +505,7 @@ let BEATS = [
   });
   
   const note = T(p, '找到从起点到目标的一条路径（不一定最短）', { 
-    x: 400, y: 540, size: 26, weight: 600, fill: VISITING, anchor: 'middle', o: 0 
+    x: 400, y: 620, size: 26, weight: 600, fill: VISITING, anchor: 'middle', o: 0 
   });
   tw(note, { o: 1 }, m('feasible'));
 }, { audio: 'path-finding' }],
@@ -662,15 +662,15 @@ let BEATS = [
   });
   tw(example1, { o: 1 }, m('topo'));
   
-  const example2 = T(p, '强连通分量算法依赖时间戳', {
-    x: 400, y: 550, size: 24, fill: STACK_BG, anchor: 'middle', o: 0
-  });
-  tw(example2, { o: 1 }, m('scc'));
-  
   const note = T(p, '按完成时间降序 = 拓扑排序', { 
-    x: 400, y: 520, size: 28, weight: 600, fill: EDGE_ACTIVE, anchor: 'middle', o: 0 
+    x: 400, y: 560, size: 28, weight: 600, fill: EDGE_ACTIVE, anchor: 'middle', o: 0 
   });
   tw(note, { o: 1 }, m('topo'));
+  
+  const example2 = T(p, '强连通分量算法依赖时间戳', {
+    x: 400, y: 600, size: 24, fill: STACK_BG, anchor: 'middle', o: 0
+  });
+  tw(example2, { o: 1 }, m('scc'));
   
   // 添加填充动画
   tw(note, { o: 1 }, m('edges') + 1);

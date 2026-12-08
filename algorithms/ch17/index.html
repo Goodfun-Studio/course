@@ -98,10 +98,11 @@ let BEATS = [
     tw(g, { o: 1 }, m('applications') + i * 0.5);
   });
   
+  // 三句在同一行，原先箭头与两侧带字互相叠住，这里拉开间距
   const problem = G(p, { x: 400, y: 520, o: 0 });
-  T(problem, '朴素算法：O(n × m)', { x: -120, y: 0, size: 28, fill: MISMATCH_COLOR, anchor: 'middle' });
+  T(problem, '朴素算法：O(n × m)', { x: -175, y: 0, size: 28, fill: MISMATCH_COLOR, anchor: 'middle' });
   T(problem, '→', { x: 0, y: 0, size: 32, fill: TEXT_COLOR, anchor: 'middle' });
-  T(problem, 'KMP 算法：O(n + m)', { x: 120, y: 0, size: 28, fill: MATCH_COLOR, anchor: 'middle' });
+  T(problem, 'KMP 算法：O(n + m)', { x: 180, y: 0, size: 28, fill: MATCH_COLOR, anchor: 'middle' });
   tw(problem, { o: 1 }, m('need'));
   // m('kmp') 处补一句总结（原先写的是 o:1→o:1，等于没有变化）
   const kmpNote = T(p, 'KMP：O(n + m)，线性时间', { x: 400, y: 600, size: 28, fill: MATCH_COLOR, anchor: 'middle', o: 0 });
@@ -207,7 +208,7 @@ let BEATS = [
   
   // 在 jump 标记处，添加应用说明
   const application = T(p, '失配时使用这个信息，模式串跳到合适位置', {
-    x: 400, y: 540, size: 24, weight: 600, fill: TEXT_COLOR, anchor: 'middle', o: 0
+    x: 400, y: 600, size: 24, weight: 600, fill: TEXT_COLOR, anchor: 'middle', o: 0
   });
   tw(application, { o: 1 }, m('jump'));
 }, { audio: 'kmp-idea' }],

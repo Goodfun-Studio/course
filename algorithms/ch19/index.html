@@ -240,17 +240,17 @@ let BEATS = [
   
   // 添加额外的视觉反馈，延长动画到 balanced 和 degenerate
   const heightNote = T(p, '时间复杂度取决于树的高度', { 
-    x: 400, y: 520, size: 20, fill: HIGHLIGHT, anchor: 'middle', o: 0 
+    x: 400, y: 560, size: 20, fill: HIGHLIGHT, anchor: 'middle', o: 0 
   });
   tw(heightNote, { o: 1 }, m('height'));
   
   const balancedNote = T(p, '平衡时：O(log n)', { 
-    x: 300, y: 550, size: 18, fill: SUCCESS, anchor: 'middle', o: 0 
+    x: 300, y: 600, size: 18, fill: SUCCESS, anchor: 'middle', o: 0 
   });
   tw(balancedNote, { o: 1 }, m('balanced'));
   
   const degenerateNote = T(p, '退化时：O(n)', { 
-    x: 500, y: 550, size: 18, fill: ROOT_COLOR, anchor: 'middle', o: 0 
+    x: 500, y: 600, size: 18, fill: ROOT_COLOR, anchor: 'middle', o: 0 
   });
   tw(degenerateNote, { o: 1 }, m('degenerate'));
 }, { audio: 'tree' }],
@@ -285,7 +285,8 @@ let BEATS = [
   const edge5to3 = drawEdge(p, nodes[5].x, nodes[5].y - 30, nodes[3].x, nodes[3].y + 30);
   tw(edge5to3, { o: 1 }, m('compression'));
   
-  const beforeLabel = T(p, '查找前：深度为 2', { x: 400, y: 430, size: 24, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
+  // 查找前后两句并排放在图形下方，原先两句同一坐标叠住了
+  const beforeLabel = T(p, '查找前：深度为 2', { x: 250, y: 430, size: 24, fill: TEXT_COLOR, anchor: 'middle', o: 0 });
   tw(beforeLabel, { o: 1 }, m('climb'));
   
   // 高亮查找路径
@@ -299,17 +300,19 @@ let BEATS = [
   tw(foundLabel, { o: 1 }, m('path'));
   
   // 路径压缩：5 和 3 都直接连到 1
+  // 注：tw 的 x1/y1/x2/y2 不会生效（engine 的 render 只应用 a_* 属性和 transform），
+  // 所以旧边用 o:0 隐掉，新边直接重画，否则两个节点会飘在空中无边相连。
   tw(edge5to3, { o: 0 }, m('flatten'));
   tw(node3.g, { x: 300, y: 250 }, m('connect'));
-  tw(edge3to1, { x1: 300, y1: 220, x2: 400, y2: 180 }, m('connect'));
-  
-  const edge5to1 = drawEdge(p, nodes[5].x, nodes[5].y - 30, nodes[1].x, nodes[1].y + 30, SUCCESS, 4);
-  tw(edge5to1, { o: 1 }, m('connect'));
+  tw(edge3to1, { o: 0 }, m('connect'));
+  const edge3to1b = drawEdge(p, 300, 220, 392, 183, SUCCESS, 4);
+  tw(edge3to1b, { o: 1 }, m('connect'));
   
   tw(node5.g, { x: 500, y: 250 }, m('connect'));
-  tw(edge5to1, { x1: 500, y1: 220, x2: 400, y2: 180 }, m('connect'));
+  const edge5to1 = drawEdge(p, 500, 220, 408, 183, SUCCESS, 4);
+  tw(edge5to1, { o: 1 }, m('connect'));
   
-  const compressed = T(p, '压缩后：深度为 1', { x: 400, y: 430, size: 24, fill: SUCCESS, anchor: 'middle', o: 0 });
+  const compressed = T(p, '压缩后：深度为 1', { x: 550, y: 430, size: 24, fill: SUCCESS, anchor: 'middle', o: 0 });
   tw(compressed, { o: 1 }, m('next'));
   
   tw(node5.circle, { c_fill: SUCCESS }, m('fast'));
@@ -371,29 +374,33 @@ let BEATS = [
   
   // 比较秩
   const compare = mk('rect', { 
-    x: 350, y: 420, width: 100, height: 40, 
+    x: 300, y: 465, width: 200, height: 46, 
     fill: RANK_COLOR, opacity: 0.2, rx: 8, o: 0 
   }, p);
-  tw(compare, { o: 1 }, m('compare'));
+  // 原来写成 { o: 1 }，会把 mk 里的 opacity 0.2 冲成不透明，整块盖住下面的文字
+  tw(compare, { o: 0.2 }, m('compare'));
   
-  const compareLabel = T(p, '比较秩：2 > 1', { x: 400, y: 440, size: 22, weight: 600, fill: RANK_COLOR, anchor: 'middle', o: 0 });
+  const compareLabel = T(p, '比较秩：2 > 1', { x: 400, y: 492, size: 22, weight: 600, fill: RANK_COLOR, anchor: 'middle', o: 0 });
   tw(compareLabel, { o: 1 }, m('compare'));
   
   // 高亮小树
   tw(rightRoot.circle, { c_stroke: HIGHLIGHT, 'stroke-width': 5 }, m('attach'));
   tw(rightChild.circle, { c_stroke: HIGHLIGHT, 'stroke-width': 5 }, m('attach'));
   
-  const attachLabel = T(p, '把小树（秩1）接到大树（秩2）', { x: 400, y: 490, size: 22, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  const attachLabel = T(p, '把小树（秩1）接到大树（秩2）', { x: 400, y: 540, size: 22, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
   tw(attachLabel, { o: 1 }, m('attach'));
   
-  // 移动右边的树
-  tw(rightRoot.g, { x: 250, y: 300 }, m('height'));
-  tw(rightChild.g, { x: 250, y: 400 }, m('height'));
-  tw(rightEdge, { x1: 250, y1: 370, x2: 250, y2: 330 }, m('height'));
-  tw(rightRank, { x: 250, y: 250 }, m('height'));
+  // 移动右边的树：作为子树挂到左树根的右侧（原先落在 (250,300)，正好压在左树的子节点 5 上）
+  // 注：tw 的 x1/y1/x2/y2 不生效，所以旧边隐掉、新边重画
+  tw(rightEdge, { o: 0 }, m('height'));
+  tw(rightRoot.g, { x: 340, y: 200 }, m('height'));
+  tw(rightChild.g, { x: 340, y: 300 }, m('height'));
+  const movedEdge = drawEdge(p, 340, 270, 340, 230, SUCCESS, 3);
+  tw(movedEdge, { o: 1 }, m('height'));
+  tw(rightRank, { x: 340, y: 140 }, m('height'));
   
   // 连接到左边的根
-  const newEdge = drawEdge(p, 250, 270, 200, 230, SUCCESS, 4);
+  const newEdge = drawEdge(p, 320, 200, 232, 200, SUCCESS, 4);
   tw(newEdge, { o: 1 }, m('height'));
   
   // 更新颜色
@@ -406,13 +413,13 @@ let BEATS = [
   
   // 秩不变
   const rankNote = T(p, '合并后秩仍为 2（高度没增加）', { 
-    x: 400, y: 530, size: 24, weight: 600, fill: SUCCESS, anchor: 'middle', o: 0 
+    x: 400, y: 580, size: 24, weight: 600, fill: SUCCESS, anchor: 'middle', o: 0 
   });
   tw(rankNote, { o: 1 }, m('balance'));
   
   // 显示代码
   const code = T(p, 'if rank[x] < rank[y]: parent[x] = y', { 
-    x: 400, y: 560, size: 19, family: 'monospace', fill: TEXT_COLOR, anchor: 'middle', o: 0 
+    x: 400, y: 620, size: 19, family: 'monospace', fill: TEXT_COLOR, anchor: 'middle', o: 0 
   });
   tw(code, { o: 1 }, m('proof'));
   
@@ -742,7 +749,8 @@ let BEATS = [
       x: 60, y: y - 45, width: 680, height: 110, 
       fill: color, opacity: 0.15, rx: 12, o: 0 
     }, p);
-    tw(box, { o: 1 }, m(mark));
+    // 原来写成 { o: 1 }，会把 opacity 0.15 冲成不透明；底板一旦实心，同色系的标题与用途行就看不见了
+    tw(box, { o: 0.15 }, m(mark));
     
     const nameText = T(p, name, { 
       x: 100, y: y - 15, size: 30, weight: 700, fill: color, o: 0 
@@ -750,7 +758,7 @@ let BEATS = [
     tw(nameText, { o: 1 }, m(mark));
     
     const descText = T(p, desc, { 
-      x: 100, y: y + 15, size: 22, fill: TEXT_COLOR, o: 0 
+      x: 100, y: y + 15, size: 22, fill: '#e6ecf2', o: 0 
     });
     tw(descText, { o: 1 }, m(mark));
     
@@ -762,17 +770,17 @@ let BEATS = [
   
   // 添加额外说明，延长动画
   const relationNote = T(p, '带权：维护关系', { 
-    x: 200, y: 150, size: 16, fill: NODE_COLOR, anchor: 'middle', o: 0 
+    x: 700, y: 175, size: 16, fill: NODE_COLOR, anchor: 'end', o: 0 
   });
   tw(relationNote, { o: 1 }, m('relation'));
   
   const stackNote = T(p, '可撤销：用栈记录', { 
-    x: 200, y: 280, size: 16, fill: RANK_COLOR, anchor: 'middle', o: 0 
+    x: 700, y: 305, size: 16, fill: RANK_COLOR, anchor: 'end', o: 0 
   });
   tw(stackNote, { o: 1 }, m('stack'));
   
   const copyNote = T(p, '持久化：路径拷贝', { 
-    x: 200, y: 410, size: 16, fill: SUCCESS, anchor: 'middle', o: 0 
+    x: 700, y: 435, size: 16, fill: SUCCESS, anchor: 'end', o: 0 
   });
   tw(copyNote, { o: 1 }, m('copy'));
   

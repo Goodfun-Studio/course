@@ -43,6 +43,15 @@
 **验收（标准 B）实测**：`verify_ch.js ch29` 比值 **0.81–0.97**、覆盖 **0.810–0.974**，12 个 beat 全「合格」；
 比值不达标 0 / 覆盖不达标 0 / JS 错误无。
 
+**2026-12 未接线 mark 修复**：9 个未接线 mark 已全部接线——
+`complexity-optimization:why`（30.86 s，大小两圆对比 + 「面积 ∝ 半径²」标签）、
+`complexity-optimization:power`（41.15 s，`diff` 闪白后回橙——纯叙述，轻提示）、
+`algorithm-implementation:meet-condition`（38.32 s，`keyStep` 闪白后回绿——纯叙述，轻提示）、
+`path-reconstruction:reverse`（21.91 s，`forwardDemo` 文本由 M→F→C→A 反转为 A→C→F→M 并变绿）、
+`optimization-smaller:choose`（22.84 s，`smallCircle` 脉冲）、`optimization-smaller:effect`（28.55 s，
+两波圆 + 相遇点脉冲）、`comparison:when-not`（40.84 s，「✗ 图很小 · 只知起点 · 空间不对称」出现）、
+`summary:applications`（30.75 s，应用清单出现）、`summary:trade-off`（38.44 s，「空间 ×2 ⇄ 时间 ÷几百倍」出现）。
+
 ## Beat 结构
 
 | UI页码 | beat# | ID | 标题 | dur | marks | 核心内容 |

@@ -35,8 +35,12 @@
   ```
 
   这样一句话里要分两三步做的动作，不用新造 mark。
-- 76 个 mark 里只有 3 个没接线：`transition:case2`、`demo_k2:key_node`、`demo_k2:multiple`
-  （其中后两个对应的旁白是「C 连接了几条关键边，会触发多次更新」——这句在画面上没有对应动作）。
+- **2026-12 未接线 mark 修复**：原先 6 个未接线 mark 已全部接线，76 个 mark 全满——
+  `transition:case2`（18.4 s，旁白「第一项表示不经过k中转」为纯叙述，轻提示：`explain1`
+  闪黄后回橙）、`implementation:init`（6.98 s，代码 1–9 行闪橙后复原）、`implementation:inner_ij`
+  （13.52 s，内层两行 `for` 闪蓝后复原）、`demo_setup:graph`（4.03 s，5 个节点圆逐个
+  闪橙脉冲后复原）、`demo_k2:key_node`（6.08 s，C-E / D-C 两条边闪橙后复原）、
+  `demo_k2:multiple`（8.11 s，3 个矩阵格预览闪黄后复原）。
 - `timings.js` 为 `window.TIMINGS = {...}` 格式。
 
 ## Beat 结构

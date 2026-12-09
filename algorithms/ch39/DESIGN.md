@@ -46,6 +46,14 @@ DFS 反复找增广路直到找不到，就是最大匹配。三轮演示（A / 
 
 **验收标准（标准 B）**：本章实测比值 0.95–1.00（`augment_demo` 恰为 1.00），覆盖 0.950–1.000，JS 错误 0。
 
+**2026-12 未接线 mark 修复**：7 个未接线 mark 已全部接线——
+`intro:skill`（12.22 s，旁白「比如Alice会Java和Python任务」开始时闪烁员工 A）、
+`alternating_path:continue`（16.6 s，↓ 箭头桥接交替路示例与下方增广路段）、
+`variants:weighted_hungarian`（15.05 s，「（匈牙利算法的加权版）」批注）、`variants:cubic`（17.53 s，
+「时间复杂度 O(V³)」批注）、`implementation:init_negative`（20.89 s，matchU/matchV 两行闪橙）、
+`implementation:param_u`（24.16 s，「← 参数：当前顶点 u」批注）、`implementation:main_func`（45.29 s，
+「# 主函数」区段标签）。
+
 ## Beat 结构
 
 | # | beat | ID | 标题 | dur | marks | `tw()` 数 | 核心内容 |

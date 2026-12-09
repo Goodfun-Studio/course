@@ -108,7 +108,21 @@ let BEATS = [
     const node = put(mk('circle', { cx: x, cy: y, r: 10, fill: VISITED }, p), { o: 0 });
     tw(node, { o: 1 }, t_second + 0.3 + i * 0.08, 0.4);
   }
-  
+
+  // m('third')=19.69 → 旁白「然后是第三层、第四层，依次类推。」：
+  // 再画一圈更外层的灰色小点（避开顶部水波文案与底部要点文字），
+  // 配一条「第三层、第四层……」标签，让这句解说在画面上有对应的可见变化。
+  const t_third = m('third');
+  const layer3Label = T(p, '第三层、第四层……', { x: 400, y: 600, size: 28, fill: UNVISITED, o: 0 });
+  tw(layer3Label, { o: 1 }, t_third + 0.2, 0.5);
+  [0, 30, 150, 180, 210, 330].forEach((deg, i) => {
+    const angle = deg * Math.PI / 180;
+    const x = 800 + Math.cos(angle) * 280;
+    const y = 420 + Math.sin(angle) * 280;
+    const node = put(mk('circle', { cx: x, cy: y, r: 9, fill: UNVISITED }, p), { o: 0 });
+    tw(node, { o: 1 }, t_third + 0.3 + i * 0.12, 0.4);
+  });
+
   const t_level = m('level');
   const key = T(p, '同一层的节点，距离起点的步数相同', { x: 800, y: 680, size: 30, fill: PATH, anchor: 'middle', o: 0 });
   tw(key, { o: 1 }, t_level, 0.7);

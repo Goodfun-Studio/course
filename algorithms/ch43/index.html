@@ -851,18 +851,21 @@ let BEATS = [
   const s2 = card(p, 1200, 190, 740, 96, C3);
   T(s2, '② 看被真正摘掉节点的颜色', { x: 1200, y: 172, size: 24, fill: C3, anchor: 'middle', weight: 700 });
   T(s2, '颜色决定要不要补偿', { x: 1200, y: 208, size: 20, fill: CHALK, anchor: 'middle' });
-  tw(s2, { o: 1 }, m('check-color'), 0.6);
+  // m('bst-delete')=13.01 → 旁白「第二步，看被真正摘掉的那个节点是什么颜色」开始：②卡片对齐到本句
+  tw(s2, { o: 1 }, m('bst-delete'), 0.6);
 
   /* 红 / 黑 */
   const redOK = card(p, 400, 350, 740, 138, GOOD, '#1f2b23');
   T(redOK, '摘掉红色节点', { x: 400, y: 322, size: 27, fill: CHALK, anchor: 'middle', weight: 700 });
   T(redOK, '黑高不变 → 什么都不用做 ✓', { x: 400, y: 368, size: 23, fill: GOOD, anchor: 'middle' });
-  tw(redOK, { o: 1 }, m('red-ok'), 0.6);
+  // m('check-color')=17.23 → 旁白「如果摘掉的是红色节点…」开始
+  tw(redOK, { o: 1 }, m('check-color'), 0.6);
 
   const blackBad = card(p, 1200, 350, 740, 138, BAD, '#2a2220');
   T(blackBad, '摘掉黑色节点', { x: 1200, y: 322, size: 27, fill: CHALK, anchor: 'middle', weight: 700 });
   T(blackBad, '该路径黑高 −1 → 必须补偿', { x: 1200, y: 368, size: 23, fill: BAD, anchor: 'middle' });
-  tw(blackBad, { o: 1 }, m('black-bad'), 0.6);
+  // m('red-ok')=23.44 → 旁白「如果摘掉的是黑色节点…」开始
+  tw(blackBad, { o: 1 }, m('red-ok'), 0.6);
 
   /* 四种情况 */
   const four = [
@@ -877,15 +880,21 @@ let BEATS = [
     T(g, h, { x: cx, y: 522, size: 23, fill: colr, anchor: 'middle', weight: 700 });
     T(g, note, { x: cx, y: 566, size: 18, fill: CHALK, anchor: 'middle' });
     T(g, String(i + 1), { x: cx - 138, y: 500, size: 16, fill: DIM }).setAttribute('dominant-baseline', 'central');
-    tw(g, { o: 1 }, m('four-cases') + i * 0.45, 0.55);
+    // m('black-bad')=31.06 → 旁白「四种情况按兄弟的颜色分类…」开始
+    tw(g, { o: 1 }, m('black-bad') + i * 0.45, 0.55);
   });
 
   const tools = T(p, '手段还是那几招：变色 · 旋转 · 向上递归', { x: 800, y: 682, size: 24, fill: TASK, anchor: 'middle', o: 0 });
-  tw(tools, { o: 1 }, m('tools'), 0.6);
+  // m('four-cases')=43.25 → 旁白「处理手段还是那几招：变色、旋转、往上递归」开始
+  tw(tools, { o: 1 }, m('four-cases'), 0.6);
 
   const bound = card(p, 800, 772, 1200, 70, GOOD);
   T(bound, '旋转最多 3 次，颜色调整可能到根，均摊 O(1)', { x: 800, y: 772, size: 24, fill: GOOD, anchor: 'middle' }).setAttribute('dominant-baseline', 'central');
-  tw(bound, { o: 1 }, m('bound'), 0.65);
+  // m('tools')=50.5 → 旁白「旋转最多三次，均摊 O(1)」开始
+  tw(bound, { o: 1 }, m('tools'), 0.65);
+  // m('bound')=57.25 → 旁白「所以删除虽然分支多，但代价一样可控」：闪烁 bound 卡片
+  tw(bound, { o: 0.55 }, m('bound'), 0.25, out);
+  tw(bound, { o: 1 }, m('bound') + 0.5, 0.4);
 
 }, { audio: 'delete-intro' }],
 

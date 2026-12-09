@@ -209,6 +209,20 @@ let BEATS = [
   tw(biBar, { width: 4 }, m('visual') + 1, 0.5);
   const biLabel = T(p, '双向', { x: 250, y: 730, size: 24, fill: TEXT, o: 0 });
   tw(biLabel, { o: 1 }, m('visual') + 1, 0.5);
+
+  // m('why')=30.86 → 旁白「为什么这么大的差距？因为圆形面积与半径的平方成正比。」：
+  // 右侧补一组大小圆（半径减半 → 面积变四分之一），对应这句解说。
+  const whyBig = put(mk('circle', { cx: 1000, cy: 690, r: 55, fill: 'none', stroke: FORWARD, 'stroke-width': 2 }, p), { o: 0 });
+  tw(whyBig, { o: 0.6 }, m('why'), 0.5);
+  const whySmall = put(mk('circle', { cx: 1140, cy: 690, r: 27.5, fill: 'none', stroke: BACKWARD, 'stroke-width': 2 }, p), { o: 0 });
+  tw(whySmall, { o: 0.6 }, m('why') + 0.4, 0.5);
+  const whyLabel = T(p, '面积 ∝ 半径²', { x: 1070, y: 775, size: 20, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(whyLabel, { o: 1 }, m('why') + 0.8, 0.5);
+
+  // m('power')=41.15 → 旁白「这就是双向搜索的威力。」：
+  // 旁白为纯叙述，此处仅做轻微提示 —— 把「性能提升：500倍！」闪一下白色再回到橙色。
+  tw(diff, { c_fill: '#ffffff' }, m('power'), 0.3, out);
+  tw(diff, { c_fill: PATH }, m('power') + 0.7, 0.7);
 }],
 
 ['bidirectional-animation', '双向BFS动画', (m, dur) => {
@@ -374,6 +388,11 @@ let BEATS = [
   
   const keyStep = T(p, '关键：检查是否在对方集合中', { x: 800, y: 640, size: 36, fill: MEETING, anchor: 'middle', weight: 700, o: 0 });
   tw(keyStep, { o: 1 }, m('check-other'), 0.8);
+
+  // m('meet-condition')=38.32 → 旁白「如果在对方集合中，说明两个搜索相遇了！」：
+  // 旁白为纯叙述，此处仅做轻微提示 —— 把「关键」行闪一下白色再回到绿色。
+  tw(keyStep, { c_fill: '#ffffff' }, m('meet-condition'), 0.3, out);
+  tw(keyStep, { c_fill: MEETING }, m('meet-condition') + 0.7, 0.7);
   
   const found = T(p, '如果在 → 相遇 → 找到路径！', { x: 800, y: 710, size: 32, fill: PATH, anchor: 'middle', o: 0 });
   tw(found, { o: 1 }, m('found'), 0.6);
@@ -451,8 +470,16 @@ let BEATS = [
   const forwardPath = T(p, '前半段：起点 → 相遇点', { x: 400, y: 280, size: 32, fill: FORWARD, o: 0 });
   tw(forwardPath, { o: 1 }, m('parent'), 0.5);
   
-  const forwardDemo = T(p, 'A → C → F → M', { x: 500, y: 340, size: 28, fill: TEXT, o: 0 });
+  // 回溯方向：从相遇点 M 沿 forward_parent 回到起点，所以先显示 M → F → C → A，
+  // 到 m('reverse') 再反转成 A → C → F → M，与旁白「把前半段路径反转」同步。
+  const forwardDemo = T(p, 'M → F → C → A', { x: 500, y: 340, size: 28, fill: TEXT, o: 0 });
   tw(forwardDemo, { o: 1 }, m('forward-path'), 0.5);
+
+  // m('reverse')=21.91 → 旁白「把前半段路径反转，变成从起点到相遇点。」：
+  // 把回溯序换成正序，并闪一下绿色表示“反转完成”。
+  tw(forwardDemo, { _text: 'A → C → F → M' }, m('reverse'), 0.3);
+  tw(forwardDemo, { c_fill: MEETING }, m('reverse'), 0.3);
+  tw(forwardDemo, { c_fill: TEXT }, m('reverse') + 0.9, 0.7);
   
   // Backward path
   const backwardPath = T(p, '后半段：相遇点 → 终点', { x: 400, y: 420, size: 32, fill: BACKWARD, o: 0 });
@@ -502,6 +529,11 @@ let BEATS = [
   tw(bigCircle, { o: 0.6 }, m('unbalanced') + 1, 0.4);
   const smallCircle = put(mk('circle', { cx: 650, cy: 550, r: 20, fill: 'none', stroke: BACKWARD, 'stroke-width': 2 }, p), { o: 0 });
   tw(smallCircle, { o: 0.6 }, m('unbalanced') + 1, 0.4);
+
+  // m('choose')=22.84 → 旁白「选择较小的队列进行扩展。」：
+  // 让表示“较小一边”的小圆脉冲一下（半径变大再缩回）。
+  tw(smallCircle, { r: 27 }, m('choose'), 0.35, out);
+  tw(smallCircle, { r: 20 }, m('choose') + 0.6, 0.5, io);
   
   const balanced = T(p, '平衡：在中间相遇', { x: 900, y: 450, size: 28, fill: MEETING, o: 0 });
   tw(balanced, { o: 1 }, m('balanced'), 0.5);
@@ -512,6 +544,15 @@ let BEATS = [
   tw(circle2, { o: 0.6 }, m('balanced') + 1, 0.4);
   const meetDot = put(mk('circle', { cx: 1100, cy: 550, r: 8, fill: MEETING }, p), { o: 0 });
   tw(meetDot, { o: 1 }, m('balanced') + 1.5, 0.4);
+
+  // m('effect')=28.55 → 旁白「这样能让两个搜索波大小接近，搜索空间最小化。」：
+  // 两个平衡圆依次脉冲一下，相遇点同步闪大，对应“两波大小接近”。
+  tw(circle1, { r: 58 }, m('effect'), 0.4, out);
+  tw(circle1, { r: 50 }, m('effect') + 0.7, 0.6, io);
+  tw(circle2, { r: 58 }, m('effect') + 0.35, 0.4, out);
+  tw(circle2, { r: 50 }, m('effect') + 1.05, 0.6, io);
+  tw(meetDot, { r: 12 }, m('effect') + 0.6, 0.35, out);
+  tw(meetDot, { r: 8 }, m('effect') + 1.2, 0.5, io);
   
   const how = T(p, '实现：每次扩展前比较队列大小', { x: 800, y: 660, size: 30, fill: TEXT, anchor: 'middle', o: 0 });
   tw(how, { o: 1 }, m('how'), 0.6);
@@ -585,6 +626,11 @@ let BEATS = [
   
   const use3 = T(p, '✓ 搜索空间对称', { x: 400, y: 660, size: 28, fill: TEXT, o: 0 });
   tw(use3, { o: 1 }, m('when-use') + 3, 0.5);
+
+  // m('when-not')=40.84 → 旁白「什么时候不用？图很小，搜索很快。只知道起点，不知道终点。搜索空间高度不对称。」：
+  // 在✓清单下方补一行✗情形，对应这句解说。
+  const notUse = T(p, '✗ 图很小 · 只知起点 · 空间不对称', { x: 400, y: 704, size: 26, fill: BACKWARD, o: 0 });
+  tw(notUse, { o: 1 }, m('when-not') + 0.5, 0.6);
   
   const tradeoff = T(p, '用空间换时间的经典优化', { x: 800, y: 750, size: 36, fill: PATH, anchor: 'middle', weight: 600, o: 0 });
   tw(tradeoff, { o: 1 }, m('trade-off'), 0.7);
@@ -616,6 +662,16 @@ let BEATS = [
   
   const tech4 = T(p, '• 优化：扩展较小的一边', { x: 450, y: 610, size: 28, fill: TEXT, o: 0 });
   tw(tech4, { o: 1 }, m('optimization'), 0.5);
+
+  // m('applications')=30.75 → 旁白「应用广泛：地图导航、社交网络、游戏 AI、益智游戏求解。」：
+  // 右侧补一行应用清单，对应这句解说。
+  const apps = T(p, '• 应用：导航 · 社交网络 · 游戏 AI · 益智', { x: 950, y: 640, size: 24, fill: TEXT, o: 0 });
+  tw(apps, { o: 1 }, m('applications'), 0.6);
+
+  // m('trade-off')=38.44 → 旁白「权衡：用两倍空间换取几百倍的时间节省，在大规模搜索中非常值得。」：
+  // 右侧补一行权衡公式，对应这句解说。
+  const tradeoff = T(p, '空间 ×2 ⇄ 时间 ÷几百倍', { x: 1180, y: 480, size: 26, fill: PATH, anchor: 'middle', weight: 600, o: 0 });
+  tw(tradeoff, { o: 1 }, m('trade-off'), 0.7);
   
   const powerful = T(p, '简单但极其强大的优化技术', { x: 800, y: 700, size: 38, fill: PATH, anchor: 'middle', weight: 700, o: 0 });
   tw(powerful, { o: 1 }, m('powerful'), 0.8);

@@ -467,6 +467,12 @@ let BEATS = [
   });
   tw(explain2, { o: 1 }, m('case1'), 0.7);
 
+  // m('case2')=18.4 → 旁白「第一项表示不经过k」：
+  // 旁白为纯叙述，此处仅做轻微提示 —— 把已出现的「不经过 k」解释行闪一下颜色，
+  // 让这句解说在画面上有对应的可见变化。
+  tw(explain1, { c_fill: '#f1c40f' }, m('case2'), 0.3, out);
+  tw(explain1, { c_fill: '#f39c12' }, m('case2') + 0.6, 0.6);
+
   // m('no_k')=20.84 → 空间优化提示
   const optimize = T(p, '✨ 空间优化：可以用二维数组滚动更新', {
     x: 800, y: 550, size: 24, fill: SECONDARY, weight: 600, anchor: 'middle', o: 0
@@ -540,6 +546,19 @@ let BEATS = [
       delay = m('outer_k') + (idx - 11) * 0.35;
     }
     tw(text, { o: 1 }, delay, 0.5);
+
+    // m('init')=6.98 → 旁白「初始化：直接边权值，自环为0，无边为无穷大」：
+    // 旁白为纯叙述，此处仅做轻微提示 —— 初始化段落（第1-9行）整体闪一下颜色。
+    if (idx >= 1 && idx <= 9) {
+      tw(text, { c_fill: '#f39c12' }, m('init'), 0.4);
+      tw(text, { c_fill: color }, m('init') + 1.4, 0.7);
+    }
+    // m('inner_ij')=13.52 → 旁白「内两层枚举所有点对i和j」：
+    // 把 for i / for j 两行闪一下，对应这句解说。
+    if (idx === 11 || idx === 12) {
+      tw(text, { c_fill: PRIMARY }, m('inner_ij'), 0.35);
+      tw(text, { c_fill: color }, m('inner_ij') + 1.2, 0.6);
+    }
   });
 
   const keyPoint = T(p, '⚠️ k 在最外层！每轮必须用同一个 k 版本', {
@@ -556,9 +575,14 @@ let BEATS = [
   });
   tw(title, { o: 1 }, 0.3, 0.7);
 
-  // m('demo')=1.49 → 图出现; m('graph')=4.03 → 矩阵出现
+  // m('demo')=1.49 → 图出现; m('graph')=4.03 → 旁白「5个节点的加权有向图」：
+  // 5 个节点逐个橙色脉冲一遍，让这句解说在画面上有对应的可见变化。
   const graph = drawGraph(p);
   tw(graph, { o: 1 }, m('demo'), 0.8);
+  Object.values(graph._nodeElements).forEach((ne, i) => {
+    tw(ne.circle, { c_fill: CURRENT }, m('graph') + i * 0.18, 0.3, out);
+    tw(ne.circle, { c_fill: UNVISITED }, m('graph') + i * 0.18 + 1.0, 0.5, io);
+  });
 
   // 初始化距离矩阵
   const nodeKeys = Object.keys(NODES);
@@ -796,6 +820,25 @@ let BEATS = [
   tw(nodeC.circle, { c_fill: CURRENT }, m('k2'), 0.4);
   tw(nodeC.circle, { r: 35 }, m('k2'), 0.3, out);
   tw(nodeC.circle, { r: 30 }, m('k2', 0.3), 0.3, io);
+
+  // m('key_node')=6.08 → 旁白「C连接了几条关键边」：
+  // C 的两条关键边（C→E 权 6、D→C 负权 -5）闪一下橙色，对应这句解说。
+  ['C-E', 'D-C'].forEach((ek, i) => {
+    const arrow = graph._edgeElements[ek];
+    if (!arrow) return;
+    tw(arrow, { c_stroke: CURRENT }, m('key_node') + i * 0.25, 0.3);
+    tw(arrow, { c_stroke: EDGE_DEFAULT }, m('key_node') + i * 0.25 + 1.3, 0.5);
+  });
+
+  // m('multiple')=8.11 → 旁白「会触发多次更新！」：
+  // 先把本轮会被更新的三个格子（B-E、A-E、D-E）轻微闪一下作预告，
+  // 真正的更新动画仍在各自的 be_update / de_update 标记处。
+  ['B-E', 'A-E', 'D-E'].forEach((ck, i) => {
+    const cell = matrix._cells[ck];
+    if (!cell) return;
+    tw(cell.rect, { c_fill: CELL_CHECKING }, m('multiple') + i * 0.25, 0.3);
+    tw(cell.rect, { c_fill: CELL_INIT }, m('multiple') + i * 0.25 + 1.1, 0.4);
+  });
 
   // C 是关键节点，连接负权边
   const updates = [

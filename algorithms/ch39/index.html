@@ -162,6 +162,10 @@ window.BEATS = [
   
   const bobSkill = T(p, 'Bob: 数据库, 测试', { x: 100, y: 570, size: 16, fill: TEXT_LIGHT, o: 0, anchor: 'start' });
   tw(bobSkill, { o: 1 }, m('bob'));
+
+  // m('skill')=12.22 → 旁白「比如Alice会Java和Python任务」开始：闪烁员工 A
+  tw(workerElements[0], { c_fill: WARNING }, m('skill') + 0.2, 0.3, out);
+  tw(workerElements[0], { c_fill: TEXT_LIGHT }, m('skill') + 1.0, 0.5);
   
   // 目标
   const goal = T(p, '目标：最大化匹配数', { x: 400, y: 540, size: 20, weight: 600, fill: DANGER, o: 0, anchor: 'middle' });
@@ -287,6 +291,10 @@ window.BEATS = [
   
   const altExplain = T(p, '边交替出现在匹配内(红)和匹配外(灰)', { x: 150, y: 300, size: 16, fill: TEXT_LIGHT, o: 0, anchor: 'start' });
   tw(altExplain, { o: 1 }, m('alternating'));
+
+  // m('continue')=16.6 → 旁白「增广路是特殊的交替路」：向下箭头桥接交替路示例与下方增广路
+  const bridge = T(p, '↓', { x: 170, y: 332, size: 24, fill: DANGER, o: 0, anchor: 'middle' });
+  tw(bridge, { o: 1 }, m('continue') + 0.2, 0.4);
   
   // 增广路定义
   const augLabel = T(p, '增广路 (Augmenting Path)', { x: 150, y: 360, size: 20, weight: 600, fill: DANGER, o: 0, anchor: 'start' });
@@ -875,6 +883,13 @@ window.BEATS = [
   
   const km = T(p, '→ KM算法 (Kuhn-Munkres)', { x: 120, y: y + 55, size: 18, fill: DANGER, o: 0, anchor: 'start' });
   tw(km, { o: 1 }, m('km_algorithm'));
+
+  // m('cubic')=17.53 → 旁白「时间复杂度是O(V立方)」收尾批注
+  const cubicNote = T(p, '时间复杂度 O(V³)', { x: 430, y: y + 26, size: 16, fill: CYAN, o: 0, anchor: 'start' });
+  tw(cubicNote, { o: 1 }, m('cubic'), 0.5);
+  // m('weighted_hungarian')=15.05 → 旁白「也叫匈牙利算法的加权版」收尾批注
+  const whNote = T(p, '（匈牙利算法的加权版）', { x: 430, y: y + 58, size: 16, fill: WARNING, o: 0, anchor: 'start' });
+  tw(whNote, { o: 1 }, m('weighted_hungarian'), 0.5);
   y += lineHeight;
   
   // 多重匹配
@@ -939,6 +954,7 @@ window.BEATS = [
     { text: 'print(result)  # 3', mark: 'max_matching' }
   ];
   
+  const lineEls = [];
   lines.forEach(({ text, mark }) => {
     if (text === '') {
       codeY += 10;
@@ -954,8 +970,22 @@ window.BEATS = [
       anchor: 'start'
     });
     tw(line, { o: 1 }, closing(m, dur, mark));
+    lineEls.push({ el: line, mark });
     codeY += lineHeight;
   });
+
+  // m('init_negative')=20.89 → 旁白「初始化为负1表示未匹配」：闪烁 matchU/matchV 两行
+  ['match_u', 'match_v'].forEach((mk, i) => {
+    const { el } = lineEls.find(x => x.mark === mk);
+    tw(el, { c_fill: WARNING }, m('init_negative') + i * 0.15, 0.3, out);
+    tw(el, { c_fill: TEXT_LIGHT }, m('init_negative') + 0.9 + i * 0.15, 0.5);
+  });
+  // m('param_u')=24.16 → 旁白「参数是当前顶点u」：def dfs(u): 旁的批注
+  const paramNote = T(p, '← 参数：当前顶点 u', { x: 210, y: 252, size: 15, fill: WARNING, o: 0, anchor: 'start' });
+  tw(paramNote, { o: 1 }, m('param_u'), 0.5);
+  // m('main_func')=45.29 → 旁白「主函数」：主函数区段标签
+  const mainNote = T(p, '# 主函数', { x: 280, y: 560, size: 15, fill: SUCCESS, o: 0, anchor: 'start' });
+  tw(mainNote, { o: 1 }, m('main_func'), 0.5);
 }, {}],
 
 ['summary', '总结', (m, dur) => {

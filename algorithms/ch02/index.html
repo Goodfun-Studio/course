@@ -430,6 +430,11 @@ const BEATS = [
   
   const nodeCount = T(p, '实际节点数：~ 2000', { x: 1130, y: 410, size: 26, fill: '#3498db', anchor: 'start', o: 0 });
   tw(nodeCount, { o: 1 }, m('tree') + 4.1, 0.5);
+
+  // m('first')=12.2 → 旁白「这是第一个解。」：右侧补一条确认标注（fade-in），
+  // 让这句解说在画面上有对应的可见变化。
+  const firstLabel = T(p, '✓ 第一个解', { x: 1130, y: 460, size: 26, fill: '#e67e22', anchor: 'start', o: 0 });
+  tw(firstLabel, { o: 1 }, m('first'), 0.5);
 }],
 
 ['complexity', '复杂度分析', (m, dur) => {

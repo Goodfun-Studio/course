@@ -34,6 +34,9 @@
   现在 `ch02/index.html:20` 有一行 `window.TIMINGS = TIMINGS;`，文件里留了注释说明原因。
 - 收尾句不挂在 `dur` 上：11 个 beat 的最后一个 tw 都落在 `dur` 之前。
   **唯一例外**是 `eight-queens`：`m('first')` = 13.8 s，而 `dur` = 13.488 s（详见「已知问题」）。
+- **2026-12 未接线 mark 修复**：`eight-queens:first`（mark 值 12.2 s）已接线——旁白
+  「这是第一个解。」开始时，棋盘右侧 (1130, 460) 淡入橙色「✓ 第一个解」标注（tw 0.5 s）。
+  注意 `cues` 里该句标称起点 13.8 s > dur（即「已知问题」），动画以 mark 值 12.2 s 驱动。
 
 ## Beat 结构
 

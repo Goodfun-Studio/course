@@ -16,7 +16,7 @@
 | `CHAPTER.minutes` | 13（**实际 6.1 分钟，只有声明的 47%**，见「已知问题」） |
 | marks 总数 | **99**（本轮随音频生成；重建前是 0 —— `narration.zh.json` 里写了 99 个 `[[mark]]` 却从未落到 `timings.js`） |
 | 音频 | 15 个真实 mp3（本轮重建），`ffprobe` 合计 **352.2 s** |
-| 时间轴 | `timings` 已有真 mark，但 beat 函数**仍然不读 mark**：签名是 `function problem()`，时刻全写在源码里（`tl(el, 21.08, {…})`），已按新时长等比拉伸 |
+| 时间轴 | beat 函数**全部接收 `(m)` 并读 mark**：164 处绝对秒写法已改为 `m('mark', off)`，99 个 mark 全部接线（`TIMELINE_MAP.md` 有逐条映射） |
 | 前置章节 | ch25 之前的树结构直觉（ch21 Trie、ch19 树形并查集） |
 | 后续章节 | ch26 树状数组（正面对比对象）、ch29 双向 BFS（无关，但同批短章） |
 
@@ -26,31 +26,42 @@
 
 ## 时间轴约定
 
-本章是全批最特殊的一章，时间轴要分三层看：
+**动画时间轴 = 旁白 mark 驱动**（本轮重构完成，取代旧版「硬编码绝对秒」约定）：
 
 1. **旁白侧**：`narration.zh.json` 每句都带 `[[mark]]`（共 99 个，如 `problem` 有 7 个）。
-2. **`timings.js` 侧**：本轮已生成真 `dur`（19.84–31.77 s）与真 `marks`（99 个），格式合规。
-   重建前的版本是 `"dur": 20.0, "marks": {}` —— 15 个 beat 全占位。
-3. **动画侧**：beat 函数**不接收 `(m, dur)`**（签名是 `function problem()`），一律直接写秒数：
+2. **`timings.js` 侧**：真 `dur`（19.84–31.77 s）与真 `marks`（99 个，edge-tts WordBoundary 实测），格式合规。**禁止重跑** `generate_timings.py` / `generate_audio.py`。
+3. **动画侧**：每个 beat 函数签名为 `function <name>(m)`，所有时刻写成 `m('mark', off)`：
 
 ```js
-// GSAP 风格的时间轴垫片，底层仍是引擎的 tw(e, props, t0, dur, ease)
-function tl(e, a, b, c, d) { … }   // a 可以是 14.48，也可以是 '<' / '>0.3'
-tl(title, 21.08, { o: 1 }, '<');            // 21.08 s 才出标题（重建后按新时长等比拉伸）
-tl(arrayVis.g, 21.08, { o: 1 }, '>0.2');    // 相对上一个终点顺延 0.2 s
-tl(line1, 12.65, { o: 1 }, '<');            // 同刻
+// m(k, off) 由引擎注入：pre + TIMINGS[beat].marks[k] + off；mark 不存在会直接 throw
+tl(title, m('arrays', -2.72), { o: 1 });   // 纯装饰：从最近 mark 倒退偏移（负偏移）
+tl(problem1, m('arrays'), { o: 1 });       // 句首同步出现
+tl(problem2, m('arrays', 1.1), { o: 1 });  // 同一 mark 窗口内错开
+tl(problem3, m('arrays', 2.0), { o: 1 });
 ```
 
-- `tl()` 只认 `'<'`（与上一个同刻）与 `'>Δ'`（上一个结束后 Δ 秒）两种位置写法，
-  **补间时长被固定成 0.6 s**（`_tlEnd = max(_tlEnd, t0 + 0.6)`）。
-- 由于 `timings` 换了、beat 里的秒数是**按比例手改**的，两者的关系仍然只是「差不多」：
-  `build_demo` 实测动画终点 25.90 s / `dur` 29.42 s = 0.88。旁白逐句的位置取决于这轮等比拉伸是否够准，
-  没有 `m('mark')` 那样的保障。
-- `verify_ch` 的比值落在 0.82–0.99（`ch25/DEAD_FIX.md` 表里记的 0.90 是旧版 `verify_ch` 的口径；
-  脚本升级后不再把空文本算作可见内容，逐 beat 数值有变）。
+约定细则：
 
-**验收（标准 B）实测**：`verify_ch.js ch25` 比值 **0.82–0.99**、覆盖 **0.818–0.990**，
-15 个 beat 全「合格」；比值不达标 0 / 覆盖不达标 0 / demo 无变色 0（`query_demo` 8 次、`build_demo` 5 次、`lazy_demo` 3 次）/ JS 错误无。
+- **语义归属**：每个动画步骤挂在「讲它的那句旁白」的 mark 上；一个 mark 下多步用正偏移
+  在该 mark 的窗口内均匀错开（如 `i * 0.55`、`0.5 + i * 0.42`），**不得跨过下一个 mark**。
+- **纯装饰步骤**（标题等首句前就要出现的内容）：用**负偏移**挂在拥有它的 mark 上，
+  并加 `// 纯装饰：…` 行内注释，如 `m('arrays', -2.72)`。
+- **无旁白对应的收尾/强调**（变色、变红等）：挂在语义最相关的 mark 上作强调补间，
+  如 `summary` 的要点在 `m('powerful_tool')` 集体变绿。
+- **多步均匀铺开**：建树等重复结构用 beat 内计数器闭包 `at()`（query_demo：
+  `m('query_start') + (treeStep++) * 0.11`；lazy_demo：`m('range_add') + (treeStep++) * 0.25`）。
+- **旧版 `<` / `'>Δ'` 相对链已全部废除**：`build_intro` 不再依赖链式累加，避免漂过 `dur`；
+  每个 beat 最后一个 mark 不得落在 `dur` 上（最后一个 mark 的窗口一直铺到 beat 尾，
+  如 `intro` 的三个变绿补间 `m('segtree', i * 1.5)`）。
+- `tl()` 垫片保留（兼容 `tw(e, props, t0, dur, ease)`），但第二参数只接受 `m(...)` 数值。
+
+**声画同步实测**（`ch25/sync_check.js`，50ms 采样可见元素签名）：
+**99/99 个 mark 后 1s 内出现可见画面变化**，中位延迟 ≈ 0.23 s，最大 0.71 s。
+
+**验收（标准 B）实测**：`verify_ch.js ch25` 比值 **0.81–0.97**、覆盖 **0.813–0.969**，
+15 个 beat 全「合格」；比值不达标 0 / 覆盖不达标 0 / demo 无变色 0（`query_demo` 18 次、
+`build_demo` 26 次、`lazy_demo` 11 次）/ JS 错误无。`ship-check.js ch25` **10/10**，
+`marks-audit.js` ch25 **0 个未接线 mark**。
 
 ## Beat 结构
 

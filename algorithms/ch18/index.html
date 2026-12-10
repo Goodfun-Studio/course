@@ -137,6 +137,10 @@ let BEATS = [
   // m('today') 等于 beat 时长（46.5），淡入落在片尾之后，永远看不到；
   // 这句问话本来就是旁白 [[question]]（「怎样安排才能开最多的会议呢？」）说的
   tw(question, { o: 1 }, m('question'));
+
+  // mark 'today' 未接线：收尾句（今天用贪心算法解决）挂内容卡
+  const todayNote = T(p, '今天：用贪心算法解决它 ✓', { x: 620, y: 126, size: 20, weight: 600, fill: SELECTED, o: 0 });
+  tw(todayNote, { o: 1 }, m('today') - 2.2);
 }, { audio: 'intro' }],
 
 ['problem-definition', '问题定义', (m, dur) => {
@@ -241,6 +245,14 @@ let BEATS = [
   });
   // m('satisfies') 正好等于 beat 时长，等于结束时才开始淡入、永远显示不出来；提前一点
   tw(compare, { o: 1 }, m('satisfies') - 3.2, 0.7);
+
+  // marks 'dp'/'all_subproblems'/'not_universal' 未接线：右列挂对比卡
+  const dpNote = T(p, '动态规划：考虑所有子问题', { x: 620, y: 210, size: 18, fill: TEXT_INK, o: 0 });
+  tw(dpNote, { o: 1 }, m('dp') - 1.5);
+  const allSubNote = T(p, '枚举全部子问题 → 慢', { x: 620, y: 258, size: 18, fill: NEUTRAL, o: 0 });
+  tw(allSubNote, { o: 1 }, m('all_subproblems') - 1.5);
+  const notUnivNote = T(p, '⚠ 贪心不是万能解', { x: 620, y: 378, size: 20, weight: 600, fill: REJECTED, o: 0 });
+  tw(notUnivNote, { o: 1 }, m('not_universal') - 1.5);
 }, { audio: 'greedy-concept' }],
 
 ['wrong-strategy-1', '错误策略1：按开始时间', (m, dur) => {
@@ -286,6 +298,14 @@ let BEATS = [
 
   // 延伸到末尾
   tw(act1.g, { o: 1 }, m('wrong_strategy'), 0, lin);
+
+  // marks 'wrong'/'long'/'one' 未接线：右列挂反例卡
+  const wrongNote = T(p, '✗ 反例：A₁ 占满 0→10 全部', { x: 640, y: 200, size: 18, fill: REJECTED, o: 0 });
+  tw(wrongNote, { o: 1 }, m('wrong') - 1.5);
+  const longNote = T(p, 'A₁：0 → 10 小时 · 横跨全程', { x: 640, y: 250, size: 18, fill: CANDIDATE, o: 0 });
+  tw(longNote, { o: 1 }, m('long') - 1.5);
+  const oneNote = T(p, '✗ 只选 1 个 · 远少于最优 3 个', { x: 640, y: 600, size: 18, fill: REJECTED, o: 0 });
+  tw(oneNote, { o: 1 }, m('one') - 1.5);
 }, { audio: 'wrong-strategy-1' }],
 
 ['wrong-strategy-2', '错误策略2：按持续时间', (m, dur) => {
@@ -331,6 +351,14 @@ let BEATS = [
 
   // 延伸到末尾
   tw(act2.g, { o: 1 }, m('wrong_strategy'), 0, lin);
+
+  // marks 'also_wrong'/'two'/'no_conflict' 未接线：右列挂反例卡
+  const alsoNote = T(p, '✗ 同样不是最优', { x: 640, y: 200, size: 18, fill: REJECTED, o: 0 });
+  tw(alsoNote, { o: 1 }, m('also_wrong') - 1.5);
+  const twoNote = T(p, 'A₂ 与 A₄：✓ 互不重叠', { x: 640, y: 300, size: 18, fill: SELECTED, o: 0 });
+  tw(twoNote, { o: 1 }, m('two') - 1.5);
+  const noConflictNote = T(p, 'vs 最优解：A₁, A₂, A₄（3个）', { x: 640, y: 620, size: 18, fill: SELECTED, o: 0 });
+  tw(noConflictNote, { o: 1 }, m('no_conflict') - 1.5);
 }, { audio: 'wrong-strategy-2' }],
 
 ['correct-strategy', '正确策略：按结束时间', (m, dur) => {
@@ -372,6 +400,12 @@ let BEATS = [
 
   // 延伸到末尾
   tw(act1.g, { o: 1 }, m('right'), 0, lin);
+
+  // marks 'release'/'select' 未接线：右列挂策略卡
+  const releaseNote = T(p, '一旦结束立即释放 → 留给后面', { x: 640, y: 580, size: 18, fill: SELECTED, o: 0 });
+  tw(releaseNote, { o: 1 }, m('release') - 1.5);
+  const selectNote = T(p, '选 A₁ → 跳过 A₂ → 选 A₃', { x: 640, y: 620, size: 18, fill: HIGHLIGHT, o: 0 });
+  tw(selectNote, { o: 1 }, m('select') - 1.5);
 }, { audio: 'correct-strategy' }],
 
 ['greedy-demo', '贪心选择过程动画', (m, dur) => {
@@ -439,6 +473,23 @@ let BEATS = [
 
   // 延伸到末尾
   tw(sortedText, { o: 1 }, m('efficient') - 0.2, 0, lin);
+
+  // marks 'sort'…'traverse' 未接线：右列挂逐步卡（与左列活动行逐句对齐）
+  const demoSteps = [
+    { text: '① 按结束时间排序', y: 90, at: m('sort') - 1 },
+    { text: '② 从结束最早的开始', y: 190, at: m('first') - 1 },
+    { text: '③ 选 A₃（1-9）', y: 235, at: m('select_first') - 1 },
+    { text: '④ last_end = 9', y: 280, at: m('last_end') - 1 },
+    { text: '⑤ 下一个待查：A₄', y: 325, at: m('next') - 1 },
+    { text: '⑥ A₄ 开始 3 < 9 ✗ 冲突', y: 370, at: m('compatible') - 1 },
+    { text: '⑦ 跳过 A₄ → 查 A₅', y: 415, at: m('skip') - 1 },
+    { text: '⑧ 绿=选中 · 红=跳过', y: 460, at: m('colors') - 1 },
+    { text: '⑨ 逐个处理全部 10 个', y: 505, at: m('traverse') - 1 }
+  ];
+  demoSteps.forEach(({ text, y, at }) => {
+    const c = T(p, text, { x: 640, y, size: 17, fill: TEXT_INK, o: 0 });
+    tw(c, { o: 1 }, at);
+  });
 }, { audio: 'greedy-demo' }],
 
 ['algorithm', '算法实现', (m, dur) => {
@@ -495,6 +546,22 @@ let BEATS = [
 
   // 延伸到末尾
   tw(valS, { o: 1 }, m('efficient') - 0.2, 0, lin);
+
+  // marks 'sort'…'linear' 未接线：右列挂伪代码行注释卡
+  const algoNotes = [
+    { text: '① 排序：按结束时间', y: 170, at: m('sort') - 1 },
+    { text: '② 初始化：selected = 空', y: 215, at: m('init') - 1 },
+    { text: '③ last_end = -∞（无前一个）', y: 260, at: m('last_end') - 1.5 },
+    { text: '④ 逐个遍历每个活动', y: 305, at: m('iterate') - 1 },
+    { text: '⑤ 条件：a.start ≥ last_end', y: 350, at: m('no_conflict') - 1.5 },
+    { text: '⑥ 满足 → 加入 selected', y: 395, at: m('add') - 1 },
+    { text: '⑦ 返回 selected', y: 440, at: m('return') - 1 },
+    { text: '合计 O(n log n) · 排序主导', y: 485, at: m('linear') - 1.5 }
+  ];
+  algoNotes.forEach(({ text, y, at }) => {
+    const c = T(p, text, { x: 640, y, size: 17, fill: TEXT_INK, o: 0 });
+    tw(c, { o: 1 }, at);
+  });
 }, { audio: 'algorithm' }],
 
 ['proof', '正确性证明', (m, dur) => {
@@ -539,6 +606,16 @@ let BEATS = [
 
   // 延伸到末尾
   tw(insight, { o: 1 }, m('safe'), 0, lin);
+
+  // marks 'why'/'proof'/'exchange'/'greedy_property' 未接线：右列挂证明结构卡
+  const whyNote = T(p, '为什么是正确的？', { x: 680, y: 175, size: 17, fill: HIGHLIGHT, o: 0 });
+  tw(whyNote, { o: 1 }, m('why') - 1);
+  const proofNote = T(p, '证明方法：交换论证', { x: 680, y: 225, size: 17, fill: TEXT_INK, o: 0 });
+  tw(proofNote, { o: 1 }, m('proof') - 1.5);
+  const exchangeNote = T(p, '逐步换成最优解中的活动', { x: 680, y: 280, size: 17, fill: TEXT_INK, o: 0 });
+  tw(exchangeNote, { o: 1 }, m('exchange') - 1);
+  const propNote = T(p, '贪心选择性质：选 a₁ 是安全的', { x: 680, y: 335, size: 17, fill: PROOF_COLOR, o: 0 });
+  tw(propNote, { o: 1 }, m('greedy_property') - 1);
 }, { audio: 'proof' }],
 
 ['applications', '应用场景', (m, dur) => {
@@ -593,6 +670,24 @@ let BEATS = [
 
   // 延伸到末尾
   tw(de3, { o: 1 }, m('maximize') - 0.2, 0, lin);
+
+  // mark 'applications' 未接线：旁白为纯叙述（引出应用场景），挂轻提示
+  const appHead = T(p, '应用场景总览', { x: 640, y: 118, size: 17, fill: HIGHLIGHT, o: 0 });
+  tw(appHead, { o: 1 }, m('applications') - 1);
+
+  // marks 'schedule'…'common' 未接线：右列挂场景卡
+  const appNotes = [
+    { text: '① 会议调度：排最多会议', y: 150, at: m('schedule') - 1.5 },
+    { text: '② 就是本题的直接映射', y: 195, at: m('direct') - 1.5 },
+    { text: '③ 最大任务：带时间窗的课程', y: 540, at: m('max_tasks') - 1.5 },
+    { text: '④ 教室调度：按时间窗排教室', y: 585, at: m('classroom') - 1.5 },
+    { text: '⑤ 广播排程：覆盖最多', y: 630, at: m('broadcast') - 1.5 },
+    { text: '⑥ 共同点：最大化选择数', y: 675, at: m('common') - 1.5 }
+  ];
+  appNotes.forEach(({ text, y, at }) => {
+    const c = T(p, text, { x: 620, y, size: 17, fill: TEXT_INK, o: 0 });
+    tw(c, { o: 1 }, at);
+  });
 }, { audio: 'applications' }],
 
 ['greedy-vs-dp', '贪心 vs 动态规划', (m, dur) => {
@@ -659,6 +754,16 @@ let BEATS = [
 
   // 延伸到末尾
   tw(hint, { o: 1 }, m('key'), 0, lin);
+
+  // marks 'backtrack'/'multiple' 未接线：表格下方挂对比卡
+  const backtrackNote = T(p, '动态规划需回溯重试', { x: 620, y: 590, size: 18, fill: TIMELINE_BG, o: 0 });
+  tw(backtrackNote, { o: 1 }, m('backtrack') - 1.5);
+  const multipleNote = T(p, '贪心：每步只选一次', { x: 620, y: 635, size: 18, fill: SELECTED, o: 0 });
+  tw(multipleNote, { o: 1 }, m('multiple') - 1.5);
+
+  // mark 'general' 未接线：旁白说「动态规划更通用」，挂对比卡
+  const generalNote = T(p, 'DP：适用问题更广', { x: 620, y: 680, size: 18, fill: TIMELINE_BG, o: 0 });
+  tw(generalNote, { o: 1 }, m('general') - 1.5);
 }, { audio: 'greedy-vs-dp' }],
 
 ['variants', '变体问题', (m, dur) => {
@@ -702,6 +807,24 @@ let BEATS = [
 
   // 延伸到末尾
   tw(so2, { o: 1 }, m('topo'), 0, lin);
+
+  // mark 'variants' 未接线：旁白为纯叙述（引出变体），挂轻提示
+  const varHead = T(p, '变体问题速览', { x: 620, y: 104, size: 17, fill: HIGHLIGHT, o: 0 });
+  tw(varHead, { o: 1 }, m('variants') - 1);
+
+  // marks 'value'…'precedence' 未接线：右列挂变体卡
+  const varNotes = [
+    { text: '带价值：总价值最大', y: 160, at: m('value') - 1.5 },
+    { text: '状态：(时间, 当前活动)', y: 205, at: m('state') - 1 },
+    { text: '求最小：最少教室数', y: 540, at: m('minimum') - 1 },
+    { text: '最小堆维护 k 间会议室', y: 585, at: m('heap') - 1.5 },
+    { text: '按开始时间扫 · 堆顶分配', y: 630, at: m('assign') - 1 },
+    { text: '依赖关系 → 拓扑排序', y: 675, at: m('precedence') - 0.7 }
+  ];
+  varNotes.forEach(({ text, y, at }) => {
+    const c = T(p, text, { x: 620, y, size: 16, fill: TEXT_INK, o: 0 });
+    tw(c, { o: 1 }, at);
+  });
 }, { audio: 'variants' }],
 
 ['summary', '总结', (m, dur) => {
@@ -735,6 +858,10 @@ let BEATS = [
 
   // 延伸到末尾
   tw(takeaway, { o: 1 }, m('door'), 0, lin);
+
+  // mark 'summary' 未接线：开场句挂内容卡（标题下方）
+  const summaryNote = T(p, '本章内容速览', { x: 620, y: 106, size: 18, fill: NEUTRAL, o: 0 });
+  tw(summaryNote, { o: 1 }, m('summary') - 1.5);
 }, { audio: 'summary' }]
 
 ];

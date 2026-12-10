@@ -109,6 +109,12 @@ window.BEATS = [
     tw(g, { s: 1.05 }, m('convex_hull') + 2.2 + i * 1.5, 0.35);
     tw(g, { s: 1 }, m('convex_hull') + 2.65 + i * 1.5, 0.4);
   });
+
+  // mark 'fence'/'graham' 原未接线：两句旁白（围栏约束、收尾点题）挂内容卡
+  const fenceNote = T(p, '每个钉子：内部或边界上 ✓', { x: 620, y: 200, size: 18, fill: HULL_COLOR, o: 0 });
+  tw(fenceNote, { o: 1 }, m('fence') - 2);
+  const grahamNote = T(p, '今天：Graham 扫描 · O(n log n)', { x: 620, y: 60, size: 20, weight: 600, fill: PURPLE, o: 0 });
+  tw(grahamNote, { o: 1 }, m('graham') - 3);
 }],
 
 ['definition', '凸包定义', (m, dur) => {
@@ -179,6 +185,10 @@ window.BEATS = [
     const label = T(p, text, { x: 100, y, size: 20, fill: TEXT_LIGHT, o: 0 });
     tw(label, { o: 1 }, at);
   });
+
+  // mark 'math' 未接线：最后一句「数学上…」挂内容卡（右标题下方留白处）
+  const mathNote = T(p, '数学表达：最小凸集', { x: 620, y: 158, size: 18, fill: HULL_COLOR, o: 0 });
+  tw(mathNote, { o: 1 }, m('math') - 2.5);
 }],
 
 ['algorithm', 'Graham扫描算法', (m, dur) => {
@@ -239,6 +249,22 @@ window.BEATS = [
     x: 400, y: 520, size: 20, fill: TEXT_LIGHT, anchor: 'middle', o: 0 
   });
   tw(note, { o: 1 }, m('push', 0.4));
+
+  // marks 'three'/'angle'/'process'/'check'/'pop'/'result' 未接线：右列挂流程卡
+  const threeNote = T(p, '三步', { x: 640, y: 75, size: 22, weight: 700, fill: HIGHLIGHT, o: 0 });
+  tw(threeNote, { o: 1 }, m('three') - 2);
+  const angleNote = T(p, '（射线与 x 轴夹角）', { x: 660, y: 270, size: 16, fill: TEXT_LIGHT, o: 0 });
+  tw(angleNote, { o: 1 }, m('angle') - 2);
+  const procNotes = [
+    { text: '① 逐点处理排序后的点', y: 335, color: TEXT_LIGHT, at: m('process') - 1.5 },
+    { text: '② 检查栈顶两点是否左转', y: 380, color: HIGHLIGHT, at: m('check') - 2.5 },
+    { text: '③ 右转 → 弹栈顶 ✗', y: 425, color: START_COLOR, at: m('pop') - 2 },
+    { text: '④ 栈中剩下 = 凸包顶点 ✓', y: 470, color: HULL_COLOR, at: m('result') - 2 }
+  ];
+  procNotes.forEach(({ text, y, color, at }) => {
+    const c = T(p, text, { x: 660, y, size: 18, fill: color, o: 0 });
+    tw(c, { o: 1 }, at);
+  });
 }],
 
 ['cross_product', '叉积判断转向', (m, dur) => {
@@ -319,6 +345,10 @@ window.BEATS = [
     x: 300, y: 570, size: 18, fill: TEXT_LIGHT, anchor: 'middle', o: 0 
   });
   tw(collinearNote, { o: 1 }, m('collinear'));
+
+  // mark 'area' 未接线：最后一句「叉积的绝对值 = 平行四边形面积」挂卡
+  const areaNote = T(p, '|叉积| = 平行四边形面积', { x: 150, y: 610, size: 18, fill: HIGHLIGHT, o: 0 });
+  tw(areaNote, { o: 1 }, m('area') - 2.5);
 }],
 
 ['polar_sort', '极角排序动画', (m, dur) => {
@@ -394,6 +424,18 @@ window.BEATS = [
     x: 400, y: 550, size: 24, weight: 600, fill: PURPLE, anchor: 'middle', o: 0 
   });
   tw(angleText, { o: 1 }, m('order', 0.4));   // m('arranged') = beat 时长，永远不会淡入
+
+  // marks 'demo'/'leftmost'/'atan2'/'distance'/'arranged' 未接线：右列挂步骤卡
+  const demoChip = T(p, '▶ 动画演示', { x: 730, y: 55, size: 18, fill: HIGHLIGHT, o: 0 });
+  tw(demoChip, { o: 1 }, m('demo') - 1);
+  const leftmostNote = T(p, '并列时：取更靠左的点', { x: 620, y: 140, size: 18, fill: TEXT_LIGHT, o: 0 });
+  tw(leftmostNote, { o: 1 }, m('leftmost') - 1.5);
+  const atan2Note = T(p, 'atan2(y-y0, x-x0)', { x: 620, y: 200, size: 16, family: 'monospace', fill: PURPLE, o: 0 });
+  tw(atan2Note, { o: 1 }, m('atan2') - 2);
+  const distanceNote = T(p, '极角相同 → 距离近者优先', { x: 620, y: 260, size: 17, fill: TEXT_LIGHT, o: 0 });
+  tw(distanceNote, { o: 1 }, m('distance') - 2);
+  const arrangedNote = T(p, '✓ 逆时针 · 全部绕起点排好', { x: 620, y: 330, size: 18, fill: HULL_COLOR, o: 0 });
+  tw(arrangedNote, { o: 1 }, m('arranged') - 2.5);
 }],
 
 ['build_hull', '凸包构建动画', (m, dur) => {
@@ -517,6 +559,16 @@ window.BEATS = [
     x: 400, y: 550, size: 26, weight: 600, fill: HULL_COLOR, anchor: 'middle', o: 0 
   });
   tw(finalText, { o: 1 }, m('polygon', 0.4));   // m('inside') = beat 时长，永远不会淡入
+
+  // marks 'demo'/'repeat'/'final'/'inside' 未接线：右列挂步骤卡
+  const demoChip2 = T(p, '▶ 逐步演示', { x: 730, y: 55, size: 18, fill: HIGHLIGHT, o: 0 });
+  tw(demoChip2, { o: 1 }, m('demo') - 1);
+  const repeatNote = T(p, '每轮：先弹右转点 → 再压入', { x: 640, y: 180, size: 17, fill: TEXT_LIGHT, o: 0 });
+  tw(repeatNote, { o: 1 }, m('repeat') - 2);
+  const finalNote = T(p, '所有点处理完 · 栈 = 凸包顶点', { x: 640, y: 230, size: 17, fill: TEXT_LIGHT, o: 0 });
+  tw(finalNote, { o: 1 }, m('final') - 2);
+  const insideNote = T(p, '原始点都在内部或边界上 ✓', { x: 640, y: 280, size: 17, fill: HULL_COLOR, o: 0 });
+  tw(insideNote, { o: 1 }, m('inside') - 2);
 }],
 
 ['implementation', '代码实现', (m, dur) => {
@@ -571,6 +623,29 @@ window.BEATS = [
   notes.forEach(({ text, y, color, at }) => {
     const note = T(p, text, { x: 50, y, size: 20, fill: color, o: 0 });
     tw(note, { o: 1 }, at);
+  });
+
+  // marks 'cross_fn'…'clean' 未接线：代码逐段注释卡（右两列，与旁白逐句对齐）
+  const implNotes = [
+    { text: '① 叉积函数：判断转向', x: 640, y: 170, color: HIGHLIGHT, at: m('cross_fn') - 1.5 },
+    { text: '输入：三点 → 返回叉积值', x: 640, y: 222, color: TEXT_LIGHT, at: m('input') - 1.5 },
+    { text: '② 主函数 grahamScan', x: 640, y: 274, color: HIGHLIGHT, at: m('main') - 1.2 },
+    { text: '输入：点数组 · 输出：凸包顶点', x: 640, y: 326, color: TEXT_LIGHT, at: m('io') - 1.5 },
+    { text: '步骤1：找最低点', x: 640, y: 378, color: HULL_COLOR, at: m('find') - 1.5 },
+    { text: '遍历：y 最小，并列取 x 小', x: 640, y: 430, color: TEXT_LIGHT, at: m('loop') - 1.5 },
+    { text: '步骤2：极角排序', x: 640, y: 482, color: HULL_COLOR, at: m('sort') - 1.5 },
+    { text: '排序键：atan2 极角', x: 1140, y: 170, color: TEXT_LIGHT, at: m('key') - 1.5 },
+    { text: '极角相同 → 按距离排', x: 1140, y: 222, color: TEXT_LIGHT, at: m('tie') - 1.2 },
+    { text: '步骤3：初始化栈 [p0, p1]', x: 1140, y: 274, color: HULL_COLOR, at: m('stack') - 1.5 },
+    { text: '步骤4：遍历排序后的点', x: 1140, y: 326, color: HULL_COLOR, at: m('iterate') - 1.2 },
+    { text: '右转且栈≥2 → 弹栈', x: 1140, y: 378, color: START_COLOR, at: m('pop') - 1.5 },
+    { text: '检查通过 → 压入新点', x: 1140, y: 430, color: CYAN, at: m('push') - 1.2 },
+    { text: '返回栈 = 凸包', x: 1140, y: 482, color: TEXT_LIGHT, at: m('return') - 1.2 },
+    { text: '不到 50 行 · 逻辑清晰 ✓', x: 1140, y: 534, color: PURPLE, at: m('clean') - 1.6 }
+  ];
+  implNotes.forEach(({ text, x, y, color, at }) => {
+    const c = T(p, text, { x, y, size: 15, fill: color, o: 0 });
+    tw(c, { o: 1 }, at);
   });
 }],
 
@@ -655,6 +730,10 @@ window.BEATS = [
     x: 500, y: 450, size: 22, weight: 600, fill: PURPLE, o: 0 
   });
   tw(efficientNote, { o: 1 }, m('discard', 0.4));   // m('efficient') = beat 时长，永远不会淡入
+
+  // mark 'efficient' 未接线：最后一句「用叉积判断转向，高效」挂卡
+  const effNote = T(p, '叉积判断转向：O(1) 常数时间 ✓', { x: 660, y: 495, size: 20, weight: 600, fill: PURPLE, o: 0 });
+  tw(effNote, { o: 1 }, m('efficient') - 2);
 }],
 
 ['complexity', '复杂度分析', (m, dur) => {
@@ -690,6 +769,18 @@ window.BEATS = [
     x: 100, y: 535, size: 18, fill: TEXT_LIGHT, o: 0 
   });
   tw(spaceNote, { o: 1 }, m('efficient'));
+
+  // marks 'analysis'/'once'/'linear'/'scale'/'acceptable' 未接线：右列挂分析卡
+  const analysisNote = T(p, '逐步拆解时间开销', { x: 640, y: 160, size: 18, fill: TEXT_LIGHT, o: 0 });
+  tw(analysisNote, { o: 1 }, m('analysis') - 1);
+  const onceNote = T(p, '每个点：入栈≤1次 / 出栈≤1次', { x: 640, y: 220, size: 17, fill: TEXT_LIGHT, o: 0 });
+  tw(onceNote, { o: 1 }, m('once') - 1.5);
+  const linearNote = T(p, '构建凸包合计 = O(n)', { x: 640, y: 270, size: 17, fill: HULL_COLOR, o: 0 });
+  tw(linearNote, { o: 1 }, m('linear') - 1.5);
+  const scaleNote = T(p, '实际 n 可达数千上万', { x: 640, y: 430, size: 17, fill: TEXT_LIGHT, o: 0 });
+  tw(scaleNote, { o: 1 }, m('scale') - 1.5);
+  const acceptableNote = T(p, 'O(n log n) 完全可接受 ✓', { x: 640, y: 480, size: 18, fill: PURPLE, o: 0 });
+  tw(acceptableNote, { o: 1 }, m('acceptable') - 2);
 }],
 
 ['applications', '实际应用', (m, dur) => {
@@ -750,6 +841,18 @@ window.BEATS = [
     
     tw(g, { o: 1 }, m(mark));
   });
+
+  // marks 'applications'/'rotating'/'accelerate'/'outlier'/'boundary' 未接线：右列挂应用卡
+  const appIntro = T(p, '凸包的应用', { x: 680, y: 62, size: 18, fill: PURPLE, o: 0 });
+  tw(appIntro, { o: 1 }, m('applications') - 1);
+  const rotatingNote = T(p, '旋转卡壳：求最远点对', { x: 640, y: 150, size: 18, fill: PURPLE, o: 0 });
+  tw(rotatingNote, { o: 1 }, m('rotating') - 1.5);
+  const accelerateNote = T(p, '简化复杂形状 → 加速检测', { x: 640, y: 230, size: 18, fill: HIGHLIGHT, o: 0 });
+  tw(accelerateNote, { o: 1 }, m('accelerate') - 1.5);
+  const outlierNote = T(p, '离群点检测', { x: 640, y: 390, size: 18, fill: CYAN, o: 0 });
+  tw(outlierNote, { o: 1 }, m('outlier') - 1.5);
+  const boundaryNote = T(p, '凸包顶点 = 数据的边界点', { x: 640, y: 470, size: 18, fill: START_COLOR, o: 0 });
+  tw(boundaryNote, { o: 1 }, m('boundary') - 2);
 }],
 
 ['variants', '其他凸包算法', (m, dur) => {
@@ -812,6 +915,24 @@ window.BEATS = [
     x: 80, y: 540, size: 18, fill: PURPLE, o: 0 
   });
   tw(note, { o: 1 }, m('3d', 0.4));   // m('choose') = beat 时长，永远不会淡入
+
+  // marks 'variants'/'wrap'/'time'/'small'/'divide'/'average'/'optimal'/'choose' 未接线：右列挂对比卡
+  const varIntro = T(p, '变体算法一览', { x: 620, y: 62, size: 18, fill: PURPLE, o: 0 });
+  tw(varIntro, { o: 1 }, m('variants') - 1);
+  const wrapNote = T(p, '从最左点出发 → 选极角最小', { x: 620, y: 150, size: 17, fill: TEXT_LIGHT, o: 0 });
+  tw(wrapNote, { o: 1 }, m('wrap') - 1.5);
+  const timeNote = T(p, 'O(n × h)：h = 凸包顶点数', { x: 620, y: 195, size: 17, family: 'monospace', fill: PURPLE, o: 0 });
+  tw(timeNote, { o: 1 }, m('time') - 1.5);
+  const smallNote = T(p, 'h 小 → 可能比 Graham 快', { x: 620, y: 240, size: 17, fill: TEXT_LIGHT, o: 0 });
+  tw(smallNote, { o: 1 }, m('small') - 1.5);
+  const divideNote = T(p, '找最左/最右点 → 递归分治', { x: 620, y: 300, size: 17, fill: TEXT_LIGHT, o: 0 });
+  tw(divideNote, { o: 1 }, m('divide') - 1.5);
+  const averageNote = T(p, '平均 O(n log n) · 最坏 O(n²)', { x: 620, y: 345, size: 17, fill: HIGHLIGHT, o: 0 });
+  tw(averageNote, { o: 1 }, m('average') - 1.5);
+  const optimalNote = T(p, 'O(n log h)：h 小时更优', { x: 620, y: 395, size: 17, family: 'monospace', fill: CYAN, o: 0 });
+  tw(optimalNote, { o: 1 }, m('optimal') - 1.5);
+  const chooseNote = T(p, '按数据特点与场景选择 ✓', { x: 620, y: 500, size: 18, weight: 600, fill: PURPLE, o: 0 });
+  tw(chooseNote, { o: 1 }, m('choose') - 2);
 }],
 
 ['summary', '总结', (m, dur) => {
@@ -844,6 +965,16 @@ window.BEATS = [
     x: 400, y: 540, size: 22, fill: TEXT_LIGHT, anchor: 'middle', o: 0 
   });
   tw(footer, { o: 1 }, m('core', 0.4));   // m('rule') = beat 时长，永远不会淡入
+
+  // marks 'summary'/'steps'/'foundation'/'rule' 未接线：右列挂回顾卡
+  const sumIntro = T(p, '本章要点回顾', { x: 620, y: 85, size: 18, fill: PURPLE, o: 0 });
+  tw(sumIntro, { o: 1 }, m('summary') - 1);
+  const stepsNote = T(p, '找最低点 → 极角排序 → 栈维护', { x: 620, y: 200, size: 18, fill: HIGHLIGHT, o: 0 });
+  tw(stepsNote, { o: 1 }, m('steps') - 1.5);
+  const foundationNote = T(p, '学会凸包 = 掌握计算几何基石', { x: 640, y: 445, size: 17, fill: TEXT_LIGHT, o: 0 });
+  tw(foundationNote, { o: 1 }, m('foundation') - 1.5);
+  const ruleNote = T(p, '左转保留 · 右转弹出', { x: 620, y: 540, size: 18, weight: 600, fill: HULL_COLOR, o: 0 });
+  tw(ruleNote, { o: 1 }, m('rule') - 1.8);
 }],
 
 ];

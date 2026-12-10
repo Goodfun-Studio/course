@@ -24,18 +24,18 @@
 ## 时间轴约定
 
 - 本章用 `(m, dur)` 签名，动画时刻由 `m('mark')` 驱动。
-- **mark 时刻是按字数比例估算的**：把旁白去掉 `[[...]]` 后，用
-  `dur × 该 mark 的字符下标 / 纯文本总字数` 复算，**32 个 mark 全部相等，最大偏差 0.000 s**。
-  不是 edge-tts 的 WordBoundary 真实边界。误差量级 `±0.5 s`（长短句语速不同）。
-  > 本轮例外：`demo_middle`（4 个 mark）与 `demo_end`（5 个 mark）因为旁白改写，重新走了一遍
-  > `edge-tts` + WordBoundary（`scripts/resynth_beat.py`），这 9 个是**实测值**，不是估算。
-- 生成链条：`generate_audio.py`（edge-tts）→ `generate_timings.py`（mutagen 读真实 `dur`，`marks`/`cues` 留空）
-  → 一次未入库的后处理按比例补 `marks`。因此 `cues` 一直是 `[]`。
+- **mark 时刻是 edge-tts WordBoundary 的真实词边界**（本轮重建音频后由 `generate_audio.py`
+  直接写入 `timings.js`，不再是按字数比例估算）。`[[x]]` 的语义是**紧跟其后的那句话的句首**，
+  动画接线据此对齐：讲某句话的元素挂在该句句首的 mark 上。
+- 全部 beat 已接线：有实质内容的 beat 用 mark 驱动数字/关系/指针/局部高亮；
+  纯叙述句只挂轻量提示（呼吸/脉冲），并在代码里注明。
+- `cues` 仍为 `[]`（句子级索引未生成，不影响对轴）。
+- 生成链条：`generate_audio.py`（edge-tts + WordBoundary）→ 直接产出带真实 `marks` 的 `timings.js`。
 - 本章的写法有个**好习惯**：`tw` 的时刻常写成 `m('mark') ± 常数`（如 `m('first_step') - 2.0`），
   而不是另外硬编码一个数。好处是改音频后只需重算 mark，动画自动跟着走。
-- 只有一个 beat 挂 `tail`（`intro`）：去掉 `tail` 后真实结束 12.6 s / 17.7 s = **0.71**，
-  贴线；`summary` 的 tail 影响很小（19.3/19.6）。
 - `timings.js` 为 `window.TIMINGS = {...}` 格式。
+- 12 个 beat 全部接线（含 `intro`/`priority_queue`/`complexity`/`summary` 的 mark 化），
+  verify_ch 标准 B 全绿。
 
 ## Beat 结构
 

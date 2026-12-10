@@ -139,16 +139,16 @@ let BEATS = [
 }, { audio: 'motivation' }],
 
 // beat 2: heap-intro
-['heap-intro', '什么是堆', () => {
+['heap-intro', '什么是堆', (m, dur) => {
   const p = panel(0);
   
   const title = T(p, '堆的性质', { x: 800, y: 100, size: 42, weight: 700, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0.1, 0.6);
   
-  // 完全二叉树
+  // complete mark 落在「堆是一种完全二叉树…」句首
   const complete = T(p, '完全二叉树：除最后一层外都是满的', 
     { x: 800, y: 200, size: 24, anchor: 'middle', o: 0 });
-  tw(complete, { o: 1 }, 2.0, 0.6);
+  tw(complete, { o: 1 }, m('complete'), 0.6);
   
   // 绘制最大堆示例
   const heapG = G(p, { x: 350, y: 320, o: 0 });
@@ -176,7 +176,8 @@ let BEATS = [
     drawTreeNode(heapG, val, x, y, 28, PRIMARY);
   });
   
-  tw(heapG, { o: 1 }, 8.0, 0.7);
+  // max-heap mark 落在「最大堆中，每个父节点都大于等于子节点」句首
+  tw(heapG, { o: 1 }, m('max-heap'), 0.7);
   
   T(heapG, '最大堆', { x: 0, y: 250, size: 24, weight: 600, anchor: 'middle', fill: PRIMARY });
   T(heapG, '父节点 ≥ 子节点', { x: 0, y: 285, size: 20, anchor: 'middle', fill: DIM });
@@ -207,14 +208,16 @@ let BEATS = [
     drawTreeNode(minHeapG, val, x, y, 28, SORTED);
   });
   
-  tw(minHeapG, { o: 1 }, 16.0, 0.7);
+  // min-heap mark 落在「最小堆则相反」句首
+  tw(minHeapG, { o: 1 }, m('min-heap'), 0.7);
   
   T(minHeapG, '最小堆', { x: 0, y: 250, size: 24, weight: 600, anchor: 'middle', fill: SORTED });
   T(minHeapG, '父节点 ≤ 子节点', { x: 0, y: 285, size: 20, anchor: 'middle', fill: DIM });
   
+  // note mark 落在「注意，堆不要求左右子节点的大小关系」句首
   const note = T(p, '注意：不要求左右子节点的大小关系', 
     { x: 800, y: 680, size: 22, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
-  tw(note, { o: 1 }, 22.0, 0.6);
+  tw(note, { o: 1 }, m('note'), 0.6);
 }, { audio: 'heap-intro' }],
 
 // beat 3: heap-array
@@ -300,14 +303,15 @@ let BEATS = [
 }, { audio: 'heap-array' }],
 
 // beat 4: heapify-concept
-['heapify-concept', '堆化操作', () => {
+['heapify-concept', '堆化操作', (m, dur) => {
   const p = panel(0);
   
   const title = T(p, '堆化操作（Heapify）', { x: 800, y: 100, size: 42, weight: 700, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0.1, 0.6);
   
+  // sift mark 落在「也叫下沉操作，sift down」句首
   const subtitle = T(p, '下沉操作（Sift Down）', { x: 800, y: 170, size: 28, fill: DIM, anchor: 'middle', o: 0 });
-  tw(subtitle, { o: 1 }, 2.0, 0.5);
+  tw(subtitle, { o: 1 }, m('sift'), 0.5);
   
   // 演示堆化过程
   const heapG = G(p, { x: 800, y: 350, o: 0 });
@@ -325,14 +329,15 @@ let BEATS = [
   const node3 = drawTreeNode(heapG, 5, -150, 180, 30, NORMAL);
   const node4 = drawTreeNode(heapG, 3, -50, 180, 30, NORMAL);
   
-  tw(heapG, { o: 1 }, 3.0, 0.7);
+  // start mark 落在「从某个节点开始向下调整」句首
+  tw(heapG, { o: 1 }, m('start'), 0.7);
   
-  // 步骤说明
+  // 步骤说明：start/compare/swap/repeat 四个 mark 各落各的句首
   const steps = [
-    { text: '1. 从节点 3 开始', y: 600, delay: 5.0 },
-    { text: '2. 与子节点 8, 6 比较', y: 645, delay: 8.0 },
-    { text: '3. 8 最大，交换 3 和 8', y: 690, delay: 12.0 },
-    { text: '4. 递归执行，直到满足堆性质', y: 735, delay: 16.0 }
+    { text: '1. 从节点 3 开始', y: 600, delay: m('start') + 0.3 },
+    { text: '2. 与子节点 8, 6 比较', y: 645, delay: m('compare') },
+    { text: '3. 8 最大，交换 3 和 8', y: 690, delay: m('swap') },
+    { text: '4. 递归执行，直到满足堆性质', y: 735, delay: m('repeat') }
   ];
   
   steps.forEach(({ text, y, delay }) => {
@@ -340,60 +345,64 @@ let BEATS = [
     tw(step, { o: 1 }, delay, 0.6);
   });
   
-  // 比较动画
-  tw(node1.circle, { c_fill: COMPARING }, 8.0, 0.3);
-  tw(node2.circle, { c_fill: COMPARING }, 8.0, 0.3);
+  // 比较动画（compare mark：「与左右子节点比较，找出三者中的最大值」）
+  tw(node1.circle, { c_fill: COMPARING }, m('compare'), 0.3);
+  tw(node2.circle, { c_fill: COMPARING }, m('compare'), 0.3);
   
-  // 交换动画
-  tw(node0.circle, { c_fill: SWAPPING }, 12.0, 0.4);
-  tw(node1.circle, { c_fill: SWAPPING }, 12.0, 0.4);
+  // 交换动画（swap mark：「如果子节点更大，就交换」）
+  tw(node0.circle, { c_fill: SWAPPING }, m('swap'), 0.4);
+  tw(node1.circle, { c_fill: SWAPPING }, m('swap'), 0.4);
   
+  // time mark 落在「时间复杂度是 O(log n)」句首
   const complexity = T(p, '时间复杂度：O(log n)', 
     { x: 800, y: 780, size: 24, fill: SORTED, weight: 600, anchor: 'middle', o: 0 });
-  tw(complexity, { o: 1 }, 20.0, 0.7);
+  tw(complexity, { o: 1 }, m('time'), 0.7);
 }, { audio: 'heapify-concept' }],
 
 // beat 5: build-heap
-['build-heap', '构建堆', () => {
+['build-heap', '构建堆', (m, dur) => {
   const p = panel(0);
   
   const title = T(p, '如何构建堆？', { x: 800, y: 100, size: 42, weight: 700, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0.1, 0.6);
   
-  // 方法对比
+  // 方法对比（naive mark 落在「朴素方法是逐个插入」句首）
   const naive = G(p, { x: 400, y: 250, o: 0 });
   T(naive, '朴素方法', { x: 0, y: 0, size: 26, weight: 600, anchor: 'middle' });
   T(naive, '逐个插入元素', { x: 0, y: 40, size: 20, fill: DIM, anchor: 'middle' });
   T(naive, 'O(n log n)', { x: 0, y: 75, size: 22, fill: SWAPPING, weight: 600, anchor: 'middle' });
-  tw(naive, { o: 1 }, 2.0, 0.7);
+  tw(naive, { o: 1 }, m('naive'), 0.7);
   
+  // smart mark 落在「但有更聪明的方法，时间只要 O(n)」句首
   const smart = G(p, { x: 1200, y: 250, o: 0 });
   T(smart, '聪明方法', { x: 0, y: 0, size: 26, weight: 600, anchor: 'middle' });
   T(smart, '从后往前堆化', { x: 0, y: 40, size: 20, fill: DIM, anchor: 'middle' });
   T(smart, 'O(n)', { x: 0, y: 75, size: 22, fill: SORTED, weight: 600, anchor: 'middle' });
-  tw(smart, { o: 1 }, 8.0, 0.7);
+  tw(smart, { o: 1 }, m('smart'), 0.7);
   
   // 示意图
   const processG = G(p, { x: 800, y: 450, o: 0 });
   
-  // 数组表示
+  // 数组表示（last mark 落在「从最后一个非叶子节点开始，也就是索引 n/2 - 1」句首）
   const values = [4, 10, 3, 5, 1, 8, 2];
   const startX = -180;
   values.forEach((val, i) => {
     const elem = drawArrayElement(processG, val, startX + i * 55, 0, 50, 50);
-    tw(elem.g, { o: 1 }, 12.0, 0.5);
+    tw(elem.g, { o: 1 }, m('last') + 0.4 + i * 0.12, 0.5);
   });
   
   T(processG, '从最后一个非叶子节点开始', { x: 0, y: 100, size: 22, anchor: 'middle', fill: HIGHLIGHT });
   T(processG, '索引：n/2 - 1 = 2', { x: 0, y: 135, size: 20, anchor: 'middle', fill: DIM });
   
-  tw(processG, { o: 1 }, 15.0, 0.7);
+  tw(processG, { o: 1 }, m('last'), 0.7);
   
   // 步骤
+  /* 步骤按 mark 对齐：why→「叶子节点满足堆性质」句，forward→「逐个向前堆化」句。
+     注意显示顺序是 3→1→2（叶子句先落），因为旁白先问「为什么从后往前」。 */
   const steps = [
-    { text: '1. 从索引 2 开始向前', y: 650, delay: 19.0 },
-    { text: '2. 对每个节点执行堆化', y: 690, delay: 22.0 },
-    { text: '3. 叶子节点已满足堆性质', y: 730, delay: 26.0 }
+    { text: '1. 从索引 2 开始向前', y: 650, delay: m('forward') },
+    { text: '2. 对每个节点执行堆化', y: 690, delay: m('forward') + 1.3 },
+    { text: '3. 叶子节点已满足堆性质', y: 730, delay: m('why') }
   ];
   
   steps.forEach(({ text, y, delay }) => {
@@ -401,9 +410,15 @@ let BEATS = [
     tw(step, { o: 1 }, delay, 0.6);
   });
   
+  // magic mark 落在「神奇的是，这样时间复杂度是 O(n)」句首
   const magic = T(p, '神奇的 O(n) 复杂度！', 
     { x: 800, y: 780, size: 26, fill: SORTED, weight: 600, anchor: 'middle', o: 0 });
-  tw(magic, { o: 1 }, 30.0, 0.8, back);
+  tw(magic, { o: 1 }, m('magic'), 0.8, back);
+  
+  // reason mark 落在「因为大部分节点在底层，下沉距离短」句首
+  const reason = T(p, '大部分节点在底层，下沉距离短', 
+    { x: 800, y: 830, size: 24, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(reason, { o: 1 }, m('reason'), 0.7);
 }, { audio: 'build-heap' }],
 
 // beat 6: heap-sort-demo (核心动画演示)
@@ -562,35 +577,36 @@ let BEATS = [
 }, { audio: 'heap-sort-demo' }],
 
 // beat 7: algorithm
-['algorithm', '算法步骤', () => {
+['algorithm', '算法步骤', (m, dur) => {
   const p = panel(0);
   
   const title = T(p, '堆排序算法', { x: 800, y: 100, size: 42, weight: 700, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0.1, 0.6);
   
-  // 步骤一
+  // 步骤一（step1 mark 落在「第一步：构建最大堆」句首）
   const step1Box = G(p, { x: 800, y: 240, o: 0 });
   // 同上：o: 0.15 不生效 → 实色 #3498db；改成 fill-opacity 才是“深色板上 15% 蓝卡片”的原设计。
   const box1 = mk('rect', { x: -300, y: -50, width: 600, height: 120, fill: PRIMARY, rx: 8, 'fill-opacity': 0.15 }, step1Box);
   T(step1Box, '步骤一：构建最大堆', { x: 0, y: -20, size: 28, weight: 600, anchor: 'middle' });
   T(step1Box, '从最后一个非叶子节点开始', { x: 0, y: 15, size: 20, fill: DIM, anchor: 'middle' });
   T(step1Box, '逐个向前堆化 → O(n)', { x: 0, y: 45, size: 22, anchor: 'middle', fill: SORTED, weight: 600 });
-  tw(step1Box, { o: 1 }, 1.0, 0.7);
+  tw(step1Box, { o: 1 }, m('step1'), 0.7);
   
-  // 步骤二
+  // 步骤二（step2 mark 落在「第二步：逐个取出最大元素」句首）
   const step2Box = G(p, { x: 800, y: 420, o: 0 });
   const box2 = mk('rect', { x: -300, y: -50, width: 600, height: 180, fill: HEAPIFYING, rx: 8, 'fill-opacity': 0.15 }, step2Box);
   T(step2Box, '步骤二：逐个取出最大元素', { x: 0, y: -20, size: 28, weight: 600, anchor: 'middle' });
-  T(step2Box, '① 交换根节点和最后元素', { x: 0, y: 15, size: 20, fill: DIM, anchor: 'middle' });
-  T(step2Box, '② 缩小堆的大小', { x: 0, y: 45, size: 20, fill: DIM, anchor: 'middle' });
-  T(step2Box, '③ 堆化新根节点', { x: 0, y: 75, size: 20, fill: DIM, anchor: 'middle' });
-  T(step2Box, '④ 重复 n-1 次 → O(n log n)', { x: 0, y: 105, size: 22, anchor: 'middle', fill: SORTED, weight: 600 });
-  tw(step2Box, { o: 1 }, 5.0, 0.7);
+  // 四个子步骤行：swap/reduce/heapify-again/repeat-sort 四个 mark 各落各的句首，尾部呼吸提示
+  const l1 = T(step2Box, '① 交换根节点和最后元素', { x: 0, y: 15, size: 20, fill: DIM, anchor: 'middle' });
+  const l2 = T(step2Box, '② 缩小堆的大小', { x: 0, y: 45, size: 20, fill: DIM, anchor: 'middle' });
+  const l3 = T(step2Box, '③ 堆化新根节点', { x: 0, y: 75, size: 20, fill: DIM, anchor: 'middle' });
+  const l4 = T(step2Box, '④ 重复 n-1 次 → O(n log n)', { x: 0, y: 105, size: 22, anchor: 'middle', fill: SORTED, weight: 600 });
+  tw(step2Box, { o: 1 }, m('step2'), 0.7);
   
-  // 总结
+  // 总结（total-time mark 落在「两步相加，总时间 O(n log n)」句首）
   const total = T(p, '总时间：O(n) + O(n log n) = O(n log n)', 
     { x: 800, y: 660, size: 26, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
-  tw(total, { o: 1 }, 28.0, 0.8);
+  tw(total, { o: 1 }, m('total-time'), 0.8);
   
   // 伪代码
   const code = `def heap_sort(arr):
@@ -603,58 +619,79 @@ let BEATS = [
         arr[0], arr[i] = arr[i], arr[0]
         heapify(arr, i, 0)`;
   
+  // 伪代码（step2 mark 窗口内出现：旁白进入第二步时展示完整代码）
   const codeText = T(p, code, 
     { x: 200, y: 700, size: 16, fill: COL.chalk, family: 'Consolas, monospace', o: 0 });
-  tw(codeText, { o: 1 }, 12.0, 0.7);
+  tw(codeText, { o: 1 }, m('step2'), 0.7);
+  
+  // 四个子步骤 mark：各自句首过后给对应行一个轻量呼吸提示
+  clockRun(t => {
+    const breathe = (el, mark) => {
+      if (t > m(mark)) { const ph = Math.sin(t * 2.5) * 0.05 + 1; put(el, { s: ph }); }
+    };
+    breathe(l1, 'swap');
+    breathe(l2, 'reduce');
+    breathe(l3, 'heapify-again');
+    breathe(l4, 'repeat-sort');
+  }, dur, { tail: true });
 }, { audio: 'algorithm' }],
 
 // beat 8: complexity
-['complexity', '复杂度分析', () => {
+['complexity', '复杂度分析', (m, dur) => {
   const p = panel(0);
   
   const title = T(p, '复杂度分析', { x: 800, y: 100, size: 42, weight: 700, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0.1, 0.6);
   
-  // 时间复杂度
+  // 时间复杂度（build mark 落在「构建堆的时间是 O(n)」句首）
   const timeTitle = T(p, '时间复杂度', { x: 800, y: 200, size: 32, weight: 600, anchor: 'middle', fill: PRIMARY, o: 0 });
-  tw(timeTitle, { o: 1 }, 1.0, 0.6);
+  tw(timeTitle, { o: 1 }, m('build'), 0.6);
   
   const buildTime = G(p, { x: 400, y: 300, o: 0 });
   T(buildTime, '构建堆', { x: 0, y: 0, size: 24, weight: 600, anchor: 'middle' });
   T(buildTime, 'O(n)', { x: 0, y: 40, size: 28, fill: SORTED, weight: 700, anchor: 'middle' });
   T(buildTime, '大部分节点在底层', { x: 0, y: 75, size: 18, fill: DIM, anchor: 'middle' });
-  tw(buildTime, { o: 1 }, 3.0, 0.7);
+  tw(buildTime, { o: 1 }, m('build') + 0.8, 0.7);
   
+  // math mark 落在「精确计算是 n 减去树高，约等于 O(n)」句首
+  const mathNote = T(p, '精确：n - 树高 ≈ O(n)', 
+    { x: 400, y: 415, size: 20, fill: DIM, anchor: 'middle', o: 0 });
+  tw(mathNote, { o: 1 }, m('math'), 0.6);
+  
+  // extract mark 落在「n-1 次取出最大值」句首
   const extractTime = G(p, { x: 1200, y: 300, o: 0 });
   T(extractTime, '排序阶段', { x: 0, y: 0, size: 24, weight: 600, anchor: 'middle' });
   T(extractTime, 'O(n log n)', { x: 0, y: 40, size: 28, fill: HEAPIFYING, weight: 700, anchor: 'middle' });
   T(extractTime, 'n-1 次堆化', { x: 0, y: 75, size: 18, fill: DIM, anchor: 'middle' });
-  tw(extractTime, { o: 1 }, 10.0, 0.7);
+  tw(extractTime, { o: 1 }, m('extract'), 0.7);
   
+  // total mark 落在「总时间复杂度：O(n) 加 O(n log n)」句首
   const totalTime = T(p, '总计：O(n log n)', 
     { x: 800, y: 440, size: 32, weight: 700, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
-  tw(totalTime, { o: 1 }, 20.0, 0.8);
+  tw(totalTime, { o: 1 }, m('total'), 0.8);
   
+  // best-worst mark 落在「最好、平均、最坏情况都是 O(n log n)」句首
   const cases = T(p, '最好 = 平均 = 最坏', 
     { x: 800, y: 490, size: 24, fill: SORTED, anchor: 'middle', o: 0 });
-  tw(cases, { o: 1 }, 28.0, 0.7);
+  tw(cases, { o: 1 }, m('best-worst'), 0.7);
   
-  // 空间复杂度
+  // 空间复杂度（space mark 落在「空间复杂度 O(1)」句首）
   const spaceTitle = T(p, '空间复杂度', { x: 800, y: 580, size: 32, weight: 600, anchor: 'middle', fill: PRIMARY, o: 0 });
-  tw(spaceTitle, { o: 1 }, 33.0, 0.6);
+  tw(spaceTitle, { o: 1 }, m('space'), 0.6);
   
   const space = G(p, { x: 800, y: 660, o: 0 });
   T(space, 'O(1)', { x: 0, y: 0, size: 32, fill: SORTED, weight: 700, anchor: 'middle' });
   T(space, '原地排序', { x: 0, y: 40, size: 22, fill: DIM, anchor: 'middle' });
-  tw(space, { o: 1 }, 37.0, 0.7);
+  tw(space, { o: 1 }, m('space') + 1.5, 0.7);
   
+  // unstable mark 落在「缺点是不稳定」句首
   const unstable = T(p, '⚠️ 不稳定排序', 
     { x: 800, y: 760, size: 24, fill: SWAPPING, weight: 600, anchor: 'middle', o: 0 });
-  tw(unstable, { o: 1 }, 43.0, 0.7);
+  tw(unstable, { o: 1 }, m('unstable'), 0.7);
 }, { audio: 'complexity' }],
 
 // beat 9: comparison
-['comparison', '排序算法对比', () => {
+['comparison', '排序算法对比', (m, dur) => {
   const p = panel(0);
   
   const title = T(p, '三大 O(n log n) 排序对比', { x: 800, y: 100, size: 42, weight: 700, anchor: 'middle', o: 0 });
@@ -668,48 +705,50 @@ let BEATS = [
     tw(header, { o: 1 }, 1.0, 0.5);
   });
   
-  // 快速排序
+  // 快速排序（quick mark 落在「快速排序：平均 O(n log n)」句首）
   const quickRow = G(p, { x: 0, y: 280, o: 0 });
   T(quickRow, '快速排序', { x: 250, y: 0, size: 22, weight: 600, anchor: 'middle' });
   T(quickRow, 'O(n²)', { x: 530, y: 0, size: 20, fill: SWAPPING, anchor: 'middle' });
   T(quickRow, 'O(log n)', { x: 810, y: 0, size: 20, fill: SORTED, anchor: 'middle' });
   T(quickRow, '不稳定', { x: 1090, y: 0, size: 20, fill: DIM, anchor: 'middle' });
   T(quickRow, '⭐ 最快', { x: 1370, y: 0, size: 20, fill: SORTED, weight: 600, anchor: 'middle' });
-  tw(quickRow, { o: 1 }, 3.0, 0.7);
+  tw(quickRow, { o: 1 }, m('quick'), 0.7);
   
-  // 归并排序
+  // 归并排序（merge mark 落在「归并排序：保证 O(n log n)」句首）
   const mergeRow = G(p, { x: 0, y: 360, o: 0 });
   T(mergeRow, '归并排序', { x: 250, y: 0, size: 22, weight: 600, anchor: 'middle' });
   T(mergeRow, 'O(n log n)', { x: 530, y: 0, size: 20, fill: SORTED, anchor: 'middle' });
   T(mergeRow, 'O(n)', { x: 810, y: 0, size: 20, fill: SWAPPING, anchor: 'middle' });
   T(mergeRow, '稳定', { x: 1090, y: 0, size: 20, fill: SORTED, weight: 600, anchor: 'middle' });
   T(mergeRow, '中等', { x: 1370, y: 0, size: 20, fill: DIM, anchor: 'middle' });
-  tw(mergeRow, { o: 1 }, 12.0, 0.7);
+  tw(mergeRow, { o: 1 }, m('merge'), 0.7);
   
-  // 堆排序
+  // 堆排序（heap mark 落在「堆排序：保证 O(n log n)」句首）
   const heapRow = G(p, { x: 0, y: 440, o: 0 });
   T(heapRow, '堆排序', { x: 250, y: 0, size: 22, weight: 600, anchor: 'middle', fill: HEAPIFYING });
   T(heapRow, 'O(n log n)', { x: 530, y: 0, size: 20, fill: SORTED, anchor: 'middle' });
   T(heapRow, 'O(1)', { x: 810, y: 0, size: 20, fill: SORTED, weight: 600, anchor: 'middle' });
   T(heapRow, '不稳定', { x: 1090, y: 0, size: 20, fill: DIM, anchor: 'middle' });
   T(heapRow, '较慢', { x: 1370, y: 0, size: 20, fill: SWAPPING, anchor: 'middle' });
-  tw(heapRow, { o: 1 }, 20.0, 0.7);
+  tw(heapRow, { o: 1 }, m('heap'), 0.7);
   
-  // 关键差异
+  // 关键差异（cache mark 落在「关键差异在缓存性能」句首）
   const keyTitle = T(p, '关键差异：缓存性能', { x: 800, y: 560, size: 28, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
-  tw(keyTitle, { o: 1 }, 28.0, 0.7);
+  tw(keyTitle, { o: 1 }, m('cache'), 0.7);
   
   const cache1 = T(p, '快速排序/归并排序：顺序访问，缓存友好', 
     { x: 800, y: 620, size: 22, anchor: 'middle', fill: SORTED, o: 0 });
-  tw(cache1, { o: 1 }, 33.0, 0.6);
+  tw(cache1, { o: 1 }, m('cache') + 2.5, 0.6);
   
+  // heap-cache mark 落在「堆排序是跳跃式访问」句首
   const cache2 = T(p, '堆排序：跳跃式访问，缓存命中率低', 
     { x: 800, y: 665, size: 22, anchor: 'middle', fill: SWAPPING, o: 0 });
-  tw(cache2, { o: 1 }, 37.0, 0.6);
+  tw(cache2, { o: 1 }, m('heap-cache'), 0.6);
   
+  // practice mark 落在「实践中，快速排序通常最快」句首
   const practice = T(p, '实践中，快速排序通常最快', 
     { x: 800, y: 730, size: 24, weight: 600, fill: PRIMARY, anchor: 'middle', o: 0 });
-  tw(practice, { o: 1 }, 43.0, 0.7);
+  tw(practice, { o: 1 }, m('practice'), 0.7);
 }, { audio: 'comparison' }],
 
 // beat 10: applications
@@ -719,12 +758,12 @@ let BEATS = [
   const title = T(p, '堆的广泛应用', { x: 800, y: 100, size: 42, weight: 700, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0.1, 0.6);
   
-  // 优先队列
+  // 优先队列（priority-queue mark 落在「第一，优先队列」句首）
   const app1 = G(p, { x: 800, y: 240, o: 0 });
   T(app1, '① 优先队列', { x: 0, y: 0, size: 28, weight: 600, anchor: 'middle', fill: HEAPIFYING });
   T(app1, 'O(log n) 插入和取最值', { x: 0, y: 40, size: 22, anchor: 'middle' });
   T(app1, '操作系统任务调度', { x: 0, y: 70, size: 19, fill: DIM, anchor: 'middle' });
-  tw(app1, { o: 1 }, 2.0, 0.7);
+  tw(app1, { o: 1 }, m('priority-queue'), 0.7);
   
   // Top K 问题
   const app2 = G(p, { x: 800, y: 380, o: 0 });
@@ -776,15 +815,17 @@ let BEATS = [
   T(reason1, '堆化操作比分区操作复杂', { x: 0, y: 35, size: 20, fill: DIM, anchor: 'middle' });
   tw(reason1, { o: 1 }, m('constant'), 0.6);
   
+  // cache-bad mark 落在「更重要的是缓存性能」句首
   const reason2 = G(p, { x: 800, y: 520, o: 0 });
   T(reason2, '② 缓存不友好', { x: 0, y: 0, size: 26, weight: 600, anchor: 'middle', fill: SWAPPING });
   T(reason2, '跳跃式访问，缓存命中率低', { x: 0, y: 35, size: 20, fill: DIM, anchor: 'middle' });
-  tw(reason2, { o: 1 }, m('constant') + 4.0, 0.6);
+  tw(reason2, { o: 1 }, m('cache-bad'), 0.6);
   
+  // quick-better mark 落在「快速排序虽然最坏 O(n²)」句首
   const reason3 = G(p, { x: 800, y: 620, o: 0 });
   T(reason3, '③ 快速排序更快', { x: 0, y: 0, size: 26, weight: 600, anchor: 'middle', fill: SWAPPING });
   T(reason3, '实际性能受缓存影响巨大', { x: 0, y: 35, size: 20, fill: DIM, anchor: 'middle' });
-  tw(reason3, { o: 1 }, m('constant') + 13.0, 0.6);
+  tw(reason3, { o: 1 }, m('quick-better'), 0.6);
   
   const when = G(p, { x: 800, y: 730, o: 0 });
   T(when, '适用场景', { x: 0, y: 0, size: 24, weight: 600, anchor: 'middle', fill: HEAPIFYING });
@@ -801,19 +842,20 @@ let BEATS = [
 }, { audio: 'why-not' }],
 
 // beat 12: summary
-['summary', '总结', () => {
+['summary', '总结', (m, dur) => {
   const p = panel(0);
   
   const title = T(p, '总结', { x: 800, y: 100, size: 48, weight: 700, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0.1, 0.6);
   
+  // 六个要点按 marks 对齐：guarantee/heap-structure/two-phase/heapify/trade-off/choice
   const points = [
-    { icon: '✓', text: '保证 O(n log n) 时间和 O(1) 空间', y: 220, delay: 2.0, color: SORTED },
-    { icon: '🏗️', text: '利用堆这种完全二叉树结构', y: 300, delay: 6.0, color: PRIMARY },
-    { icon: '⚡', text: '两阶段：构建堆 + 排序', y: 380, delay: 11.0, color: HEAPIFYING },
-    { icon: '🔑', text: '核心操作：堆化（O(log n)）', y: 460, delay: 17.0, color: HIGHLIGHT },
-    { icon: '⚖️', text: '理论优美，实践需权衡', y: 540, delay: 23.0, color: SWAPPING },
-    { icon: '🎯', text: '选择算法要根据实际需求', y: 620, delay: 29.0, color: PRIMARY }
+    { icon: '✓', text: '保证 O(n log n) 时间和 O(1) 空间', y: 220, delay: m('guarantee'), color: SORTED },
+    { icon: '🏗️', text: '利用堆这种完全二叉树结构', y: 300, delay: m('heap-structure'), color: PRIMARY },
+    { icon: '⚡', text: '两阶段：构建堆 + 排序', y: 380, delay: m('two-phase'), color: HEAPIFYING },
+    { icon: '🔑', text: '核心操作：堆化（O(log n)）', y: 460, delay: m('heapify'), color: HIGHLIGHT },
+    { icon: '⚖️', text: '理论优美，实践需权衡', y: 540, delay: m('trade-off'), color: SWAPPING },
+    { icon: '🎯', text: '选择算法要根据实际需求', y: 620, delay: m('choice'), color: PRIMARY }
   ];
   
   points.forEach(({ icon, text, y, delay, color }) => {
@@ -823,13 +865,14 @@ let BEATS = [
     tw(g, { o: 1 }, delay, 0.7);
   });
   
+  // end mark 落在「理解堆排序，也就理解了算法设计中的权衡之道」句首
   const end = T(p, '理解权衡之道', 
     { x: 800, y: 730, size: 32, weight: 600, fill: SORTED, anchor: 'middle', o: 0 });
-  tw(end, { o: 1 }, 35.0, 0.8, back);
+  tw(end, { o: 1 }, m('end'), 0.8, back);
   
   const thanks = T(p, '谢谢观看！', 
     { x: 800, y: 780, size: 28, fill: DIM, anchor: 'middle', o: 0 });
-  tw(thanks, { o: 1 }, 37.0, 0.7);
+  tw(thanks, { o: 1 }, m('end') + 1.6, 0.7);
 }, { audio: 'summary' }]
 
 ];

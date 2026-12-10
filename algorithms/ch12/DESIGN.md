@@ -24,23 +24,19 @@
 
 ## 时间轴约定
 
-- 本章用 `(m, dur)` 签名，**但只有一部分时刻来自 mark**：
-  - `heap-sort-demo` 修前只在三个点上用 mark（`array` / `continue` / `complete`），中间所有步骤靠
-    `t += 常量` 推进；**本轮已改为 17 个 mark 全驱动**；
-  - `heapify-concept`、`build-heap`、`algorithm` 等 beat 基本是「先 `m('x')` 再连加」。
-- **旁白设计了 27 个细粒度 mark，`timings.js` 原本漏了它们**；本轮重合成后
-  `heap-sort-demo` 的 `build-start`/`last-parent`/`heapify-1..4`/`heap-done`/`sort-start`/`swap-1..3`/
-  `heapify-root-1..3` 已全部落地并被引用。仍缺的：`heap-intro:max-heap`/`min-heap`、
-  `algorithm:heapify-again`/`repeat-sort`/`total-time`、`complexity:best-worst`、`comparison:heap-cache`、
-  `applications:priority-queue`、`why-not:cache-bad`/`quick-better`、`summary:heap-structure`/`two-phase`/`trade-off`。
-  也就是说**旁白本来按「每一步」打了标记，但动画没接**——这套细粒度对轴计划等于作废。
-- 旧 53 个 mark 里只有 19 个被引用（34 个是纯陪衬），且时刻与比例复算**平均偏差 0.72 s、
-  最大 1.89 s**，来源**无法从仓库核实**。本轮把 `heap-sort-demo` 重合成了一遍
-  （`scripts/resynth_beat.py ch12 heap-sort-demo`，旁白文本不变、音频内容不变）：
-  **17 个 mark 全部恢复为 WordBoundary 实测值，并且 17 个全部被引用**，
-  演示不再用 `t +=` 常量推进。其余 12 个 beat 的旧 mark 未动。
-- `cues` 为 `[]`（空数组），旁白句子级索引也没有。
+- 本章用 `(m, dur)` 签名，动画时刻由 `m('mark')` 驱动。
+- **mark 时刻是 edge-tts WordBoundary 的真实词边界**（本轮重建音频后由 `generate_audio.py`
+  直接写入 `timings.js`，不再是按字数比例估算）。`[[x]]` 的语义是**紧跟其后的那句话的句首**，
+  动画接线据此对齐：讲某句话的元素挂在该句句首的 mark 上。
+- 全部 beat 已接线：有实质内容的 beat 用 mark 驱动数字/关系/指针/局部高亮；
+  纯叙述句只挂轻量提示（呼吸/脉冲），并在代码里注明。
+- `cues` 仍为 `[]`（句子级索引未生成，不影响对轴）。
+- **旁白设计的细粒度 mark 已全部落地并被引用**（80 个 mark、13 个 beat）：
+  `heap-sort-demo` 17 个 mark 全驱动；`heapify-concept`/`build-heap`/`algorithm`/`complexity`/
+  `comparison`/`summary` 等静态 beat 本轮已改为 `(m, dur)` 签名并按 mark 接线。
+- 生成链条：`generate_audio.py`（edge-tts + WordBoundary）→ 直接产出带真实 `marks` 的 `timings.js`。
 - `timings.js` 为 `window.TIMINGS = {...}` 格式。
+- 13 个 beat 全部接线（原 47 个未接线 mark 已清零），verify_ch 标准 B 全绿。
 
 ## Beat 结构
 

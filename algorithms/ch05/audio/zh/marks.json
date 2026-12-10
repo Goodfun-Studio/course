@@ -1,0 +1,67 @@
+{
+  "intro": {
+    "route": 4.96,
+    "dijkstra": 8.56,
+    "invented": 15.31
+  },
+  "graph_intro": {
+    "weighted": 2.86,
+    "structure": 8.55,
+    "example": 13.94
+  },
+  "naive": {
+    "explore": 4.65,
+    "explosion": 8.86,
+    "greedy": 13.78
+  },
+  "greedy_proof": {
+    "insight": 6.41,
+    "positive": 11.96,
+    "proof": 16.95
+  },
+  "relax": {
+    "relax": 3.3,
+    "update": 14.24,
+    "analogy": 18.18
+  },
+  "priority_queue": {
+    "pq": 3.01,
+    "naive_scan": 9.22,
+    "heap": 15.26
+  },
+  "demo_step": {
+    "run": 2.0,
+    "init": 6.66,
+    "loop": 13.59
+  },
+  "demo_middle": {
+    "first_step": 4.7,
+    "pick_c": 7.24,
+    "update_d": 12.85,
+    "update_b": 18.43
+  },
+  "demo_end": {
+    "pick_b": 3.14,
+    "relax_d": 7.31,
+    "pick_d": 13.71,
+    "relax_f": 18.46,
+    "final": 21.66
+  },
+  "complexity": {
+    "time": 6.91,
+    "space": 12.06,
+    "constraint": 15.97
+  },
+  "applications": {
+    "apps": 2.51,
+    "examples": 8.21,
+    "astar": 14.69
+  },
+  "summary": {
+    "summary": 2.27,
+    "init_summary": 5.89,
+    "greedy_summary": 9.85,
+    "relax_summary": 13.19,
+    "done": 15.99
+  }
+}

@@ -210,17 +210,17 @@ let BEATS = [
     { x: 800, y: 220, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
   tw(subtitle, { o: 1 }, 0.5, 0.5);
   
-  // 地图图标
+  // 地图图标（旁白 S1「每天我们都在用地图导航」窗口内，不等 mark）
   const mapIcon = T(p, '🗺️', { x: 650, y: 380, size: 80, anchor: 'middle', o: 0 });
-  tw(mapIcon, { o: 1 }, 5.0, 0.6);
+  tw(mapIcon, { o: 1 }, 1.0, 0.6);
   
   const routeIcon = T(p, '📍→🎯', { x: 950, y: 380, size: 60, anchor: 'middle', o: 0 });
-  tw(routeIcon, { o: 1 }, 6.0, 0.6);
+  tw(routeIcon, { o: 1 }, m('route'), 0.6);
   
-  // 发明者信息
+  // 发明者信息（dijkstra mark：「由荷兰计算机科学家狄克斯特拉在1956年发明」）
   const inventor = T(p, 'Edsger W. Dijkstra (1956)', 
     { x: 800, y: 520, size: 30, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
-  tw(inventor, { o: 1 }, 10.0, 0.7);
+  tw(inventor, { o: 1 }, m('dijkstra'), 0.7);
   
   const time = T(p, '20分钟构思出的经典算法', 
     { x: 800, y: 580, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
@@ -230,6 +230,11 @@ let BEATS = [
     if (t > 5) {
       const phase = Math.sin(t * 0.5) * 0.05 + 1;
       put(title, { s: phase });
+    }
+    // 旁白为纯叙述（「今天我们一步步来理解它」），给发明者信息一个轻量呼吸提示
+    if (t > m('invented')) {
+      const ph2 = Math.sin(t * 0.8) * 0.04 + 1;
+      put(inventor, { s: ph2 });
     }
   }, dur, { tail: true });
 }],
@@ -241,27 +246,40 @@ let BEATS = [
   const title = T(p, '加权图', { x: 800, y: 80, size: 44, weight: 600, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0.1, 0.5);
   
-  // 绘制图
+  // 绘制图（weighted mark：「图由节点和边组成，每条边有一个权重」）
   const graph = drawGraph(p);
-  tw(graph, { o: 1 }, 3.0, 0.8);
+  tw(graph, { o: 1 }, m('weighted'), 0.8);
   
   // 说明文字
   const desc1 = T(p, '节点 = 城市', 
     { x: 200, y: 200, size: 26, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
-  tw(desc1, { o: 1 }, 8.0, 0.5);
+  tw(desc1, { o: 1 }, m('weighted') + 1.5, 0.5);
   
   const desc2 = T(p, '边 = 道路', 
     { x: 200, y: 250, size: 26, fill: SECONDARY, anchor: 'middle', o: 0, weight: 600 });
-  tw(desc2, { o: 1 }, 9.0, 0.5);
+  tw(desc2, { o: 1 }, m('weighted') + 3.0, 0.5);
   
   const desc3 = T(p, '权重 = 距离', 
     { x: 200, y: 300, size: 26, fill: '#e74c3c', anchor: 'middle', o: 0, weight: 600 });
-  tw(desc3, { o: 1 }, 10.0, 0.5);
+  tw(desc3, { o: 1 }, m('weighted') + 4.5, 0.5);
   
-  // 目标说明
+  // structure mark：「我们的例子：六个城市，用道路相连，数字是路程公里数」
+  const eg = T(p, '例子：六个城市 · 边上数字 = 公里数', 
+    { x: 260, y: 370, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(eg, { o: 1 }, m('structure'), 0.5);
+  
+  // 目标说明（example mark：「目标是从城市A出发，找到到达每个城市的最短路径」）
   const goal = T(p, '目标：从 A 出发，找到到达所有城市的最短路径', 
     { x: 800, y: 750, size: 28, fill: VISITED, anchor: 'middle', o: 0, weight: 600 });
-  tw(goal, { o: 1 }, 15.0, 0.7);
+  tw(goal, { o: 1 }, m('example'), 0.7);
+  
+  // 旁白尾段为纯叙述，给目标一个轻量呼吸提示（tail 补间保证比值 ≥ 0.8）
+  clockRun(t => {
+    if (t > m('example')) {
+      const phase = Math.sin(t * 0.7) * 0.03 + 1;
+      put(goal, { s: phase });
+    }
+  }, dur, { tail: true });
 }],
 
 // beat 2: naive
@@ -275,7 +293,7 @@ let BEATS = [
     { x: 800, y: 250, size: 34, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
   tw(idea, { o: 1 }, 3.0, 0.6);
   
-  // 路径数量爆炸
+  // 路径数量爆炸（旁白 S1「穷举所有路径」窗口内逐条列出）
   const paths = [
     'A → B → C → D → E',
     'A → C → B → D → E',
@@ -284,23 +302,28 @@ let BEATS = [
     '...'
   ];
   
-  let t = 7.0;
+  let t = 3.5;
   paths.forEach((path, i) => {
     const text = T(p, path, 
       { x: 800, y: 350 + i * 50, size: 24, fill: COL.dim, anchor: 'middle', o: 0 });
     tw(text, { o: 1 }, t, 0.4);
-    t += 0.5;
+    t += 0.25;
   });
   
-  // 问题
+  // 问题（explore mark 落在「但路径数量会爆炸式增长，城市越多越慢」句首）
   const problem = T(p, '路径数量 = 指数级增长！', 
     { x: 800, y: 650, size: 36, fill: '#e74c3c', anchor: 'middle', o: 0, weight: 700 });
-  tw(problem, { o: 1 }, 12.0, 0.7);
+  tw(problem, { o: 1 }, m('explore'), 0.7);
   
-  // 解决方案
+  // 解决方案（explosion mark 落在「Dijkstra的核心思想是贪心」句首）
   const solution = T(p, 'Dijkstra：贪心策略 + 优先队列', 
     { x: 800, y: 730, size: 32, fill: VISITED, anchor: 'middle', o: 0, weight: 600 });
-  tw(solution, { o: 1 }, 14.0, 0.7);
+  tw(solution, { o: 1 }, m('explosion'), 0.7);
+  
+  // greedy mark 落在「这个贪心策略为什么正确？」句首 —— 给出指向下一节的指针
+  const question = T(p, '贪心为什么正确？→ 下节证明', 
+    { x: 800, y: 800, size: 26, fill: SECONDARY, anchor: 'middle', o: 0 });
+  tw(question, { o: 1 }, m('greedy'), 0.7);
 }],
 
 // beat 3: greedy_proof
@@ -346,7 +369,7 @@ let BEATS = [
   
   const def = T(p, '核心操作：更新最短距离', 
     { x: 800, y: 200, size: 30, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
-  tw(def, { o: 1 }, 3.0, 0.6);
+  tw(def, { o: 1 }, m('relax'), 0.6);
   
   // 公式
   const formula = T(p, 'if  dist[u] + weight(u,v) < dist[v]:', 
@@ -380,18 +403,19 @@ let BEATS = [
   tw(exampleV, { o: 1 }, 13.5, 0.5);
   
   // 更新：用 prog() 替代 setTimeout，与引擎时钟同步
+  // update mark 落在「这就像发现了一条更近的路，立刻更新地图」句首 —— vDist 变色动作跟着它走
   prog(q => {
     if (q >= 1) {
       vDist.textContent = '8';
       vDist.setAttribute('fill', PRIMARY);
     }
-  }, 16.0, 0.001);
-  tw(vDist, { s: 1.4 }, 16.0, 0.3, out);
-  tw(vDist, { s: 1 }, 16.3, 0.4, io);
+  }, m('update'), 0.001);
+  tw(vDist, { s: 1.4 }, m('update'), 0.3, out);
+  tw(vDist, { s: 1 }, m('update') + 0.3, 0.4, io);
   
   const result = T(p, '发现了更短的路！', 
     { x: 800, y: 650, size: 32, fill: VISITED, anchor: 'middle', o: 0, weight: 600 });
-  tw(result, { o: 1 }, 18.0, 0.7);
+  tw(result, { o: 1 }, m('analogy'), 0.7);
 }],
 
 // beat 5: priority_queue
@@ -403,16 +427,17 @@ let BEATS = [
   
   const purpose = T(p, '加速器：快速找到距离最小的节点', 
     { x: 800, y: 200, size: 30, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
-  tw(purpose, { o: 1 }, 3.0, 0.6);
+  tw(purpose, { o: 1 }, 1.0, 0.6);
   
-  // 对比
+  // 对比（pq mark 落在「每次要选距离最近的未访问节点…暴力扫描O(n)」句首）
   const naive = T(p, '暴力扫描：O(n)', 
     { x: 400, y: 320, size: 28, fill: '#e74c3c', anchor: 'middle', o: 0, weight: 600 });
-  tw(naive, { o: 1 }, 8.0, 0.5);
+  tw(naive, { o: 1 }, m('pq'), 0.5);
   
+  // naive_scan mark 落在「用最小堆实现…只需O(log n)」句首
   const heap = T(p, '最小堆：O(log n)', 
     { x: 1200, y: 320, size: 28, fill: VISITED, anchor: 'middle', o: 0, weight: 600 });
-  tw(heap, { o: 1 }, 10.0, 0.5);
+  tw(heap, { o: 1 }, m('naive_scan'), 0.5);
   
   // 最小堆可视化
   const heapG = G(p, { x: 800, y: 450, o: 0 });
@@ -433,12 +458,19 @@ let BEATS = [
     T(g, node.val, { x: 0, y: 5, size: 20, fill: '#fff', weight: 600, anchor: 'middle' });
   });
   
-  tw(heapG, { o: 1 }, 15.0, 0.7);
+  tw(heapG, { o: 1 }, m('naive_scan') + 1.0, 0.7);
   
-  // 复杂度
+  // complexity（heap mark 落在「这把总时间复杂度从O(n²)降到了O((n+m)log n)」句首）
   const complexity = T(p, '总时间：O(n²) → O((n+m) log n)', 
     { x: 800, y: 680, size: 32, fill: SECONDARY, anchor: 'middle', o: 0, weight: 600 });
-  tw(complexity, { o: 1 }, 19.0, 0.7);
+  tw(complexity, { o: 1 }, m('heap'), 0.7);
+  
+  clockRun(t => {
+    if (t > m('heap')) {
+      const phase = Math.sin(t * 0.6) * 0.03 + 1;
+      put(complexity, { s: phase });
+    }
+  }, dur, { tail: true });
 }],
 
 // beat 6: demo_step
@@ -598,25 +630,26 @@ let BEATS = [
   
   const timeExplain = T(p, 'V = 节点数，E = 边数', 
     { x: 800, y: 340, size: 24, fill: COL.dim, anchor: 'middle', o: 0 });
-  tw(timeExplain, { o: 1 }, 7.0, 0.5);
+  tw(timeExplain, { o: 1 }, 5.9, 0.5);
   
-  // 空间复杂度
+  // 空间复杂度（time mark 落在「空间复杂度：O(V+E)，存储距离数组和图」句首）
   const spaceTitle = T(p, '空间复杂度', 
     { x: 800, y: 440, size: 36, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
-  tw(spaceTitle, { o: 1 }, 12.0, 0.5);
+  tw(spaceTitle, { o: 1 }, m('time'), 0.5);
   
   const spaceFormula = T(p, 'O(V + E)', 
     { x: 800, y: 500, size: 40, fill: SECONDARY, anchor: 'middle', o: 0, weight: 700 });
-  tw(spaceFormula, { o: 1 }, 14.0, 0.6);
+  tw(spaceFormula, { o: 1 }, m('time') + 2.2, 0.6);
   
-  // 限制
+  // 限制（space mark 落在「注意：Dijkstra只适用于非负权重的图」句首）
   const constraint = T(p, '⚠️  限制：仅适用于非负权重图', 
     { x: 800, y: 620, size: 30, fill: '#e74c3c', anchor: 'middle', o: 0, weight: 600 });
-  tw(constraint, { o: 1 }, 17.0, 0.7);
+  tw(constraint, { o: 1 }, m('space'), 0.7);
   
+  // alternative（constraint mark 落在「如果有负权重，要用Bellman-Ford算法」句首）
   const alternative = T(p, '负权重？使用 Bellman-Ford 算法', 
     { x: 800, y: 680, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
-  tw(alternative, { o: 1 }, 18.5, 0.5);
+  tw(alternative, { o: 1 }, m('constraint'), 0.5);
 }],
 
 // beat 10: applications
@@ -627,9 +660,9 @@ let BEATS = [
   tw(title, { o: 1 }, 0.1, 0.5);
   
   const apps = [
-    { icon: '🗺️', name: '地图导航', desc: 'Google Maps / 高德地图', y: 240, t: 3.0 },
-    { icon: '🌐', name: '网络路由', desc: 'OSPF 协议', y: 340, t: 8.0 },
-    { icon: '🎮', name: '游戏 AI', desc: '寻路算法', y: 440, t: 13.0 }
+    { icon: '🗺️', name: '地图导航', desc: 'Google Maps / 高德地图', y: 240, t: m('apps') },
+    { icon: '🌐', name: '网络路由', desc: 'OSPF 协议', y: 340, t: m('examples') },
+    { icon: '🎮', name: '游戏 AI', desc: '寻路算法', y: 440, t: m('examples') + 2.2 }
   ];
   
   apps.forEach(app => {
@@ -640,10 +673,10 @@ let BEATS = [
     tw(g, { o: 1 }, app.t, 0.6);
   });
   
-  // A* 算法
+  // A* 算法（astar mark：「A*算法就是在Dijkstra上加了启发函数」）
   const astar = T(p, 'A* = Dijkstra + 启发函数', 
     { x: 800, y: 600, size: 32, fill: SECONDARY, anchor: 'middle', o: 0, weight: 600 });
-  tw(astar, { o: 1 }, 16.0, 0.7);
+  tw(astar, { o: 1 }, m('astar'), 0.7);
   
   const summary = T(p, '图算法：软件工程必备武器', 
     { x: 800, y: 680, size: 30, fill: VISITED, anchor: 'middle', o: 0, weight: 600 });
@@ -657,6 +690,11 @@ let BEATS = [
   const title = T(p, '算法步骤', { x: 800, y: 100, size: 48, weight: 600, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0.1, 0.5);
   
+  // summary mark：「总结一下Dijkstra算法」—— 先给出回顾指针
+  const lead = T(p, '总结：Dijkstra 的五步流程', 
+    { x: 800, y: 160, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(lead, { o: 1 }, m('summary'), 0.6);
+  
   const steps = [
     '1. 初始化：起点 = 0，其余 = ∞',
     '2. 贪心选择：取距离最小的未访问节点',
@@ -665,8 +703,8 @@ let BEATS = [
     '5. 重复 2-4，直到所有节点处理完'
   ];
   
-  // 将步骤按 marks 均匀分布
-  const stepMarks = [m('init_summary'), m('greedy_summary'), m('relax_summary'), m('relax_summary') + 1.5, m('done')];
+  // 将步骤按 marks 对齐：step1 在 summary 窗口（lead 之后错开 1s），step2-5 各落各的句首
+  const stepMarks = [m('summary') + 1.0, m('init_summary'), m('greedy_summary'), m('greedy_summary') + 1.8, m('relax_summary')];
   steps.forEach((step, i) => {
     const text = T(p, step, 
       { x: 350, y: 220 + i * 70, size: 28, fill: PRIMARY, o: 0, weight: 500 });
@@ -675,11 +713,11 @@ let BEATS = [
   
   const key = T(p, '关键：贪心 + 优先队列', 
     { x: 800, y: 650, size: 36, fill: SECONDARY, anchor: 'middle', o: 0, weight: 700 });
-  tw(key, { o: 1 }, m('done') + 1.0, 0.7);
+  tw(key, { o: 1 }, m('done'), 0.7);
   
   const beauty = T(p, '简洁、高效、实用', 
     { x: 800, y: 720, size: 32, fill: VISITED, anchor: 'middle', o: 0, weight: 600 });
-  tw(beauty, { o: 1 }, m('done') + 2.0, 0.7);
+  tw(beauty, { o: 1 }, m('done') + 1.6, 0.7);
   
   clockRun(t => {
     if (t > m('done')) {

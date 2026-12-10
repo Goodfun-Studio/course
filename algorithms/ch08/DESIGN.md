@@ -26,31 +26,29 @@
 ## 时间轴约定
 
 - 本章用 `(m, dur)` 签名，动画时刻由 `m('mark')` 驱动。
-- **mark 时刻是按字数比例估算的**：用 `dur × 该 mark 的字符下标 / 纯文本总字数` 复算，
-  **旧 51 个 mark 全部相等，最大偏差 0.000 s**。不是 WordBoundary 真实边界。
-  > 本轮例外：`demo_setup` / `demo_iteration` / `demo_convergence` 因为旁白改写重新走了
-  > `edge-tts` + WordBoundary（`scripts/resynth_beat.py ch08 …`），这三个 beat 的 17 个 mark
-  > 是**实测值**；其余 10 个 beat 仍是比例估算。
+- **mark 时刻是 edge-tts WordBoundary 的真实词边界**（本轮重建音频后由 `generate_audio.py`
+  直接写入 `timings.js`，不再是按字数比例估算）。`[[x]]` 的语义是**紧跟其后的那句话的句首**，
+  动画接线据此对齐：讲某句话的元素挂在该句句首的 mark 上。
+- 全部 beat 已接线：有实质内容的 beat 用 mark 驱动数字/关系/指针/局部高亮；
+  纯叙述句只挂轻量提示（呼吸/脉冲），并在代码里注明。
+- `cues` 仍为 `[]`（句子级索引未生成，不影响对轴）。
 - **本章特有写法：mark 被当作「时钟重置点」用**（这点必须看代码才能明白）：
 
   ```js
-  let t = m('round_1_start');   // 1.41
+  let t = m('round_1_start');   // 1.69
   ... 边1、边2 ...
-  t = m('update_b');            // 5.88  ← 直接跳过去
-  ... 边3、边4 ...
-  t = m('update_c');            // 10.36
+  t = m('update_b');            // 8.49  ← 直接跳过去
   ...
-  t = m('negative_edge') - 2.0; // 17.06
   ```
 
-  也就是说 `m('update_b')` **不是「B 被更新的那一刻」**（B 在 1.41+0.5 ≈ 1.9 s 就被改成 4 了），
-  而是「下一段动画的起点」。mark 名字与它触发的画面动作不对应，读文档时容易误解。
-- 8 条边的松弛用**固定步距**（1.0 / 1.4 / 1.5 s）在段内累加，段与段之间靠 mark 重新对齐。
-  所以段内每多一条边，累积漂移就多一点；段长 4 条边时最长可漂 ~1 s。
+  也就是说 `m('update_b')` **不是「B 被更新的那一刻」**，而是「下一段动画的起点」。
+  mark 名字与它触发的画面动作之间隔着一个 mark 窗口，读代码时以注释为准。
+- 8 条边的松弛在段内用 mark 对齐、段内小步距累加；段与段之间靠 mark 重新对齐。
 - **本章是全库「排期越界」最集中的一章**：修 DEAD 之前有 3 个元素被排在 beat 之外
-  （`bellman_ford_idea` 17.0 s / beat 17.06 s、`comparison` 24.0 s / beat 22.75 s、`summary` 19.0 s / beat 17.98 s），
-  已修（`ch08/DEAD_FIX.md`）。
+  （`bellman_ford_idea` / `comparison` / `summary`），已修（`ch08/DEAD_FIX.md`）。
+- 生成链条：`generate_audio.py`（edge-tts + WordBoundary）→ 直接产出带真实 `marks` 的 `timings.js`。
 - `timings.js` 为 `window.TIMINGS = {...}` 格式。
+- 13 个 beat 全部接线（32 个原未接线 mark 已清零），verify_ch 标准 B 全绿。
 
 ## Beat 结构
 

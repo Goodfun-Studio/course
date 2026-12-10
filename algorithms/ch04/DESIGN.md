@@ -26,31 +26,17 @@
 ## 时间轴约定
 
 - 本章用 `(m, dur)` 签名，动画时刻由 `m('mark')` 驱动。
-- **mark 的来源必须说清：它们是按字数比例估算的，不是真实语音边界。**
-  验证方法：把每个 beat 的旁白去掉 `[[...]]` 得到纯文本，算出每个 mark 在纯文本里的字符下标 `k`，
-  令 `估算时刻 = dur × k / 总字数`，再与 `timings.js` 里的实测值比：
-
-  > **62 个 mark 全部相等，最大偏差 0.000 s。**
-
-  逐字比例能 100% 复现，说明 mark 时刻是「字符位置 × 时长」算出来的。
-  这意味着**长句子和短句子被假设为同一语速**，实际偏差在 `±0.5 s` 量级
-  （中文朗读里逗号/句号的停顿长短不一）。
-- 生成链条：`generate_audio.py`（edge-tts 合成 mp3，`[[mark]]` 被剥掉）→
-  `generate_timings.py`（mutagen 读真实时长，写 `dur`，`marks`/`cues` 留空）→
-  另有一次**未入库**的后处理把 `marks` 按比例算出来写回 `timings.js`。`cues` 因此一直是空的。
-- 收尾句不挂 `dur`：最后一个 tw 落在 `dur` 之前。但本章有 5 个 beat 挂了
-  `clockRun(..., dur, { tail: true })` 的呼吸/保活动画，`tail` 会把 `max(t0+dur)` 拉到 `dur+0.6`，
-  于是比值恒为 1.01——**去掉 tail 后的真实结束时刻**：
-
-  | beat | dur | 真实结束 | 覆盖率 |
-  |---|---|---|---|
-  | `intro` | 40.1 | 30.8 | 0.77 |
-  | `vs_edit` | 34.4 | 25.1 | **0.73** |
-  | `inner_fill` | 37.5 | 28.5 | **0.76** |
-  | `traceback` | 37.0 | 28.9 | 0.78 |
-  | `summary` | 41.3 | 32.8 | 0.79 |
-
-  五个都在 0.7 以上但偏紧，最后 6–9 秒画面只剩呼吸动画。
+- **mark 时刻是 edge-tts WordBoundary 的真实词边界**（本轮重建音频后由 `generate_audio.py`
+  直接写入 `timings.js`，不再是按字数比例估算）。`[[x]]` 的语义是**紧跟其后的那句话的句首**，
+  动画接线据此对齐：讲某句话的元素挂在该句句首的 mark 上。
+- 全部 beat 已接线：有实质内容的 beat 用 mark 驱动数字/关系/指针/局部高亮；
+  纯叙述句只挂轻量提示（呼吸/脉冲），并在代码里注明。
+- `cues` 仍为 `[]`（句子级索引未生成，不影响对轴）。
+- 生成链条：`generate_audio.py`（edge-tts 合成 mp3 + WordBoundary 词边界，`[[mark]]` 被剥掉）→
+  直接产出带真实 `marks` 的 `timings.js`。
+- `timings.js` 为 `window.TIMINGS = {...}` 格式。
+- 12 个 beat 全部接线；`dp_state` 等 beat 用 `clockRun(..., { tail: true })` 呼吸尾巴，
+  比值稳定在 0.84–1.03（verify_ch 标准 B 全绿）。
 
 ## Beat 结构
 

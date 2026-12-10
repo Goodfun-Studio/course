@@ -117,6 +117,11 @@ let BEATS = [
     { x: 800, y: 500, size: 30, fill: PRIMARY, anchor: 'middle', o: 0, w: 1000 });
   tw(def, { o: 1 }, 3.0, 0.7);
   
+  // mark(6.12)「它和编辑距离是一对姐妹问题，都属于动态规划的范畴」：给出关系指针
+  const twins = T(p, '姐妹问题：编辑距离 —— 同属动态规划', 
+    { x: 800, y: 430, size: 26, fill: SECONDARY, anchor: 'middle', o: 0, weight: 600 });
+  tw(twins, { o: 1 }, m('mark'), 0.6);
+  
   // 示例：ABCD 和 ACBD
   const ex1 = drawString(p, 'ABCD', 600, 620, 45);
   tw(ex1, { o: 1 }, 10.0, 0.6);
@@ -131,7 +136,7 @@ let BEATS = [
   // 应用领域
   const apps = T(p, '应用：版本控制 · 基因测序 · 文档比对', 
     { x: 800, y: 760, size: 24, fill: COL.dim, anchor: 'middle', o: 0 });
-  tw(apps, { o: 1 }, 30.0, 0.8);
+  tw(apps, { o: 1 }, m('apps'), 0.8);
   
   clockRun(t => {
     if (t > 4) {
@@ -157,24 +162,29 @@ let BEATS = [
   // 高亮共同字母 G
   const h1 = mk('rect', { x: 535, y: 239, width: 50, height: 60, 
     fill: 'none', stroke: MATCH, 'stroke-width': 3, opacity: 0 }, p);
-  tw(h1, { o: 0.8 }, 8.0, 0.5);
+  tw(h1, { o: 0.8 }, m('first') + 0.5, 0.5);
   
   const h2 = mk('rect', { x: 435, y: 359, width: 50, height: 60, 
     fill: 'none', stroke: MATCH, 'stroke-width': 3, opacity: 0 }, p);
-  tw(h2, { o: 0.8 }, 8.5, 0.5);
+  tw(h2, { o: 0.8 }, m('first') + 1.0, 0.5);
   
   // 提示文字
   const hint = T(p, '共同字母：G、T、A、B', 
     { x: 800, y: 520, size: 30, fill: COL.dim, anchor: 'middle', o: 0 });
-  tw(hint, { o: 1 }, 10.0, 0.6);
+  tw(hint, { o: 1 }, m('try'), 0.6);
   
   const warning = T(p, '但匹配方式有多种...', 
     { x: 800, y: 580, size: 28, fill: SKIP, anchor: 'middle', o: 0 });
-  tw(warning, { o: 1 }, 15.0, 0.6);
+  tw(warning, { o: 1 }, m('more'), 0.6);
+  
+  // count mark：「暴力枚举会变成指数级的问题」—— 给出复杂度指针
+  const brute = T(p, '暴力枚举：指数级', 
+    { x: 800, y: 630, size: 26, fill: SKIP, anchor: 'middle', o: 0 });
+  tw(brute, { o: 1 }, m('count'), 0.6);
   
   const answer = T(p, '答案：GTAB (长度 = 4)', 
     { x: 800, y: 680, size: 42, fill: HIGHLIGHT, weight: 700, anchor: 'middle', o: 0 });
-  tw(answer, { o: 1 }, 25.0, 0.7);
+  tw(answer, { o: 1 }, m('answer'), 0.7);
 }],
 
 // beat 2: vs_edit
@@ -242,6 +252,15 @@ let BEATS = [
   const question = T(p, '关键：如何从小问题推出大问题？', 
     { x: 800, y: 580, size: 34, fill: HIGHLIGHT, anchor: 'middle', o: 0, weight: 600 });
   tw(question, { o: 1 }, m('key') - 2.0, 0.7);
+  
+  // 比值修复：旁白尾段为纯叙述，给关键问题一个轻量呼吸提示把动画尾拉长到旁白结束
+  // （不动 timings.dur；tail 补间让 animEnd ≈ dur + HOLD，比值回到 ~1.02）
+  clockRun(t => {
+    if (t > m('key')) {
+      const phase = Math.sin(t * 0.7) * 0.03 + 1;
+      put(question, { s: phase });
+    }
+  }, dur, { tail: true });
 }],
 
 // beat 4: transition
@@ -254,29 +273,29 @@ let BEATS = [
   // 情况1：字符相同
   const case1Title = T(p, '情况1：字符相同', 
     { x: 800, y: 220, size: 34, fill: MATCH, anchor: 'middle', o: 0, weight: 600 });
-  tw(case1Title, { o: 1 }, 3.0, 0.5);
+  tw(case1Title, { o: 1 }, m('case1'), 0.5);
   
   const case1Formula = T(p, 'dp[i][j] = dp[i−1][j−1] + 1', 
     { x: 800, y: 280, size: 30, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
-  tw(case1Formula, { o: 1 }, 6.0, 0.6);
+  tw(case1Formula, { o: 1 }, m('add'), 0.6);
   
   // 情况2：字符不同
   const case2Title = T(p, '情况2：字符不同', 
     { x: 800, y: 380, size: 34, fill: SKIP, anchor: 'middle', o: 0, weight: 600 });
-  tw(case2Title, { o: 1 }, 15.0, 0.5);
+  tw(case2Title, { o: 1 }, m('case2'), 0.5);
   
   const case2Formula = T(p, 'dp[i][j] = max(dp[i−1][j], dp[i][j−1])', 
     { x: 800, y: 440, size: 30, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
-  tw(case2Formula, { o: 1 }, 20.0, 0.6);
+  tw(case2Formula, { o: 1 }, m('max'), 0.6);
   
   const case2Explain = T(p, '跳过第一个序列的字符，或跳过第二个序列的字符', 
     { x: 800, y: 510, size: 26, fill: COL.dim, anchor: 'middle', o: 0, w: 900 });
-  tw(case2Explain, { o: 1 }, 22.0, 0.5);
+  tw(case2Explain, { o: 1 }, m('skip'), 0.5);
   
   // 总结
   const beauty = T(p, '比编辑距离更简洁！', 
     { x: 800, y: 620, size: 36, fill: HIGHLIGHT, anchor: 'middle', o: 0, weight: 600 });
-  tw(beauty, { o: 1 }, 35.0, 0.7);
+  tw(beauty, { o: 1 }, m('beauty'), 0.7);
 }],
 
 // beat 5: table_setup
@@ -289,38 +308,46 @@ let BEATS = [
   // 序列标注
   const seq1 = T(p, '序列1: AGGTAB', 
     { x: 250, y: 150, size: 26, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
-  tw(seq1, { o: 1 }, 2.0, 0.5);
+  tw(seq1, { o: 1 }, m('draw'), 0.5);
   
   const seq2 = T(p, '序列2: GXTXAYB', 
     { x: 250, y: 190, size: 26, fill: SECONDARY, anchor: 'middle', o: 0, weight: 600 });
-  tw(seq2, { o: 1 }, 2.5, 0.5);
+  tw(seq2, { o: 1 }, m('draw') + 0.6, 0.5);
   
-  // 绘制表格 (7行8列，cellSize=50)
+  // 绘制表格 (7行8列，cellSize=50)；size mark 讲「多加一行一列表示空序列」，表格与 ∅ 表头随它出现
   const table = drawTable(p, 7, 8, 50, 350, 250);
-  tw(table, { o: 1 }, 5.0, 0.7);
+  tw(table, { o: 1 }, m('size') - 1.0, 0.7);
   
   // 表头标注
   const colLabels = '∅GXTXAYB';
   for (let i = 0; i < colLabels.length; i++) {
     const label = T(p, colLabels[i], 
       { x: 350 + i * 50 + 25, y: 230, size: 20, fill: SECONDARY, anchor: 'middle', o: 0, weight: 600 });
-    tw(label, { o: 1 }, 6.0 + i * 0.1, 0.3);
+    tw(label, { o: 1 }, m('size') - 0.4 + i * 0.1, 0.3);
   }
   
   const rowLabels = '∅AGGTAB';
   for (let i = 0; i < rowLabels.length; i++) {
     const label = T(p, rowLabels[i], 
       { x: 320, y: 250 + i * 50 + 25, size: 20, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
-    tw(label, { o: 1 }, 7.0 + i * 0.1, 0.3);
+    tw(label, { o: 1 }, m('size') + 0.2 + i * 0.1, 0.3);
   }
   
   const hint = T(p, '7行8列：(m+1) × (n+1)', 
     { x: 800, y: 650, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
-  tw(hint, { o: 1 }, 12.0, 0.6);
+  tw(hint, { o: 1 }, m('grid'), 0.6);
   
   const target = T(p, '右下角 = 最终答案', 
     { x: 800, y: 710, size: 30, fill: HIGHLIGHT, anchor: 'middle', o: 0, weight: 600 });
-  tw(target, { o: 1 }, 18.0, 0.6);
+  tw(target, { o: 1 }, m('cell'), 0.6);
+  
+  // 旁白尾段为纯叙述，给答案指针一个轻量呼吸提示（tail 补间保证比值 ≥ 0.8）
+  clockRun(t => {
+    if (t > m('cell')) {
+      const phase = Math.sin(t * 0.8) * 0.03 + 1;
+      put(target, { s: phase });
+    }
+  }, dur, { tail: true });
 }],
 
 // beat 6: base_fill
@@ -436,10 +463,14 @@ let BEATS = [
     { x: 800, y: 580, size: 40, fill: HIGHLIGHT, anchor: 'middle', o: 0, weight: 700 });
   tw(answer, { o: 1 }, t + 1.0, 1.0);
   
-  // 保持到最后
+  // steady mark 落在「一格一格稳步推进，表格逐渐填满」句首：答案行轻轻呼吸，提示表格接近填满
+  // corner mark 落在「最后右下角填出四，就是 GTAB 的长度」句首：右下角答案格脉冲强调
   clockRun(tt => {
-    if (tt > 30) {
-      put(answer, { o: 1 });
+    if (tt > m('steady')) {
+      put(answer, { o: 1, s: Math.sin(tt * 1.8) * 0.03 + 1 });
+    }
+    if (tt > m('corner')) {
+      put(finalHL, { o: 0.55 + 0.35 * Math.sin(tt * 3.0) });
     }
   }, dur, { tail: true });
 }],
@@ -471,6 +502,16 @@ let BEATS = [
       put(v, { o: 0.4 });
     }
   }
+  
+  // question mark 落在「我们知道长度是四，可具体是哪四个字母呢？」句首
+  const question = T(p, '长度是 4 —— 可具体是哪四个字母？', 
+    { x: 800, y: 640, size: 26, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(question, { o: 1 }, m('question'), 0.6);
+  
+  // answer mark 落在「需要回溯」句首：给出指针
+  const answerHint = T(p, '→ 从右下角回溯', 
+    { x: 800, y: 700, size: 24, fill: SECONDARY, anchor: 'middle', o: 0 });
+  tw(answerHint, { o: 1 }, m('answer'), 0.6);
   
   // 回溯路径：(6,7) → (5,6) → (4,3) → (2,1) → (0,0)
   const path = [[6,7], [5,6], [4,3], [2,1], [0,0]];
@@ -521,33 +562,41 @@ let BEATS = [
   // 时间复杂度
   const timeTitle = T(p, '时间复杂度', 
     { x: 800, y: 220, size: 36, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
-  tw(timeTitle, { o: 1 }, 3.0, 0.5);
+  tw(timeTitle, { o: 1 }, m('time'), 0.5);
   
   const timeFormula = T(p, 'O(m × n)', 
     { x: 800, y: 280, size: 40, fill: HIGHLIGHT, anchor: 'middle', o: 0, weight: 700 });
-  tw(timeFormula, { o: 1 }, 5.0, 0.6);
+  tw(timeFormula, { o: 1 }, m('time') + 2.6, 0.6);
   
   const timeExplain = T(p, '表格大小 × 常数时间', 
     { x: 800, y: 340, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
-  tw(timeExplain, { o: 1 }, 7.0, 0.5);
+  tw(timeExplain, { o: 1 }, m('time') + 4.6, 0.5);
+  
+  // 对比（compare mark：与暴力枚举的指数级相比）
+  const compare = T(p, 'vs 暴力枚举：指数级 → 多项式级', 
+    { x: 800, y: 640, size: 32, fill: MATCH, anchor: 'middle', o: 0, weight: 600 });
+  tw(compare, { o: 1 }, m('compare'), 0.7);
   
   // 空间复杂度
   const spaceTitle = T(p, '空间复杂度', 
     { x: 800, y: 420, size: 36, fill: SECONDARY, anchor: 'middle', o: 0, weight: 600 });
-  tw(spaceTitle, { o: 1 }, 15.0, 0.5);
+  tw(spaceTitle, { o: 1 }, m('space'), 0.5);
   
   const spaceFormula = T(p, 'O(m × n)　或　O(min(m, n))', 
     { x: 800, y: 480, size: 34, fill: HIGHLIGHT, anchor: 'middle', o: 0, weight: 700 });
-  tw(spaceFormula, { o: 1 }, 18.0, 0.6);
+  tw(spaceFormula, { o: 1 }, m('optimize'), 0.6);
   
   const spaceExplain = T(p, '滚动数组优化（但无法回溯路径）', 
     { x: 800, y: 540, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
-  tw(spaceExplain, { o: 1 }, 22.0, 0.5);
+  tw(spaceExplain, { o: 1 }, m('tradeoff'), 0.5);
   
-  // 对比
-  const compare = T(p, 'vs 暴力枚举：指数级 → 多项式级', 
-    { x: 800, y: 640, size: 32, fill: MATCH, anchor: 'middle', o: 0, weight: 600 });
-  tw(compare, { o: 1 }, 26.0, 0.7);
+  // 旁白尾段为纯叙述，给对比结论一个轻量呼吸提示（tail 补间保证比值 ≥ 0.8）
+  clockRun(t => {
+    if (t > m('tradeoff')) {
+      const phase = Math.sin(t * 0.7) * 0.03 + 1;
+      put(compare, { s: phase });
+    }
+  }, dur, { tail: true });
 }],
 
 // beat 10: applications
@@ -558,10 +607,10 @@ let BEATS = [
   tw(title, { o: 1 }, 0.1, 0.5);
   
   const apps = [
-    { icon: '📝', name: 'Git Diff', desc: '版本对比核心算法', y: 220, t: 3.0 },
-    { icon: '🧬', name: 'DNA比对', desc: '生物信息学序列分析', y: 320, t: 8.0 },
-    { icon: '📄', name: '文本查重', desc: '判断文章相似度', y: 420, t: 15.0 },
-    { icon: '🎬', name: '字幕对齐', desc: '时间轴与翻译匹配', y: 520, t: 22.0 }
+    { icon: '📝', name: 'Git Diff', desc: '版本对比核心算法', y: 220, t: m('git') },
+    { icon: '🧬', name: 'DNA比对', desc: '生物信息学序列分析', y: 320, t: m('bio') },
+    { icon: '📄', name: '文本查重', desc: '判断文章相似度', y: 420, t: m('plagiarism') },
+    { icon: '🎬', name: '字幕对齐', desc: '时间轴与翻译匹配', y: 520, t: m('subtitle') }
   ];
   
   apps.forEach(app => {
@@ -574,7 +623,7 @@ let BEATS = [
   
   const summary = T(p, '只要涉及序列匹配，LCS就可能派上用场', 
     { x: 800, y: 650, size: 30, fill: HIGHLIGHT, anchor: 'middle', o: 0, weight: 600 });
-  tw(summary, { o: 1 }, 30.0, 0.8);
+  tw(summary, { o: 1 }, m('everywhere'), 0.8);
 }],
 
 // beat 11: summary
@@ -584,6 +633,11 @@ let BEATS = [
   const title = T(p, '本章回顾', { x: 800, y: 100, size: 48, weight: 600, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0.1, 0.5);
   
+  // review mark：先给出本章回顾的指针（LCS ⟷ 编辑距离）
+  const review = T(p, '最长公共子序列 ⟷ 编辑距离：一对姐妹问题', 
+    { x: 800, y: 160, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(review, { o: 1 }, m('review'), 0.6);
+  
   const points = [
     '状态定义：dp[i][j] = 前i和前j的LCS长度',
     '状态转移：相同+1，不同取max',
@@ -592,24 +646,24 @@ let BEATS = [
     '回溯 → 得到序列'
   ];
   
-  let t = 5.0;
+  // steps/transfer/boundary/result 四个 mark 各带实质内容；result 一个 mark 两步错开
+  const pointTimes = [m('steps'), m('transfer'), m('boundary'), m('result'), m('result') + 2.2];
   points.forEach((point, i) => {
     const text = T(p, `${i + 1}. ${point}`, 
       { x: 350, y: 220 + i * 70, size: 28, fill: PRIMARY, o: 0, weight: 500 });
-    tw(text, { o: 1 }, t, 0.6);
-    t += 3.0;
+    tw(text, { o: 1 }, pointTimes[i], 0.6);
   });
   
   const power = T(p, 'DP的威力：指数 → 多项式', 
     { x: 800, y: 600, size: 36, fill: HIGHLIGHT, anchor: 'middle', o: 0, weight: 700 });
-  tw(power, { o: 1 }, 25.0, 0.7);
+  tw(power, { o: 1 }, m('power'), 0.7);
   
   const practice = T(p, '掌握框架：定义状态·找转移·填表·回溯', 
     { x: 800, y: 680, size: 30, fill: MATCH, anchor: 'middle', o: 0, weight: 600 });
-  tw(practice, { o: 1 }, 32.0, 0.8);
+  tw(practice, { o: 1 }, m('practice'), 0.8);
   
   clockRun(t => {
-    if (t > 30) {
+    if (t > m('power')) {
       const phase = Math.sin(t * 0.6) * 0.03 + 1;
       put(title, { s: phase });
     }

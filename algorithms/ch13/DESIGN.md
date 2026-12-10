@@ -7,7 +7,7 @@
 | 章节 ID | ch13 |
 | 主题 | 拓扑排序（Topological Sort） |
 | beat 数 | **14** |
-| 总时长 | **691.7 s ≈ 11.5 分钟**（`TIMINGS` 各 beat `dur` 求和） |
+| 总时长 | **705.7 s ≈ 11.8 分钟**（`TIMINGS` 各 beat `dur` 求和） |
 | marks 总数 | **72** |
 
 

@@ -1,6 +1,6 @@
 # Ch11: 二分查找：分治思想的高效应用 — 设计方案
 
-> 依据实际交付内容整理（11 beats / 525.6s / 8.8 分钟 / 95 marks），非事先设想。
+> 依据实际交付内容整理（11 beats / 536.6s / 8.9 分钟 / 95 marks），非事先设想。
 > 数据来源：Playwright 读 `window.BEATS` + `window.TIMINGS`；画面文案取自 `index.html` 里的 `T(...)` 字面量。
 > **注意：本轮之前本章 `index.html` 没有一处 `m('...')`；现在 `demo` 这一个 beat 已全部改成 mark 驱动**（其余 10 个 beat 仍是硬编码秒数，见「时间轴约定」）。
 
@@ -11,7 +11,7 @@
 | 章节 ID | ch11 |
 | 主题 | 二分查找（分治、log n、边界处理、变体、陷阱） |
 | beat 数 | 11 |
-| 总时长 | 525.6 s ≈ **8.76 分钟** |
+| 总时长 | 536.6 s ≈ **8.94 分钟** |
 | `CHAPTER.minutes` | 9（实测 8.76，一致） |
 | 音频 | `audio/zh/*.mp3` 共 11 个；`dur` 与 ffprobe 一致；voice = `zh-CN-YunxiNeural` |
 | 旁白文本 | `narration.zh.json` 在库（95 个 `[[mark]]`，WordBoundary 实测）；`timings.js` 的 `cues` 为 `[]`（空 = 不上字幕） |

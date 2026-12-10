@@ -1,59 +1,31 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""第11章 时间轴重建（同 generate_audio.py，复用已存在的 mp3 与词边界缓存）。
+
+原实现把每个 [[mark]] 按 `pos_ratio * duration` 撒点 —— 纯字符比例估算，
+且正则 `\\[\\[(\\w+)\\]\\]` 匹配不到带连字符的 mark 名。
+现在统一走 scripts/audio_generator.py：WordBoundary 真实词边界 + ffprobe 实测。
+"""
 import json
 import os
-import re
-from mutagen.mp3 import MP3
+import sys
 
-def generate_timings():
-    with open('narration.zh.json', 'r', encoding='utf-8') as f:
-        narrations = json.load(f)
-    
-    timings = {}
-    
-    for beat_id, text in narrations.items():
-        audio_path = f'audio/zh/{beat_id}.mp3'
-        
-        if not os.path.exists(audio_path):
-            print(f'⚠️  音频文件不存在: {audio_path}')
-            continue
-        
-        audio = MP3(audio_path)
-        duration = audio.info.length
-        
-        # 提取 [[mark]] 标记
-        marks = {}
-        pattern = r'\[\[(\w+)\]\]'
-        matches = re.finditer(pattern, text)
-        
-        mark_positions = []
-        for match in matches:
-            mark_name = match.group(1)
-            # 计算标记在文本中的相对位置
-            pos_ratio = match.start() / len(text)
-            mark_time = pos_ratio * duration
-            marks[mark_name] = round(mark_time, 2)
-            mark_positions.append((mark_name, mark_time))
-        
-        timings[beat_id] = {
-            'dur': round(duration, 2),
-            'marks': marks,
-            'cues': []
-        }
-        
-        print(f'✓ {beat_id}: {duration:.2f}s, {len(marks)} marks')
-    
-    # 生成 timings.js
-    output = 'audio/zh/timings.js'
-    with open(output, 'w', encoding='utf-8') as f:
-        f.write('window.TIMINGS = ')
-        f.write(json.dumps(timings, indent=2, ensure_ascii=False))
-        f.write(';\n')
-    
-    print(f'\n✓ 已生成 {output}')
-    
-    # 计算总时长
-    total_dur = sum(t['dur'] for t in timings.values())
-    print(f'✓ 总时长: {total_dur / 60:.1f} 分钟')
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..'))
+from scripts.audio_generator import generate_audio_for_chapter   # noqa: E402
+
+
+def main():
+    with open(os.path.join(HERE, 'narration.zh.json'), encoding='utf-8') as f:
+        narration = json.load(f)
+    generate_audio_for_chapter(
+        chapter_number=11,
+        chapter_dir=HERE,
+        narration=narration,
+        language='zh',
+        reuse_audio='--resynth' not in sys.argv,
+    )
+
 
 if __name__ == '__main__':
-    generate_timings()
+    main()

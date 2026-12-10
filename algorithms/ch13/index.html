@@ -175,156 +175,158 @@ let BEATS = [
     { x: 800, y: 160, size: 24, fill: DIM, anchor: 'middle', o: 0 });
   tw(subtitle, { o: 1 }, 0.5, 0.5);
   
-  // 左边：有向图
-  const directed = G(p, { x: 350, y: 350, o: 0 });
-  T(directed, '有向图', { x: 0, y: -120, size: 28, weight: 600, anchor: 'middle', fill: COL.chalk });
-  
-  const dn1 = drawGraphNode(directed, 'A', -80, -30, 28, READY);
-  const dn2 = drawGraphNode(directed, 'B', 80, -30, 28, READY);
-  const dn3 = drawGraphNode(directed, 'C', 0, 60, 28, READY);
-  
-  drawDirectedEdge(directed, -80, -30, 80, -30);
-  drawDirectedEdge(directed, 80, -30, 0, 60);
-  drawDirectedEdge(directed, -80, -30, 0, 60);
-  
-  T(directed, '边有方向性', { x: 0, y: 130, size: 20, fill: DIM, anchor: 'middle' });
+  // 左边：无环的有向图
+  const directed = G(p, { x: 350, y: 330, o: 0 });
+  const dA = drawGraphNode(directed, 'A', -120, -60);
+  const dB = drawGraphNode(directed, 'B', 0, 20);
+  const dC = drawGraphNode(directed, 'C', 120, -60);
+  drawDirectedEdge(directed, -120, -60, 0, 20);
+  drawDirectedEdge(directed, 0, 20, 120, -60);
+  T(directed, '边有方向：A → B 表示 B 依赖 A', { x: 0, y: 130, size: 20, fill: DIM, anchor: 'middle' });
   tw(directed, { o: 1 }, m('dag'), 0.7);
   
-  // 右边：有环图（错误）
-  const cyclic = G(p, { x: 1250, y: 350, o: 0 });
-  T(cyclic, '有环图 ✗', { x: 0, y: -120, size: 28, weight: 600, anchor: 'middle', fill: HIGHLIGHT });
+  const acyclic = T(p, '无环是关键 ✓', 
+    { x: 350, y: 540, size: 26, weight: 600, anchor: 'middle', fill: DONE, o: 0 });
+  tw(acyclic, { o: 1 }, m('acyclic'), 0.6);
   
-  const cn1 = drawGraphNode(cyclic, 'A', -80, -30, 28, HIGHLIGHT);
-  const cn2 = drawGraphNode(cyclic, 'B', 80, -30, 28, HIGHLIGHT);
-  const cn3 = drawGraphNode(cyclic, 'C', 0, 60, 28, HIGHLIGHT);
-  
-  drawDirectedEdge(cyclic, -80, -30, 80, -30, HIGHLIGHT);
-  drawDirectedEdge(cyclic, 80, -30, 0, 60, HIGHLIGHT);
-  drawDirectedEdge(cyclic, 0, 60, -80, -30, HIGHLIGHT);
-  
-  T(cyclic, '循环依赖，无解', { x: 0, y: 130, size: 20, fill: HIGHLIGHT, anchor: 'middle' });
+  // 右边：有环图（反例）
+  const cyclic = G(p, { x: 1250, y: 330, o: 0 });
+  const cA = drawGraphNode(cyclic, 'A', -100, -50, 32, HIGHLIGHT);
+  const cB = drawGraphNode(cyclic, 'B', 60, -80, 32, HIGHLIGHT);
+  const cC = drawGraphNode(cyclic, 'C', 60, 80, 32, HIGHLIGHT);
+  drawDirectedEdge(cyclic, -100, -50, 60, -80, HIGHLIGHT);
+  drawDirectedEdge(cyclic, 60, -80, 60, 80, HIGHLIGHT);
+  drawDirectedEdge(cyclic, 60, 80, -100, -50, HIGHLIGHT);
+  T(cyclic, '环路：A → B → C → A', { x: 0, y: 150, size: 20, fill: HIGHLIGHT, anchor: 'middle' });
   tw(cyclic, { o: 1 }, m('cycle'), 0.7);
   
-  // 底部说明
-  const note = T(p, '只有无环图才能进行拓扑排序', 
-    { x: 800, y: 580, size: 28, weight: 600, anchor: 'middle', fill: DONE, o: 0 });
-  tw(note, { o: 1 }, m('valid'), dur - m('valid'));
+  const impossible = T(p, '循环依赖：没有任何节点可以先开始，问题无解', 
+    { x: 1250, y: 560, size: 22, weight: 600, anchor: 'middle', fill: HIGHLIGHT, o: 0 });
+  tw(impossible, { o: 1 }, m('impossible'), 0.6);
+  
+  // 底部结论
+  const note = T(p, '只有无环的有向图才能进行拓扑排序；检测环也是它的副产品', 
+    { x: 800, y: 680, size: 26, weight: 600, anchor: 'middle', fill: DONE_DARK, o: 0 });
+  tw(note, { o: 1 }, m('valid'), 0.8);
+
+  clockRun(t => {
+    if (t > m('valid')) {
+      const pulse = 1 + Math.sin(t * 1.5) * 0.05;
+      put(note, { s: pulse });
+    }
+  }, m('valid'), { tail: true });
 },
 
 { audio: 'dag-concept' }],
 
-['topo-definition', '拓扑排序定义', () => {
+['topo-definition', '拓扑排序定义', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, '什么是拓扑排序？', { x: 800, y: 100, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  const title = T(p, '什么是拓扑排序？', { x: 800, y: 90, size: 42, weight: 700, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0.1, 0.6);
   
   // 上面：图示例
-  const graph = G(p, { x: 800, y: 280, o: 0 });
-  
-  const gn1 = drawGraphNode(graph, 'A', -200, 0, 28, READY);
-  const gn2 = drawGraphNode(graph, 'B', -60, 0, 28, READY);
-  const gn3 = drawGraphNode(graph, 'C', 80, 0, 28, READY);
-  const gn4 = drawGraphNode(graph, 'D', -60, 80, 28, READY);
-  
+  const graph = G(p, { x: 800, y: 250, o: 0 });
+  const gA = drawGraphNode(graph, 'A', -200, 0);
+  const gB = drawGraphNode(graph, 'B', -60, 0);
+  const gC = drawGraphNode(graph, 'C', 80, 0);
+  const gD = drawGraphNode(graph, 'D', -60, 90);
   drawDirectedEdge(graph, -200, 0, -60, 0);
   drawDirectedEdge(graph, -60, 0, 80, 0);
-  drawDirectedEdge(graph, -200, 0, -60, 80);
-  drawDirectedEdge(graph, -60, 80, 80, 0);
+  drawDirectedEdge(graph, -200, 0, -60, 90);
+  drawDirectedEdge(graph, -60, 90, 80, 0);
+  T(graph, '有向无环图', { x: 0, y: 160, size: 20, fill: DIM, anchor: 'middle' });
+  tw(graph, { o: 1 }, m('linear') - 1.2, 0.7);
   
-  tw(graph, { o: 1 }, 2.0, 0.7);
+  const rule = T(p, '排列规则：对于每一条 A → B 的边，A 必须排在 B 前面', 
+    { x: 800, y: 470, size: 24, anchor: 'middle', fill: DIM, o: 0 });
+  tw(rule, { o: 1 }, m('rule'), 0.6);
   
-  // 中间：规则
-  const rule = T(p, '排列规则：A → B 意味着 A 必须在 B 前面', 
-    { x: 800, y: 420, size: 24, anchor: 'middle', fill: DIM, o: 0 });
-  tw(rule, { o: 1 }, 8.0, 0.6);
+  const sequence = G(p, { x: 800, y: 560, o: 0 });
+  ['A', 'B', 'C', 'D'].forEach((ch, i) => {
+    mk('rect', { x: -150 + i * 80, y: -25, width: 60, height: 50, fill: DONE, rx: 8 }, sequence);
+    T(sequence, ch, { x: -120 + i * 80, y: 0, size: 24, weight: 700, anchor: 'middle', fill: '#fff' })
+      .setAttribute('dominant-baseline', 'central');
+  });
+  T(sequence, '线性序列：满足所有依赖关系', { x: 0, y: 55, size: 20, fill: DIM, anchor: 'middle' });
+  tw(sequence, { o: 1 }, m('satisfy'), 0.8);
   
-  // 下面：线性序列
-  const sequence = G(p, { x: 800, y: 540, o: 0 });
+  const unique = T(p, '注意：拓扑排序一般不是唯一的', 
+    { x: 800, y: 690, size: 26, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(unique, { o: 1 }, m('unique'), 0.7);
   
-  mk('rect', { x: -280, y: -25, width: 560, height: 50, fill: '#22322d', stroke: '#3a5047', 'stroke-width': 1.5, rx: 8 }, sequence);
-  
-  T(sequence, 'A', { x: -200, y: 0, size: 24, weight: 700, fill: '#ece8dc', anchor: 'middle' });
-  T(sequence, '→', { x: -130, y: 0, size: 20, fill: DIM, anchor: 'middle' });
-  T(sequence, 'D', { x: -60, y: 0, size: 24, weight: 700, fill: '#ece8dc', anchor: 'middle' });
-  T(sequence, '→', { x: 10, y: 0, size: 20, fill: DIM, anchor: 'middle' });
-  T(sequence, 'B', { x: 80, y: 0, size: 24, weight: 700, fill: '#ece8dc', anchor: 'middle' });
-  T(sequence, '→', { x: 150, y: 0, size: 20, fill: DIM, anchor: 'middle' });
-  T(sequence, 'C', { x: 220, y: 0, size: 24, weight: 700, fill: '#ece8dc', anchor: 'middle' });
-  
-  T(sequence, '线性序列（满足所有依赖）', { x: 0, y: 50, size: 20, fill: DIM, anchor: 'middle' });
-  
-  tw(sequence, { o: 1 }, 16.0, 0.8);
-  
-  const note = T(p, '注意：拓扑排序一般不唯一', 
-    { x: 800, y: 680, size: 26, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
-  tw(note, { o: 1 }, 24.0, 0.7);
+  const example = T(p, '比如两个互不依赖的节点，谁先谁后都可以', 
+    { x: 800, y: 760, size: 24, fill: DIM, anchor: 'middle', o: 0 });
+  tw(example, { o: 1 }, m('example'), 0.7);
 },
 
 { audio: 'topo-definition' }],
 
-['kahn-concept', 'Kahn 算法原理', () => {
+['kahn-concept', 'Kahn 算法原理', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, 'Kahn 算法', { x: 800, y: 90, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  const title = T(p, 'Kahn 算法', { x: 800, y: 80, size: 42, weight: 700, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0.1, 0.6);
   
   const subtitle = T(p, 'Arthur Kahn, 1962', 
-    { x: 800, y: 150, size: 22, fill: DIM, anchor: 'middle', o: 0 });
+    { x: 800, y: 140, size: 22, fill: DIM, anchor: 'middle', o: 0 });
   tw(subtitle, { o: 1 }, 0.5, 0.5);
   
   // 核心概念：入度
-  const concept = G(p, { x: 400, y: 250, o: 0 });
+  const concept = G(p, { x: 400, y: 240, o: 0 });
   T(concept, '核心概念：入度', { x: 0, y: 0, size: 28, weight: 600, anchor: 'middle' });
   
-  const example = G(concept, { x: 0, y: 70 });
+  const example = G(concept, { x: 0, y: 90 });
   const en = drawGraphNode(example, 'A', 0, 0, 28, READY);
-  drawDirectedEdge(example, -80, -30, -5, -2, READY);
-  drawDirectedEdge(example, -80, 40, -5, 5, READY);
-  drawDirectedEdge(example, 80, 0, 30, 0, READY);
-  
-  T(example, '入度 = 3', { x: 0, y: 60, size: 20, fill: DIM, anchor: 'middle' });
-  
-  tw(concept, { o: 1 }, 2.0, 0.7);
+  drawDirectedEdge(example, -90, -40, -5, -3, READY);
+  drawDirectedEdge(example, -90, 45, -5, 5, READY);
+  drawDirectedEdge(example, 90, 0, 32, 0, READY);
+  T(example, '入度 = 3', { x: 0, y: 62, size: 20, fill: DIM, anchor: 'middle' });
+  tw(concept, { o: 1 }, m('degree'), 0.7);
   
   const zero = T(p, '入度为 0 → 没有前置依赖 → 可立即执行', 
-    { x: 400, y: 400, size: 22, anchor: 'middle', fill: DONE, o: 0 });
-  tw(zero, { o: 1 }, 8.0, 0.6);
+    { x: 400, y: 460, size: 22, anchor: 'middle', fill: DONE, o: 0 });
+  tw(zero, { o: 1 }, m('zero'), 0.6);
   
-  // 算法步骤
+  const idea = T(p, '算法思想很直观：', 
+    { x: 400, y: 520, size: 24, weight: 600, anchor: 'middle', fill: PROCESSING, o: 0 });
+  tw(idea, { o: 1 }, m('idea'), 0.6);
+  
+  // 算法步骤（右列），随旁白逐条出现
   const steps = [
-    '1. 计算所有节点的入度',
-    '2. 入度为 0 的节点入队',
-    '3. 取出节点，加入结果',
-    '4. 删除其所有出边',
-    '5. 更新相邻节点入度',
-    '6. 重复直到队列为空'
+    { text: '1. 统计每个节点的入度', mark: 'step1' },
+    { text: '2. 入度为 0 的节点入队', mark: 'step2' },
+    { text: '3. 取出节点，加入结果', mark: 'step3' },
+    { text: '4. 删除其所有出边', mark: 'step4' },
+    { text: '5. 更新相邻节点入度', mark: 'step5' },
+    { text: '6. 重复直到队列为空', mark: 'repeat' }
   ];
   
-  let stepY = 250;
-  steps.forEach((step, i) => {
-    const t = T(p, step, { x: 1200, y: stepY, size: 22, anchor: 'start', o: 0 });
-    tw(t, { o: 1 }, 14.0 + i * 6.0, 0.6);
-    stepY += 50;
+  steps.forEach((s, i) => {
+    const t = T(p, s.text, { x: 1200, y: 220 + i * 55, size: 22, anchor: 'middle', o: 0 });
+    tw(t, { o: 1 }, m(s.mark), 0.6);
   });
   
-  const check = T(p, '最后检查：输出节点数 = 总节点数 ✓', 
-    { x: 800, y: 650, size: 24, weight: 600, anchor: 'middle', fill: DONE, o: 0 });
-  tw(check, { o: 1 }, 48.0, 0.7);
+  const check = T(p, '最后检查：输出节点数 = 总节点数 ✓（少了说明有环）', 
+    { x: 800, y: 620, size: 24, weight: 600, anchor: 'middle', fill: DONE, o: 0 });
+  tw(check, { o: 1 }, m('check'), 0.7);
+  
+  clockRun(t => {
+    if (t > m('check')) {
+      const pulse = 1 + Math.sin(t * 1.5) * 0.05;
+      put(check, { s: pulse });
+    }
+  }, 56, { tail: true });
 },
 
 { audio: 'kahn-concept' }],
 
-['kahn-example', 'Kahn 算法简单示例', () => {
+['kahn-example', 'Kahn 算法简单示例', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, 'Kahn 算法示例', { x: 800, y: 90, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  const title = T(p, 'Kahn 算法示例', { x: 800, y: 80, size: 42, weight: 700, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0.1, 0.6);
   
-  // 图定义
-  const graphG = G(p, { x: 800, y: 320, o: 0 });
-  
-  // 5 个节点
   const positions = {
     A: { x: -250, y: -80 },
     B: { x: -250, y: 40 },
@@ -332,68 +334,73 @@ let BEATS = [
     D: { x: 100, y: -20 },
     E: { x: 250, y: -20 }
   };
+  const edges = [['A','C'],['A','D'],['B','D'],['B','E'],['D','E']];
   
-  // 边
-  const edges = [
-    ['A', 'C'], ['A', 'D'],
-    ['B', 'D'], ['B', 'E'],
-    ['D', 'E']
-  ];
-  
-  // 绘制边
+  const gEdges = G(p, { x: 800, y: 300, o: 0 });
   edges.forEach(([from, to]) => {
-    const p1 = positions[from];
-    const p2 = positions[to];
-    drawDirectedEdge(graphG, p1.x, p1.y, p2.x, p2.y);
+    drawDirectedEdge(gEdges, positions[from].x, positions[from].y, positions[to].x, positions[to].y);
   });
   
-  // 绘制节点
+  const gNodes = G(p, { x: 800, y: 300, o: 0 });
   const nodes = {};
   Object.keys(positions).forEach(key => {
-    const pos = positions[key];
-    nodes[key] = drawGraphNode(graphG, key, pos.x, pos.y);
+    nodes[key] = drawGraphNode(gNodes, key, positions[key].x, positions[key].y);
   });
   
-  tw(graphG, { o: 1 }, 2.0, 0.7);
+  tw(gNodes, { o: 1 }, m('nodes'), 0.7);
+  tw(gEdges, { o: 1 }, m('edges'), 0.7);
   
-  // 入度显示
+  // 入度标签（degree-calc 时逐个出现）
   const degrees = { A: 0, B: 0, C: 1, D: 2, E: 2 };
-  const degreeLabels = {};
-  Object.keys(degrees).forEach(key => {
+  Object.keys(degrees).forEach((key, i) => {
     const pos = positions[key];
-    degreeLabels[key] = drawDegreeLabel(graphG, degrees[key], pos.x, pos.y - 50);
-    tw(degreeLabels[key].g, { o: 1 }, 12.0, 0.5);
+    const lab = drawDegreeLabel(gNodes, degrees[key], pos.x, pos.y - 55);
+    put(lab.g, { o: 0 });
+    tw(lab.g, { o: 1 }, m('degree-calc') + i * 0.5, 0.5);
   });
   
   // 队列显示
   const queue = T(p, '队列: [ A, B ]', 
-    { x: 800, y: 480, size: 24, weight: 600, anchor: 'middle', fill: PROCESSING, o: 0 });
-  tw(queue, { o: 1 }, 18.0, 0.6);
+    { x: 800, y: 470, size: 24, weight: 600, anchor: 'middle', fill: PROCESSING, o: 0 });
+  tw(queue, { o: 1 }, m('queue-init'), 0.6);
+  
+  // 每轮状态行 + 节点变绿
+  const status = T(p, '', { x: 800, y: 540, size: 22, fill: DIM, anchor: 'middle', o: 0 });
+  const stepTexts = [
+    { mark: 'step1', text: '① 取出 A → 输出；C、D 入度各减 1', node: 'A' },
+    { mark: 'step2', text: '② 取出 B → 输出；D、E 入度各减 1，D 入队', node: 'B' },
+    { mark: 'step3', text: '③ 取出 C（没有出边）', node: 'C' },
+    { mark: 'step4', text: '④ 取出 D → E 入度变 0，入队', node: 'D' },
+    { mark: 'step5', text: '⑤ 取出 E → 队列为空，完成', node: 'E' }
+  ];
+  tw(status, { o: 1 }, m('step1'), 0.3);
+  stepTexts.forEach(s => {
+    tw(status, { _text: s.text }, m(s.mark) + 0.05, 0.2);
+    tw(nodes[s.node].circle, { c_fill: DONE }, m(s.mark) + 0.5, 0.4);
+  });
   
   // 输出序列
   const output = T(p, '输出: A → B → C → D → E', 
-    { x: 800, y: 580, size: 28, weight: 600, anchor: 'middle', fill: DONE, o: 0 });
-  tw(output, { o: 1 }, 55.0, 0.8);
+    { x: 800, y: 620, size: 28, weight: 600, anchor: 'middle', fill: DONE, o: 0 });
+  tw(output, { o: 1 }, m('result'), 0.8);
   
-  const alt = T(p, '或: B → A → C → D → E', 
-    { x: 800, y: 630, size: 24, fill: DIM, anchor: 'middle', o: 0 });
-  tw(alt, { o: 1 }, 62.0, 0.6);
+  const alt = T(p, '或: B → A → C → D → E（不唯一）', 
+    { x: 800, y: 685, size: 24, fill: DIM, anchor: 'middle', o: 0 });
+  tw(alt, { o: 1 }, m('result') + 2.2, 0.6);
 },
 
 { audio: 'kahn-example' }],
 
-['kahn-demo', 'Kahn 算法完整演示', () => {
+['kahn-demo', 'Kahn 算法完整演示', (m, dur) => {
   const p = panel(0);
   
-  // 定义检测脚本认可的颜色常量
   const UNVISITED = '#95a5a6';
   const CURRENT = '#f39c12';
   const VISITED = '#2ecc71';
   
-  const title = T(p, '课程依赖图排序', { x: 800, y: 70, size: 36, weight: 700, anchor: 'middle', o: 0 });
+  const title = T(p, '课程依赖图排序', { x: 800, y: 60, size: 36, weight: 700, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0.1, 0.6);
   
-  // 定义课程节点位置
   const courses = {
     '数学': { x: 250, y: 200 },
     '编程': { x: 250, y: 340 },
@@ -404,7 +411,6 @@ let BEATS = [
     '高级算法': { x: 1150, y: 400 }
   };
   
-  // 依赖关系
   const deps = [
     ['数学', '数据结构'], ['数学', '算法'],
     ['编程', '数据结构'],
@@ -412,387 +418,322 @@ let BEATS = [
     ['算法', '编译原理'], ['算法', '高级算法']
   ];
   
-  const graphG = G(p, { o: 0 });
-  
-  // 绘制所有边
+  const gEdges = G(p, { o: 0 });
   const edgeElems = {};
-  deps.forEach(([from, to], i) => {
-    const p1 = courses[from];
-    const p2 = courses[to];
-    edgeElems[`${from}-${to}`] = drawDirectedEdge(graphG, p1.x, p1.y, p2.x, p2.y);
+  deps.forEach(([from, to]) => {
+    edgeElems[`${from}-${to}`] = drawDirectedEdge(gEdges, courses[from].x, courses[from].y, courses[to].x, courses[to].y);
   });
   
-  // 绘制所有节点
+  const gNodes = G(p, { o: 0 });
   const nodeElems = {};
   Object.keys(courses).forEach(name => {
     const pos = courses[name];
-    nodeElems[name] = drawGraphNode(graphG, name.length > 2 ? name.substring(0, 2) : name, pos.x, pos.y, 30, UNVISITED);
+    nodeElems[name] = drawGraphNode(gNodes, name.length > 2 ? name.substring(0, 2) : name, pos.x, pos.y, 30, UNVISITED);
   });
   
-  tw(graphG, { o: 1 }, 2.0, 0.7);
+  tw(gNodes, { o: 1 }, m('graph'), 0.7);
+  tw(gEdges, { o: 1 }, m('relationships'), 0.7);
   
-  // 入度标签
-  const initDegrees = {
-    '数学': 0, '编程': 0, '数据结构': 2, '算法': 2,
-    '操作系统': 1, '编译原理': 1, '高级算法': 1
-  };
-  
+  // 入度标签（degree-show 时逐个出现）
+  const initDegrees = { '数学': 0, '编程': 0, '数据结构': 2, '算法': 2, '操作系统': 1, '编译原理': 1, '高级算法': 1 };
   const degreeElems = {};
-  Object.keys(courses).forEach(name => {
+  Object.keys(courses).forEach((name, i) => {
     const pos = courses[name];
-    degreeElems[name] = drawDegreeLabel(graphG, initDegrees[name], pos.x, pos.y + 50);
-    tw(degreeElems[name].g, { o: 1 }, 12.0, 0.5);
+    degreeElems[name] = drawDegreeLabel(gNodes, initDegrees[name], pos.x, pos.y + 52);
+    put(degreeElems[name].g, { o: 0 });
+    tw(degreeElems[name].g, { o: 1 }, m('degree-show') + i * 0.6, 0.5);
   });
   
-  // 队列显示区域
-  const queueBg = put(mk('rect', { x: 200, y: 520, width: 1200, height: 60, fill: '#22322d', stroke: '#3a5047', 'stroke-width': 2, rx: 8 }, p), { o: 0 });
-  tw(queueBg, { o: 1 }, 18.0, 0.5);
+  // 队列 / 输出区域
+  const queueBg = mk('rect', { x: 200, y: 520, width: 1200, height: 60, fill: '#22322d', stroke: '#3a5047', 'stroke-width': 2, rx: 8 }, p);
+  const resultBg = mk('rect', { x: 200, y: 620, width: 1200, height: 60, fill: '#22322d', stroke: VISITED, 'stroke-width': 2, rx: 8 }, p);
+  const queueLabel = T(p, '队列:', { x: 220, y: 550, size: 22, weight: 600, fill: '#ece8dc', anchor: 'start' });
+  const resultLabel = T(p, '输出:', { x: 220, y: 650, size: 22, weight: 600, fill: '#ece8dc', anchor: 'start' });
+  let queueText = T(p, '[ 数学, 编程 ]', { x: 320, y: 550, size: 22, fill: CURRENT, anchor: 'start' });
+  let resultText = T(p, '', { x: 320, y: 650, size: 20, fill: VISITED, weight: 600, anchor: 'start' });
+  queueLabel.setAttribute('dominant-baseline', 'central');
+  resultLabel.setAttribute('dominant-baseline', 'central');
+  queueText.setAttribute('dominant-baseline', 'central');
+  resultText.setAttribute('dominant-baseline', 'central');
   
-  const queueLabel = T(p, '队列:', { x: 220, y: 550, size: 22, weight: 600, fill: '#ece8dc', anchor: 'start', o: 0 });
-  tw(queueLabel, { o: 1 }, 18.0, 0.5);
+  [queueBg, resultBg, queueLabel, resultLabel, queueText, resultText].forEach(el => {
+    put(el, { o: 0 });
+    tw(el, { o: 1 }, m('queue-start'), 0.5);
+  });
   
-  let queueText = T(p, '[ 数学, 编程 ]', { x: 320, y: 550, size: 22, fill: '#f39c12', anchor: 'start'});
-  tw(queueText, { o: 1 }, 18.0, 0.5);
+  // 每轮：出队(橙) → 删边 → 更新入度 → 变绿入输出 → 更新队列
+  // 前 4 轮间隔充裕（~9s），后 3 轮间隔短（~3-4s），内部动作压缩
+  const rounds = [
+    { mark: 'round1', node: '数学', out: '数学',
+      queue: '[ 编程 ]',
+      edges: ['数学-数据结构', '数学-算法'],
+      degree: { '数据结构': '1', '算法': '1' },
+      long: true },
+    { mark: 'round2', node: '编程', out: '数学 → 编程',
+      queue: '[ 数据结构 ]',
+      edges: ['编程-数据结构'],
+      degree: { '数据结构': '0' },
+      long: true },
+    { mark: 'round3', node: '数据结构', out: '数学 → 编程 → 数据结构',
+      queue: '[ 算法, 操作系统 ]',
+      edges: ['数据结构-算法', '数据结构-操作系统'],
+      degree: { '算法': '0', '操作系统': '0' },
+      long: true },
+    { mark: 'round4', node: '算法', out: '数学 → 编程 → 数据结构 → 算法',
+      queue: '[ 操作系统, 编译原理, 高级算法 ]',
+      edges: ['算法-编译原理', '算法-高级算法'],
+      degree: { '编译原理': '0', '高级算法': '0' },
+      long: true },
+    { mark: 'round5', node: '操作系统', out: '数学 → 编程 → 数据结构 → 算法 → 操作系统',
+      queue: '[ 编译原理, 高级算法 ]',
+      edges: [], degree: {}, long: false },
+    { mark: 'round6', node: '编译原理', out: '数学 → 编程 → 数据结构 → 算法 → 操作系统 → 编译原理',
+      queue: '[ 高级算法 ]',
+      edges: [], degree: {}, long: false },
+    { mark: 'round7', node: '高级算法', out: '数学 → 编程 → 数据结构 → 算法 → 操作系统 → 编译原理 → 高级算法',
+      queue: '[ ]',
+      edges: [], degree: {}, long: false }
+  ];
   
-  // 输出结果显示区域
-  const resultBg = put(mk('rect', { x: 200, y: 620, width: 1200, height: 60, fill: '#22322d', stroke: DONE, 'stroke-width': 2, rx: 8 }, p), { o: 0 });
-  tw(resultBg, { o: 1 }, 18.0, 0.5);
+  rounds.forEach(r => {
+    const t0 = m(r.mark);
+    tw(nodeElems[r.node].circle, { c_fill: CURRENT }, t0, 0.4);
+    r.edges.forEach(key => {
+      tw(edgeElems[key].g, { o: 0 }, t0 + 0.8, 0.5);
+    });
+    Object.keys(r.degree).forEach(name => {
+      const lab = degreeElems[name];
+      prog(() => { lab.text.textContent = r.degree[name]; }, t0 + 1.6, 0.01);
+      if (r.degree[name] === '0') tw(lab.g, { o: 0 }, t0 + 1.8, 0.3);
+    });
+    const visitT = r.long ? t0 + 2.2 : t0 + 1.0;
+    tw(nodeElems[r.node].circle, { c_fill: VISITED }, visitT, 0.4);
+    const outT = r.long ? t0 + 2.6 : t0 + 1.4;
+    prog(() => { resultText.textContent = r.out; }, outT, 0.01);
+    prog(() => { queueText.textContent = r.queue; }, outT + 0.6, 0.01);
+  });
   
-  const resultLabel = T(p, '输出:', { x: 220, y: 650, size: 22, weight: 600, fill: '#ece8dc', anchor: 'start', o: 0 });
-  tw(resultLabel, { o: 1 }, 18.0, 0.5);
-  
-  let resultText = T(p, '', { x: 320, y: 650, size: 20, fill: '#2ecc71', weight: 600, anchor: 'start'});
-  tw(resultText, { o: 1 }, 18.0, 0.5);
-  
-  // 动画序列
-  let t = 22.0;
-  
-  // Round 1: 处理"数学"
-  tw(nodeElems['数学'].circle, { c_fill: CURRENT }, t, 0.4);
-  t += 0.5;
-  
-  // 删除数学的出边
-  tw(edgeElems['数学-数据结构'].line, { c_stroke: EDGE_DELETED }, t, 0.5);
-  tw(edgeElems['数学-数据结构'].arrow, { c_fill: EDGE_DELETED }, t, 0.5);
-  tw(edgeElems['数学-算法'].line, { c_stroke: EDGE_DELETED }, t, 0.5);
-  tw(edgeElems['数学-算法'].arrow, { c_fill: EDGE_DELETED }, t, 0.5);
-  t += 0.6;
-  
-  // 更新入度
-  prog(() => {
-    degreeElems['数据结构'].text.textContent = '1';
-    degreeElems['算法'].text.textContent = '1';
-  }, t, 0.01);
-  t += 0.5;
-  
-  tw(nodeElems['数学'].circle, { c_fill: VISITED }, t, 0.4);
-  prog(() => { resultText.remove(); resultText = T(p, '数学', {  x: 320, y: 650, size: 20, fill: '#2ecc71', weight: 600, anchor: 'start' }); }, t, 0.01);
-  t += 1.0;
-  
-  // 更新队列
-  prog(() => { queueText.remove(); queueText = T(p, '[ 编程 ]', {  x: 320, y: 550, size: 22, fill: '#f39c12', anchor: 'start' }); }, t, 0.01);
-  t += 0.5;
-  
-  // Round 2: 处理"编程"
-  tw(nodeElems['编程'].circle, { c_fill: CURRENT }, t, 0.4);
-  t += 0.5;
-  
-  tw(edgeElems['编程-数据结构'].line, { c_stroke: EDGE_DELETED }, t, 0.5);
-  tw(edgeElems['编程-数据结构'].arrow, { c_fill: EDGE_DELETED }, t, 0.5);
-  t += 0.6;
-  
-  prog(() => { degreeElems['数据结构'].text.textContent = '0'; }, t, 0.01);
-  tw(degreeElems['数据结构'].g, { o: 0 }, t, 0.3);
-  t += 0.5;
-  
-  tw(nodeElems['编程'].circle, { c_fill: VISITED }, t, 0.4);
-  prog(() => { resultText.remove(); resultText = T(p, '数学 → 编程', {  x: 320, y: 650, size: 20, fill: '#2ecc71', weight: 600, anchor: 'start' }); }, t, 0.01);
-  t += 1.0;
-  
-  prog(() => { queueText.remove(); queueText = T(p, '[ 数据结构 ]', {  x: 320, y: 550, size: 22, fill: '#f39c12', anchor: 'start' }); }, t, 0.01);
-  t += 0.5;
-  
-  // Round 3: 处理"数据结构"
-  tw(nodeElems['数据结构'].circle, { c_fill: CURRENT }, t, 0.4);
-  t += 0.5;
-  
-  tw(edgeElems['数据结构-算法'].line, { c_stroke: EDGE_DELETED }, t, 0.5);
-  tw(edgeElems['数据结构-算法'].arrow, { c_fill: EDGE_DELETED }, t, 0.5);
-  tw(edgeElems['数据结构-操作系统'].line, { c_stroke: EDGE_DELETED }, t, 0.5);
-  tw(edgeElems['数据结构-操作系统'].arrow, { c_fill: EDGE_DELETED }, t, 0.5);
-  t += 0.6;
-  
-  prog(() => {
-    degreeElems['算法'].text.textContent = '0';
-    degreeElems['操作系统'].text.textContent = '0';
-  }, t, 0.01);
-  tw(degreeElems['算法'].g, { o: 0 }, t, 0.3);
-  tw(degreeElems['操作系统'].g, { o: 0 }, t, 0.3);
-  t += 0.5;
-  
-  tw(nodeElems['数据结构'].circle, { c_fill: VISITED }, t, 0.4);
-  prog(() => { resultText.remove(); resultText = T(p, '数学 → 编程 → 数据结构', {  x: 320, y: 650, size: 20, fill: '#2ecc71', weight: 600, anchor: 'start' }); }, t, 0.01);
-  t += 1.0;
-  
-  prog(() => { queueText.remove(); queueText = T(p, '[ 算法, 操作系统 ]', {  x: 320, y: 550, size: 22, fill: '#f39c12', anchor: 'start' }); }, t, 0.01);
-  t += 0.5;
-  
-  // Round 4: 处理"算法"
-  tw(nodeElems['算法'].circle, { c_fill: CURRENT }, t, 0.4);
-  t += 0.5;
-  
-  tw(edgeElems['算法-编译原理'].line, { c_stroke: EDGE_DELETED }, t, 0.5);
-  tw(edgeElems['算法-编译原理'].arrow, { c_fill: EDGE_DELETED }, t, 0.5);
-  tw(edgeElems['算法-高级算法'].line, { c_stroke: EDGE_DELETED }, t, 0.5);
-  tw(edgeElems['算法-高级算法'].arrow, { c_fill: EDGE_DELETED }, t, 0.5);
-  t += 0.6;
-  
-  prog(() => {
-    degreeElems['编译原理'].text.textContent = '0';
-    degreeElems['高级算法'].text.textContent = '0';
-  }, t, 0.01);
-  tw(degreeElems['编译原理'].g, { o: 0 }, t, 0.3);
-  tw(degreeElems['高级算法'].g, { o: 0 }, t, 0.3);
-  t += 0.5;
-  
-  tw(nodeElems['算法'].circle, { c_fill: VISITED }, t, 0.4);
-  prog(() => { resultText.remove(); resultText = T(p, '数学 → 编程 → 数据结构 → 算法', {  x: 320, y: 650, size: 20, fill: '#2ecc71', weight: 600, anchor: 'start' }); }, t, 0.01);
-  t += 1.0;
-  
-  prog(() => { queueText.remove(); queueText = T(p, '[ 操作系统, 编译原理, 高级算法 ]', {  x: 320, y: 550, size: 22, fill: '#f39c12', anchor: 'start' }); }, t, 0.01);
-  t += 0.5;
-  
-  // Round 5-7: 处理剩余节点
-  tw(nodeElems['操作系统'].circle, { c_fill: CURRENT }, t, 0.3);
-  t += 0.4;
-  tw(nodeElems['操作系统'].circle, { c_fill: VISITED }, t, 0.3);
-  t += 0.5;
-  
-  tw(nodeElems['编译原理'].circle, { c_fill: CURRENT }, t, 0.3);
-  t += 0.4;
-  tw(nodeElems['编译原理'].circle, { c_fill: VISITED }, t, 0.3);
-  t += 0.5;
-  
-  tw(nodeElems['高级算法'].circle, { c_fill: CURRENT }, t, 0.3);
-  t += 0.4;
-  tw(nodeElems['高级算法'].circle, { c_fill: VISITED }, t, 0.3);
-  
-  prog(() => {
-    resultText.remove(); resultText = T(p, '数学 → 编程 → 数据结构 → 算法 → 操作系统 → 编译原理 → 高级算法', {  x: 320, y: 650, size: 20, fill: '#2ecc71', weight: 600, anchor: 'start' });
-    queueText.remove(); queueText = T(p, '[ ]', {  x: 320, y: 550, size: 22, fill: '#f39c12', anchor: 'start' });
-  }, t, 0.01);
-  
-  const complete = T(p, '✓ 排序完成！', { x: 800, y: 730, size: 28, weight: 700, fill: DONE_DARK, anchor: 'middle', o: 0 });
-  tw(complete, { o: 1 }, 100.0, 0.8, back);
+  const complete = T(p, '✓ 排序完成！得到一个合法的学习路径', { x: 800, y: 740, size: 28, weight: 700, fill: DONE_DARK, anchor: 'middle', o: 0 });
+  tw(complete, { o: 1 }, m('done'), 0.8);
 },
 
 { audio: 'kahn-demo' }],
 
-['dfs-method', 'DFS 拓扑排序', () => {
+['dfs-method', 'DFS 拓扑排序', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, 'DFS 方法', { x: 800, y: 100, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  const title = T(p, 'DFS 拓扑排序', { x: 800, y: 80, size: 42, weight: 700, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0.1, 0.6);
   
-  const subtitle = T(p, '基于深度优先搜索', 
-    { x: 800, y: 160, size: 26, fill: DIM, anchor: 'middle', o: 0 });
-  tw(subtitle, { o: 1 }, 0.5, 0.5);
-  
-  // 思路
-  const steps = [
-    { text: '1. 从未访问节点开始 DFS', y: 260, delay: 2.0 },
-    { text: '2. 递归访问所有后继节点', y: 320, delay: 8.0 },
-    { text: '3. 后继都完成后记录该节点', y: 380, delay: 14.0 },
-    { text: '4. 这是后序遍历', y: 440, delay: 20.0 },
-    { text: '5. 最后反转记录顺序', y: 500, delay: 26.0 },
-    { text: '6. 得到拓扑排序', y: 560, delay: 32.0 }
+  const rows = [
+    { text: '思路与 Kahn 算法完全不同', mark: 'dfs', y: 190, color: PROCESSING },
+    { text: '1. 从任意未访问节点开始 DFS', mark: 'visit', y: 255, color: '#ece8dc' },
+    { text: '2. 递归访问所有后继节点', mark: 'recursive', y: 315, color: '#ece8dc' },
+    { text: '3. 后继都完成后，记录该节点', mark: 'finish', y: 375, color: '#ece8dc' },
+    { text: '4. 这是后序遍历', mark: 'post-order', y: 435, color: '#ece8dc' },
+    { text: '5. 反转记录顺序 → 拓扑排序', mark: 'reverse', y: 495, color: '#ece8dc' },
+    { text: '为什么反转？依赖的节点先被记录，反转后排在前面', mark: 'why', y: 565, size: 22, color: DIM },
+    { text: '三种状态：未访问 / 访问中 / 已完成', mark: 'mark', y: 630, size: 24, color: DIM },
+    { text: '访问到「访问中」的节点 → 有环', mark: 'cycle-detect', y: 700, size: 24, color: HIGHLIGHT }
   ];
   
-  steps.forEach(({ text, y, delay }) => {
-    const t = T(p, text, { x: 800, y, size: 26, anchor: 'middle', o: 0 });
-    tw(t, { o: 1 }, delay, 0.6);
+  rows.forEach(r => {
+    const t = T(p, r.text, { x: 800, y: r.y, size: r.size || 26, weight: 600, anchor: 'middle', fill: r.color, o: 0 });
+    tw(t, { o: 1 }, m(r.mark), 0.7);
   });
-  
-  const why = T(p, '为什么反转？后继先完成 → 依赖少 → 应该排在后面', 
-    { x: 800, y: 650, size: 22, fill: PROCESSING, anchor: 'middle', o: 0 });
-  tw(why, { o: 1 }, 38.0, 0.7);
 },
 
 { audio: 'dfs-method' }],
 
-['dfs-example', 'DFS 方法示例', () => {
+['dfs-example', 'DFS 方法示例', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, 'DFS 拓扑排序示例', { x: 800, y: 90, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  const title = T(p, 'DFS 拓扑排序示例', { x: 800, y: 70, size: 42, weight: 700, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0.1, 0.6);
   
-  // 简化的课程图
-  const graphG = G(p, { x: 800, y: 320, o: 0 });
-  
+  // 课程图（与 kahn-demo 同一张图）
   const courses = {
-    '数学': { x: -200, y: -60 },
-    '编程': { x: -200, y: 60 },
-    '数据结构': { x: 0, y: 0 },
-    '算法': { x: 200, y: 0 }
+    '数学': { x: 250, y: 190 },
+    '编程': { x: 250, y: 320 },
+    '数据结构': { x: 550, y: 255 },
+    '算法': { x: 850, y: 255 },
+    '操作系统': { x: 1150, y: 170 },
+    '编译原理': { x: 1150, y: 275 },
+    '高级算法': { x: 1150, y: 380 }
   };
-  
   const deps = [
-    ['数学', '数据结构'], ['编程', '数据结构'],
-    ['数据结构', '算法']
+    ['数学', '数据结构'], ['数学', '算法'],
+    ['编程', '数据结构'],
+    ['数据结构', '算法'], ['数据结构', '操作系统'],
+    ['算法', '编译原理'], ['算法', '高级算法']
   ];
   
+  const gEdges = G(p, { o: 0 });
   deps.forEach(([from, to]) => {
-    const p1 = courses[from];
-    const p2 = courses[to];
-    drawDirectedEdge(graphG, p1.x, p1.y, p2.x, p2.y);
+    drawDirectedEdge(gEdges, courses[from].x, courses[from].y, courses[to].x, courses[to].y);
   });
-  
+  const gNodes = G(p, { o: 0 });
+  const nodeElems = {};
   Object.keys(courses).forEach(name => {
     const pos = courses[name];
-    drawGraphNode(graphG, name.length > 2 ? name.substring(0, 2) : name, pos.x, pos.y, 28, READY);
+    nodeElems[name] = drawGraphNode(gNodes, name.length > 2 ? name.substring(0, 2) : name, pos.x, pos.y, 28, PENDING);
   });
   
-  tw(graphG, { o: 1 }, 2.0, 0.7);
+  tw(gNodes, { o: 1 }, m('start') - 2.4, 0.7);
+  tw(gEdges, { o: 1 }, m('start') - 2.0, 0.7);
   
-  // DFS 过程说明
-  const process = [
-    { text: '从数学开始 DFS', y: 480, delay: 8.0 },
-    { text: '访问数据结构 → 访问算法', y: 530, delay: 14.0 },
-    { text: '后序记录: 算法, 数据结构, 数学', y: 580, delay: 26.0 },
-    { text: '访问编程 → 已访问过', y: 630, delay: 38.0 }
+  // 状态行（随旁白逐步更新）+ 节点变色
+  const status = T(p, '', { x: 800, y: 480, size: 24, weight: 600, anchor: 'middle', o: 0 });
+  const steps = [
+    { mark: 'start', text: '① 从数学基础开始', nodes: { '数学': PROCESSING } },
+    { mark: 'go-deep', text: '② 递归访问后继：数据结构', nodes: { '数据结构': PROCESSING } },
+    { mark: 'deeper', text: '③ 再访问：算法', nodes: { '算法': PROCESSING } },
+    { mark: 'deepest', text: '④ 再访问：编译原理、高级算法', nodes: { '编译原理': PROCESSING, '高级算法': PROCESSING } },
+    { mark: 'back-track', text: '⑤ 高级算法、编译原理无后继 → 记录', nodes: { '编译原理': DONE, '高级算法': DONE } },
+    { mark: 'back-more', text: '⑥ 回溯：记录算法', nodes: { '算法': DONE } },
+    { mark: 'continue', text: '⑦ 记录操作系统、数据结构', nodes: { '操作系统': DONE, '数据结构': DONE } },
+    { mark: 'finish-first', text: '⑧ 数学基础路径完成', nodes: { '数学': DONE } },
+    { mark: 'next-root', text: '⑨ 记录编程基础', nodes: { '编程': DONE } }
   ];
-  
-  process.forEach(({ text, y, delay }) => {
-    const t = T(p, text, { x: 800, y, size: 22, fill: DIM, anchor: 'middle', o: 0 });
-    tw(t, { o: 1 }, delay, 0.6);
+  tw(status, { o: 1 }, m('start'), 0.3);
+  steps.forEach(s => {
+    tw(status, { _text: s.text }, m(s.mark) + 0.05, 0.2);
+    Object.keys(s.nodes).forEach(name => {
+      tw(nodeElems[name].circle, { c_fill: s.nodes[name] }, m(s.mark) + 0.4, 0.4);
+    });
   });
   
-  const result = T(p, '反转 → 编程, 数学, 数据结构, 算法 ✓', 
-    { x: 800, y: 710, size: 26, weight: 600, fill: DONE, anchor: 'middle', o: 0 });
-  tw(result, { o: 1 }, 55.0, 0.8);
+  const postorder = T(p, '后序记录：高级算法、编译原理、操作系统、算法、数据结构、数学基础、编程基础', 
+    { x: 800, y: 560, size: 22, fill: DIM, anchor: 'middle', o: 0 });
+  tw(postorder, { o: 1 }, m('reverse-order'), 0.7);
+  
+  const result = T(p, '反转 → 编程基础、数学基础、数据结构、算法、操作系统、编译原理、高级算法 ✓', 
+    { x: 800, y: 640, size: 24, weight: 600, fill: DONE, anchor: 'middle', o: 0 });
+  tw(result, { o: 1 }, m('final'), 0.8);
+  
+  clockRun(t => {
+    if (t > m('final')) {
+      const pulse = 1 + Math.sin(t * 1.5) * 0.05;
+      put(result, { s: pulse });
+    }
+  }, 64, { tail: true });
 },
 
 { audio: 'dfs-example' }],
 
-['comparison', '两种方法对比', () => {
+['comparison', '两种方法对比', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, 'Kahn vs DFS', { x: 800, y: 100, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  const title = T(p, 'Kahn vs DFS', { x: 800, y: 90, size: 42, weight: 700, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0.1, 0.6);
   
   // 左侧：Kahn
-  const kahn = G(p, { x: 400, y: 300, o: 0 });
-  T(kahn, 'Kahn 算法', { x: 0, y: -80, size: 28, weight: 600, anchor: 'middle', fill: READY });
+  const kahnHead = T(p, 'Kahn 算法', { x: 400, y: 180, size: 28, weight: 600, anchor: 'middle', fill: READY, o: 0 });
+  tw(kahnHead, { o: 1 }, 1.0, 0.6);
   
   const kahnFeatures = [
-    '✓ 基于入度',
-    '✓ 迭代实现',
-    '✓ 队列控制',
-    '✓ 自带环检测',
-    '✓ 更直观'
+    { text: '✓ 基于入度，容易理解', mark: 'kahn-pro' },
+    { text: '✓ 队列迭代，不需要递归', mark: 'kahn-iter' },
+    { text: '✓ 自带环检测', mark: 'kahn-cycle' },
+    { text: '✓ 可选节点顺序（如字典序）', mark: 'kahn-order' }
   ];
-  
-  kahnFeatures.forEach((text, i) => {
-    T(kahn, text, { x: 0, y: -20 + i * 45, size: 22, anchor: 'middle' });
+  kahnFeatures.forEach((f, i) => {
+    const t = T(p, f.text, { x: 400, y: 245 + i * 58, size: 22, anchor: 'middle', o: 0 });
+    tw(t, { o: 1 }, m(f.mark), 0.6);
   });
-  
-  tw(kahn, { o: 1 }, 2.0, 0.7);
   
   // 右侧：DFS
-  const dfs = G(p, { x: 1200, y: 300, o: 0 });
-  T(dfs, 'DFS 方法', { x: 0, y: -80, size: 28, weight: 600, anchor: 'middle', fill: PROCESSING });
+  const dfsHead = T(p, 'DFS 方法', { x: 1200, y: 180, size: 28, weight: 600, anchor: 'middle', fill: PROCESSING, o: 0 });
+  tw(dfsHead, { o: 1 }, 1.4, 0.6);
   
   const dfsFeatures = [
-    '✓ 后序遍历',
-    '✓ 递归实现',
-    '✓ 代码简洁',
-    '○ 需要状态标记',
-    '○ 不太直观'
+    { text: '✓ 代码简洁，递归优雅', mark: 'dfs-pro' },
+    { text: '✓ 符合思维，深入依赖链', mark: 'dfs-natural' },
+    { text: '○ 环检测需状态标记', mark: 'dfs-cycle' },
+    { text: '○ 输出取决于遍历顺序', mark: 'dfs-order' }
   ];
-  
-  dfsFeatures.forEach((text, i) => {
-    T(dfs, text, { x: 0, y: -20 + i * 45, size: 22, anchor: 'middle' });
+  dfsFeatures.forEach((f, i) => {
+    const t = T(p, f.text, { x: 1200, y: 245 + i * 58, size: 22, anchor: 'middle', o: 0 });
+    tw(t, { o: 1 }, m(f.mark), 0.6);
   });
   
-  tw(dfs, { o: 1 }, 8.0, 0.7);
+  const same = T(p, '时间复杂度都是 O(V + E)', 
+    { x: 800, y: 500, size: 22, fill: DIM, anchor: 'middle', o: 0 });
+  tw(same, { o: 1 }, 1.8, 0.6);
   
   // 底部总结
-  const same = T(p, '时间复杂度都是 O(V + E)，空间 O(V)', 
-    { x: 800, y: 580, size: 24, anchor: 'middle', fill: DIM, o: 0 });
-  tw(same, { o: 1 }, 20.0, 0.6);
-  
-  const choice = T(p, '实践中 Kahn 算法更常用', 
-    { x: 800, y: 660, size: 28, weight: 600, anchor: 'middle', fill: DONE, o: 0 });
-  tw(choice, { o: 1 }, 32.0, 0.8);
+  const practice = T(p, '实践中 Kahn 算法用得更多，更容易理解和调试', 
+    { x: 800, y: 580, size: 26, weight: 600, anchor: 'middle', fill: DONE, o: 0 });
+  tw(practice, { o: 1 }, m('practice'), 0.8);
 },
 
 { audio: 'comparison' }],
 
-['complexity', '复杂度分析', () => {
+['complexity', '复杂度分析', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, '算法复杂度', { x: 800, y: 100, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  const title = T(p, '算法复杂度', { x: 800, y: 90, size: 42, weight: 700, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0.1, 0.6);
   
   const assumption = T(p, '假设图有 V 个节点，E 条边', 
-    { x: 800, y: 180, size: 24, fill: DIM, anchor: 'middle', o: 0 });
-  tw(assumption, { o: 1 }, 2.0, 0.5);
+    { x: 800, y: 170, size: 24, fill: DIM, anchor: 'middle', o: 0 });
+  tw(assumption, { o: 1 }, m('vertices'), 0.5);
   
-  // Kahn 复杂度
-  const kahnBox = G(p, { x: 400, y: 350, o: 0 });
-  mk('rect', { x: -180, y: -100, width: 360, height: 200, fill: '#e8f4f8', stroke: READY, 'stroke-width': 2, rx: 8 }, kahnBox);
-  T(kahnBox, 'Kahn 算法', { x: 0, y: -70, size: 26, weight: 600, anchor: 'middle', fill: READY });
+  // Kahn 复杂度（空间一行在 kahn-space 时才出现）
+  const kahnBox = G(p, { x: 400, y: 340, o: 0 });
+  mk('rect', { x: -180, y: -105, width: 360, height: 210, fill: '#e8f4f8', stroke: READY, 'stroke-width': 2, rx: 8 }, kahnBox);
+  T(kahnBox, 'Kahn 算法', { x: 0, y: -72, size: 26, weight: 600, anchor: 'middle', fill: READY });
   T(kahnBox, '每个节点入队出队一次', { x: 0, y: -30, size: 20, anchor: 'middle', fill: READY_DARK });
   T(kahnBox, '每条边检查一次', { x: 0, y: 5, size: 20, anchor: 'middle', fill: READY_DARK });
-  T(kahnBox, '时间: O(V + E)', { x: 0, y: 50, size: 24, weight: 600, anchor: 'middle', fill: READY });
-  T(kahnBox, '空间: O(V)', { x: 0, y: 85, size: 22, anchor: 'middle', fill: READY_DARK });
-  
-  tw(kahnBox, { o: 1 }, 8.0, 0.7);
+  T(kahnBox, '时间: O(V + E)', { x: 0, y: 45, size: 24, weight: 600, anchor: 'middle', fill: READY });
+  const kahnSpace = T(kahnBox, '空间: O(V)（入度数组+队列+结果）', { x: 0, y: 85, size: 18, anchor: 'middle', fill: READY_DARK, o: 0 });
+  tw(kahnBox, { o: 1 }, m('kahn-time'), 0.7);
+  tw(kahnSpace, { o: 1 }, m('kahn-space'), 0.6);
   
   // DFS 复杂度
-  const dfsBox = G(p, { x: 1200, y: 350, o: 0 });
-  mk('rect', { x: -180, y: -100, width: 360, height: 200, fill: '#fef5e7', stroke: PROCESSING, 'stroke-width': 2, rx: 8 }, dfsBox);
-  T(dfsBox, 'DFS 方法', { x: 0, y: -70, size: 26, weight: 600, anchor: 'middle', fill: PROCESSING });
+  const dfsBox = G(p, { x: 1200, y: 340, o: 0 });
+  mk('rect', { x: -180, y: -105, width: 360, height: 210, fill: '#e8f4f8', stroke: PROCESSING, 'stroke-width': 2, rx: 8 }, dfsBox);
+  T(dfsBox, 'DFS 方法', { x: 0, y: -72, size: 26, weight: 600, anchor: 'middle', fill: PROCESSING_DARK });
   T(dfsBox, '每个节点访问一次', { x: 0, y: -30, size: 20, anchor: 'middle', fill: READY_DARK });
   T(dfsBox, '每条边遍历一次', { x: 0, y: 5, size: 20, anchor: 'middle', fill: READY_DARK });
-  T(dfsBox, '时间: O(V + E)', { x: 0, y: 50, size: 24, weight: 600, anchor: 'middle', fill: PROCESSING });
-  T(dfsBox, '空间: O(V)', { x: 0, y: 85, size: 22, anchor: 'middle', fill: READY_DARK });
+  T(dfsBox, '时间: O(V + E)', { x: 0, y: 45, size: 24, weight: 600, anchor: 'middle', fill: PROCESSING_DARK });
+  const dfsSpace = T(dfsBox, '空间: O(V)（递归栈最坏深度）', { x: 0, y: 85, size: 18, anchor: 'middle', fill: READY_DARK, o: 0 });
+  tw(dfsBox, { o: 1 }, m('dfs-time'), 0.7);
+  tw(dfsSpace, { o: 1 }, m('dfs-space'), 0.6);
   
-  tw(dfsBox, { o: 1 }, 22.0, 0.7);
-  
-  const conclusion = T(p, '两种方法复杂度相同，都是线性的', 
-    { x: 800, y: 580, size: 28, weight: 600, anchor: 'middle', fill: DONE, o: 0 });
-  tw(conclusion, { o: 1 }, 36.0, 0.8);
+  const conclusion = T(p, '两种方法复杂度相同，都是线性的，非常高效', 
+    { x: 800, y: 600, size: 28, weight: 600, anchor: 'middle', fill: DONE_DARK, o: 0 });
+  tw(conclusion, { o: 1 }, m('same'), 0.8);
 },
 
 { audio: 'complexity' }],
 
-['applications', '应用场景', () => {
+['applications', '应用场景', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, '拓扑排序的应用', { x: 800, y: 90, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  const title = T(p, '拓扑排序的应用', { x: 800, y: 80, size: 42, weight: 700, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0.1, 0.6);
   
   const apps = [
-    { icon: '📚', title: '大学排课系统', desc: '根据先修关系安排课程', y: 200, delay: 2.0 },
-    { icon: '⚙️', title: '编译系统', desc: 'Makefile / npm / Maven 依赖解析', y: 280, delay: 10.0 },
-    { icon: '📋', title: '项目管理', desc: 'CPM 关键路径法', y: 360, delay: 18.0 },
-    { icon: '📊', title: 'Excel 表格', desc: '单元格公式计算顺序', y: 440, delay: 26.0 },
-    { icon: '🔄', title: '工作流引擎', desc: '任务依赖调度', y: 520, delay: 34.0 },
-    { icon: '🖥️', title: '编译器优化', desc: '指令调度', y: 600, delay: 42.0 }
+    { icon: '📚', name: '大学排课系统', desc: '根据先修关系安排课程顺序', y: 185, mark: 'course-schedule' },
+    { icon: '⚙️', name: '编译系统', desc: 'Makefile / npm / Maven 依赖解析', y: 262, mark: 'build-system' },
+    { icon: '📋', name: '项目管理', desc: 'CPM 关键路径法', y: 339, mark: 'project-manage' },
+    { icon: '📊', name: 'Excel 表格', desc: '单元格公式计算顺序', y: 416, mark: 'excel' },
+    { icon: '🔄', name: '工作流引擎', desc: '任务依赖调度', y: 493, mark: 'workflow' },
+    { icon: '🖥️', name: '编译器优化', desc: '指令调度', y: 570, mark: 'compiler' }
   ];
   
-  apps.forEach(({ icon, title, desc, y, delay }) => {
-    const g = G(p, { x: 800, y, o: 0 });
-    T(g, icon, { x: -280, y: 0, size: 32, anchor: 'middle' });
-    T(g, title, { x: -180, y: 0, size: 24, weight: 600, anchor: 'start' });
-    T(g, desc, { x: -180, y: 30, size: 18, fill: DIM, anchor: 'start' });
-    tw(g, { o: 1 }, delay, 0.6);
+  apps.forEach(a => {
+    const g = G(p, { x: 800, y: a.y, o: 0 });
+    T(g, a.icon, { x: -280, y: 0, size: 32, anchor: 'middle' });
+    T(g, a.name, { x: -180, y: 0, size: 24, weight: 600, anchor: 'start' });
+    T(g, a.desc, { x: -180, y: 30, size: 18, fill: DIM, anchor: 'start' });
+    tw(g, { o: 1 }, m(a.mark), 0.6);
   });
   
   const wide = T(p, '应用极其广泛！', 
-    { x: 800, y: 710, size: 28, weight: 600, anchor: 'middle', fill: DONE, o: 0 });
-  tw(wide, { o: 1 }, 55.0, 0.8);
+    { x: 800, y: 680, size: 28, weight: 600, anchor: 'middle', fill: DONE, o: 0 });
+  tw(wide, { o: 1 }, m('compiler') + 3.5, 0.8);
 },
 
 { audio: 'applications' }],
@@ -853,29 +794,27 @@ let BEATS = [
 
 { audio: 'uniqueness' }],
 
-['summary', '总结', () => {
+['summary', '总结', (m, dur) => {
   const p = panel(0);
   
-  const title = T(p, '总结', { x: 800, y: 100, size: 48, weight: 700, anchor: 'middle', o: 0 });
+  const title = T(p, '拓扑排序总结', { x: 800, y: 100, size: 48, weight: 700, anchor: 'middle', o: 0 });
   tw(title, { o: 1 }, 0.1, 0.6);
   
   const points = [
-    { text: '✓ 解决依赖关系的排序问题', y: 220, delay: 2.0 },
-    { text: '✓ 只能用于有向无环图 (DAG)', y: 290, delay: 8.0 },
-    { text: '✓ Kahn 算法：基于入度', y: 360, delay: 14.0 },
-    { text: '✓ DFS 方法：后序遍历反转', y: 430, delay: 20.0 },
-    { text: '✓ 时间 O(V+E)，空间 O(V)', y: 500, delay: 26.0 },
-    { text: '✓ 应用广泛：编译、调度、依赖解析', y: 570, delay: 32.0 }
+    { text: '解决依赖关系的排序问题', y: 190, mark: 'problem' },
+    { text: '只能用于有向无环图 (DAG)', y: 250, mark: 'dag-only' },
+    { text: 'Kahn：基于入度；DFS：后序遍历', y: 310, mark: 'two-methods' },
+    { text: '时间 O(V+E)，空间 O(V)', y: 370, mark: 'efficient' },
+    { text: '一般不唯一，可有多种合法排序', y: 430, mark: 'not-unique' },
+    { text: '应用广泛：编译、调度、依赖解析', y: 490, mark: 'wide-use' },
+    { text: '理解拓扑排序 = 掌握依赖处理', y: 560, mark: 'understand' },
+    { text: '谢谢观看！', y: 650, mark: 'end' }
   ];
   
-  points.forEach(({ text, y, delay }) => {
-    const t = T(p, text, { x: 800, y, size: 26, weight: 600, anchor: 'middle', fill: DONE_DARK, o: 0 });
-    tw(t, { o: 1 }, delay, 0.6);
+  points.forEach(pt => {
+    const t = T(p, pt.text, { x: 800, y: pt.y, size: 26, weight: 600, fill: pt.mark === 'end' ? HIGHLIGHT : DONE_DARK, anchor: 'middle', o: 0 });
+    tw(t, { o: 1 }, m(pt.mark), 0.7);
   });
-  
-  const end = T(p, '谢谢观看！', 
-    { x: 800, y: 680, size: 32, weight: 700, anchor: 'middle', fill: HIGHLIGHT, o: 0 });
-  tw(end, { o: 1 }, 40.0, 0.8, back);
 },
 
 { audio: 'summary' }]

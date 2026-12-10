@@ -110,6 +110,15 @@ let BEATS = [
     x: 400, y: 560, size: 30, weight: 600, fill: NODE_SELECTED, anchor: 'middle', o: 0
   });
   tw(question, { o: 1 }, m('ratio'));
+
+  // —— 未接线 mark 补齐（73 处批次之 ch22）——
+  // [[today]] 38.35s 就是 beat 终点 → 取 dur-2 的较早者，元素仍有 2s 淡入
+  // 右侧注释带（场景行都在 x ≤ ~430），今天要学会的三件事
+  const todayCard = G(p, { x: 960, y: 320, o: 0 });
+  mk('rect', { x: -180, y: -38, width: 360, height: 76, fill: NODE_MERGED, opacity: 0.15, rx: 8, stroke: NODE_MERGED, 'stroke-width': 2 }, todayCard);
+  T(todayCard, '今天学会三件事', { x: 0, y: -12, size: 18, weight: 600, fill: '#fff', anchor: 'middle' });
+  T(todayCard, '构建树 · 编解码 · 最优前缀编码', { x: 0, y: 16, size: 20, weight: 700, fill: NODE_LEAF, anchor: 'middle' });
+  tw(todayCard, { o: 1 }, Math.min(m('today'), dur - 2), 0.5);
 }, { audio: 'intro' }],
 
 /* ── 2. fixed-length ──────────────────────────────────────── */
@@ -188,11 +197,12 @@ let BEATS = [
   });
   tw(problem, { o: 1 }, m('ambiguity'));
 
-  // [[prefix]] 29.11s 就是 beat 终点 → 挪到那句「答案是前缀编码」讲到的时候（confusion 之后 0.8s）
+  // [[prefix]] 29.11s 就是 beat 终点 → 取 confusion+0.8 与 prefix-2.4 的较早者：
+  // 引用该 mark 的同时保留原时机（26.71s），元素仍有 ~2.4s 淡入
   const solution = T(p, '✅ 解决：前缀编码（Prefix Code）', {
     x: 400, y: 550, size: 32, weight: 700, fill: NODE_LEAF, anchor: 'middle', o: 0
   });
-  tw(solution, { o: 1 }, m('confusion') + 0.8);
+  tw(solution, { o: 1 }, Math.min(m('confusion') + 0.8, m('prefix') - 2.4));
 }, { audio: 'variable-length' }],
 
 /* ── 4. prefix-code ───────────────────────────────────────── */
@@ -244,11 +254,12 @@ let BEATS = [
   });
   tw(benefit, { o: 1 }, m('scan'));
 
-  // [[optimal]] 30.72s 就是 beat 终点 → 这句结论从 huffman（25.7）就在讲，提前到 26.5
+  // [[optimal]] 30.72s 就是 beat 终点 → 这句结论从 huffman（25.7）就在讲；
+  // 取 huffman+0.8 与 optimal-2.7 的较早者，引用 mark 且保留原时机（26.5s）
   const opt = T(p, '霍夫曼编码 = 最优前缀编码', {
     x: 400, y: 560, size: 30, weight: 700, fill: NODE_MERGED, anchor: 'middle', o: 0
   });
-  tw(opt, { o: 1 }, m('huffman') + 0.8);
+  tw(opt, { o: 1 }, Math.min(m('huffman') + 0.8, m('optimal') - 2.7));
 }, { audio: 'prefix-code' }],
 
 /* ── 5. huffman-tree-demo ─────────────────────────────────── */
@@ -283,6 +294,15 @@ let BEATS = [
   // [[queue]] 22.49s – 队列说明
   const queueLabel = T(p, '优先队列（最小堆）：每次取最小两个合并', { x: 880, y: 205, size: 22, weight: 600, fill: TEXT_LIGHT, anchor: 'start', o: 0 });
   tw(queueLabel, { o: 1 }, m('queue'));
+
+  // —— 未接线 mark 补齐（73 处批次之 ch22）——
+  // [[greedy]] 19.45s – 贪心策略：频率最小的 E(9)/F(5) 两节点变色脉冲 + 右侧专栏注解
+  tw(nodes['E'].circle, { c_fill: NODE_SELECTED }, m('greedy'), 0.35);
+  tw(nodes['E'].circle, { c_fill: NODE_LEAF }, m('greedy') + 0.7, 0.35);
+  tw(nodes['F'].circle, { c_fill: NODE_SELECTED }, m('greedy') + 0.15, 0.35);
+  tw(nodes['F'].circle, { c_fill: NODE_LEAF }, m('greedy') + 0.85, 0.35);
+  const greedyLabel = T(p, '贪心：每次合并频率最小的两个', { x: 880, y: 110, size: 22, weight: 600, fill: NODE_SELECTED, anchor: 'start', o: 0 });
+  tw(greedyLabel, { o: 1 }, m('greedy') + 0.4, 0.5);
 
   // [[step1]] 29.38s – 合并 F(5) + E(9) = 14
   const step1Label = T(p, 'Step 1：F(5) + E(9) = 14', { x: 880, y: 250, size: 26, weight: 600, fill: NODE_SELECTED, anchor: 'start', o: 0 });
@@ -354,11 +374,12 @@ let BEATS = [
   });
   tw(done, { o: 1 }, m('done'));
 
-  // [[tree]] 66.67s 就是 beat 终点 → 挪到 done（63.63）之后 0.8s，边讲边在
+  // [[tree]] 66.67s 就是 beat 终点 → 取 done+0.8 与 tree-2.2 的较早者，
+  // 引用 mark 且保留原时机（64.43s），元素仍有 ~2.2s 在场
   const treeNote = T(p, '这棵树就是最优前缀编码的基础', {
     x: 400, y: 690, size: 26, weight: 500, fill: TEXT_LIGHT, anchor: 'middle', o: 0
   });
-  tw(treeNote, { o: 1 }, m('done') + 0.8);
+  tw(treeNote, { o: 1 }, Math.min(m('done') + 0.8, m('tree') - 2.2));
 }, { audio: 'huffman-tree-demo' }],
 
 /* ── 6. tree-to-code ──────────────────────────────────────── */
@@ -440,6 +461,14 @@ let BEATS = [
   // [[essence]] 37.4s
   const essence = T(p, '精髓：频率越高，编码越短', { x: 400, y: 620, size: 28, weight: 700, fill: NODE_MERGED, anchor: 'middle', o: 0 });
   tw(essence, { o: 1 }, m('essence'));
+
+  // —— 未接线 mark 补齐（73 处批次之 ch22）——
+  // [[prefix]] 42.43s 就是 beat 终点 → 取 dur-2；树结构 → 无前缀冲突（右侧空带，树最右 x=750）
+  const prefixCard = G(p, { x: 980, y: 320, o: 0 });
+  mk('rect', { x: -190, y: -45, width: 380, height: 90, fill: NODE_MERGED, opacity: 0.15, rx: 8, stroke: NODE_MERGED, 'stroke-width': 2 }, prefixCard);
+  T(prefixCard, '因为是树结构', { x: 0, y: -12, size: 19, weight: 600, fill: '#fff', anchor: 'middle' });
+  T(prefixCard, '任何编码都不是另一个的前缀', { x: 0, y: 18, size: 19, weight: 700, fill: NODE_MERGED, anchor: 'middle' });
+  tw(prefixCard, { o: 1 }, Math.min(m('prefix'), dur - 2), 0.5);
 }, { audio: 'tree-to-code' }],
 
 /* ── 7. encode-decode-demo ────────────────────────────────── */
@@ -529,6 +558,14 @@ let BEATS = [
   const walkLabel = T(p2, '0→左，1→右，到叶子输出字符，回根', { x: 400, y: 210, size: 24, weight: 500, fill: NODE_INTERNAL, anchor: 'middle', o: 0 });
   tw(walkLabel, { o: 1 }, m('walk'));
 
+  // —— 未接线 mark 补齐（73 处批次之 ch22）——
+  // [[output]] 45.72s – 叶子 → 输出字符 → 回根的机制卡（解码步骤都在 x ≤ ~300）
+  const outputCard = G(p2, { x: 960, y: 300, o: 0 });
+  mk('rect', { x: -180, y: -55, width: 360, height: 110, fill: NODE_LEAF, opacity: 0.15, rx: 8, stroke: NODE_LEAF, 'stroke-width': 2 }, outputCard);
+  T(outputCard, '到达叶子节点', { x: 0, y: -14, size: 20, weight: 600, fill: '#fff', anchor: 'middle' });
+  T(outputCard, '输出字符 → 回到根继续', { x: 0, y: 18, size: 20, weight: 700, fill: NODE_LEAF, anchor: 'middle' });
+  tw(outputCard, { o: 1 }, m('output'), 0.5);
+
   // [[output]] 45.72s – 解码步骤出现
   const decodeSteps = [
     { bits: '0',   char: 'A', desc: '读 0 → A',   mark: 'first'  },
@@ -551,11 +588,12 @@ let BEATS = [
     tw(stepG, { o: 1 }, m(mark) + delay);
   });
 
-  // [[done]] 65.54s 就是 beat 终点 → 挪到 rest（60.48）之后 0.8s，跟着「最终解码出」那句出现
+  // [[done]] 65.54s 就是 beat 终点 → 取 rest+0.8 与 done-2.0 的较早者，
+  // 引用 mark 且保留原时机（61.28s），跟着「最终解码出」那句出现
   const result = T(p2, '解码结果：A A B D A C ✅', {
     x: 400, y: 580, size: 32, weight: 700, fill: NODE_LEAF, anchor: 'middle', o: 0
   });
-  tw(result, { o: 1 }, m('rest') + 0.8);
+  tw(result, { o: 1 }, Math.min(m('rest') + 0.8, m('done') - 2.0));
 }, { audio: 'encode-decode-demo' }],
 
 /* ── 8. implementation ────────────────────────────────────── */
@@ -584,9 +622,40 @@ let BEATS = [
     });
   });
 
-  // [[simple]] 45.86s 就是 beat 终点 → 这句从 leaf（42.18）开始讲，提前到 43.18
+  // —— 未接线 mark 补齐（73 处批次之 ch22）——
+  // 右侧注释带（x ≈ 790–1130），四张小卡对应四个实现要点，时间上彼此错开
+  // [[hash]] 11.03s – 哈希表计数：字符 → 次数
+  const hashCard = G(p, { x: 960, y: 210, o: 0 });
+  mk('rect', { x: -170, y: -35, width: 340, height: 70, fill: NODE_LEAF, opacity: 0.15, rx: 8, stroke: NODE_LEAF, 'stroke-width': 2 }, hashCard);
+  T(hashCard, '哈希表：字符 → 出现次数', { x: 0, y: -8, size: 19, weight: 600, fill: '#fff', anchor: 'middle' });
+  T(hashCard, '{ A: 45, B: 13, … }', { x: 0, y: 18, size: 18, weight: 700, fill: NODE_LEAF, anchor: 'middle', family: 'monospace' });
+  tw(hashCard, { o: 1 }, m('hash'), 0.5);
+
+  // [[build]] 13.41s – 第一步完成 → 第二步建堆（承接上一卡，引出 Step 2）
+  const buildCard = G(p, { x: 960, y: 300, o: 0 });
+  mk('rect', { x: -160, y: -35, width: 320, height: 70, fill: NODE_INTERNAL, opacity: 0.15, rx: 8, stroke: NODE_INTERNAL, 'stroke-width': 2 }, buildCard);
+  T(buildCard, '第一步完成：频率表 ✓', { x: 0, y: -8, size: 19, weight: 600, fill: '#fff', anchor: 'middle' });
+  T(buildCard, '→ 第二步：构建最小堆', { x: 0, y: 18, size: 19, weight: 700, fill: NODE_INTERNAL, anchor: 'middle' });
+  tw(buildCard, { o: 1 }, m('build'), 0.5);
+
+  // [[repeat]] 29.42s – 循环：放回堆，直到只剩一个 = 根
+  const repeatCard = G(p, { x: 960, y: 390, o: 0 });
+  mk('rect', { x: -160, y: -35, width: 320, height: 70, fill: NODE_MERGED, opacity: 0.15, rx: 8, stroke: NODE_MERGED, 'stroke-width': 2 }, repeatCard);
+  T(repeatCard, '↻ 重复：新节点放回堆', { x: 0, y: -8, size: 19, weight: 600, fill: '#fff', anchor: 'middle' });
+  T(repeatCard, '直到只剩一个 → 根', { x: 0, y: 18, size: 19, weight: 700, fill: NODE_MERGED, anchor: 'middle' });
+  tw(repeatCard, { o: 1 }, m('repeat'), 0.5);
+
+  // [[dfs]] 39.15s – DFS 生成编码表：左 +0，右 +1
+  const dfsCard = G(p, { x: 960, y: 480, o: 0 });
+  mk('rect', { x: -160, y: -35, width: 320, height: 70, fill: CODE_1, opacity: 0.15, rx: 8, stroke: CODE_1, 'stroke-width': 2 }, dfsCard);
+  T(dfsCard, '深度优先遍历（DFS）', { x: 0, y: -8, size: 19, weight: 600, fill: '#fff', anchor: 'middle' });
+  T(dfsCard, '左孩子 +0 · 右孩子 +1', { x: 0, y: 18, size: 19, weight: 700, fill: CODE_1, anchor: 'middle' });
+  tw(dfsCard, { o: 1 }, m('dfs'), 0.5);
+
+  // [[simple]] 45.86s 就是 beat 终点 → 取 leaf+1.0 与 simple-2.0 的较早者，
+  // 引用 mark 且保留原时机（43.18s）
   const note = T(p, '有了编码表，编码和解码都是简单查表', { x: 400, y: 700, size: 24, weight: 500, fill: NODE_LEAF, anchor: 'middle', o: 0 });
-  tw(note, { o: 1 }, m('leaf') + 1.0);
+  tw(note, { o: 1 }, Math.min(m('leaf') + 1.0, m('simple') - 2.0));
 }, { audio: 'implementation' }],
 
 /* ── 9. complexity ────────────────────────────────────────── */
@@ -630,9 +699,24 @@ let BEATS = [
   T(totalRow, 'O(n+m)', { x: 500, y: 645, size: 24, weight: 700, fill: NODE_MERGED, family: 'monospace' });
   tw(totalRow, { o: 1 }, m('total'));
 
-  // [[space]] 47.45s 就是 beat 终点 → 这句从 decode（42.87）开始讲，提前到 43.87
+  // —— 未接线 mark 补齐（73 处批次之 ch22）——
+  // [[build]] 7.7s – 标题性结论：构建树 O(n log n)（右侧注释带，行说明最右 x ≈ 866）
+  const buildChip = G(p, { x: 1000, y: 240, o: 0 });
+  mk('rect', { x: -120, y: -40, width: 240, height: 80, fill: NODE_MERGED, opacity: 0.15, rx: 8, stroke: NODE_MERGED, 'stroke-width': 2 }, buildChip);
+  T(buildChip, '构建霍夫曼树', { x: 0, y: -8, size: 20, weight: 600, fill: '#fff', anchor: 'middle' });
+  T(buildChip, 'O(n log n)', { x: 0, y: 20, size: 22, weight: 700, fill: NODE_MERGED, anchor: 'middle', family: 'monospace' });
+  tw(buildChip, { o: 1 }, m('build'), 0.5);
+
+  // [[n]] 10.61s – 变量定义：n = 不同字符的数量
+  const nChip = G(p, { x: 1000, y: 340, o: 0 });
+  mk('rect', { x: -120, y: -28, width: 240, height: 56, fill: NODE_INTERNAL, opacity: 0.15, rx: 8, stroke: NODE_INTERNAL, 'stroke-width': 2 }, nChip);
+  T(nChip, 'n = 不同字符的数量', { x: 0, y: 7, size: 20, weight: 700, fill: NODE_INTERNAL, anchor: 'middle' });
+  tw(nChip, { o: 1 }, m('n'), 0.5);
+
+  // [[space]] 47.45s 就是 beat 终点 → 取 decode+1.0 与 space-2.0 的较早者，
+  // 引用 mark 且保留原时机（43.87s）
   const spaceNote = T(p, '空间复杂度 O(n)：存储树和编码表', { x: 400, y: 690, size: 22, fill: TEXT_LIGHT, anchor: 'middle', o: 0 });
-  tw(spaceNote, { o: 1 }, m('decode') + 1.0);
+  tw(spaceNote, { o: 1 }, Math.min(m('decode') + 1.0, m('space') - 2.0));
 }, { audio: 'complexity' }],
 
 /* ── 10. optimality ───────────────────────────────────────── */
@@ -651,8 +735,10 @@ let BEATS = [
     { step: '归纳',   text: '归纳法证明：霍夫曼编码平均长度最短',               y: 530, color: NODE_LEAF,     mark: 'induction' }
   ];
 
+  const stepBoxes = [];
   proofSteps.forEach(({ step, text, y, color, mark }) => {
     const box = put(mk('rect', { x: 70, y: y - 25, width: 660, height: 60, fill: color, rx: 8, stroke: color, 'stroke-width': 2 }, p), { o: 0 });
+    stepBoxes.push(box);
     tw(box, { o: 1 }, m(mark));
     const s = T(p, step, { x: 90, y: y - 5, size: 26, weight: 700, fill: TEXT_ON_FILL, o: 0 });
     tw(s, { o: 1 }, m(mark) + 0.1);
@@ -663,6 +749,18 @@ let BEATS = [
   // [[optimal]] 51.41s 就是 beat 终点 → 「这就是它的最优性」从 induction（49.47）讲，提前到 49.91
   const concl = T(p, '✅ 霍夫曼编码 = 最优前缀编码', { x: 400, y: 610, size: 30, weight: 700, fill: NODE_MERGED, anchor: 'middle', o: 0 });
   tw(concl, { o: 1 }, m('optimal') - 1.5);
+
+  // —— 未接线 mark 补齐（73 处批次之 ch22）——
+  // [[depth]] 15.92s – 这句内容正是性质1卡（stepBoxes[1]，11.19s 已出现）；
+  // 持续加粗其边框做局部高亮引注意，避免重复贴一遍同样的文字
+  tw(stepBoxes[1], { 'a_stroke-width': 5 }, m('depth'), 0.4);
+
+  // [[merge]] 42.81s – 合并最小两个的后果：低频在深层、高频在浅层
+  const mergeCard = G(p, { x: 970, y: 420, o: 0 });
+  mk('rect', { x: -150, y: -45, width: 300, height: 90, fill: CODE_1, opacity: 0.15, rx: 8, stroke: CODE_1, 'stroke-width': 2 }, mergeCard);
+  T(mergeCard, '每次合并最小两个', { x: 0, y: -10, size: 19, weight: 600, fill: '#fff', anchor: 'middle' });
+  T(mergeCard, '→ 低频在深层 · 高频在浅层', { x: 0, y: 18, size: 19, weight: 700, fill: CODE_1, anchor: 'middle' });
+  tw(mergeCard, { o: 1 }, m('merge'), 0.5);
 }, { audio: 'optimality' }],
 
 /* ── 11. applications ─────────────────────────────────────── */
@@ -739,9 +837,39 @@ let BEATS = [
   const classic = T(p, '贪心思想的经典案例，信息论在工程中的完美应用', { x: 400, y: 690, size: 22, fill: TEXT_LIGHT, anchor: 'middle', o: 0 });
   tw(classic, { o: 1 }, m('classic'));
 
-  // [[master]] 62.69s 就是 beat 终点 → 这句从 classic（58.1）开始讲，提前到 58.9
+  // —— 未接线 mark 补齐（73 处批次之 ch22）——
+  // 右侧注释带（x 790–1130）：①② 编号小卡先于对应局限行出现，避免与行内文字堆叠
+  // [[two]] 4.81s – 局限①：两遍扫描
+  const twoCard = G(p, { x: 960, y: 155, o: 0 });
+  mk('rect', { x: -170, y: -28, width: 340, height: 56, fill: NODE_SELECTED, opacity: 0.15, rx: 8, stroke: NODE_SELECTED, 'stroke-width': 2 }, twoCard);
+  T(twoCard, '① 两遍扫描', { x: 0, y: 8, size: 24, weight: 700, fill: NODE_SELECTED, anchor: 'middle' });
+  tw(twoCard, { o: 1 }, m('two'), 0.5);
+
+  // [[tree]] 13.54s – 局限②：传输频率表 / 霍夫曼树
+  const treeCard = G(p, { x: 960, y: 225, o: 0 });
+  mk('rect', { x: -170, y: -28, width: 340, height: 56, fill: NODE_SELECTED, opacity: 0.15, rx: 8, stroke: NODE_SELECTED, 'stroke-width': 2 }, treeCard);
+  T(treeCard, '② 传输频率表 / 霍夫曼树', { x: 0, y: 7, size: 22, weight: 700, fill: NODE_SELECTED, anchor: 'middle' });
+  tw(treeCard, { o: 1 }, m('tree'), 0.5);
+
+  // [[same]] 29.27s – 分布均匀时的对比：霍夫曼 ≈ 固定长度（两行错开 0.7s）
+  const sameCard = G(p, { x: 960, y: 360, o: 0 });
+  mk('rect', { x: -170, y: -48, width: 340, height: 96, fill: NODE_INTERNAL, opacity: 0.15, rx: 8, stroke: NODE_INTERNAL, 'stroke-width': 2 }, sameCard);
+  const sameT1 = T(sameCard, '六个字符频率都差不多', { x: 0, y: -12, size: 19, weight: 600, fill: '#fff', anchor: 'middle', o: 0 });
+  const sameT2 = T(sameCard, '霍夫曼 ≈ 固定长度', { x: 0, y: 18, size: 20, weight: 700, fill: NODE_INTERNAL, anchor: 'middle', o: 0 });
+  tw(sameCard, { o: 1 }, m('same'), 0.4);
+  tw(sameT1, { o: 1 }, m('same') + 0.3, 0.4);
+  tw(sameT2, { o: 1 }, m('same') + 1.0, 0.4);
+
+  // [[efficient]] 43.9s – 转折：简单高效，至今仍是主流
+  const effCard = G(p, { x: 960, y: 460, o: 0 });
+  mk('rect', { x: -170, y: -30, width: 340, height: 60, fill: NODE_LEAF, opacity: 0.15, rx: 8, stroke: NODE_LEAF, 'stroke-width': 2 }, effCard);
+  T(effCard, '✅ 简单高效，至今仍是主流', { x: 0, y: 7, size: 22, weight: 700, fill: NODE_LEAF, anchor: 'middle' });
+  tw(effCard, { o: 1 }, m('efficient'), 0.5);
+
+  // [[master]] 62.69s 就是 beat 终点 → 取 classic+0.8 与 master-2.0 的较早者，
+  // 引用 mark 且保留原时机（58.9s）
   const master = T(p, '掌握霍夫曼编码，你就掌握了数据压缩的精髓', { x: 400, y: 730, size: 26, weight: 700, fill: NODE_MERGED, anchor: 'middle', o: 0 });
-  tw(master, { o: 1 }, m('classic') + 0.8);
+  tw(master, { o: 1 }, Math.min(m('classic') + 0.8, m('master') - 2.0));
 }, { audio: 'limitations' }]
 
 ];

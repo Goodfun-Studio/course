@@ -71,6 +71,12 @@ function drawNextArray(parent, x, y, values) {
   return cells;
 }
 
+// 轻微提示助手：标题两段变色脉冲（旁白为纯叙述的 mark 只做轻微提示，不堆文字）
+function pulseTitle(title, t0) {
+  tw(title, { c_fill: CURRENT_COLOR }, t0, 0.3);
+  tw(title, { c_fill: TEXT_INK }, t0 + 0.55, 0.3);
+}
+
 /* ---------- Beats ---------- */
 let BEATS = [
 
@@ -108,6 +114,27 @@ let BEATS = [
   // m('kmp') 处补一句总结（原先写的是 o:1→o:1，等于没有变化）
   const kmpNote = T(p, 'KMP：O(n + m)，线性时间', { x: 400, y: 600, size: 28, fill: MATCH_COLOR, anchor: 'middle', o: 0 });
   tw(kmpNote, { o: 1 }, m('kmp'), 0.6);
+
+  // —— 未接线 mark 补齐（73 处批次之 ch17）——
+  // m('problem')=4.65 → 旁白「在一段文本中查找某个模式串，听起来简单，但朴素算法效率很低」：
+  // 原内容只占左半（x≤680），右半空白区放问题定义卡
+  const problemCard = G(p, { x: 960, y: 180, o: 0 });
+  put(mk('rect', { x: -200, y: -40, width: 400, height: 80, fill: CURRENT_COLOR, stroke: CURRENT_COLOR, 'stroke-width': 2, rx: 10 }, problemCard), { o: 0.15 });
+  T(problemCard, '问题：在文本中查找模式串', { x: 0, y: -10, size: 20, weight: 600, fill: '#fff', anchor: 'middle' });
+  T(problemCard, '朴素做法：从头开始逐字符比较', { x: 0, y: 18, size: 15, fill: CURRENT_COLOR, anchor: 'middle' });
+  tw(problemCard, { o: 1 }, m('problem'), 0.6);
+  // m('complexity')=19.21 → 旁白「DNA 序列、搜索引擎、病毒检测」：右侧三枚场景 chip，逐枚淡入
+  const cScenes = [
+    { icon: '🧬', text: 'DNA 片段查找', color: NEXT_BG },
+    { icon: '🔍', text: '搜索引擎关键词匹配', color: PATTERN_COLOR },
+    { icon: '🦠', text: '病毒特征码匹配', color: MISMATCH_COLOR }
+  ];
+  cScenes.forEach(({ icon, text, color }, i) => {
+    const g = G(p, { x: 960, y: 290 + i * 70, o: 0 });
+    put(mk('rect', { x: -180, y: -28, width: 360, height: 56, fill: color, stroke: color, 'stroke-width': 2, rx: 10 }, g), { o: 0.15 });
+    T(g, icon + '  ' + text, { x: 0, y: 0, size: 19, fill: '#fff', anchor: 'middle' });
+    tw(g, { o: 1 }, m('complexity') + i * 0.6, 0.5);
+  });
 }, { audio: 'intro' }],
 
 ['naive', '朴素算法的问题', (m, dur) => {
@@ -162,6 +189,19 @@ let BEATS = [
     x: 400, y: 500, size: 26, fill: POINTER_COLOR, anchor: 'middle', o: 0 
   });
   tw(waste, { o: 1 }, m('question'));
+
+  // —— 未接线 mark 补齐（73 处批次之 ch17）——
+  // m('waste')=29.09 → 旁白「这就浪费了之前已经匹配的信息」：
+  // 把已比较过的 4 个字符从绿转红（比较成果被浪费），附标注
+  for (let i = 0; i < 4; i++) {
+    tw(textChars[i].box, { c_fill: MISMATCH_COLOR }, m('waste') + i * 0.15, 0.4);
+    tw(patternChars[i].box, { c_fill: MISMATCH_COLOR }, m('waste') + i * 0.15, 0.4);
+  }
+  const wasteLbl = T(p, '✗ 之前匹配的信息被浪费了', { x: 400, y: 345, size: 20, fill: MISMATCH_COLOR, anchor: 'middle', o: 0 });
+  tw(wasteLbl, { o: 1 }, m('waste') + 0.7, 0.5);
+  // m('core')=37.47 → 旁白为纯叙述（「核心思想就是避免这种浪费」），此处仅做轻微提示：问句两段脉冲
+  tw(waste, { c_fill: CURRENT_COLOR }, m('core'), 0.25);
+  tw(waste, { c_fill: POINTER_COLOR }, m('core') + 0.5, 0.25);
 }, { audio: 'naive' }],
 
 ['kmp-idea', 'KMP 核心思想', (m, dur) => {
@@ -217,6 +257,16 @@ let BEATS = [
     x: 400, y: 600, size: 24, weight: 600, fill: TEXT_INK, anchor: 'middle', o: 0
   });
   tw(application, { o: 1 }, m('jump'));
+
+  // —— 未接线 mark 补齐（73 处批次之 ch17）——
+  // m('same')=12.24 → 旁白「文本中的这一段和模式串是相同的」：右侧空白区卡片
+  const sameCard = G(p, { x: 960, y: 205, o: 0 });
+  put(mk('rect', { x: -200, y: -42, width: 400, height: 84, fill: MATCH_COLOR, stroke: MATCH_COLOR, 'stroke-width': 2, rx: 10 }, sameCard), { o: 0.15 });
+  T(sameCard, '已匹配的部分是相同的', { x: 0, y: -10, size: 20, weight: 600, fill: '#fff', anchor: 'middle' });
+  T(sameCard, '这份信息可以复用', { x: 0, y: 18, size: 16, fill: MATCH_COLOR, anchor: 'middle' });
+  tw(sameCard, { o: 1 }, m('same'), 0.6);
+  // m('what')=22.12 → 旁白为纯设问（「什么是前后缀？」），此处仅做轻微提示：标题两段脉冲
+  pulseTitle(title, m('what'));
 }, { audio: 'kmp-idea' }],
 
 ['next-intro', 'next 数组介绍', (m, dur) => {
@@ -269,6 +319,20 @@ let BEATS = [
   // m('build') 处补一句过渡（原先写的是 o:1→o:1，等于没有变化）
   const buildNote = T(p, '接下来：一步步构建 next 数组', { x: 400, y: 570, size: 26, fill: CURRENT_COLOR, anchor: 'middle', o: 0 });
   tw(buildNote, { o: 1 }, m('build'), 0.6);
+
+  // —— 未接线 mark 补齐（73 处批次之 ch17）——
+  // m('next')=5.75 → 旁白「核心数据结构叫做 next 数组，也叫部分匹配表」：
+  // 右侧空白区预览将要构建的 next 数组：9 个问号格，逐格淡入
+  const nextPrev = T(p, 'next 数组 = 部分匹配表', { x: 970, y: 170, size: 22, weight: 600, fill: NEXT_BG, anchor: 'middle', o: 0 });
+  tw(nextPrev, { o: 1 }, m('next'), 0.6);
+  for (let i = 0; i < 9; i++) {
+    const cell = put(mk('rect', { x: 802 + i * 40, y: 222, width: 36, height: 36, fill: NEXT_BG, rx: 4 }, p), { o: 0 });
+    tw(cell, { o: 0.35 }, m('next') + 0.5 + i * 0.12, 0.4);
+    const q = T(p, '?', { x: 820 + i * 40, y: 247, size: 20, fill: '#fff', anchor: 'middle', o: 0 });
+    tw(q, { o: 1 }, m('next') + 0.5 + i * 0.12, 0.4);
+  }
+  const prevNote = T(p, '9 个位置 · 逐个算出', { x: 970, y: 300, size: 17, fill: TEXT_INK, anchor: 'middle', o: 0 });
+  tw(prevNote, { o: 1 }, m('next') + 1.9, 0.5);
 }, { audio: 'next-intro' }],
 
 ['next-build', 'next 数组构建动画', (m, dur) => {
@@ -371,6 +435,17 @@ let BEATS = [
     x: 400, y: 495, size: 26, weight: 600, fill: MATCH_COLOR, anchor: 'middle', o: 0 
   });
   tw(result, { o: 1 }, m('result'));
+
+  // —— 未接线 mark 补齐（73 处批次之 ch17）——
+  // m('init')=13.81 → 旁白「初始状态，i 从 1 开始，j 从 0 开始」：右侧空白区双指针说明卡
+  const initCard = put(mk('rect', { x: 745, y: 137, width: 430, height: 116, fill: NEXT_BG, stroke: NEXT_BG, 'stroke-width': 2, rx: 12 }, p), { o: 0 });
+  tw(initCard, { o: 0.15 }, m('init'), 0.6);
+  const initHead = T(p, '两个指针', { x: 960, y: 168, size: 17, fill: '#fff', anchor: 'middle', o: 0 });
+  tw(initHead, { o: 1 }, m('init') + 0.3, 0.4);
+  const initRowI = T(p, 'i —— 扫描位置，从 1 开始', { x: 960, y: 202, size: 19, weight: 600, fill: CURRENT_COLOR, anchor: 'middle', o: 0 });
+  tw(initRowI, { o: 1 }, m('init') + 0.6, 0.5);
+  const initRowJ = T(p, 'j —— 当前前缀长度，从 0 开始', { x: 960, y: 234, size: 19, weight: 600, fill: POINTER_COLOR, anchor: 'middle', o: 0 });
+  tw(initRowJ, { o: 1 }, m('init') + 1.0, 0.5);
 }, { audio: 'next-build' }],
 
 ['matching-intro', '匹配过程介绍', (m, dur) => {
@@ -404,6 +479,19 @@ let BEATS = [
     x: 0, y: 0, size: 30, weight: 700, fill: POINTER_COLOR, anchor: 'middle' 
   });
   tw(essence, { o: 1 }, m('essence'));
+
+  // —— 未接线 mark 补齐（73 处批次之 ch17）——
+  // m('ready')=4.39 → 旁白为纯过渡（「有了 next 数组就可以高效匹配」），此处仅做轻微提示：标题两段脉冲
+  pulseTitle(title, m('ready'));
+  // m('pointers')=9.81 → 旁白「匹配过程使用两个指针：i 遍历文本，j 遍历模式串」：右侧空白区卡片
+  const ptCard = put(mk('rect', { x: 745, y: 155, width: 430, height: 150, fill: PATTERN_COLOR, stroke: PATTERN_COLOR, 'stroke-width': 2, rx: 12 }, p), { o: 0 });
+  tw(ptCard, { o: 0.15 }, m('pointers'), 0.6);
+  const ptHead = T(p, '两个指针', { x: 960, y: 188, size: 17, fill: '#fff', anchor: 'middle', o: 0 });
+  tw(ptHead, { o: 1 }, m('pointers') + 0.3, 0.4);
+  const ptRowI = T(p, 'i → 遍历文本', { x: 960, y: 226, size: 20, weight: 600, fill: CURRENT_COLOR, anchor: 'middle', o: 0 });
+  tw(ptRowI, { o: 1 }, m('pointers') + 0.6, 0.5);
+  const ptRowJ = T(p, 'j → 遍历模式串', { x: 960, y: 264, size: 20, weight: 600, fill: POINTER_COLOR, anchor: 'middle', o: 0 });
+  tw(ptRowJ, { o: 1 }, m('pointers') + 1.0, 0.5);
 }, { audio: 'matching-intro' }],
 
 ['matching-demo', 'KMP 匹配演示', (m, dur) => {
@@ -584,6 +672,19 @@ let BEATS = [
     const lineMarks = ['match', 'match', 'match', 'advance', 'jump', 'jump', 'advance', 'advance', 'found', 'found', 'found'];
     tw(text, { o: 1 }, m(lineMarks[i]) + i * 0.1);
   });
+
+  // —— 未接线 mark 补齐（73 处批次之 ch17）——
+  // m('two')=3.41 → 旁白「实现分为两个函数」：右下角预览两张函数卡（此时代码还没出现）
+  const fn1 = G(p, { x: 960, y: 480, o: 0 });
+  put(mk('rect', { x: -190, y: -35, width: 380, height: 70, fill: NEXT_BG, stroke: NEXT_BG, 'stroke-width': 2, rx: 10 }, fn1), { o: 0.15 });
+  T(fn1, '① compute_next()', { x: 0, y: -8, size: 20, weight: 600, fill: '#fff', anchor: 'middle' });
+  T(fn1, '计算 next 数组', { x: 0, y: 18, size: 15, fill: NEXT_BG, anchor: 'middle' });
+  tw(fn1, { o: 1 }, m('two'), 0.5);
+  const fn2 = G(p, { x: 960, y: 575, o: 0 });
+  put(mk('rect', { x: -190, y: -35, width: 380, height: 70, fill: PATTERN_COLOR, stroke: PATTERN_COLOR, 'stroke-width': 2, rx: 10 }, fn2), { o: 0.15 });
+  T(fn2, '② kmp_search()', { x: 0, y: -8, size: 20, weight: 600, fill: '#fff', anchor: 'middle' });
+  T(fn2, '执行匹配', { x: 0, y: 18, size: 15, fill: PATTERN_COLOR, anchor: 'middle' });
+  tw(fn2, { o: 1 }, m('two') + 0.7, 0.5);
 }, { audio: 'code' }],
 
 ['complexity', '复杂度分析', (m, dur) => {
@@ -645,6 +746,17 @@ let BEATS = [
   
   // 最后的改进标记，拉满到 improvement(45)
   tw(space, { o: 1 }, m('improvement'));
+
+  // —— 未接线 mark 补齐（73 处批次之 ch17）——
+  // m('analysis')=3.69 → 旁白为纯叙述（「复杂度分析很有意思」），此处仅做轻微提示：标题两段脉冲
+  pulseTitle(title, m('analysis'));
+  // m('key')=21.8 → 旁白「j 会回退，但每次回退都对应之前的一次前进」：右侧空白区卡片
+  const keyCard = G(p, { x: 960, y: 250, o: 0 });
+  put(mk('rect', { x: -215, y: -48, width: 430, height: 96, fill: CURRENT_COLOR, stroke: CURRENT_COLOR, 'stroke-width': 2, rx: 10 }, keyCard), { o: 0.15 });
+  T(keyCard, 'j 的回退与前进一一对应', { x: 0, y: -12, size: 19, weight: 600, fill: '#fff', anchor: 'middle' });
+  tw(keyCard, { o: 1 }, m('key'), 0.6);
+  const keySub = T(p, '→ 总移动次数有界，整体 O(n)', { x: 960, y: 330, size: 16, fill: CURRENT_COLOR, anchor: 'middle', o: 0 });
+  tw(keySub, { o: 1 }, m('key') + 0.6, 0.5);
 }, { audio: 'complexity' }],
 
 ['applications', '应用场景', (m, dur) => {
@@ -686,6 +798,10 @@ let BEATS = [
     x: 400, y: 560, size: 24, fill: TEXT_INK, anchor: 'middle', o: 0 
   });
   tw(summary, { o: 1 }, m('all'));
+
+  // —— 未接线 mark 补齐（73 处批次之 ch17）——
+  // m('wide')=3.33 → 旁白为纯叙述（「实际中应用广泛」），此处仅做轻微提示：标题两段脉冲
+  pulseTitle(title, m('wide'));
 }, { audio: 'applications' }],
 
 ['variants', '算法变体', (m, dur) => {
@@ -750,6 +866,10 @@ let BEATS = [
     x: 400, y: 520, size: 24, fill: TEXT_INK, anchor: 'middle', o: 0 
   });
   tw(choice, { o: 1 }, m('choose'));
+
+  // —— 未接线 mark 补齐（73 处批次之 ch17）——
+  // m('others')=3.76 → 旁白为纯叙述（「还有其他字符串匹配算法」），此处仅做轻微提示：标题两段脉冲
+  pulseTitle(title, m('others'));
 }, { audio: 'variants' }],
 
 ['optimization', '优化技巧', (m, dur) => {
@@ -778,6 +898,16 @@ let BEATS = [
     // 第 4、5 条被推到 31.7s / 32.7s，落在片尾之后 —— 永远不会淡入（dead-elements 会报）
     tw(g, { o: 1 }, Math.min(m(mark) + (i > 2 ? (i - 2) * 0.9 : 0), dur - 0.9));
   });
+
+  // —— 未接线 mark 补齐（73 处批次之 ch17）——
+  // m('tips')=3.54 → 旁白为纯叙述（「有一些优化技巧」），此处仅做轻微提示：标题两段脉冲
+  pulseTitle(title, m('tips'));
+  // m('duplicate')=14.12 → 旁白「模式串中有重复字符，可以进一步优化跳转逻辑」：右侧空白区卡片
+  const dupCard = G(p, { x: 960, y: 225, o: 0 });
+  put(mk('rect', { x: -200, y: -40, width: 400, height: 80, fill: PATTERN_COLOR, stroke: PATTERN_COLOR, 'stroke-width': 2, rx: 10 }, dupCard), { o: 0.15 });
+  T(dupCard, '模式串中有重复字符', { x: 0, y: -10, size: 19, weight: 600, fill: '#fff', anchor: 'middle' });
+  T(dupCard, '→ 可进一步优化跳转逻辑', { x: 0, y: 18, size: 16, fill: PATTERN_COLOR, anchor: 'middle' });
+  tw(dupCard, { o: 1 }, m('duplicate'), 0.6);
 }, { audio: 'optimization' }],
 
 ['edge-cases', '边界情况', (m, dur) => {
@@ -809,6 +939,16 @@ let BEATS = [
     const handleText = T(p, handle, { x: 110, y: y + 20, size: 20, fill: '#fff', anchor: 'start', o: 0 });
     tw(handleText, { o: 1 }, m(mark) + 0.2);
   });
+
+  // —— 未接线 mark 补齐（73 处批次之 ch17）——
+  // m('edge')=3.84 → 旁白为纯叙述（「要注意边界情况」），此处仅做轻微提示：标题两段脉冲
+  pulseTitle(title, m('edge'));
+  // m('convention')=11.16 → 旁白「通常约定空串匹配任何位置」：右侧空白区约定卡
+  const convCard = G(p, { x: 960, y: 230, o: 0 });
+  put(mk('rect', { x: -200, y: -55, width: 400, height: 110, fill: NEXT_BG, stroke: NEXT_BG, 'stroke-width': 2, rx: 10 }, convCard), { o: 0.15 });
+  T(convCard, '约定：空模式串 ""', { x: 0, y: -14, size: 18, weight: 600, fill: '#fff', anchor: 'middle' });
+  T(convCard, '→ 匹配任何位置', { x: 0, y: 18, size: 18, fill: NEXT_BG, anchor: 'middle' });
+  tw(convCard, { o: 1 }, m('convention'), 0.6);
 }, { audio: 'edge-cases' }],
 
 ['finish', '总结', (m, dur) => {
@@ -844,6 +984,10 @@ let BEATS = [
     x: 400, y: 540, size: 28, weight: 700, fill: TEXT_INK, anchor: 'middle', o: 0 
   });
   tw(final, { o: 1 }, m('master'));
+
+  // —— 未接线 mark 补齐（73 处批次之 ch17）——
+  // m('summary')=3.6 → 旁白为总结句（「今天我们学习了 KMP」），此处仅做轻微提示：标题两段脉冲
+  pulseTitle(title, m('summary'));
 }, { audio: 'finish' }],
 
 ];

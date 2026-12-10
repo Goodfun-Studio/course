@@ -32,6 +32,21 @@
   现已全部改为 mark 驱动，比值 0.81–0.93。
 - `engine.js` 的补间只写回 `a_*` 属性与 `transform`：**`<line>` 的 `x1/y1/x2/y2` 补间是空转**。
   本章的边因此统一用「旧边 `o:0` 隐掉 + 按新坐标重画一条」的方式改位置（见「已知问题」）。
+- **未接线 mark 补齐（73 处批次之 ch19，12/12 已接线）**：
+  - 旁白有实义的 mark 配「有信息量的可见变化」，而非单纯闪烁：
+    `operations.representative/merge/check` 在右缘空白区画迷你树/箭头图解代表元与挂根方向；
+    `naive.linear` 用扫描框沿 8 个 ID 格逐格右移（`a_x` 补间）演示 O(n) 扫描；
+    `path-compression.flat` 右缘并排「压缩前深度 2 / 压缩后深度 1」迷你树；
+    `path-compression.iterative` 补迭代版注释 + `while` 核心代码行；
+    `union-by-rank.slow` 右缘「秩 ≈ 树高的上界」三行卡片（逐级错开 0.6/1.1/1.6s）；
+    `union-by-rank.wrong` 右缘「大树挂小树 → 高度 +1」✗ 迷你图；
+    `complexity.inverse` 右缘 A(n)/α(n) 双柱增长对比（`a_y`+`a_height` 从基线长出）；
+    `components.decrement` 右缘计数卡 3→2→1 逐个落下；
+    `applications.compiler` 补第 6 张应用卡（y=520），原游戏卡下移到 y=610 保持旁白顺序。
+  - mark 时刻恰等于 `dur` 的（`intro.today = 41.33 = dur`）：仿 ch38/ch39 的
+    `LAST_LEAD` 惯例，用 `Math.min(m(key), dur - 2)` 提前落点，画面收在结尾之前。
+  - 同一 mark 的多步动画在窗口内错开（`m('x') + i*0.4/0.5/0.6`），不越过下一个 mark。
+  - 右缘注解区（x ≈ 800–1160）为本章新增的固定留白，原内容全部在 x ≤ 720。
 
 **验收（标准 B）实测**：`verify_ch.js ch19` 比值不达标 0 / 覆盖不达标 0 / demo 无变色 0 / JS 错误无。
 

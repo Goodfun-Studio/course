@@ -45,6 +45,39 @@
   旧数字在 `useTime+0.1` 淡出（0.2 s），新数字在 `useTime+0.3` 淡入（0.3 s）—— 时间上不重叠。
 - `timings.js` 是 `window.TIMINGS = {...}` 格式，每 beat 含 `dur` / `marks` / `cues`。
 
+**未接线 mark 补齐（73 处批次之 ch41，18/18 已接线）**：
+
+- `intro`：`limit`/`information`/`non_comparison` 三个问题/封印 chip 分别挂在
+  比较排序框（1230,315）、信息论下界框（1235,465）、向下箭头左侧（590,555），
+  各自淡入于自己的 mark，不占用原有版面。
+- `comparison_vs_noncomparison`：`proof` 在左右两框之间的空白区（x 570–1030）画
+  迷你决策树（1 根 + 2 子 + 4 叶）+ `n! 个叶子` / `高度 ≥ log₂(n!) ≈ n log n` 两行标注
+  （+0.8 / +1.5 错开）；`requirement` 在同一空白区画整数轴 [0, k]（10 个刻度
+  以 0.12s 间隔错开 +0.5 起）；`recap`（36.17，无对应旁白句，末句止于 bucket=31.9）
+  属静默回顾窗口，仅对三个算法 chip 做描边颜色脉冲（SUCCESS→HIGHLIGHT→弹回，
+  间隔 0.25s），不新增信息。
+- `counting_intro`：`steps` 在输入格（底边 y=235）与 step1 框（顶边 y=295）之间
+  加三步预告条「① 统计 → ② 前缀和 → ③ 稳定回写」（y=268）。
+- `counting_demo`：`count_2`/`count_rest`/`count_1` 三处是**修锚**而非新画——
+  旧代码把 7 个计数步骤在 `scan→count_done` 之间均匀插值（`stepGap`），
+  导致 `count_2` 实际早播 2.8s、`count_1` 晚播 2.3s。现改为每步锚定自己的 mark：
+  `count_2` 窗口内两步（0 与 1/2 分位）、`count_rest` 窗口内三步（0 / 0.3 / 0.6 分位，
+  末步 +2.0s 收尾不越过 `count_1`）、`count_1` 单步；`recap`（115.36，静默）
+  仅对 `sortedLbl` 做一次填充色脉冲。同一 mark 多步一律 `m('x') + 分位*窗口` 错开。
+- `counting_analysis`：`linear` 在时间复杂度框右侧（1390,245）加「k = O(n) → 整体 O(n)」
+  结论 chip + 短线（+0.4）；`recap`（33.87，静默）仅对 `whenBad` 做填充色脉冲。
+- `radix_analysis`：`lsd_use`/`msd_complex` 分别在 LSD/MSD 框下方（y=378）加 ✓/实现方式
+  chip；`linear` 在时间复杂度框右侧（1390,630）加「d 常数 · k=O(n) → O(n)」chip。
+- `bucket_sort`：`not_suitable` 在复杂度框（底边 y=685）与适合行（y=760）之间
+  加「✗ 分布不均 → 桶失衡退化」chip（y=715，上下各留 ≥12px）。
+- `limits_and_summary`：`end`（38.11）仿 ch42 先例亮出「谢谢观看 · 三种线性排序 ✓」
+  收束 chip（800,850，底边距画布 26px）。
+
+通用规则（与 ch19 批次一致）：有实质内容的旁白 → 新增可见信息（数字/关系/对比/
+指针移动/局部高亮）；纯叙述或静默窗口 → 仅颜色脉冲类轻微提示并注明；
+同一 mark 的多步在 mark 窗口内以 `m('x') + i*0.4` 或分位错开，不越过下一个 mark；
+绝不删 `timings.js` 的 mark、绝不为过门禁改旁白。
+
 **验收标准（标准 B）**：本章实测比值 0.82–0.95（最低 `comparison_vs_noncomparison` / `radix_demo`），
 覆盖 0.789–0.950（最低 `radix_demo`），JS 错误 0。
 

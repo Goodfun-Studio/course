@@ -115,13 +115,48 @@ let BEATS = [
     x: 400, y: 490, size: 28, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 
   });
   tw(question, { o: 1 }, m('today'));
+
+  // [[definition]] 「给定一个数组，找到其中最长的严格递增子序列。」—— 场景列
+  // 下方、问题行上方有空带：距场景4文字（底 395）22px、距问题（顶 468）28px，
+  // 不交叠。轻提示：把问题定义复述成一条。
+  const defChip = T(p, '给定数组，找最长严格递增子序列', {
+    x: 400, y: 435, size: 22, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0
+  });
+  tw(defChip, { o: 1 }, m('definition'));
+
+  // [[subsequence]] 「注意是子序列，不是子数组，元素可以不连续。」—— 与上一条
+  // 同行右侧（x 700 起），距定义条（止于 ~575）125px；与问题行（x 134–666）
+  // x 向全分离。轻提示。
+  const subChip = T(p, '子序列 ≠ 子数组：可不连续', {
+    x: 700, y: 435, size: 22, weight: 600, fill: COMPARE, anchor: 'start', o: 0
+  });
+  tw(subChip, { o: 1 }, m('subsequence'));
 }],
 
 ['definition', '问题定义', (m, dur) => {
   const p = panel(0);
 
   T(p, '问题定义', { x: 400, y: 80, size: 42, weight: 700, fill: TEXT_INK, anchor: 'middle' });
-  
+
+  // [[define]] 「先明确问题定义。」—— 纯过渡句，轻提示：给标题加一道下划线。
+  // 标题 band [43,88]，线放 y=96（band 94–98），距数组顶（150）52px，不交叠。
+  const defineLine = put(mk('line', { x1: 310, y1: 96, x2: 490, y2: 96, stroke: HIGHLIGHT, 'stroke-width': 3 }, p), { o: 0 });
+  tw(defineLine, { o: 0.9 }, m('define'), 0.4);
+
+  // [[subsequence]] 「子序列是从原数组中选出若干元素，保持相对顺序不变。」——
+  // 右列整章留白：数组止于 x=600、答案/注释止于 x=620，条从 660 起，x 向全分离。
+  const subChip = T(p, '子序列：选元素、保持顺序', {
+    x: 660, y: 180, size: 20, weight: 600, fill: SUCCESS, anchor: 'start', o: 0
+  });
+  tw(subChip, { o: 1 }, m('subsequence'));
+
+  // [[increasing]] 「递增是指后面的元素严格大于前面的元素。」—— 同列下方，
+  // 距上一条（底 183 → 顶 243）60px 缝；与示例1/2 标签（x ≤ 500）x 向全分离。
+  const incChip = T(p, '递增：后面严格大于前面', {
+    x: 660, y: 260, size: 20, weight: 600, fill: COMPARE, anchor: 'start', o: 0
+  });
+  tw(incChip, { o: 1 }, m('increasing'));
+
   const example = [10, 9, 2, 5, 3, 7, 101, 18];
   const arr = drawArray(p, 120, 150, example, '数组:');
   tw(arr.g, { o: 1 }, m('example'));
@@ -202,6 +237,32 @@ let BEATS = [
     x: 300, y: 30, size: 22, weight: 600, fill: CURRENT, anchor: 'middle' 
   });
   tw(ansBox, { o: 1 }, m('answer'));
+
+  // [[state]] 「动态规划的思路是定义状态。」—— 纯过渡句：右列小条预告 defBox
+  // 的内容，defBox 出现（definition）时淡出。四个盒子都止于 x=700，条从 760 起。
+  const stateChip = T(p, '定义状态：dp[i]', {
+    x: 760, y: 160, size: 19, weight: 600, fill: DP_COLOR, anchor: 'start', o: 0
+  });
+  tw(stateChip, { o: 1 }, m('state'));
+  tw(stateChip, { o: 0 }, m('definition'));
+
+  // [[search]] 「对于每个位置 i，我们要找之前所有小于它的元素。」—— 预告
+  // transBox 的约束行，transBox 出现（append）时淡出。band 274–293，与上一条
+  // （底 163）留 111px。
+  const searchChip = T(p, '找 j < i 且 nums[j] < nums[i]', {
+    x: 760, y: 290, size: 19, weight: 600, fill: HIGHLIGHT, anchor: 'start', o: 0
+  });
+  tw(searchChip, { o: 1 }, m('search'));
+  tw(searchChip, { o: 0 }, m('append'));
+
+  // [[transition]] 「如果没有小于它的元素，dp[i] = 1，自己单独成一个序列。」——
+  // 预告 baseBox 的初始条件，baseBox 出现（base）时淡出。band 394–413，与上一
+  // 条（底 293）留 101px。
+  const transChip = T(p, '没有更小者 → dp[i] = 1', {
+    x: 760, y: 410, size: 19, weight: 600, fill: SUCCESS, anchor: 'start', o: 0
+  });
+  tw(transChip, { o: 1 }, m('transition'));
+  tw(transChip, { o: 0 }, m('base'));
 }],
 
 ['dp-demo', 'DP动画演示', (m, dur) => {
@@ -214,6 +275,32 @@ let BEATS = [
   
   const table = drawDPTable(p, 50, 120, nums, dp);
   tw(table.g, { o: 1 }, m('array'));
+
+  // [[demo]] 「数组是 [10, 9, 2, 5, 3, 7, 101, 18]。」—— 表格出现（array）前
+  // 右列小条预告，array 时淡出。nums 行止于 x=625（150+7*60+55），条从 700 起，
+  // x 向全分离。
+  const demoChip = T(p, '演示：逐格填 DP 表', {
+    x: 700, y: 145, size: 19, weight: 600, fill: TAILS, anchor: 'start', o: 0
+  });
+  tw(demoChip, { o: 1 }, m('demo'));
+  tw(demoChip, { o: 0 }, m('array'));
+
+  // [[init]] 「初始化 dp 数组，每个元素都是 1。」—— dp 整行描边闪一次高亮再
+  // 回落，把“初始化”做成动画。c_stroke 只动描边，highlightBox 只动 c_fill，
+  // 互不冲突；14.4s 前结束，不跨 step1（22.35s）。
+  table.dpBoxes.forEach((box, i) => {
+    const rect = box.querySelector('rect');
+    tw(rect, { c_stroke: HIGHLIGHT }, m('init') + i * 0.06, 0.25);
+    tw(rect, { c_stroke: DP_COLOR }, m('init') + 0.35 + i * 0.06, 0.35);
+  });
+
+  // [[scan]] 「从左到右处理每个元素。」—— nums 行从左到右扫过一道高亮描边，
+  // 回落原描边色 #9aaba3。17.4s 前结束，不跨 step1（22.35s）。
+  table.numsBoxes.forEach((box, i) => {
+    const rect = box.querySelector('rect');
+    tw(rect, { c_stroke: HIGHLIGHT }, m('scan') + i * 0.12, 0.25);
+    tw(rect, { c_stroke: '#9aaba3' }, m('scan') + 0.35 + i * 0.12, 0.35);
+  });
   
   // i=1: 9
   highlightBox(table.numsBoxes[1], CURRENT, 0.3);
@@ -312,6 +399,31 @@ let BEATS = [
     x: 400, y: 480, size: 24, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 
   });
   tw(complexity, { o: 1 }, m('complexity'));
+
+  // 行高亮（与 ch21 implementation 同款）：rect 从 o:0 起，tw 到 0.16，时刻钳位
+  // 到「mark」与「该行显现（code + i*0.3）」的较晚者；本 beat 所有 mark 都晚于
+  // 对应行显现，钳位只是保险。相邻组留缝：208→259、276→291（15px）、308→355、
+  // 372→415；最低组（return，底 432）距 complexity（顶 461）29px。
+  const wOf = s => [...s].reduce((w, ch) => w + (ch.charCodeAt(0) > 255 ? 18 : 10.8), 0) + 16;
+  const hl = (line, mark) => {
+    const rect = put(mk('rect', {
+      x: 92, y: 140 + line * 32 - 13, width: wOf(lines[line]), height: 17,
+      fill: HIGHLIGHT, rx: 3
+    }, p), { o: 0 });
+    tw(rect, { o: 0.16 }, Math.max(m(mark), m('code') + line * 0.3));
+  };
+  hl(2, 'init');    // [[init]] 「初始化 dp 数组，每个元素都是 1」→ dp = [1] * n
+  hl(4, 'outer');   // [[outer]] 「外层循环遍历每个位置 i」→ for i in range(n):
+  hl(5, 'inner');   // [[inner]] 「内层循环遍历 i 之前的所有位置 j」→ for j in range(i):
+  hl(7, 'update');  // [[update]] 「如果 nums[j] < nums[i]，更新 dp[i] = max(...)」
+  hl(9, 'return');  // [[return]] 「最后返回 dp 数组的最大值」→ return max(dp)
+
+  // [[slow]] 「对于 n = 10000 的数组，要做 1 亿次比较。」—— complexity 下方补
+  // 一条规模注释：band 508–529，距 complexity（底 485）23px，不交叠。
+  const slowChip = T(p, 'n = 10000 → 1 亿次比较', {
+    x: 400, y: 525, size: 20, weight: 600, fill: CURRENT, anchor: 'middle', o: 0
+  });
+  tw(slowChip, { o: 1 }, m('slow'));
 }],
 
 ['greedy-idea', '二分优化思路', (m, dur) => {
@@ -323,10 +435,22 @@ let BEATS = [
   const ideaBox = G(p, { x: 80, y: 120, o: 0 });
   mk('rect', { x: 0, y: 0, width: 640, height: 80, fill: TAILS, opacity: 0.1, rx: 10 }, ideaBox);
   T(ideaBox, '核心思想：维护递增数组 tails', { x: 320, y: 25, size: 26, weight: 600, fill: TAILS, anchor: 'middle' });
-  T(ideaBox, 'tails[i] = 长度为 i+1 的递增子序列的最小尾部', { 
+  const defLine = T(ideaBox, 'tails[i] = 长度为 i+1 的递增子序列的最小尾部', { 
     x: 320, y: 55, size: 22, weight: 600, fill: TEXT_INK, anchor: 'middle' 
   });
   tw(ideaBox, { o: 1 }, m('tails'));
+
+  // [[greedy]] 「更快的方法是贪心加二分查找。」—— 过渡句：右列小条预告解法名，
+  // ideaBox 出现（tails）时淡出。ideaBox 止于 x=720，条从 760 起，x 向全分离。
+  const greedyChip = T(p, '贪心 + 二分查找', {
+    x: 760, y: 160, size: 19, weight: 600, fill: TAILS, anchor: 'start', o: 0
+  });
+  tw(greedyChip, { o: 1 }, m('greedy'));
+  tw(greedyChip, { o: 0 }, m('tails'));
+
+  // [[definition]] 「tails[i] 表示长度为 i+1 的递增子序列的最小尾部元素。」——
+  // 旁白讲到这一行时让 ideaBox 第二行变橙色，强调这就是 tails 的定义。
+  tw(defLine, { c_fill: HIGHLIGHT }, m('definition'));
   
   // 贪心策略
   const greedyBox = G(p, { x: 80, y: 230, o: 0 });
@@ -359,6 +483,10 @@ let BEATS = [
     x: 400, y: 540, size: 22, weight: 700, fill: HIGHLIGHT, anchor: 'middle', o: 0 
   });
   tw(emphasis, { o: 1 }, m('answer'));
+
+  // [[replace]] 「否则，替换掉第一个大于等于它的元素，保持 tails 的最小性。」——
+  // 旁白讲到替换规则时让 opBox 第二条变橙色。line2 本来就是 const，直接 tween。
+  tw(line2, { c_fill: HIGHLIGHT }, m('replace'));
 }],
 
 ['binary-demo', '二分优化演示', (m, dur) => {
@@ -375,10 +503,31 @@ let BEATS = [
       x: 150 + i * 60, y: 110, size: 22, weight: 600, fill: TEXT_INK, anchor: 'middle' 
     });
   });
+
+  // [[array]] 「数组还是 [10, 9, 2, 5, 3, 7, 101, 18]。」—— 给顶部数组行加一道
+  // 下划线，提示这就是 DP 章用过的那个数组。数组文字 y=110（band 92–116），
+  // 线放 y=126：距文字 8px、距 tails 框顶（180）52px、距标题（58）68px。
+  const arrLine = put(mk('line', { x1: 135, y1: 126, x2: 590, y2: 126, stroke: HIGHLIGHT, 'stroke-width': 2 }, p), { o: 0 });
+  tw(arrLine, { o: 0.85 }, m('array'), 0.4);
   
   // tails 数组区域
   const tailsY = 180;
   T(p, 'tails:', { x: 50, y: tailsY + 30, size: 22, weight: 600, fill: TAILS, anchor: 'start' });
+
+  // [[demo]] 「看动画演示二分优化的过程。」—— 过渡句：右列小条标注 tails 区域，
+  // 留到片尾当注释。tails 框最右止于 x=385（4 格），条从 700 起，x 向全分离。
+  const demoChip = T(p, '演示：tails 如何变化', {
+    x: 700, y: 205, size: 19, weight: 600, fill: TAILS, anchor: 'start', o: 0
+  });
+  tw(demoChip, { o: 1 }, m('demo'));
+
+  // [[init]] 「初始化 tails 为空数组。」—— 右列小条说明初始状态，step1 框出现
+  // 时淡出。与 demo 条（底 208）留 26px；与步骤文字（x 50–330）x 向全分离。
+  const initChip = T(p, 'tails 为空', {
+    x: 620, y: 250, size: 19, weight: 600, fill: TEXT_INK, anchor: 'start', o: 0
+  });
+  tw(initChip, { o: 1 }, m('init'));
+  tw(initChip, { o: 0 }, m('step1'));
   
   // 辅助函数：绘制 / 更新 tails 数组
   // 原实现每次调用都“再画一组框”，于是 drawTails([10]) 之后 drawTails([9])
@@ -530,6 +679,34 @@ let BEATS = [
     x: 520, y: 150, size: 24, weight: 600, fill: HIGHLIGHT, anchor: 'start', o: 0 
   });
   tw(complexity, { o: 1 }, m('complexity'));
+
+  // 行高亮（与 ch21 / ch20 dp-code 同款）：rect 从 o:0 起，tw 到 0.16，时刻钳位
+  // 到「mark」与「该行显现（code + i*0.15）」较晚者。代码行 y = 120 + i*28，
+  // rect 放 y-12、高 15；相邻组留缝：143→192（49px）、207→220（13px）、
+  // 431→528、543→584、599→640。代码块止于 x≈424，complexity/bisect 注释从 520 起。
+  const wOf = s => [...s].reduce((w, ch) => w + (ch.charCodeAt(0) > 255 ? 16 : 9.6), 0) + 16;
+  const hl = (from, to, mark) => {
+    const rect = put(mk('rect', {
+      x: 72, y: 120 + from * 28 - 12,
+      width: Math.max(...lines.slice(from, to + 1).map(wOf)),
+      height: (to - from) * 28 + 15, fill: HIGHLIGHT, rx: 3
+    }, p), { o: 0 });
+    tw(rect, { o: 0.16 }, Math.max(m(mark), m('code') + from * 0.15));
+  };
+  hl(1, 1, 'init');      // [[init]] 「初始化 tails 为空数组」→ tails = []
+  hl(3, 3, 'loop');      // [[loop]] 「遍历每个元素 num」→ for num in nums:
+  hl(4, 11, 'search');   // [[search]] 「在 tails 中二分查找第一个 >= num 的位置」→ 注释行+二分块
+  hl(15, 15, 'replace'); // [[replace]] 「如果找到，替换那个位置的元素」→ tails[left] = num
+  hl(17, 17, 'append');  // [[append]] 「如果没找到…追加到末尾」→ tails.append(num)
+  hl(19, 19, 'return');  // [[return]] 「最后返回 tails 的长度」→ return len(tails)
+
+  // [[bisect]] 「二分查找可以用 Python 的 bisect 模块，或者自己实现。」——
+  // complexity 下方补一条工具注释：band 175–194，距 complexity（底 155）20px，
+  // 与代码块（x ≤ 424）x 向全分离。
+  const bisectChip = T(p, '可以用 bisect 模块', {
+    x: 520, y: 190, size: 19, weight: 600, fill: TEXT_INK, anchor: 'start', o: 0
+  });
+  tw(bisectChip, { o: 1 }, m('bisect'));
 }],
 
 ['path', '路径回溯', (m, dur) => {
@@ -584,6 +761,27 @@ let BEATS = [
     x: 400, y: 530, size: 20, weight: 600, fill: TEXT_INK, anchor: 'middle', o: 0 
   });
   tw(detail, { o: 1 }, m('position'));
+
+  // [[path]] 「如果要找出具体的递增子序列，需要记录路径。」—— 过渡句：右列
+  // 小条点出本 beat 主题（长度 → 具体序列）。两个方法盒都止于 x=720，条从 760 起。
+  const pathChip = T(p, '长度 → 具体序列', {
+    x: 760, y: 130, size: 19, weight: 600, fill: HIGHLIGHT, anchor: 'start', o: 0
+  });
+  tw(pathChip, { o: 1 }, m('path'));
+
+  // [[backtrack]] 「找到最大 dp 值的位置，然后沿着前驱节点回溯。」—— DP 方法盒
+  // 第三条的预告；与 path 条（底 134 → 顶 215）留 81px。
+  const backtrackChip = T(p, '沿前驱节点回溯', {
+    x: 760, y: 230, size: 19, weight: 600, fill: DP_COLOR, anchor: 'start', o: 0
+  });
+  tw(backtrackChip, { o: 1 }, m('backtrack'));
+
+  // [[note]] 「但要注意，tails 数组不是最长递增子序列本身。」—— 警示条，与
+  // 二分方法盒（x ≤ 720）x 向全分离；与 backtrack 条（底 234）留 141px。
+  const noteChip = T(p, 'tails ≠ LIS 本身', {
+    x: 760, y: 390, size: 19, weight: 600, fill: CURRENT, anchor: 'start', o: 0
+  });
+  tw(noteChip, { o: 1 }, m('note'));
 }],
 
 ['applications', '应用场景', (m, dur) => {
@@ -608,6 +806,13 @@ let BEATS = [
     T(box, desc, { x: 70, y: 55, size: 16, fill: TEXT_INK, anchor: 'start' });
     tw(box, { o: 1 }, m(mark));
   });
+
+  // [[applications]] 「最长递增子序列有很多应用。」—— 过渡句：右列路线图条
+  // 预告六个场景。盒子最右止于 x=750（450+300），条从 780 起，留 30px。
+  const roadmap = T(p, '股票 · 趋势 · 版本 · 游戏 · LCS · 2D', {
+    x: 780, y: 285, size: 19, weight: 600, fill: HIGHLIGHT, anchor: 'start', o: 0
+  });
+  tw(roadmap, { o: 1 }, m('applications'));
 }],
 
 ['variants', '变体问题', (m, dur) => {
@@ -653,6 +858,27 @@ let BEATS = [
     T(box, desc, { x: 20, y: 50, size: 18, fill: TEXT_INK, anchor: 'start' });
     tw(box, { o: 1 }, m(mark));
   });
+
+  // [[variants]] 「最长递增子序列还有一些变体。」—— 过渡句：右列路线图条。
+  // 四个变体盒都止于 x=700，条从 760 起，x 向全分离。
+  const roadmap = T(p, '非递减 · 递减 · 公共 · 信封', {
+    x: 760, y: 430, size: 19, weight: 600, fill: HIGHLIGHT, anchor: 'start', o: 0
+  });
+  tw(roadmap, { o: 1 }, m('variants'));
+
+  // [[equal]] 「只要把严格大于改成大于等于。」—— 与变体1（非递减）同行右侧，
+  // band 178–197；与 reverse 条（顶 268）留 71px。
+  const equalChip = T(p, '> → ≥：允许相等', {
+    x: 760, y: 195, size: 19, weight: 600, fill: SUCCESS, anchor: 'start', o: 0
+  });
+  tw(equalChip, { o: 1 }, m('equal'));
+
+  // [[reverse]] 「或者把数组反转，然后求递增子序列。」—— 与变体2（递减）同行右侧，
+  // band 268–287；与 roadmap（顶 413）留 126px。
+  const reverseChip = T(p, '反转数组 → 求递增', {
+    x: 760, y: 285, size: 19, weight: 600, fill: COMPARE, anchor: 'start', o: 0
+  });
+  tw(reverseChip, { o: 1 }, m('reverse'));
 }],
 
 ['finish', '总结', (m, dur) => {
@@ -679,6 +905,13 @@ let BEATS = [
     x: 400, y: 500, size: 30, weight: 700, fill: CURRENT, anchor: 'middle', o: 0 
   });
   tw(final, { o: 1 }, m('master'));
+
+  // [[classic]] 「最长递增子序列是动态规划的经典问题。」—— 开场句：标题下方
+  // 补一条定调提示。距标题（底 88）22px、距第一行（顶 158）25px，不交叠。
+  const classicChip = T(p, '动态规划的经典问题', {
+    x: 400, y: 130, size: 22, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0
+  });
+  tw(classicChip, { o: 1 }, m('classic'));
 }]
 
 ];

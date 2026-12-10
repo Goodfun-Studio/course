@@ -100,6 +100,23 @@ let BEATS = [
     x: 400, y: 530, size: 30, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 
   });
   tw(question, { o: 1 }, m('equivalence'));
+
+  // m('today')=41.33 恰为 dur，直接落点会超出结尾，仿 ch38/ch39 用 LAST_LEAD 提前 2s：
+  // 旁白"今天我们要学会并查集的原理、两大优化技巧，以及它的经典应用"是课程提纲，
+  // 在底部亮出三段式路线图：原理 → 两大优化 → 经典应用，逐级错开
+  const tToday = Math.min(m('today'), dur - 2);
+  const roadmap = [
+    { icon: '🌳', text: '原理', color: NODE_COLOR, x: 200 },
+    { icon: '⚡', text: '两大优化', color: RANK_COLOR, x: 400 },
+    { icon: '🚀', text: '经典应用', color: SUCCESS, x: 600 }
+  ];
+  roadmap.forEach(({ icon, text, color, x }, i) => {
+    const g = G(p, { o: 0 });
+    mk('rect', { x: x - 90, y: 593, width: 180, height: 44, fill: color, opacity: 0.15, rx: 22 }, g);
+    T(g, icon, { x: x - 55, y: 618, size: 24, anchor: 'middle' });
+    T(g, text, { x: x + 15, y: 618, size: 22, weight: 600, fill: color, anchor: 'middle' });
+    tw(g, { o: 1 }, tToday + i * 0.4);
+  });
 }, { audio: 'intro' }],
 
 ['operations', '核心操作', (m, dur) => {
@@ -136,6 +153,45 @@ let BEATS = [
     });
     tw(descText, { o: 1 }, m(mark));
   });
+
+  // m('representative')=12.67 → 旁白"每个集合有一个代表元，通常是树的根节点"：
+  // 右缘空白处画一棵迷你树，红根加粗描边 = 代表元，两个蓝点为普通元素
+  const repG = G(p, { o: 0 });
+  mk('line', { x1: 900, y1: 168, x2: 852, y2: 212, stroke: TEXT_COLOR, 'stroke-width': 2 }, repG);
+  mk('line', { x1: 900, y1: 168, x2: 948, y2: 212, stroke: TEXT_COLOR, 'stroke-width': 2 }, repG);
+  mk('circle', { cx: 852, cy: 226, r: 15, fill: NODE_COLOR, stroke: TEXT_COLOR, 'stroke-width': 2 }, repG);
+  mk('circle', { cx: 948, cy: 226, r: 15, fill: NODE_COLOR, stroke: TEXT_COLOR, 'stroke-width': 2 }, repG);
+  mk('circle', { cx: 900, cy: 152, r: 19, fill: ROOT_COLOR, stroke: HIGHLIGHT, 'stroke-width': 4 }, repG);
+  tw(repG, { o: 1 }, m('representative'));
+  const repCap = T(p, '根节点 = 代表元', { x: 900, y: 280, size: 20, weight: 600, fill: ROOT_COLOR, anchor: 'middle', o: 0 });
+  tw(repCap, { o: 1 }, m('representative') + 0.6);
+
+  // m('merge')=22.98 → 旁白"把一棵树接到另一棵树的根上"：
+  // 右缘两棵迷你树 + 绿色箭头表示方向：小树的根挂到大树的根上
+  const mergeG = G(p, { o: 0 });
+  mk('line', { x1: 850, y1: 306, x2: 850, y2: 328, stroke: TEXT_COLOR, 'stroke-width': 2 }, mergeG);
+  mk('circle', { cx: 850, cy: 342, r: 14, fill: NODE_COLOR, stroke: TEXT_COLOR, 'stroke-width': 2 }, mergeG);
+  mk('circle', { cx: 850, cy: 288, r: 18, fill: ROOT_COLOR, stroke: TEXT_COLOR, 'stroke-width': 3 }, mergeG);
+  mk('line', { x1: 990, y1: 306, x2: 990, y2: 328, stroke: TEXT_COLOR, 'stroke-width': 2 }, mergeG);
+  mk('circle', { cx: 990, cy: 342, r: 14, fill: NODE_COLOR, stroke: TEXT_COLOR, 'stroke-width': 2 }, mergeG);
+  mk('circle', { cx: 990, cy: 288, r: 18, fill: ROOT_COLOR, stroke: HIGHLIGHT, 'stroke-width': 4 }, mergeG);
+  mk('line', { x1: 966, y1: 272, x2: 878, y2: 272, stroke: SUCCESS, 'stroke-width': 3 }, mergeG);
+  mk('path', { d: 'M868,272 l12,-7 v14 z', fill: SUCCESS }, mergeG);
+  tw(mergeG, { o: 1 }, m('merge'));
+  const mergeCap = T(p, '小树挂到大树的根上', { x: 920, y: 395, size: 20, weight: 600, fill: SUCCESS, anchor: 'middle', o: 0 });
+  tw(mergeCap, { o: 1 }, m('merge') + 0.6);
+
+  // m('check')=34.37 → 旁白"只要看它们的代表元是否相同"：
+  // 右缘同一根下挂两个元素：代表元相同 → 同一集合 ✓
+  const chkG = G(p, { o: 0 });
+  mk('line', { x1: 900, y1: 404, x2: 855, y2: 438, stroke: TEXT_COLOR, 'stroke-width': 2 }, chkG);
+  mk('line', { x1: 900, y1: 404, x2: 945, y2: 438, stroke: TEXT_COLOR, 'stroke-width': 2 }, chkG);
+  mk('circle', { cx: 855, cy: 450, r: 14, fill: NODE_COLOR, stroke: TEXT_COLOR, 'stroke-width': 2 }, chkG);
+  mk('circle', { cx: 945, cy: 450, r: 14, fill: NODE_COLOR, stroke: TEXT_COLOR, 'stroke-width': 2 }, chkG);
+  mk('circle', { cx: 900, cy: 392, r: 18, fill: ROOT_COLOR, stroke: HIGHLIGHT, 'stroke-width': 4 }, chkG);
+  tw(chkG, { o: 1 }, m('check'));
+  const chkCap = T(p, '代表元相同 → 同一集合 ✓', { x: 900, y: 500, size: 20, weight: 600, fill: SUCCESS, anchor: 'middle', o: 0 });
+  tw(chkCap, { o: 1 }, m('check') + 0.6);
 }, { audio: 'operations' }],
 
 ['naive', '朴素实现', (m, dur) => {
@@ -195,6 +251,19 @@ let BEATS = [
     x: 400, y: 500, size: 28, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 
   });
   tw(conclusion, { o: 1 }, m('quadratic'));
+
+  // m('linear')=24.51 → 旁白"如果有 n 个元素，合并一次就要 O(n) 时间"：
+  // 扫描框沿 8 个 ID 格逐格右移，把"合并一次 = 扫完全部 n 个"画出来
+  const scan = put(mk('rect', { 
+    x: 71, y: 256, width: 58, height: 58, 
+    fill: 'none', stroke: HIGHLIGHT, 'stroke-width': 3, rx: 6 
+  }, p), { o: 0 });
+  tw(scan, { o: 1 }, m('linear'));
+  for (let i = 1; i < 8; i++) {
+    tw(scan, { a_x: 71 + i * 75 }, m('linear') + 0.3 + (i - 1) * 0.42);
+  }
+  const scanCap = T(p, '合并一次 = 扫完全部 n 个', { x: 690, y: 290, size: 20, weight: 600, fill: HIGHLIGHT, anchor: 'start', o: 0 });
+  tw(scanCap, { o: 1 }, m('linear') + 0.3);
 }, { audio: 'naive' }],
 
 ['tree', '树形结构', (m, dur) => {
@@ -328,12 +397,45 @@ let BEATS = [
   
   const benefit = T(p, '下次查找只需一步！', { x: 400, y: 510, size: 26, weight: 600, fill: SUCCESS, anchor: 'middle', o: 0 });
   tw(benefit, { o: 1 }, m('fast'));
-  
+
+  // m('flat')=19.6 → 旁白"路径压缩让树变得非常扁平"：
+  // 右缘并排两棵迷你树：压缩前深度 2 的竖链 vs 压缩后深度 1，形状差异一目了然
+  const flatBefore = G(p, { o: 0 });
+  mk('line', { x1: 850, y1: 174, x2: 850, y2: 211, stroke: TEXT_COLOR, 'stroke-width': 2 }, flatBefore);
+  mk('line', { x1: 850, y1: 239, x2: 850, y2: 276, stroke: TEXT_COLOR, 'stroke-width': 2 }, flatBefore);
+  mk('circle', { cx: 850, cy: 160, r: 14, fill: ROOT_COLOR, stroke: TEXT_COLOR, 'stroke-width': 3 }, flatBefore);
+  mk('circle', { cx: 850, cy: 225, r: 14, fill: NODE_COLOR, stroke: TEXT_COLOR, 'stroke-width': 2 }, flatBefore);
+  mk('circle', { cx: 850, cy: 290, r: 14, fill: NODE_COLOR, stroke: TEXT_COLOR, 'stroke-width': 2 }, flatBefore);
+  tw(flatBefore, { o: 1 }, m('flat'));
+  const flatBeforeLbl = T(p, '压缩前：深度 2', { x: 850, y: 330, size: 18, fill: TEXT_INK, anchor: 'middle', o: 0 });
+  tw(flatBeforeLbl, { o: 1 }, m('flat') + 0.5);
+
+  const flatAfter = G(p, { o: 0 });
+  mk('line', { x1: 1020, y1: 174, x2: 978, y2: 216, stroke: SUCCESS, 'stroke-width': 3 }, flatAfter);
+  mk('line', { x1: 1020, y1: 174, x2: 1062, y2: 216, stroke: SUCCESS, 'stroke-width': 3 }, flatAfter);
+  mk('circle', { cx: 978, cy: 228, r: 14, fill: NODE_COLOR, stroke: TEXT_COLOR, 'stroke-width': 2 }, flatAfter);
+  mk('circle', { cx: 1062, cy: 228, r: 14, fill: NODE_COLOR, stroke: TEXT_COLOR, 'stroke-width': 2 }, flatAfter);
+  mk('circle', { cx: 1020, cy: 160, r: 14, fill: ROOT_COLOR, stroke: SUCCESS, 'stroke-width': 4 }, flatAfter);
+  tw(flatAfter, { o: 1 }, m('flat') + 1.2);
+  const flatAfterLbl = T(p, '压缩后：深度 1', { x: 1020, y: 268, size: 18, fill: SUCCESS, anchor: 'middle', o: 0 });
+  tw(flatAfterLbl, { o: 1 }, m('flat') + 1.7);
+
   // 显示代码
   const code = T(p, 'parent[x] = find(parent[x])', { 
     x: 400, y: 550, size: 20, family: 'monospace', fill: TEXT_INK, anchor: 'middle', o: 0 
   });
   tw(code, { o: 1 }, m('code'));
+
+  // m('iterative')=45.3 → 旁白"迭代实现稍微复杂一点，但思想是一样的"：
+  // 补一行注释 + 一行迭代核心代码，与上面的一行递归版对照
+  const codeIter = T(p, '# 迭代版：先找根，再把路径上的点逐个改连到根', { 
+    x: 400, y: 585, size: 19, family: 'monospace', fill: TEXT_INK, anchor: 'middle', o: 0 
+  });
+  const codeIterCode = T(p, 'while parent[x] != x: x = parent[x]', { 
+    x: 400, y: 613, size: 19, family: 'monospace', fill: HIGHLIGHT, anchor: 'middle', o: 0 
+  });
+  tw(codeIter, { o: 1 }, m('iterative'));
+  tw(codeIterCode, { o: 1 }, m('iterative') + 0.5);
   
 }, { audio: 'path-compression' }],
 
@@ -431,6 +533,34 @@ let BEATS = [
     x: 400, y: 620, size: 19, family: 'monospace', fill: TEXT_INK, anchor: 'middle', o: 0 
   });
   tw(code, { o: 1 }, m('proof'));
+
+  // m('slow')=13.61 → 旁白"这样能保证树的高度增长最慢"：
+  // 右缘小卡片解释"秩 ≈ 树高的上界"——为什么高度增长最慢，三行逐级错开
+  const slowG = G(p, { o: 0 });
+  mk('rect', { x: 800, y: 150, width: 330, height: 180, fill: RANK_COLOR, opacity: 0.15, rx: 12 }, slowG);
+  T(slowG, '秩 ≈ 树高的上界', { x: 965, y: 190, size: 22, weight: 700, fill: RANK_COLOR, anchor: 'middle' });
+  tw(slowG, { o: 1 }, m('slow'));
+
+  const slowLine1 = T(p, '小树挂大树 → 高度不变', { x: 965, y: 235, size: 19, fill: SUCCESS, anchor: 'middle', o: 0 });
+  const slowLine2 = T(p, '秩相等时秩才 +1', { x: 965, y: 270, size: 19, fill: TEXT_INK, anchor: 'middle', o: 0 });
+  const slowLine3 = T(p, '所以高度增长最慢 ✓', { x: 965, y: 305, size: 19, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(slowLine1, { o: 1 }, m('slow') + 0.6);
+  tw(slowLine2, { o: 1 }, m('slow') + 1.1);
+  tw(slowLine3, { o: 1 }, m('slow') + 1.6);
+
+  // m('wrong')=39.92 → 旁白"如果我们反过来接，把大树接到小树上，高度就会增加"：
+  // 右缘迷你图：小树根在上、大树挂下面，高度变 3 层，✗ 标注
+  const wrongG = G(p, { o: 0 });
+  mk('circle', { cx: 880, cy: 450, r: 15, fill: ROOT_COLOR, stroke: HIGHLIGHT, 'stroke-width': 4 }, wrongG);
+  mk('line', { x1: 880, y1: 465, x2: 880, y2: 492, stroke: ROOT_COLOR, 'stroke-width': 3 }, wrongG);
+  mk('circle', { cx: 880, cy: 507, r: 15, fill: ROOT_COLOR, stroke: TEXT_COLOR, 'stroke-width': 3 }, wrongG);
+  mk('line', { x1: 880, y1: 522, x2: 850, y2: 545, stroke: TEXT_COLOR, 'stroke-width': 2 }, wrongG);
+  mk('line', { x1: 880, y1: 522, x2: 910, y2: 545, stroke: TEXT_COLOR, 'stroke-width': 2 }, wrongG);
+  mk('circle', { cx: 850, cy: 555, r: 11, fill: NODE_COLOR, stroke: TEXT_COLOR, 'stroke-width': 2 }, wrongG);
+  mk('circle', { cx: 910, cy: 555, r: 11, fill: NODE_COLOR, stroke: TEXT_COLOR, 'stroke-width': 2 }, wrongG);
+  T(wrongG, '✗ 大树挂小树', { x: 1010, y: 470, size: 20, weight: 700, fill: ROOT_COLOR, anchor: 'middle' });
+  T(wrongG, '高度变成 3 层 +1', { x: 1010, y: 505, size: 19, fill: HIGHLIGHT, anchor: 'middle' });
+  tw(wrongG, { o: 1 }, m('wrong'));
   
 }, { audio: 'union-by-rank' }],
 
@@ -535,6 +665,21 @@ let BEATS = [
     x: 400, y: 560, size: 28, weight: 600, fill: SUCCESS, anchor: 'middle', o: 0 
   });
   tw(note3, { o: 1 }, m('constant'));
+
+  // m('inverse')=31.89 → 旁白"阿克曼函数增长极快，反阿克曼函数增长极慢"：
+  // 右缘双柱增长对比：A(n) 红柱冲高，α(n) 绿柱几乎不动，柱子从零长出
+  const barBase = put(mk('line', { x1: 830, y1: 385, x2: 1160, y2: 385, stroke: TEXT_INK, 'stroke-width': 2 }, p), { o: 0 });
+  tw(barBase, { o: 0.5 }, m('inverse'));
+  const barTitle = T(p, '增长速度对比', { x: 995, y: 210, size: 22, weight: 700, fill: TEXT_INK, anchor: 'middle', o: 0 });
+  tw(barTitle, { o: 1 }, m('inverse') + 0.3);
+  const barA = put(mk('rect', { x: 880, y: 385, width: 70, height: 0, fill: ROOT_COLOR, rx: 4 }, p), { o: 0 });
+  tw(barA, { o: 0.9, a_y: 235, a_height: 150 }, m('inverse') + 0.8, 0.9, out);
+  const barALbl = T(p, 'A(n)：极快', { x: 915, y: 412, size: 18, fill: ROOT_COLOR, anchor: 'middle', o: 0 });
+  tw(barALbl, { o: 1 }, m('inverse') + 1.4);
+  const barB = put(mk('rect', { x: 1050, y: 385, width: 70, height: 0, fill: SUCCESS, rx: 4 }, p), { o: 0 });
+  tw(barB, { o: 0.9, a_y: 377, a_height: 8 }, m('inverse') + 2.0, 0.5, out);
+  const barBLbl = T(p, 'α(n)：极慢', { x: 1085, y: 412, size: 18, fill: SUCCESS, anchor: 'middle', o: 0 });
+  tw(barBLbl, { o: 1 }, m('inverse') + 2.5);
 }, { audio: 'complexity' }],
 
 ['kruskal', 'Kruskal 最小生成树', (m, dur) => {
@@ -686,6 +831,24 @@ let BEATS = [
     const t = T(p, text, { x: 400, y: 510 + i * 35, size: 22, fill: TEXT_INK, anchor: 'middle', o: 0 });
     tw(t, { o: 1 }, m('dynamic'));
   });
+
+  // m('decrement')=21.35 → 旁白"每次合并，连通分量数量减一"：
+  // 右缘计数卡片，数字 3 → 2 → 1 逐个落下，直观呈现"每合并一次减一"
+  const cntCard = G(p, { o: 0 });
+  mk('rect', { x: 800, y: 110, width: 330, height: 140, fill: HIGHLIGHT, opacity: 0.15, rx: 12 }, cntCard);
+  T(cntCard, '连通分量计数', { x: 965, y: 148, size: 20, weight: 600, fill: TEXT_INK, anchor: 'middle' });
+  tw(cntCard, { o: 1 }, m('decrement'));
+
+  const c3 = T(p, '3', { x: 855, y: 215, size: 40, weight: 700, fill: ROOT_COLOR, anchor: 'middle', o: 0 });
+  const cA1 = T(p, '→', { x: 910, y: 210, size: 26, fill: TEXT_INK, anchor: 'middle', o: 0 });
+  const c2 = T(p, '2', { x: 965, y: 215, size: 40, weight: 700, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  const cA2 = T(p, '→', { x: 1020, y: 210, size: 26, fill: TEXT_INK, anchor: 'middle', o: 0 });
+  const c1 = T(p, '1', { x: 1075, y: 215, size: 40, weight: 700, fill: SUCCESS, anchor: 'middle', o: 0 });
+  tw(c3, { o: 1 }, m('decrement') + 0.5);
+  tw(cA1, { o: 1 }, m('decrement') + 0.9);
+  tw(c2, { o: 1 }, m('decrement') + 1.2);
+  tw(cA2, { o: 1 }, m('decrement') + 1.6);
+  tw(c1, { o: 1 }, m('decrement') + 1.9);
 }, { audio: 'components' }],
 
 ['applications', '应用场景', (m, dur) => {
@@ -699,7 +862,8 @@ let BEATS = [
     { icon: '👥', title: '社交网络', desc: '朋友圈判断和统计', color: NODE_COLOR, y: 250, mark: 'social' },
     { icon: '🖼️', title: '图像处理', desc: '连通区域标记', color: RANK_COLOR, y: 340, mark: 'image' },
     { icon: '🌐', title: '网络连通', desc: '设备连通性判断', color: ROOT_COLOR, y: 430, mark: 'network' },
-    { icon: '🎮', title: '游戏开发', desc: '地图区域连通判断', color: HIGHLIGHT, y: 520, mark: 'game' }
+    { icon: '🧩', title: '编译器', desc: '检测类型等价，合并类型变量', color: '#e67e22', y: 520, mark: 'compiler' },
+    { icon: '🎮', title: '游戏开发', desc: '地图区域连通判断', color: HIGHLIGHT, y: 610, mark: 'game' }
   ];
   
   applications.forEach(({ icon, title, desc, color, y, mark }) => {

@@ -49,6 +49,19 @@
 
 **验收标准（标准 B）**：本章实测比值 0.82–0.97（最低 `applications`），覆盖 0.822–0.974，JS 错误 0。
 
+**2026-12-10 接线更新**：本轮把 `marks-audit` 报出的 **50 个未接线 mark** 全部挂上真实词界，
+覆盖 `intro`/`problem`/`insert_demo`/`query_demo`/`false_positive`/`parameters`/`applications`/`pros_cons`/
+`variants`/`summary` 十个 beat。手法约定：
+
+- 叙事性 mark → `pulse()`（1.05–1.11）或轻量注脚；实质内容 mark → 真实信息动画
+  （位数组逐格点亮、`_text` 就地换字、行级高亮）。
+- 同一 mark 窗口内的多步动画在该窗口内错峰，不跨入下一 mark。
+- 收尾 mark（= `dur`）一律走 `closing()`，不在 `dur` 上硬挂淡入。
+- **不重新生成音频、不跑 `generate_timings.py`**（其 `pos_ratio * duration` 比例公式会覆盖真实词界）。
+
+接线后七项门禁全过：marks-audit 本章消失、ship-check 10/10、verify_ch 0/0/0 无 JS 错误、
+visual-audit --strict 全 0、dead-elements 0、contrast-audit 0、tween-args 0。
+
 ## Beat 结构
 
 | # | beat | ID | 标题 | dur | marks | `tw()` 数 | 核心内容 |

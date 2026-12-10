@@ -39,6 +39,21 @@
 比值不达标 0 / 覆盖不达标 0 / demo 无变色 0 / JS 错误无。
 其中最长的 `kosaraju-demo`（133.33 s）覆盖率 0.65 → **0.929**、`tarjan-demo`（149.79 s）0.990（Round 5 修）。
 
+**2026-12-10 接线更新**：本轮把 `marks-audit` 报出的 **46 个未接线 mark** 全部挂上真实词界，
+覆盖 `intro`/`definition`/`scc-concept`/`kosaraju-overview`/`kosaraju-demo`/`kosaraju-impl`/
+`tarjan-overview`/`tarjan-demo`/`tarjan-impl`/`comparison`/`applications`/`condensation` 十二个 beat。
+手法约定：
+
+- 两个演示 beat（`kosaraju-demo` 26、`tarjan-demo` 29）按「DFS 顺序 → 反向图 → 反向完成序」组织，
+  结果类 mark 提前 2 s 揭示、在 `m(key)` 处 `pulse()`，避免挂在 `dur` 上。
+- `tarjan-impl`（9 mark）逐行代码脉动：`lineEls[2]`=arrays、`lineEls[6]`=init、
+  `lineEls[13]`=case1、`lineEls[15]`=case2、`lineEls[23]`=pop。
+- 反证法三步注（`condensation`）：假设有环 → 所有顶点互相可达 → 应合并，矛盾！
+- **不重新生成音频、不跑 `generate_timings.py`**。
+
+接线后七项门禁全过：marks-audit 本章消失、ship-check 10/10、verify_ch 0/0/0 无 JS 错误、
+visual-audit --strict 全 0、dead-elements 0、contrast-audit 0、tween-args 0。
+
 ## Beat 结构
 
 | UI页码 | beat# | ID | 标题 | dur | marks | 核心内容 |

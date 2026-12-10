@@ -44,6 +44,20 @@ const nodeTime = t0 + (idx / (searchPath.length - 1)) * (t1 - t0);   // 19 个�
 **验收（标准 B）实测**：`verify_ch.js ch27` 比值 **1.00–1.11**、覆盖 **0.821–1.000**，
 比值不达标 0 / 覆盖不达标 0 / demo 无变色 0（`astar-demo` 变色 **73** 次）/ JS 错误无。
 
+**2026-12-10 接线更新**：本轮把 `marks-audit` 报出的 **40 个未接线 mark** 全部挂上真实词界，
+覆盖 `intro`/`bfs-limitation`/`heuristic`/`astar-demo`/`manhattan`/`admissible`/`implementation`/
+`dijkstra`/`applications`/`optimization`/`comparison-table`/`finish` 十二个 beat。手法约定：
+
+- 标题类 mark（astar/what/demo/key/comparison/wide/optimization/powerful）→ `pulse(title, m(k), 1.05)`。
+- `heuristic`/`admissible` 用 `_text` 就地换字的常驻注脚（hintNote / midNote），避免临时标签。
+- `implementation` 逐行代码脉动：enqueue / closedSet.add / continue 三行。
+- `comparison-table` 逐列扫动（`sweep(col, t0)` 依次脉动该列 4 个数据格）。
+- `astar-demo` 的 `end` 脉动终点格子；搜索过程仍保持 mark 间线性插值，未动。
+- **不重新生成音频、不跑 `generate_timings.py`**。
+
+接线后七项门禁全过：marks-audit 本章消失、ship-check 10/10、verify_ch 0/0/0 无 JS 错误、
+visual-audit --strict 全 0、dead-elements 0、contrast-audit 0、tween-args 0。
+
 ## Beat 结构
 
 | UI页码 | beat# | ID | 标题 | dur | marks | 核心内容 |

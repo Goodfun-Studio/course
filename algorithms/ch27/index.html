@@ -102,8 +102,10 @@ window.BEATS = [
     { icon: '🧩', text: '拼图游戏求解', y: 400, mark: 'smart' }
   ];
   
+  const rows = {};
   scenarios.forEach(({ icon, text, y, mark }) => {
     const g = G(p, { x: 150, y, o: 0 });
+    rows[mark] = g;
     const iconEl = T(g, icon, { x: 0, y: 0, size: 40, anchor: 'middle' });
     const textEl = T(g, text, { x: 80, y: 0, size: 28, fill: TEXT_COLOR, anchor: 'start' });
     tw(g, { o: 1 }, m(mark), 0.5);
@@ -113,6 +115,18 @@ window.BEATS = [
     tw(iconEl, { size: 43 }, m('today'), 0.8);
     tw(iconEl, { size: 40 }, dur - 1, 0.8);
   });
+  // [[astar]]「A 星搜索……智能的路径搜索算法」：点一下标题
+  pulse(title, m('astar'), 1.05);
+  // [[obstacles]]「地图上有墙壁、障碍物」：游戏行旁边补一句
+  const obstacleNote = T(p, '怎么避开墙壁和障碍物？', {
+    x: 520, y: 160, size: 20, fill: TEXT_COLOR, o: 0
+  });
+  tw(obstacleNote, { o: 1 }, m('obstacles'), 0.5);
+  // [[blind]]「像无头苍蝇，四处乱找」：导航行与规划行之间补一句
+  const blindNote = T(p, '无头苍蝇，四处乱找', {
+    x: 520, y: 280, size: 18, fill: TEXT_COLOR, o: 0
+  });
+  tw(blindNote, { o: 1 }, m('blind'), 0.5);
   
   const question = T(p, '核心问题：如何智能地找到最短路径？', { 
     x: 400, y: 510, size: 30, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 
@@ -172,6 +186,12 @@ window.BEATS = [
     });
   });
   
+  // [[uniform]]「访问所有距离相同的节点」：网格右边补一句，留到结尾
+  const uniformNote = T(p, '距离相同的节点都会被访问', {
+    x: 500, y: 160, size: 20, fill: TEXT_COLOR, o: 0
+  });
+  tw(uniformNote, { o: 1 }, m('uniform'), 0.5);
+  
   const note = T(p, '向所有方向均匀扩展，效率低', { 
     x: 500, y: 200, size: 24, fill: TEXT_COLOR, o: 0 
   });
@@ -206,7 +226,14 @@ window.BEATS = [
 ['heuristic', '启发式搜索', (m, dur) => {
   const p = panel(0);
   
-  T(p, '启发式搜索：利用目标信息', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_COLOR });
+  const title = T(p, '启发式搜索：利用目标信息', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_COLOR });
+  // [[what]]「什么是启发式搜索？」：点一下标题
+  pulse(title, m('what'), 1.05);
+  // [[rule]]→[[distance]]→[[approximate]]：右侧一行字随旁白换内容
+  const hintNote = T(p, '启发式 = 经验规则', { x: 700, y: 150, size: 20, weight: 600, fill: TEXT_COLOR, o: 0 });
+  tw(hintNote, { o: 1 }, m('rule'), 0.5);
+  tw(hintNote, { _text: '例：用直线距离估计' }, m('distance'), 0.3);
+  tw(hintNote, { _text: '给个大致的方向' }, m('approximate'), 0.3);
   
   // A*公式
   const formulaY = 150;
@@ -272,7 +299,9 @@ window.BEATS = [
 ['astar-demo', 'A* 搜索动画', (m, dur) => {
   const p = panel(0);
   
-  T(p, 'A* 搜索过程', { x: 400, y: 40, size: 32, weight: 700, fill: TEXT_COLOR });
+  const title = T(p, 'A* 搜索过程', { x: 400, y: 40, size: 32, weight: 700, fill: TEXT_COLOR });
+  // [[demo]]「看 A 星搜索的动画演示」：点一下标题
+  pulse(title, m('demo'), 1.05);
   
   // 8x8网格
   const rows = 8, cols = 8;
@@ -410,6 +439,9 @@ window.BEATS = [
   // 「从终点回溯父节点，就能得到最短路径」。[[backtrack]]；
   // m('efficient') 恰好等于 beat 末尾，挂在那里永远到不了可见阈值（死元素）。
   tw(result, { o: 1 }, m('backtrack'), 0.5);
+  
+  // [[end]]「当终点从队列中取出时，搜索结束」：终点格子脉动一下
+  pulse(grid[endRow][endCol].cell, m('end'), 1.08);
 
   // Real visible content extending coverage
   const efficiency = T(p, '高效找到最优路径', { 
@@ -425,7 +457,9 @@ window.BEATS = [
 ['manhattan', '曼哈顿距离', (m, dur) => {
   const p = panel(0);
   
-  T(p, '启发函数：曼哈顿距离', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_COLOR });
+  const title = T(p, '启发函数：曼哈顿距离', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_COLOR });
+  // [[key]]「启发函数的设计很关键」：点一下标题
+  pulse(title, m('key'), 1.05);
   
   // 网格示例
   const cellSize = 60;
@@ -530,6 +564,9 @@ window.BEATS = [
   });
   defText.setAttribute('dominant-baseline', 'central');
   tw(definition, { o: 1 }, m('admissible'), 0.5);
+  // [[never_overestimate]] / [[less_equal]]：两句都在复述定义卡——脉动卡片
+  pulse(definition, m('never_overestimate'), 1.05);
+  pulse(definition, m('less_equal'), 1.05);
   
   // 图示
   const exampleY = 280;
@@ -553,6 +590,16 @@ window.BEATS = [
   T(bad, '实际 = 7', { x: 0, y: 170, size: 20, fill: TEXT_COLOR, anchor: 'middle' });
   T(bad, '可能错过最优', { x: 0, y: 200, size: 18, fill: END_COLOR, anchor: 'middle', weight: 600 });
   tw(bad, { o: 1 }, m('miss'), 0.5);
+  // [[example]]「真实距离是 5，但 h(n) 估计是 10」：脉动坏例子圆圈
+  pulse(bad, m('example'), 1.06);
+  // [[delay]]→[[suboptimal]]→[[admissible_manhattan]]→[[detour]]：中间一列随旁白换字
+  const midNote = T(p, 'f 值偏大 → 节点被延迟', {
+    x: 400, y: 320, size: 22, weight: 600, fill: TEXT_COLOR, anchor: 'middle', o: 0
+  });
+  tw(midNote, { o: 1 }, m('delay'), 0.4);
+  tw(midNote, { _text: '可能先走次优路径' }, m('suboptimal'), 0.3);
+  tw(midNote, { _text: '曼哈顿距离可接纳' }, m('admissible_manhattan'), 0.3);
+  tw(midNote, { _text: '绕路只会更长' }, m('detour'), 0.3);
   
   const principle = T(p, '宁可低估，不要高估', { 
     x: 400, y: 530, size: 28, weight: 700, fill: HIGHLIGHT, anchor: 'middle', o: 0 
@@ -664,6 +711,14 @@ window.BEATS = [
     y += 16;
   });
   
+  // [[enqueue]]/[[mark]]/[[skip]]：旁白点到哪行，脉动哪行
+  const enqEl = lineElements.find(e => e.text.textContent.includes('enqueue(start')).text;
+  const markEl = lineElements.find(e => e.text.textContent.includes('closedSet.add')).text;
+  const skipEl = lineElements.find(e => e.text.textContent.includes('continue')).text;
+  pulse(enqEl, m('enqueue'), 1.1);
+  pulse(markEl, m('mark'), 1.1);
+  pulse(skipEl, m('skip'), 1.1);
+
   // 添加高亮框在关键部分
   // 行号是代码块的基线号（y = 100 + i*16）：原来写的是 1/14/29/31，那是这段代码
   // 还没扩充时的手工坐标，后来代码变长了没跟着改 —— 框一直是隐形的，所以没人发现。
@@ -703,7 +758,9 @@ window.BEATS = [
 ['dijkstra', 'A* vs Dijkstra', (m, dur) => {
   const p = panel(0);
   
-  T(p, 'A* vs Dijkstra', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_COLOR });
+  const title = T(p, 'A* vs Dijkstra', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_COLOR });
+  // [[comparison]]「A 星和 Dijkstra 算法有什么区别？」：点一下标题
+  pulse(title, m('comparison'), 1.05);
   
   // Dijkstra
   const dijkstra = G(p, { x: 200, y: 180, o: 0 });
@@ -800,7 +857,9 @@ window.BEATS = [
 ['applications', '应用场景', (m, dur) => {
   const p = panel(0);
   
-  T(p, 'A* 的广泛应用', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_COLOR });
+  const title = T(p, 'A* 的广泛应用', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_COLOR });
+  // [[wide]]「A 星算法应用非常广泛」：点一下标题
+  pulse(title, m('wide'), 1.05);
   
   const apps = [
     { 
@@ -837,8 +896,10 @@ window.BEATS = [
     }
   ];
   
+  const rows = {};
   apps.forEach((app) => {
     const g = G(p, { x: 100, y: app.y, o: 0 });
+    rows[app.mark] = g;
     
     const bg = put(mk('rect', { x: 0, y: -30, width: 600, height: 80, fill: app.color, rx: 10 }, g), { o: 0.2 });
     const icon = T(g, app.icon, { x: 30, y: 10, size: 40, anchor: 'middle' });
@@ -853,6 +914,16 @@ window.BEATS = [
     tw(icon, { size: 45 }, m(app.mark) + 0.5, 0.5);
     tw(icon, { size: 40 }, m(app.mark) + 1, 0.5);
   });
+  
+  // [[examples]]/[[real_distance]]/[[autonomous]]：旁白讲到哪行，脉动哪行
+  pulse(rows.game_ai, m('examples'), 1.05);
+  pulse(rows.gps, m('real_distance'), 1.05);
+  pulse(rows.robot, m('autonomous'), 1.05);
+  // [[network]]「网络路由用 A 星寻找最短路径」：列表里没有这一行，右侧补一句
+  const networkNote = T(p, '网络路由：找最短路径', {
+    x: 750, y: 350, size: 18, fill: TEXT_COLOR, o: 0
+  });
+  tw(networkNote, { o: 1 }, m('network'), 0.5);
   
   // 添加总结性文字延伸到 classic
   const summary = T(p, 'A* 是最经典的启发式搜索算法', { 
@@ -885,7 +956,9 @@ window.BEATS = [
 ['optimization', '算法优化', (m, dur) => {
   const p = panel(0);
   
-  T(p, 'A* 优化技巧', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_COLOR });
+  const title = T(p, 'A* 优化技巧', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_COLOR });
+  // [[optimization]]「A 星还有一些优化技巧」：点一下标题
+  pulse(title, m('optimization'), 1.05);
   
   const opts = [
     {
@@ -918,18 +991,32 @@ window.BEATS = [
     }
   ];
   
+  const rows = {};
+  const benefitEls = {};
   opts.forEach((opt, i) => {
     const g = G(p, { x: 80, y: opt.y, o: 0 });
+    rows[opt.mark] = g;
     
     mk('circle', { cx: 20, cy: 0, r: 15, fill: HIGHLIGHT }, g);
     T(g, (i + 1).toString(), { x: 20, y: 0, size: 18, weight: 700, fill: '#fff', anchor: 'middle' });
     
     T(g, opt.name, { x: 50, y: -15, size: 24, weight: 700, fill: TEXT_COLOR });
     T(g, opt.desc, { x: 50, y: 15, size: 18, fill: TEXT_COLOR });
-    T(g, `→ ${opt.benefit}`, { x: 50, y: 45, size: 16, fill: HIGHLIGHT, weight: 600 });
+    const benefitEl = T(g, `→ ${opt.benefit}`, { x: 50, y: 45, size: 16, fill: HIGHLIGHT, weight: 600 });
+    benefitEls[opt.mark] = benefitEl;
     
     tw(g, { o: 1 }, m(opt.mark), 0.5);
   });
+  
+  // [[skip]]/[[speedup]]：JPS 行与其收益行
+  pulse(rows.jps, m('skip'), 1.05);
+  pulse(benefitEls.jps, m('speedup'), 1.1);
+  // [[meet]]/[[half]]：双向 A* 行与其收益行
+  pulse(rows.bidirectional, m('meet'), 1.05);
+  pulse(benefitEls.bidirectional, m('half'), 1.1);
+  // [[detail]]/[[large_map]]：分层 A* 行与其收益行
+  pulse(rows.hierarchical, m('detail'), 1.05);
+  pulse(benefitEls.hierarchical, m('large_map'), 1.1);
 
   // Real visible content extending to dur*0.8+
   const enhanceNote = T(p, '优化技术使A*更强大', { 
@@ -990,6 +1077,15 @@ window.BEATS = [
     });
   });
   
+  // [[bfs]]/[[dijkstra]]/[[astar]]/[[greedy]]：逐列脉动，扫过该算法一列的格子
+  const sweep = (col, t0) => {
+    for (let i = 1; i <= 4; i++) pulse(cellElements[i * 5 + col], t0 + (i - 1) * 0.12, 1.06);
+  };
+  sweep(1, m('bfs'));
+  sweep(2, m('dijkstra'));
+  sweep(3, m('astar'));
+  sweep(4, m('greedy'));
+  
   const note = T(p, '* 可接纳启发函数保证最优', { 
     x: 400, y: 420, size: 20, fill: TEXT_COLOR, anchor: 'middle', o: 0 
   });
@@ -1023,7 +1119,9 @@ window.BEATS = [
 ['finish', '总结', (m, dur) => {
   const p = panel(0);
   
-  T(p, 'A* 启发式搜索', { x: 400, y: 60, size: 42, weight: 700, fill: TEXT_COLOR, anchor: 'middle' });
+  const title = T(p, 'A* 启发式搜索', { x: 400, y: 60, size: 42, weight: 700, fill: TEXT_COLOR, anchor: 'middle' });
+  // [[powerful]]「A 星搜索是路径规划的强大工具」：点一下标题
+  pulse(title, m('powerful'), 1.05);
   
   const points = [
     { icon: '📐', text: 'f(n) = g(n) + h(n)', y: 160, mark: 'formula' },
@@ -1032,8 +1130,10 @@ window.BEATS = [
     { icon: '⚡', text: '比 BFS、Dijkstra 更高效', y: 400, mark: 'applications' }
   ];
   
+  const rows = {};
   points.forEach((point) => {
     const g = G(p, { x: 150, y: point.y, o: 0 });
+    rows[point.mark] = g;
     const icon = T(g, point.icon, { x: 0, y: 0, size: 40, anchor: 'middle' });
     const text = T(g, point.text, { x: 70, y: 0, size: 28, fill: TEXT_COLOR, anchor: 'start', weight: 600 });
     tw(g, { o: 1 }, m(point.mark), 0.5);
@@ -1042,6 +1142,9 @@ window.BEATS = [
     tw(icon, { size: 45 }, m(point.mark) + 1, 0.5);
     tw(icon, { size: 40 }, m(point.mark) + 1.5, 0.5);
   });
+  
+  // [[values]]「g(n) 是实际代价，h(n) 是估计代价」：脉动公式行
+  pulse(rows.formula, m('values'), 1.05);
   
   const core = T(p, '核心思想：智能 + 最优', { 
     x: 400, y: 510, size: 32, weight: 700, fill: HIGHLIGHT, anchor: 'middle', o: 0 

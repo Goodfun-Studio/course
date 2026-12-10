@@ -165,12 +165,22 @@ window.BEATS = [
     { icon: '⛓️', text: '区块链：轻节点快速验证', y: 480, mark: 'tradeoff' }
   ];
   
+  const rows = {};
   scenarios.forEach(({ icon, text, y, mark }) => {
     const g = G(p, { x: 100, y, o: 0 });
     T(g, icon, { x: 0, y: 0, size: 32, anchor: 'middle' });
     T(g, text, { x: 70, y: 0, size: 22, fill: INK, anchor: 'start' });
     tw(g, { o: 1 }, closing(m, dur, mark));
+    rows[mark] = g;
   });
+  // 内存对比旁注：随旁白在「哈希表 → 布隆过滤器 → 去重」三段之间切换
+  const memNote = T(p, '', { x: 400, y: 545, size: 22, weight: 600, fill: CYAN, anchor: 'middle', o: 0 });
+  tw(memNote, { o: 1 }, m('hash_table'));
+  tw(memNote, { _text: '布隆过滤器：只要几 MB' }, m('bloom_filter'), 0.3);
+  tw(memNote, { _text: '去重百亿 URL：几百 GB → 几 GB' }, m('space'), 0.3);
+  // 缓存穿透的攻击与拦截：脉冲对应的缓存场景行
+  pulse(rows.cache, m('attack'), 1.06);
+  pulse(rows.cache, m('intercept'), 1.06);
 }],
 
 ['problem', '问题定义', (m, dur) => {
@@ -209,6 +219,10 @@ window.BEATS = [
     tw(label, { o: 1 }, m(mark));
   });
   
+  // 权衡的代价：两个框之间的空隙（x 320–480）里放一行小字，对应「代价是有小概率误判」
+  const tradeoffNote = T(p, '代价：小概率误判', { x: 400, y: 270, size: 16, weight: 600, fill: WARNING, anchor: 'middle', o: 0 });
+  tw(tradeoffNote, { o: 1 }, m('tradeoff'));
+
   const summary = T(p, '用小概率误判换取巨大的空间节省', { 
     x: 400, y: 420, size: 26, weight: 600, fill: PURPLE, anchor: 'middle', o: 0 });
   tw(summary, { o: 1 }, m('false_positive'));
@@ -312,6 +326,11 @@ window.BEATS = [
   const note = T(p, '插入完成，时间 O(k)', { 
     x: 400, y: 540, size: 22, fill: INK2, anchor: 'middle', o: 0 });
   tw(note, { o: 1 }, m('complexity'));
+  // small/fast 落在旁白结尾：落点前移（closing），并脉冲总结行呼应「所以插入非常快」
+  const kNote = T(p, 'k 通常只有 3~10 个，插入非常快', {
+    x: 400, y: 575, size: 20, fill: INK2, anchor: 'middle', o: 0 });
+  tw(kNote, { o: 1 }, closing(m, dur, 'small'));
+  pulse(summary, m('fast') - 2, 1.08);
 }],
 
 ['query_demo', '查询过程动画', (m, dur) => {
@@ -324,9 +343,15 @@ window.BEATS = [
   const statusLabel = T(p, '已插入：apple (位置 3, 7, 12)', { 
     x: 400, y: 310, size: 18, fill: INK2, anchor: 'middle', o: 0 });
   tw(statusLabel, { o: 1 }, m('state'));
+  // result：「这是插入apple后的结果」—— 脉冲状态标签
+  pulse(statusLabel, m('result'), 1.08);
   
   const bananaLabel = T(p, '查询："banana"', { x: 200, y: 120, size: 24, weight: 600, fill: PRIMARY, o: 0 });
   tw(bananaLabel, { o: 1 }, m('banana'));
+  // hash/positions：中部小旁注，随旁白切换「同样计算 → 具体位置」
+  const hashNote = T(p, '用同样的 h₁ h₂ h₃ 计算', { x: 480, y: 120, size: 16, fill: INK2, anchor: 'middle', o: 0 });
+  tw(hashNote, { o: 1 }, m('hash'));
+  tw(hashNote, { _text: '位置 2 / 7 / 15' }, m('positions'), 0.3);
   
   const queryIndices1 = [2, 7, 15];
   const hashY = 160;
@@ -350,6 +375,8 @@ window.BEATS = [
     x: 200, y: 280, size: 22, weight: 600, fill: SUCCESS, o: 0
   });
   tw(result1, { o: 1 }, m('certain'));
+  // accurate：「这是准确的，不会误判」—— 脉冲结论行
+  pulse(result1, m('accurate'), 1.08);
   // 位置 2 为 0 → 判定“一定不存在”，把这一格标红
   if (bitArray._cells && bitArray._cells[2]) {
     tw(bitArray._cells[2].rect, { c_fill: DANGER }, m('certain'), 0.35);
@@ -358,6 +385,8 @@ window.BEATS = [
   
   const cherryLabel = T(p, '查询："cherry"', { x: 600, y: 120, size: 24, weight: 600, fill: PRIMARY, o: 0 });
   tw(cherryLabel, { o: 1 }, m('cherry'));
+  // never_inserted：「但实际上我们从未插入过cherry」—— 脉冲查询标签
+  pulse(cherryLabel, m('never_inserted'), 1.08);
   
   const queryIndices2 = [3, 7, 12];
   const marks2 = ['positions2', 'all_one', 'should_exist'];
@@ -393,6 +422,8 @@ window.BEATS = [
     x: 400, y: 500, size: 22, weight: 600, fill: PURPLE, anchor: 'middle', o: 0
   });
   tw(summary, { o: 1 }, m('maybe'));
+  // control 恰为 dur：脉冲总结行，落点前移
+  pulse(summary, closing(m, dur, 'control'), 1.08);
 }],
 
 ['false_positive', '误判率分析', (m, dur) => {
@@ -430,11 +461,19 @@ window.BEATS = [
     x: 400, y: 530, size: 20, weight: 600, fill: SUCCESS, anchor: 'middle', o: 0
   });
   tw(optimal, { o: 1 }, m('best_k'));
+  // value：「约等于0.693倍的m除以n」—— 脉冲公式行
+  pulse(optimal, m('value'), 1.08);
+  // practical 恰为 dur：补一行实践取值，落点前移
+  const practicalNote = T(p, '实际应用中，k 通常取 3~10', {
+    x: 400, y: 565, size: 20, weight: 600, fill: CYAN, anchor: 'middle', o: 0 });
+  tw(practicalNote, { o: 1 }, closing(m, dur, 'practical'));
 }],
 
 ['parameters', '参数选择示例', (m, dur) => {
   const p = panel(0);
-  T(p, '参数配置示例', { x: 400, y: 50, size: 36, weight: 700, fill: INK, anchor: 'middle' });
+  const pageTitle = T(p, '参数配置示例', { x: 400, y: 50, size: 36, weight: 700, fill: INK, anchor: 'middle' });
+  // examples：「看几个参数配置的例子」—— 脉冲标题
+  pulse(pageTitle, m('examples'), 1.06);
   // 每组自身高约 110px（标题 + 4 行），原间距 130 会让下一组标题压住上一组的尾行 → 拉到 150
   const examples = [
     { title: '示例1：1亿URL，1%误判率', n: '100,000,000', fpr: '1%', m: '≈ 120 MB', k: '7', y: 115, color: PRIMARY, mark: 'example1' },
@@ -442,24 +481,43 @@ window.BEATS = [
     { title: '示例3：100万商品，5%误判率', n: '1,000,000', fpr: '5%', m: '≈ 800 KB', k: '4', y: 415, color: WARNING, mark: 'example3' }
   ];
   
+  const lines = {};
   examples.forEach(({ title, n, fpr, m: mem, k, y, color, mark }) => {
     const g = G(p, { x: 80, y, o: 0 });
     T(g, title, { x: 0, y: 0, size: 24, weight: 700, fill: color });
     T(g, `n = ${n}`, { x: 20, y: 35, size: 18, fill: INK2 });
     T(g, `误判率 = ${fpr}`, { x: 20, y: 60, size: 18, fill: INK2 });
-    T(g, `位数组 = ${mem}`, { x: 20, y: 85, size: 18, fill: INK2 });
-    T(g, `哈希函数 = ${k} 个`, { x: 20, y: 110, size: 18, fill: INK2 });
+    const memLine = T(g, `位数组 = ${mem}`, { x: 20, y: 85, size: 18, fill: INK2 });
+    const kLine = T(g, `哈希函数 = ${k} 个`, { x: 20, y: 110, size: 18, fill: INK2 });
     tw(g, { o: 1 }, m(mark));
+    lines[mark] = { memLine, kLine };
   });
   
   const note = T(p, '误判率越低，需要的空间越大', {
     x: 400, y: 585, size: 24, weight: 600, fill: PURPLE, anchor: 'middle', o: 0 });
   tw(note, { o: 1 }, m('tradeoff'));
+  // space1/k1：示例1 的「位数组」「哈希函数」两行点亮
+  tw(lines.example1.memLine, { c_fill: SUCCESS }, m('space1'), 0.4);
+  tw(lines.example1.kLine, { c_fill: SUCCESS }, m('k1'), 0.4);
+  // savings1：「节省了98%的空间」旁注
+  const saveNote = T(p, '省 98% 空间', { x: 520, y: 150, size: 20, weight: 600, fill: SUCCESS, anchor: 'start', o: 0 });
+  tw(saveNote, { o: 1 }, m('savings1'));
+  // params2/params3：示例2、3 的对应两行点亮（同窗口内错开 0.8s）
+  tw(lines.example2.memLine, { c_fill: SUCCESS }, m('params2'), 0.4);
+  tw(lines.example2.kLine, { c_fill: SUCCESS }, m('params2') + 0.8, 0.4);
+  tw(lines.example3.memLine, { c_fill: SUCCESS }, m('params3'), 0.4);
+  tw(lines.example3.kLine, { c_fill: SUCCESS }, m('params3') + 0.8, 0.4);
+  // efficient 恰为 dur：补一行结论，落点前移
+  const effNote = T(p, '低误判率也远比哈希表小', { x: 520, y: 450, size: 18, fill: INK2, anchor: 'start', o: 0 });
+  tw(effNote, { o: 1 }, closing(m, dur, 'efficient'));
 }],
 
 ['applications', '应用场景', (m, dur) => {
   const p = panel(0);
   T(p, '布隆过滤器的应用', { x: 400, y: 60, size: 36, weight: 700, fill: INK, anchor: 'middle' });
+  // applications：「在工程中有很多应用」—— 副标题
+  const subtitle = T(p, '工程中的五大应用', { x: 400, y: 105, size: 20, fill: INK2, anchor: 'middle', o: 0 });
+  tw(subtitle, { o: 1 }, m('applications'));
   const applications = [
     { icon: '🗄️', title: 'Redis 缓存穿透防护', desc: '防止查询不存在的key打穿缓存', y: 150, color: PRIMARY, mark: 'redis' },
     { icon: '🕷️', title: '爬虫 URL 去重', desc: '百亿URL去重，内存占用仅几GB', y: 230, color: SUCCESS, mark: 'crawler' },
@@ -468,13 +526,25 @@ window.BEATS = [
     { icon: '🔍', title: '数据库查询优化', desc: 'HBase/Cassandra用于快速判断行是否存在', y: 470, color: PURPLE, mark: 'database' }
   ];
   
+  const rows = {};
   applications.forEach(({ icon, title, desc, y, color, mark }) => {
     const g = G(p, { x: 100, y, o: 0 });
     T(g, icon, { x: 0, y: 0, size: 36, anchor: 'middle' });
     T(g, title, { x: 70, y: -5, size: 24, weight: 700, fill: color, anchor: 'start' });
     T(g, desc, { x: 70, y: 25, size: 18, fill: INK2, anchor: 'start' });
     tw(g, { o: 1 }, m(mark));
+    rows[mark] = g;
   });
+  // 每个应用的讲解细目：脉冲对应行（check/protect→Redis，space→爬虫，blacklist→垃圾邮件，spv→区块链，hbase→数据库）
+  pulse(rows.redis, m('check'), 1.06);
+  pulse(rows.redis, m('protect'), 1.06);
+  pulse(rows.crawler, m('space'), 1.06);
+  pulse(rows.spam, m('blacklist'), 1.06);
+  pulse(rows.blockchain, m('spv'), 1.06);
+  pulse(rows.database, m('hbase'), 1.06);
+  // avoid_io 恰为 dur：补一行结论，落点前移
+  const ioNote = T(p, '→ 避免无效的磁盘读取', { x: 400, y: 530, size: 18, fill: INK2, anchor: 'middle', o: 0 });
+  tw(ioNote, { o: 1 }, closing(m, dur, 'avoid_io'));
 }],
 
 ['pros_cons', '优缺点分析', (m, dur) => {
@@ -490,9 +560,11 @@ window.BEATS = [
     { text: '✓ 隐私保护好', y: 300, mark: 'privacy' },
     { text: '✓ 易于并行化', y: 340, mark: 'parallel' }
   ];
+  const prosLabels = {};
   pros.forEach(({ text, y, mark }) => {
     const label = T(p, text, { x: 100, y, size: 22, fill: SUCCESS, o: 0 });
     tw(label, { o: 1 }, m(mark));
+    prosLabels[mark] = label;
   });
   
   const consTitle = T(p, '缺点', { x: 600, y: 130, size: 28, weight: 700, fill: DANGER, anchor: 'middle', o: 0 });
@@ -505,10 +577,18 @@ window.BEATS = [
     { text: '✗ 不支持计数', y: 300, mark: 'no_count' },
     { text: '✗ 容量固定难扩展', y: 340, mark: 'fixed' }
   ];
+  const consLabels = {};
   cons.forEach(({ text, y, mark }) => {
     const label = T(p, text, { x: 500, y, size: 22, fill: DANGER, o: 0 });
     tw(label, { o: 1 }, m(mark));
+    consLabels[mark] = label;
   });
+  // comparison：「比哈希表小几十倍」—— 脉冲空间效率行
+  pulse(prosLabels.space, m('comparison'), 1.06);
+  // fp_detail / shared / impact：脉冲对应缺点行
+  pulse(consLabels.false_positive, m('fp_detail'), 1.06);
+  pulse(consLabels.no_delete, m('shared'), 1.06);
+  pulse(consLabels.no_delete, m('impact'), 1.06);
   
   const suitable = T(p, '适用：允许少量误判，但空间受限的场景', {
     x: 400, y: 420, size: 24, weight: 600, fill: PURPLE, anchor: 'middle', o: 0
@@ -522,11 +602,16 @@ window.BEATS = [
     x: 400, y: 495, size: 20, fill: SUCCESS, anchor: 'middle', o: 0
   });
   tw(note2, { o: 1 }, m('guarantee'));
+  // only_fp 恰为 dur：脉冲 note2 呼应「只会把不存在的误判为可能存在」，落点前移
+  pulse(note2, closing(m, dur, 'only_fp'), 1.06);
 }],
 
 ['variants', '变体和改进', (m, dur) => {
   const p = panel(0);
   T(p, '布隆过滤器的变体', { x: 400, y: 60, size: 36, weight: 700, fill: INK, anchor: 'middle' });
+  // variants：「有一些改进变体」—— 副标题
+  const subtitle = T(p, '四种改进变体', { x: 400, y: 100, size: 20, fill: INK2, anchor: 'middle', o: 0 });
+  tw(subtitle, { o: 1 }, m('variants'));
   const variants = [
     { name: 'Counting Bloom Filter', desc: '用计数器代替位，支持删除', space: '空间增加 3-4 倍', y: 150, color: PRIMARY, mark: 'counting' },
     { name: 'Cuckoo Filter', desc: '基于布谷鸟哈希，支持删除', space: '空间类似，查询更快', y: 250, color: SUCCESS, mark: 'cuckoo' },
@@ -534,13 +619,25 @@ window.BEATS = [
     { name: 'Blocked Bloom Filter', desc: '分块存储，缓存友好', space: '更好的CPU缓存性能', y: 450, color: CYAN, mark: 'blocked' }
   ];
   
+  const rows = {};
   variants.forEach(({ name, desc, space, y, color, mark }) => {
     const g = G(p, { x: 80, y, o: 0 });
     T(g, name, { x: 0, y: 0, size: 26, weight: 700, fill: color });
-    T(g, desc, { x: 20, y: 35, size: 20, fill: INK2 });
-    T(g, space, { x: 20, y: 65, size: 18, fill: color });
+    const descLine = T(g, desc, { x: 20, y: 35, size: 20, fill: INK2 });
+    const spaceLine = T(g, space, { x: 20, y: 65, size: 18, fill: color });
     tw(g, { o: 1 }, m(mark));
+    rows[mark] = { g, descLine, spaceLine };
   });
+  // 各变体的讲解细目：脉冲对应行/行内文字
+  pulse(rows.counting.g, m('counter'), 1.06);
+  pulse(rows.counting.descLine, m('operation'), 1.06);
+  pulse(rows.counting.descLine, m('support_delete'), 1.06);
+  pulse(rows.counting.spaceLine, m('space'), 1.06);
+  pulse(rows.cuckoo.g, m('cuckoo_delete'), 1.06);
+  pulse(rows.cuckoo.spaceLine, m('faster'), 1.06);
+  pulse(rows.scalable.g, m('grow'), 1.06);
+  // cache_friendly 恰为 dur：脉冲分块行，落点前移
+  pulse(rows.blocked.g, closing(m, dur, 'cache_friendly'), 1.06);
 }],
 
 ['implementation', '代码实现', (m, dur) => {
@@ -607,7 +704,9 @@ window.BEATS = [
 
 ['summary', '总结', (m, dur) => {
   const p = panel(0);
-  T(p, '布隆过滤器总结', { x: 400, y: 60, size: 40, weight: 700, fill: INK, anchor: 'middle' });
+  const pageTitle = T(p, '布隆过滤器总结', { x: 400, y: 60, size: 40, weight: 700, fill: INK, anchor: 'middle' });
+  // summary：「总结一下布隆过滤器」—— 脉冲标题
+  pulse(pageTitle, m('summary'), 1.06);
   const points = [
     { text: '✓ 位数组 + 多个哈希函数', y: 160, color: PRIMARY, mark: 'components' },
     { text: '✓ 空间效率极高，速度快', y: 220, color: SUCCESS, mark: 'advantage' },
@@ -616,17 +715,29 @@ window.BEATS = [
     { text: '✓ 适合海量数据快速判断', y: 400, color: PURPLE, mark: 'suitable' }
   ];
   
+  const pointEls = {};
   points.forEach(({ text, y, color, mark }) => {
     const label = T(p, text, { x: 120, y, size: 28, weight: 600, fill: color, o: 0 });
     tw(label, { o: 1 }, m(mark));
+    pointEls[mark] = label;
   });
+  // no_miss：「不会漏判，但会误判」—— 脉冲特性行
+  pulse(pointEls.characteristic, m('no_miss'), 1.06);
+  // scenarios：「缓存穿透防护、URL去重、黑名单过滤」—— 列举行
+  const scenarioNote = T(p, '缓存穿透防护 · URL去重 · 黑名单过滤', { x: 400, y: 445, size: 18, fill: INK2, anchor: 'middle', o: 0 });
+  tw(scenarioNote, { o: 1 }, m('scenarios'));
   
   const core = T(p, '核心思想：用小概率误判换取巨大空间节省', { 
     x: 400, y: 490, size: 28, weight: 700, fill: PURPLE, anchor: 'middle', o: 0 });
   tw(core, { o: 1 }, m('tradeoff'));
+  // worth：「非常值得的权衡」—— 脉冲核心思想行
+  pulse(core, m('worth'), 1.06);
   const footer = T(p, '大数据场景的利器', { 
     x: 400, y: 540, size: 24, fill: INK, anchor: 'middle', o: 0 });
   tw(footer, { o: 1 }, m('tool'));
+  // master 恰为 dur：补一行收尾，落点前移
+  const masterNote = T(p, '掌握原理与应用，解决实际问题', { x: 400, y: 575, size: 18, fill: INK2, anchor: 'middle', o: 0 });
+  tw(masterNote, { o: 1 }, closing(m, dur, 'master'));
 }]
 
 ];

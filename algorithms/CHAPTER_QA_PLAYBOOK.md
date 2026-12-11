@@ -589,3 +589,41 @@ ch11 的 `demo` 修前是 159 个硬编码 `t0`，这一轮补了一轮比较（
 如果还是硬编码，就要手改十几处。改成 `for (const r of rounds)` + `m('s1'|'s2'|…)` 之后，
 **旁白改了、mark 平移了，画面一处都不用动**。同理 ch07 `kruskal-demo` 现在用真并查集，
 7 次考察就结束，不再需要 `Math.min(t, dur−1.2)` 这类抢救。
+
+## 十五、页面静默死亡时，静态门禁会集体「通过」（2026-12-12）
+
+写 ch48 时，我在章节顶部定义了 `function slot(...)` 当数组格子的 helper。引擎里已有同名全局，
+于是整段内联脚本在**加载阶段**就抛 `Identifier 'slot' has already been declared`，`window.BEATS` 为空，
+`boot()` 从未执行。
+
+`ship-check.js` 的判定是这样的：
+
+| 门禁 | 正常耗时 | 页面死亡时 | 结果 |
+|---|---|---|---|
+| `verify_ch` | 3–5s | 4.7s | **✗ 抓到**（`window.BEATS 为空`） |
+| `visual-audit --strict` | 11–12s | **2.0s** | ✓ 通过（没有元素可查） |
+| `dead-elements` | 11–12s | **1.9s** | ✓ 通过（没有元素可查） |
+| `contrast-audit` | 11–13s | **1.9s** | ✓ 通过（没有元素可查） |
+
+结论：**「全部通过」可能是「什么都没查」**。
+
+三条纪律：
+
+1. **门禁跑得异常快就是可疑信号。** 同一台机器、同一个脚本，耗时掉到平时的 1/5，
+   先怀疑页面没起来，而不是「这次代码特别干净」。
+2. **新 helper 命名前先 `grep` 引擎全局。** 引擎导出的名字有 `mk / put / G / T / tw / panel / boot / uiW`
+   等，且历史上还在长。撞名的报错只在浏览器 console 里，`node --check` **查不出来**——
+   语法是对的，是运行时作用域冲突。
+3. **抓页面是否活着，只认 `window.BEATS.length`。** 一条命令：
+   ```bash
+   node -e "const{chromium}=require('playwright');(async()=>{const b=await chromium.launch();
+   const p=await b.newPage();p.on('pageerror',e=>console.log('PAGEERROR:',e.message));
+   await p.goto('file:///绝对路径/index.html');await p.waitForTimeout(1200);
+   console.log(await p.evaluate(()=>({beats:(window.BEATS||[]).length})));await b.close()})()"
+   ```
+   `beats: 0` 或任何 `PAGEERROR` → 后面的门禁结果全部作废。
+
+同批还踩到一个**语义错**（不是渲染错）：`direct` beat 把键 3 画在下标 2 的格子里。
+直接寻址的定义就是「下标 == 键」，画到下标 2 上等于把这节讲反了。
+`visual-audit` / `contrast-audit` / `dead-elements` / `verify_ch` 全都只看「有没有、在哪、看不看得见」，
+**没有一道门禁检查「画的东西符不符合定义」**。这类错只靠人看截图 —— 所以每章至少要看 6–8 张关键帧。

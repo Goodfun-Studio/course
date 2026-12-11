@@ -365,6 +365,15 @@ let BEATS = [
   // 查找前后两句并排放在图形下方，原先两句同一坐标叠住了
   const beforeLabel = T(p, '查找前：深度为 2', { x: 250, y: 430, size: 24, fill: TEXT_INK, anchor: 'middle', o: 0 });
   tw(beforeLabel, { o: 1 }, m('climb'));
+
+  // 旁白在 flatten / fast / flat 三段讲的是「规则」，此时演示还没开始（m('demo')），
+  // 所以这三段只出规则说明，不动那棵树。
+  const rule1 = T(p, '规则：把路径上的节点直接挂到根上', { x: 800, y: 560, size: 22, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(rule1, { o: 1 }, m('flatten'));
+  const rule2 = T(p, '这样下次查找只要 1 步', { x: 800, y: 600, size: 22, fill: SUCCESS, anchor: 'middle', o: 0 });
+  tw(rule2, { o: 1 }, m('fast'));
+  const rule3 = T(p, '压缩后树高从 2 降到 1', { x: 800, y: 640, size: 22, fill: SUCCESS, anchor: 'middle', o: 0 });
+  tw(rule3, { o: 1 }, m('flat'));
   
   // 高亮查找路径
   tw(node5.circle, { c_stroke: HIGHLIGHT, 'stroke-width': 5 }, m('demo'));
@@ -379,7 +388,9 @@ let BEATS = [
   // 路径压缩：5 和 3 都直接连到 1
   // 注：tw 的 x1/y1/x2/y2 不会生效（engine 的 render 只应用 a_* 属性和 transform），
   // 所以旧边用 o:0 隐掉，新边直接重画，否则两个节点会飘在空中无边相连。
-  tw(edge5to3, { o: 0 }, m('flatten'));
+  // 原先这里就把 5→3 的边隐掉，但节点 5 要到 m('connect') 才移动，
+  // 中间 20 秒（占 beat 40%）画面是一棵断掉的树。改到与节点移动同刻。
+  tw(edge5to3, { o: 0 }, m('connect'));
   tw(node3.g, { x: 300, y: 250 }, m('connect'));
   tw(edge3to1, { o: 0 }, m('connect'));
   const edge3to1b = drawEdge(p, 300, 220, 392, 183, SUCCESS, 4);
@@ -392,11 +403,15 @@ let BEATS = [
   const compressed = T(p, '压缩后：深度为 1', { x: 550, y: 430, size: 24, fill: SUCCESS, anchor: 'middle', o: 0 });
   tw(compressed, { o: 1 }, m('next'));
   
-  tw(node5.circle, { c_fill: SUCCESS }, m('fast'));
-  tw(node3.circle, { c_fill: SUCCESS }, m('fast'));
+  // 原先在 m('fast')（16.8s）就把 3、5 刷绿并说「下次查找只需一步」，
+  // 而压缩要到 m('connect')（32.5s）才发生——结论早于动作。挪到 connect 之后。
+  tw(node5.circle, { c_fill: SUCCESS }, m('connect') + 0.3);
+  tw(node3.circle, { c_fill: SUCCESS }, m('connect') + 0.3);
   
+  // 这句是「压缩之后」的结论，原先挂在 m('fast')（16.8s），早于压缩动作（32.5s）。
+  // 现在与绿色节点一起，等压缩真的发生之后再出。
   const benefit = T(p, '下次查找只需一步！', { x: 400, y: 510, size: 26, weight: 600, fill: SUCCESS, anchor: 'middle', o: 0 });
-  tw(benefit, { o: 1 }, m('fast'));
+  tw(benefit, { o: 1 }, m('connect') + 0.5);
 
   // m('flat')=19.6 → 旁白"路径压缩让树变得非常扁平"：
   // 右缘并排两棵迷你树：压缩前深度 2 的竖链 vs 压缩后深度 1，形状差异一目了然

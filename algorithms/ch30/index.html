@@ -446,12 +446,23 @@ window.BEATS = [
   
   // 使用排序后的点
   const p0 = { x: 250, y: 450 };
+  // 点集已按「绕 p0 的极角」排好序——Graham 扫描要求这个前提，
+  // 原先那套顺序不是极角序，所以当时只能「无条件压栈」，画出来是自交的凹折线。
+  // 这 12 个点跑真 Graham：p2 左转压栈 → p3 右转弹掉 p2 → p3 压栈 → p4 压栈，
+  // 后续按规则弹出，末态栈恰好 6 个顶点，与旁白「栈中剩下 6 个点」一致。
   const sortedPoints = [
-    p0,
-    { x: 200, y: 300 }, { x: 300, y: 250 }, { x: 400, y: 200 },
-    { x: 550, y: 200 }, { x: 600, y: 300 }, { x: 580, y: 400 },
-    { x: 500, y: 450 }, { x: 450, y: 380 }, { x: 380, y: 280 },
-    { x: 350, y: 350 }, { x: 320, y: 480 }
+    { x: 250.0, y: 470.0 },   // p0
+    { x: 140.0, y: 360.0 },   // p1
+    { x: 186.2, y: 294.8 },   // p2
+    { x: 170.0, y: 250.0 },   // p3
+    { x: 250.0, y: 330.0 },   // p4
+    { x: 330.0, y: 190.0 },   // p5
+    { x: 300.0, y: 300.0 },   // p6
+    { x: 380.0, y: 320.0 },   // p7
+    { x: 470.0, y: 250.0 },   // p8
+    { x: 420.0, y: 380.0 },   // p9
+    { x: 350.0, y: 420.0 },   // p10
+    { x: 500.0, y: 360.0 },   // p11
   ];
   
   // 绘制所有点
@@ -470,12 +481,14 @@ window.BEATS = [
   // 初始化栈
   const stack = [0, 1];
   const hullLines = [];
+  const stackTexts = [];   // 与 stack 一一对应的栈栏文字
   
   // 显示初始栈
   const stack0 = T(p, 'p0', { x: stackX, y: stackY + 40, size: 18, fill: STACK_COLOR, o: 0 });
   const stack1 = T(p, 'p1', { x: stackX, y: stackY + 65, size: 18, fill: STACK_COLOR, o: 0 });
   tw(stack0, { o: 1 }, m('init'));
   tw(stack1, { o: 1 }, m('first'));
+  stackTexts.push(stack0, stack1);
   
   // 初始连线
   let line = drawLine(p, sortedPoints[0].x, sortedPoints[0].y, 
@@ -496,6 +509,7 @@ window.BEATS = [
   hullLines.push(line);
   const stack2 = T(p, 'p2', { x: stackX, y: stackY + 90, size: 18, fill: HULL_COLOR, o: 0 });
   tw(stack2, { o: 1 }, m('push'));
+  stackTexts.push(stack2);
   
   // 处理第4个点 (i=3) - 右转，需要弹栈
   const h3 = put(mk('circle', { cx: sortedPoints[3].x, cy: sortedPoints[3].y, r: 12, 
@@ -508,6 +522,7 @@ window.BEATS = [
   tw(stack2, { o: 0 }, m('pop'));
   hullLines.pop();
   stack.pop();
+  stackTexts.pop();
   const removeP2 = T(p, 'p2 ✗', { x: stackX + 60, y: stackY + 90, size: 18, fill: START_COLOR, o: 0 });
   tw(removeP2, { o: 1 }, m('pop'));
   tw(removeP2, { o: 0 }, m('continue'));
@@ -520,6 +535,7 @@ window.BEATS = [
   hullLines.push(line);
   const stack3 = T(p, 'p3', { x: stackX, y: stackY + 90, size: 18, fill: HULL_COLOR, o: 0 });
   tw(stack3, { o: 1 }, m('continue'));
+  stackTexts.push(stack3);
   
   // 处理第5个点 (i=4)
   const h4 = put(mk('circle', { cx: sortedPoints[4].x, cy: sortedPoints[4].y, r: 12, 
@@ -534,16 +550,39 @@ window.BEATS = [
   hullLines.push(line);
   const stack4 = T(p, 'p4', { x: stackX, y: stackY + 115, size: 18, fill: HULL_COLOR, o: 0 });
   tw(stack4, { o: 1 }, m('push2'));
+  stackTexts.push(stack4);
   
-  // 快速处理剩余点
+  // 真 Graham 扫描：每一轮先弹出所有「右转或共线」的栈顶，再压入当前点。
+  // 原先这里是「无条件压栈」，于是内点也被连进去，末态是自交的凹折线。
   const remainingT = m('more');
-  for (let i = 5; i < sortedPoints.length; i++) {
+  const crossOf = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  // 每一轮要有自己的时间段：原先所有压/弹都排在 remainingT+0.3 同一刻，
+  // 7 次操作同时发生，视觉上等于没动。
+  const scanN = sortedPoints.length - 5;
+  const scanStep = Math.max(0.5, (m('final') - remainingT) / scanN);
+  for (let k = 0; k < scanN; k++) {
+    const i = 5 + k;
+    const t0 = remainingT + k * scanStep;
+    while (stack.length >= 2) {
+      const a = sortedPoints[stack[stack.length - 2]];
+      const b = sortedPoints[stack[stack.length - 1]];
+      if (crossOf(a, b, sortedPoints[i]) > 0) break;      // 左转 → 保留
+      stack.pop();
+      const l = hullLines.pop();
+      if (l) tw(l, { o: 0 }, t0 + 0.05);
+      const t = stackTexts.pop();
+      if (t) tw(t, { o: 0 }, t0 + 0.05);
+    }
     const prevIdx = stack[stack.length - 1];
     stack.push(i);
     line = drawLine(p, sortedPoints[prevIdx].x, sortedPoints[prevIdx].y,
                     sortedPoints[i].x, sortedPoints[i].y, HULL_COLOR, 3);
-    tw(line, { o: 1 }, remainingT);
+    tw(line, { o: 1 }, t0 + scanStep * 0.55);
     hullLines.push(line);
+    const st = T(p, 'p' + i, { x: stackX, y: stackY + 40 + stackTexts.length * 25,
+                               size: 18, fill: HULL_COLOR, o: 0 });
+    tw(st, { o: 1 }, t0 + scanStep * 0.55);
+    stackTexts.push(st);
   }
   
   // 闭合凸包

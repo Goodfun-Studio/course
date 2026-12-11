@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第五十一章 快速傅里叶变换（FFT）</title>
+<link rel="stylesheet" href="../lib/engine.css">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/math.js"></script>
+<script src="audio/zh/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 51, title: '快速傅里叶变换（FFT）', language: 'zh', minutes: 6 };
+
+/* ---------- 配色 ---------- */
+const INK    = '#ecf0f1';
+const DIM    = '#8fa3b0';
+const PANEL  = '#22303f';
+const CELL   = '#1b2733';
+const BLUE   = '#4facfe';
+const GREEN  = '#43e97b';
+const RED    = '#ff6b6b';
+const GOLD   = '#f9c74f';
+const PURPLE = '#b388ff';
+const CYAN   = '#22d3ee';
+const ORANGE = '#fb923c';
+const MONO   = '"SF Mono","JetBrains Mono",Menlo,Consolas,monospace';
+
+/* ---------- 基础工具 ---------- */
+const cen = e => { e.setAttribute('dominant-baseline', 'central'); return e; };
+
+function txt(p, str, x, y, t, o = {}) {
+  const { size = 22, fill = INK, anchor = 'middle', weight = 500, font = undefined, dur = .45 } = o;
+  const e = T(p, str, { x, y, size, fill, anchor, weight, font, o: t === undefined ? 1 : 0 });
+  cen(e);
+  if (t !== undefined) tw(e, { o: 1 }, t, dur);
+  return e;
+}
+function card(p, x, y, w, h, color, t, o = {}) {
+  const g = G(p, { x, y, o: 0 });
+  mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 14,
+    fill: o.fill ?? PANEL, stroke: color, 'stroke-width': o.sw ?? 2 }, g);
+  if (t !== undefined) tw(g, { o: 1 }, t, o.dur ?? .42);
+  return g;
+}
+function ctext(g, str, dy, o = {}) {
+  return cen(T(g, str, { x: 0, y: dy, size: o.size ?? 22, fill: o.fill ?? INK,
+    anchor: 'middle', weight: o.weight ?? 600, font: o.font }));
+}
+function dotn(p, x, y, r, color, t, o = {}) {
+  const g = G(p, { o: 0 });
+  mk('circle', { cx: x, cy: y, r, fill: o.fill ?? color, stroke: color, 'stroke-width': o.sw ?? 2 }, g);
+  if (o.label) cen(T(g, o.label, { x, y: y + 1, size: o.size ?? 16, fill: o.textFill ?? '#0d1b24',
+    anchor: 'middle', weight: 700, font: MONO }));
+  if (t !== undefined) tw(g, { o: 1 }, t, .35);
+  return g;
+}
+function arwd(p, x1, y1, x2, y2, color, t, o = {}) {
+  const g = G(p, { o: 0 });
+  const ang = Math.atan2(y2 - y1, x2 - x1), L = 13;
+  mk('line', { x1, y1, x2: x2 - Math.cos(ang) * L, y2: y2 - Math.sin(ang) * L,
+    stroke: color, 'stroke-width': o.sw ?? 2.2, 'stroke-linecap': 'round' }, g);
+  mk('polygon', {
+    points: `${x2},${y2} ${x2 - Math.cos(ang - .4) * L},${y2 - Math.sin(ang - .4) * L} ${x2 - Math.cos(ang + .4) * L},${y2 - Math.sin(ang + .4) * L}`,
+    fill: color }, g);
+  if (t !== undefined) tw(g, { o: 1 }, t, .4);
+  return g;
+}
+function line(p, x1, y1, x2, y2, color, t, o = {}) {
+  const e = mk('line', { x1, y1, x2, y2, stroke: color, 'stroke-width': o.sw ?? 2,
+    'stroke-dasharray': o.dash ?? 'none', 'stroke-linecap': 'round', opacity: 0 }, p);
+  if (t !== undefined) tw(e, { o: o.o ?? .95 }, t, o.dur ?? .4);
+  return e;
+}
+function head(p, str, t) {
+  return txt(p, str, 800, 72, t, { size: 33, weight: 700, fill: INK });
+}
+function notes(p, str, y, t, color, size) {
+  return txt(p, str, 800, y, t, { size: size ?? 22, fill: color ?? DIM });
+}
+function breathe(g, dur) {
+  if (!g) return;
+  tw(g, { s: 1.045 }, Math.max(1, dur - 4.6), 2.9);
+}
+
+/* =========================================
+   BEATS
+   ========================================= */
+let BEATS = [
+
+/* ---- 1 ---- */
+['intro', '把 O(n²) 变成 O(n log n)', (m, dur) => {
+  const p = panel(0);
+  head(p, '把 O(n²) 变成 O(n log n)', m('title'));
+
+  const pb = card(p, 800, 190, 1180, 66, BLUE, m('problem'));
+  ctext(pb, '问题：两个各 n 项的多项式相乘', 0, { size: 22, fill: BLUE });
+
+  const nv = card(p, 800, 292, 1180, 66, RED, m('naive'));
+  ctext(nv, '朴素做法：逐项配对相乘再合并同类项 → O(n²)', 0, { size: 21, fill: RED });
+
+  const rs = card(p, 800, 400, 1180, 66, GOLD, m('reason'));
+  ctext(rs, '慢的原因很具体：我们用的是「系数表示」', 0, { size: 21, fill: GOLD });
+
+  const fl = card(p, 800, 506, 1180, 66, GREEN, m('flip'));
+  ctext(fl, '换一种表示，乘法会突然变成一次遍历', 0, { size: 21, fill: GREEN });
+
+  const f = card(p, 800, 628, 1240, 70, PURPLE, m('fft'));
+  ctext(f, 'FFT = 在两种表示之间来回搬运的机器，单程 O(n log n)', 0, { size: 21, fill: PURPLE, weight: 700 });
+  breathe(f, dur);
+}],
+
+/* ---- 2 ---- */
+['coeff-value', '两种表示，两种乘法', (m, dur) => {
+  const p = panel(0);
+  head(p, '系数表示 vs 点值表示', m('title'));
+
+  const cf = card(p, 400, 196, 620, 68, BLUE, m('coeff'));
+  ctext(cf, '① 系数表示', 0, { size: 23, fill: BLUE, weight: 700 });
+
+  const cf2 = card(p, 400, 300, 620, 96, BLUE, m('coeff') + .5);
+  ctext(cf2, 'a₀, a₁, a₂, … , aₙ₋₁', -18, { size: 21, fill: INK, weight: 600, font: MONO });
+  ctext(cf2, '就是我们平常写的多项式', 22, { size: 18, fill: DIM });
+
+  const vl = card(p, 1200, 196, 620, 68, GREEN, m('value'));
+  ctext(vl, '② 点值表示', 0, { size: 23, fill: GREEN, weight: 700 });
+
+  const vl2 = card(p, 1200, 300, 620, 96, GREEN, m('value') + .5);
+  ctext(vl2, '{ (x₀, y₀), (x₁, y₁), … }', -18, { size: 21, fill: INK, weight: 600, font: MONO });
+  ctext(vl2, 'n 个点，以及多项式在这些点上的值', 22, { size: 18, fill: DIM });
+
+  notes(p, '同一个多项式，两种写法 —— 乘法代价差一个数量级', 424, m('diff'), GOLD, 21);
+
+  const sl = card(p, 400, 534, 620, 88, RED, m('slow'));
+  ctext(sl, '系数表示：n² 次配对相乘', -16, { size: 21, fill: RED, weight: 700 });
+  ctext(sl, 'O(n²)', 22, { size: 20, fill: DIM, font: MONO });
+
+  const fa = card(p, 1200, 534, 620, 88, GREEN, m('fast'));
+  ctext(fa, '点值表示：同一个点上两个值相乘', -16, { size: 21, fill: GREEN, weight: 700 });
+  ctext(fa, 'O(n)', 22, { size: 20, fill: DIM, font: MONO });
+
+  const pl = card(p, 800, 682, 1280, 66, PURPLE, m('plan'));
+  ctext(pl, '思路：换到点值 → 做乘法 → 再换回来', 0, { size: 21, fill: PURPLE, weight: 700 });
+  breathe(pl, dur);
+}],
+
+/* ---- 3 ---- */
+['eval-uniq', '为什么 n 个点就够', (m, dur) => {
+  const p = panel(0);
+  head(p, 'n 个点唯一确定一个次数 < n 的多项式', m('title'));
+
+  const wy = card(p, 800, 186, 1230, 62, GOLD, m('why'));
+  ctext(wy, '这是定理，不是近似：两个不同多项式最多在 n−1 个点上相等', 0, { size: 20, fill: GOLD });
+
+  // 五个点
+  const pts = [[420, 470], [610, 330], [800, 400], [990, 280], [1180, 430]];
+  pts.forEach(([x, y], i) => {
+    dotn(p, x, y, 7, CYAN, m('unique') + i * .18);
+    line(p, x, 560, x, y + 10, '#2f4455', m('unique') + i * .18, { sw: 1.5, o: .6 });
+  });
+  line(p, 360, 560, 1240, 560, '#2f4455', m('unique'), { sw: 2, o: .8 });
+  txt(p, '给出 5 个不同的点 → 锁死唯一一个次数 < 5 的多项式', 800, 604, m('unique') + 1.2, { size: 19, fill: CYAN });
+
+  const dg = card(p, 800, 700, 1230, 60, ORANGE, m('degree'));
+  ctext(dg, '但两个 n 项多项式相乘，结果有 2n−1 项', 0, { size: 20, fill: ORANGE, weight: 600 });
+
+  const pt = card(p, 800, 800, 1230, 60, PURPLE, m('points'));
+  ctext(pt, '所以取点必须取 2n（够 2n−1）个，不是 n 个', 0, { size: 20, fill: PURPLE, weight: 700 });
+  breathe(pt, dur);
+}],
+
+/* ---- 4 ---- */
+['naive-dft', '直接求值还是 O(n²)', (m, dur) => {
+  const p = panel(0);
+  head(p, '直接求值：又回到 n²', m('title'));
+
+  const ct = card(p, 800, 176, 1200, 58, BLUE, m('count'));
+  ctext(ct, '取 n 个点，每个点都要把 n 项代进去求和', 0, { size: 20, fill: BLUE });
+
+  // n × n 的点阵
+  const N = 8, W = 54, X0 = 800 - (N - 1) * W / 2, Y0 = 250;
+  for (let i = 0; i < N; i++) {
+    for (let j = 0; j < N; j++) {
+      const t = m('count') + .5 + (i * N + j) * .035;
+      dotn(p, X0 + j * W, Y0 + i * 36, 6, i === 0 ? ORANGE : BLUE, t);
+    }
+  }
+  txt(p, '8 个点', 330, 250, m('count') + .6, { size: 17, fill: DIM });
+  txt(p, '8 项', 800, 214, m('count') + .6, { size: 17, fill: DIM });
+
+  const cst = card(p, 800, 570, 1000, 60, RED, m('cost'));
+  ctext(cst, 'n × n = O(n²)', 0, { size: 23, fill: RED, weight: 700, font: MONO });
+
+  notes(p, '绕了一圈又回到 n² —— 只是从「乘法」换成了「求值」', 662, m('back'), INK, 20);
+  notes(p, '问题出在求值：普通点没有结构，每个点都得从头加一遍', 712, m('issue'), DIM, 19);
+  notes(p, '如果选一组「互相有关系」的点，求值就能分治', 762, m('flat'), GOLD, 20);
+
+  const hp = card(p, 800, 844, 1100, 54, GREEN, m('hope'));
+  ctext(hp, '那组点就是单位根', 0, { size: 21, fill: GREEN, weight: 700 });
+  breathe(hp, dur);
+}],
+
+/* ---- 5 ---- */
+['roots', '单位根：分治的来源', (m, dur) => {
+  const p = panel(0);
+  head(p, '单位根：让求值可以分治的那组点', m('title'));
+
+  const CX = 800, CY = 452, RAD = 168;
+  const g8 = G(p, { o: 0 });
+  mk('circle', { cx: CX, cy: CY, r: RAD, fill: 'none', stroke: '#3d5266', 'stroke-width': 2 }, g8);
+  line(p, CX - RAD - 24, CY, CX + RAD + 24, CY, '#2f4455', m('circle'), { sw: 1.5, o: .7 });
+  line(p, CX, CY - RAD - 24, CX, CY + RAD + 24, '#2f4455', m('circle'), { sw: 1.5, o: .7 });
+  tw(g8, { o: 1 }, m('circle'), .4);
+
+  txt(p, 'xⁿ = 1 的 n 个解，均匀分布在单位圆上', 800, 212, m('circle') + .6, { size: 19, fill: DIM });
+
+  const N = 8;
+  const pt = k => {
+    const a = 2 * Math.PI * k / N;   // ω⁰ 在右侧（角度 0），ω⁴ 落在左侧 = −1
+    return [CX + RAD * Math.cos(a), CY + RAD * Math.sin(a)];
+  };
+  for (let k = 0; k < N; k++) {
+    const [x, y] = pt(k);
+    dotn(p, x, y, 9, k === 0 ? GOLD : BLUE, m('omega') + k * .07);
+    const [lx, ly] = pt(k);
+    const lr = RAD + 34;
+    txt(p, 'ω' + k, CX + (lx - CX) / RAD * lr, CY + (ly - CY) / RAD * lr,
+      m('omega') + k * .07 + .25, { size: 17, fill: k === 0 ? GOLD : DIM });
+  }
+
+  txt(p, 'ω = e^{2πi/n}，其余的 ω¹…ω⁷ 都是它的幂', 800, 696, m('omega') + 1.2, { size: 18, fill: GOLD, font: MONO });
+
+  const t1 = card(p, 400, 762, 620, 54, CYAN, m('half'));
+  ctext(t1, 'ω^(n/2) = −1：转半圈等于取负', 0, { size: 19, fill: CYAN, weight: 600 });
+
+  const t2 = card(p, 1200, 762, 620, 54, GREEN, m('square'));
+  ctext(t2, 'ω² 恰好是 n/2 次单位根', 0, { size: 19, fill: GREEN, weight: 600 });
+
+  const kc = card(p, 800, 846, 1280, 52, GOLD, m('key'));
+  ctext(kc, '第二条才是分治的来源：对 n 个点求值 = 对 n/2 个点求值再复用', 0, { size: 19, fill: GOLD, weight: 600 });
+  breathe(kc, dur);
+}],
+
+/* ---- 6 ---- */
+['fft', '分治：T(n) = 2T(n/2) + O(n)', (m, dur) => {
+  const p = panel(0);
+  head(p, 'FFT 的分治：按奇偶拆开', m('title'));
+
+  // 拆分树
+  const L0 = 200, L1 = 350, L2 = 520, L3 = 700;
+  txt(p, 'A(x) = a₀ + a₁x + a₂x² + …', 800, 150, m('title') + .6, { size: 19, fill: DIM });
+
+  const root = card(p, 800, L0 + 26, 420, 56, BLUE, m('title') + .9);
+  ctext(root, 'A(x)', 0, { size: 20, fill: BLUE, weight: 700 });
+
+  const e1 = card(p, 500, L1 + 26, 340, 56, CYAN, m('split'));
+  ctext(e1, '偶部 Aₑ(x²)', 0, { size: 19, fill: CYAN });
+  const o1 = card(p, 1100, L1 + 26, 340, 56, GOLD, m('split') + .35);
+  ctext(o1, '奇部 Aₒ(x²)', 0, { size: 19, fill: GOLD });
+
+  line(p, 800, L0 + 54, 500, L1, CYAN, m('split') + .2, { sw: 2 });
+  line(p, 800, L0 + 54, 1100, L1, GOLD, m('split') + .2, { sw: 2 });
+
+  const e2 = card(p, 380, L2 + 26, 250, 52, CYAN, m('split') + 1.0);
+  ctext(e2, 'a₀, a₄, …', 0, { size: 17, fill: CYAN, font: MONO });
+  const e3 = card(p, 660, L2 + 26, 250, 52, CYAN, m('split') + 1.2);
+  ctext(e3, 'a₂, a₆, …', 0, { size: 17, fill: CYAN, font: MONO });
+  const o2 = card(p, 960, L2 + 26, 250, 52, GOLD, m('split') + 1.4);
+  ctext(o2, 'a₁, a₅, …', 0, { size: 17, fill: GOLD, font: MONO });
+  const o3 = card(p, 1240, L2 + 26, 250, 52, GOLD, m('split') + 1.6);
+  ctext(o3, 'a₃, a₇, …', 0, { size: 17, fill: GOLD, font: MONO });
+  [[500, e2], [500, e3]].forEach(([x, tgt]) => {
+    line(p, x, L1 + 54, tgt === e2 ? 380 : 660, L2, CYAN, m('split') + .8, { sw: 1.8, o: .7 });
+  });
+  [[1100, o2], [1100, o3]].forEach(([x, tgt]) => {
+    line(p, x, L1 + 54, tgt === o2 ? 960 : 1240, L2, GOLD, m('split') + .9, { sw: 1.8, o: .7 });
+  });
+
+  const fm = card(p, 800, 620, 1280, 62, PURPLE, m('formula'));
+  ctext(fm, 'A(x) = Aₑ(x²) + x · Aₒ(x²)', 0, { size: 23, fill: PURPLE, weight: 700, font: MONO });
+
+  notes(p, 'x 取单位根时，x² 只取到 n/2 个单位根，每个值被用两次（x 和 −x）', 690, m('reuse'), INK, 19);
+
+  const rc = card(p, 800, 772, 1280, 58, CYAN, m('recursion'));
+  ctext(rc, '递归算两个规模减半的 DFT，再线性拼接 —— O(n)', 0, { size: 20, fill: CYAN });
+
+  const ms = card(p, 800, 862, 900, 44, GREEN, m('master'));
+  ctext(ms, 'T(n) = 2T(n/2) + O(n) = O(n log n)', 0, { size: 18, fill: GREEN, weight: 700, font: MONO });
+}],
+
+/* ---- 7 ---- */
+['butterfly', '蝶形运算', (m, dur) => {
+  const p = panel(0);
+  head(p, '迭代写法：一层一层的蝶形运算', m('title'));
+
+  const N = 8, ROW = 52, Y0 = 200;
+  const CXS = [300, 660, 1020, 1380];
+  const R = k => Y0 + k * ROW;
+  const pairs = [
+    [[0, 1], [2, 3], [4, 5], [6, 7]],
+    [[0, 2], [1, 3], [4, 6], [5, 7]],
+    [[0, 4], [1, 5], [2, 6], [3, 7]],
+  ];
+
+  // 四列节点
+  for (let c = 0; c < 4; c++) {
+    for (let k = 0; k < N; k++) dotn(p, CXS[c], R(k), 7, '#4a6a86', m('title') + .3 + c * .15);
+  }
+  txt(p, '输入', CXS[0], Y0 - 34, m('title') + .4, { size: 17, fill: DIM });
+  ['① 步长 1', '② 步长 2', '③ 步长 4'].forEach((s, i) => {
+    txt(p, s, CXS[i + 1], Y0 - 34, m('layer') + i * .5, { size: 17, fill: CYAN });
+  });
+
+  // 三层蝶形连线
+  pairs.forEach((layer, c) => {
+    layer.forEach(([a, b], bi) => {
+      const t = m('layer') + c * .5 + bi * .12;
+      line(p, CXS[c] + 8, R(a), CXS[c + 1] - 8, R(a), GOLD, t, { sw: 1.8, o: .85 });
+      line(p, CXS[c] + 8, R(a), CXS[c + 1] - 8, R(b), GREEN, t, { sw: 1.8, o: .85 });
+      line(p, CXS[c] + 8, R(b), CXS[c + 1] - 8, R(b), GOLD, t, { sw: 1.8, o: .85 });
+      line(p, CXS[c] + 8, R(b), CXS[c + 1] - 8, R(a), GREEN, t, { sw: 1.8, o: .85 });
+    });
+  });
+
+  const pr = card(p, 800, 660, 1280, 58, GOLD, m('pair'));
+  ctext(pr, '每个单元算出两个值：u + ωv 与 u − ωv', 0, { size: 20, fill: GOLD, weight: 600 });
+
+  notes(p, 'ω 就是旋转因子，每层取值不同（twiddle factor）', 726, m('twiddle'), INK, 19);
+
+  const tt = card(p, 800, 800, 1280, 56, CYAN, m('total'));
+  ctext(tt, 'log n 层 × 每层 n/2 个单元 = (n log n)/2 次基本运算', 0, { size: 20, fill: CYAN });
+  notes(p, '层数少、每层只做加减乘，所以常数小 —— 能塞进硬件', 862, m('why'), DIM, 19);
+  breathe(tt, dur);
+}],
+
+/* ---- 8 ---- */
+['inverse', '逆变换：换成共轭再除以 n', (m, dur) => {
+  const p = panel(0);
+  head(p, '逆变换：同一份代码，换成共轭', m('title'));
+
+  const iv = card(p, 800, 186, 1240, 66, GREEN, m('inverse'));
+  ctext(iv, '把 ω 换成它的共轭 ω⁻¹，跑一遍同样的 FFT，最后每个结果除以 n', 0, { size: 20, fill: GREEN, weight: 600 });
+
+  const wy = card(p, 800, 286, 1240, 60, GOLD, m('why'));
+  ctext(wy, '因为 ω 的共轭就是 ω 的逆，而单位根的逆仍是单位根 → 代码直接复用', 0, { size: 19, fill: GOLD });
+
+  // 流水线
+  const steps = [
+    ['系数', BLUE], ['正向 FFT', CYAN], ['点值', PURPLE], ['点乘', GOLD], ['逆向 FFT', GREEN], ['系数', BLUE],
+  ];
+  const W2 = 190, GAP = 16, TOT = steps.length * W2 + (steps.length - 1) * GAP;
+  let x0 = 800 - TOT / 2 + W2 / 2;
+  steps.forEach(([s, c], i) => {
+    const g = card(p, x0, 420, W2, 66, c, m('pipeline') + i * .3);
+    ctext(g, s, 0, { size: 19, fill: c, weight: 700 });
+    if (i > 0) arwd(p, x0 - W2 / 2 - GAP + 2, 420, x0 - W2 / 2 - 2, 420, DIM, m('pipeline') + i * .3 - .1, { sw: 2 });
+    x0 += W2 + GAP;
+  });
+
+  notes(p, '输入尾部补零到 2n，保证够 2n−1 个点', 518, m('pipeline') + 1.6, DIM, 19);
+
+  const tt = card(p, 800, 620, 1240, 66, CYAN, m('total'));
+  ctext(tt, '两次正向 + 一次点乘 + 一次逆向 = O(n log n)', 0, { size: 21, fill: CYAN, weight: 700 });
+
+  const sm = card(p, 800, 730, 1240, 66, PURPLE, m('total') + 1.5);
+  ctext(sm, '总代价仍是 O(n log n) —— 整条流水线每步都是线性的', 0, { size: 20, fill: PURPLE, weight: 600 });
+}],
+
+/* ---- 9 ---- */
+['apply', 'FFT 是卷积加速器', (m, dur) => {
+  const p = panel(0);
+  head(p, 'FFT 不只是多项式乘法', m('title'));
+
+  const cv = card(p, 800, 180, 1240, 62, BLUE, m('conv'));
+  ctext(cv, '凡是「卷积」形式的运算，都能套这个框', 0, { size: 21, fill: BLUE, weight: 700 });
+
+  const apps = [
+    ['多项式乘法', '就是卷积'],
+    ['大整数乘法', '拆成系数再卷积'],
+    ['信号滤波', '时域卷积 = 频域相乘'],
+    ['图像模糊', '二维卷积'],
+  ];
+  apps.forEach(([a, b], i) => {
+    const x = 300 + i * 334;
+    const g = card(p, x, 330, 300, 96, CYAN, m('apps') + i * .4);
+    ctext(g, a, -20, { size: 21, fill: CYAN, weight: 700 });
+    ctext(g, b, 20, { size: 18, fill: INK });
+  });
+
+  const bd = card(p, 800, 452, 1240, 58, GOLD, m('broad'));
+  ctext(bd, '所以它不是「一个算法」，而是「一类问题的标准加速器」', 0, { size: 20, fill: GOLD, weight: 600 });
+
+  const cv2 = card(p, 800, 556, 1240, 58, RED, m('caveat'));
+  ctext(cv2, '工程上要注意两点', 0, { size: 20, fill: RED, weight: 700 });
+
+  const pr = card(p, 400, 674, 620, 92, ORANGE, m('precision'));
+  ctext(pr, '① 浮点误差', -22, { size: 21, fill: ORANGE, weight: 700 });
+  ctext(pr, '复数是近似值，位数多了会掉精度', 20, { size: 17, fill: INK });
+
+  const pd = card(p, 1200, 674, 620, 92, ORANGE, m('pad'));
+  ctext(pd, '② 长度', -22, { size: 21, fill: ORANGE, weight: 700 });
+  ctext(pd, '最好是 2 的幂，不足就补零', 20, { size: 17, fill: INK });
+
+  const cl = card(p, 800, 806, 1240, 56, GREEN, m('pad') + 1.3);
+  ctext(cl, '大整数乘法要用定点或分块，否则精度会崩', 0, { size: 19, fill: GREEN, weight: 600 });
+}],
+
+/* ---- 10 ---- */
+['summary', '回顾：三件事', (m, dur) => {
+  const p = panel(0);
+  head(p, '回顾：三件事', m('title'));
+
+  const i1 = card(p, 800, 186, 1220, 74, BLUE, m('one'));
+  ctext(i1, '① 系数表示乘法 O(n²)，点值表示 O(n) —— 价值在表示之间', 0, { size: 20, fill: BLUE, weight: 600 });
+
+  const i2 = card(p, 800, 306, 1220, 74, CYAN, m('two'));
+  ctext(i2, '② FFT 用单位根的分治性质，把求值降到 O(n log n)', 0, { size: 20, fill: CYAN, weight: 600 });
+
+  const i3 = card(p, 800, 426, 1220, 74, GREEN, m('three'));
+  ctext(i3, '③ 逆变换 = 换成共轭再除 n，同一份代码复用', 0, { size: 20, fill: GREEN, weight: 600 });
+
+  const fl = card(p, 800, 552, 1240, 60, GOLD, m('flow'));
+  ctext(fl, '完整流程：补零 → 正向 ×2 → 点乘 → 逆向 ×1', 0, { size: 20, fill: GOLD, weight: 700 });
+
+  const ins = card(p, 800, 680, 1280, 68, PURPLE, m('insight'));
+  ctext(ins, '这是「换一个表示，让运算变简单」的典型例子', 0, { size: 21, fill: PURPLE, weight: 700 });
+  breathe(ins, dur);
+}],
+
+];
+
+BEATS = BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+window.BEATS = BEATS;
+boot();
+</script>
+<script src="../analytics-config.js"></script>
+<script src="../analytics.js"></script>
+</body>
+</html>

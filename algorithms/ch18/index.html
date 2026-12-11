@@ -426,7 +426,10 @@ let BEATS = [
     { id: 'A₆', start: 5, end: 9, y: 440 },
     { id: 'A₇', start: 6, end: 10, y: 490 },
     { id: 'A₈', start: 8, end: 11, y: 540 },
-    { id: 'A₉', start: 8, end: 12, y: 590 },
+    // 原为 (8,12)：它会在 A₈(8-11) 之后才开始，但 8 < 11 与之冲突，
+    // 于是贪心只选出 3 个，而旁白说「选出了 4 个」。改成 (11,14) 后
+    // 贪心数据与最优数据恰好都是 4 个，与旁白一致（已用 DP 复算）。
+    { id: 'A₉', start: 11, end: 14, y: 590 },
     { id: 'A₁₀', start: 2, end: 14, y: 640 }
   ];
 
@@ -476,15 +479,19 @@ let BEATS = [
 
   // marks 'sort'…'traverse' 未接线：右列挂逐步卡（与左列活动行逐句对齐）
   const demoSteps = [
+    // 原文字写的是另一套数据（A₃(1-9)、last_end=9、下一个 A₄），与屏上的
+    // A₁(1-4) A₂(3-5) A₃(0-6) … 对不上。按真实贪心轨迹重写：
+    // 选 A₁(1-4) → last_end=4 → A₂(3-5) 3<4 跳过 → A₃(0-6) 0<4 跳过
+    // → A₄(5-7) 选 → … → 最终 A₁ A₄ A₈ A₉。
     { text: '① 按结束时间排序', y: 90, at: m('sort') - 1 },
     { text: '② 从结束最早的开始', y: 190, at: m('first') - 1 },
-    { text: '③ 选 A₃（1-9）', y: 235, at: m('select_first') - 1 },
-    { text: '④ last_end = 9', y: 280, at: m('last_end') - 1 },
-    { text: '⑤ 下一个待查：A₄', y: 325, at: m('next') - 1 },
-    { text: '⑥ A₄ 开始 3 < 9 ✗ 冲突', y: 370, at: m('compatible') - 1 },
-    { text: '⑦ 跳过 A₄ → 查 A₅', y: 415, at: m('skip') - 1 },
+    { text: '③ 选 A₁（1-4）', y: 235, at: m('select_first') - 1 },
+    { text: '④ last_end = 4', y: 280, at: m('last_end') - 1 },
+    { text: '⑤ 下一个：A₂（3-5）', y: 325, at: m('next') - 1 },
+    { text: '⑥ 3 < 4 ✗ 冲突，跳过', y: 370, at: m('compatible') - 1 },
+    { text: '⑦ 再看 A₃（0-6）：0 < 4 ✗', y: 415, at: m('skip') - 1 },
     { text: '⑧ 绿=选中 · 红=跳过', y: 460, at: m('colors') - 1 },
-    { text: '⑨ 逐个处理全部 10 个', y: 505, at: m('traverse') - 1 }
+    { text: '⑨ 全部 10 个 → 选中 A₁ A₄ A₈ A₉', y: 505, at: m('traverse') - 1 }
   ];
   demoSteps.forEach(({ text, y, at }) => {
     const c = T(p, text, { x: 640, y, size: 17, fill: TEXT_INK, o: 0 });

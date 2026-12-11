@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第四十九章 Treap 与跳表</title>
+<link rel="stylesheet" href="../lib/engine.css">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/math.js"></script>
+<script src="audio/zh/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 49, title: 'Treap 与跳表', language: 'zh', minutes: 7 };
+
+/* ---------- 配色 ---------- */
+const INK    = '#ecf0f1';
+const DIM    = '#8fa3b0';
+const PANEL  = '#22303f';
+const CELL   = '#1b2733';
+const BLUE   = '#4facfe';
+const GREEN  = '#43e97b';
+const RED    = '#ff6b6b';
+const GOLD   = '#f9c74f';
+const PURPLE = '#b388ff';
+const CYAN   = '#22d3ee';
+const ORANGE = '#fb923c';
+const MONO   = '"SF Mono","JetBrains Mono",Menlo,Consolas,monospace';
+
+/* ---------- 基础工具 ---------- */
+const cen = e => { e.setAttribute('dominant-baseline', 'central'); return e; };
+
+function txt(p, str, x, y, t, o = {}) {
+  const { size = 22, fill = INK, anchor = 'middle', weight = 500, font = undefined, dur = .45 } = o;
+  const e = T(p, str, { x, y, size, fill, anchor, weight, font, o: t === undefined ? 1 : 0 });
+  cen(e);
+  if (t !== undefined) tw(e, { o: 1 }, t, dur);
+  return e;
+}
+function card(p, x, y, w, h, color, t, o = {}) {
+  const g = G(p, { x, y, o: 0 });
+  mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 14,
+    fill: o.fill ?? PANEL, stroke: color, 'stroke-width': o.sw ?? 2 }, g);
+  if (t !== undefined) tw(g, { o: 1 }, t, o.dur ?? .42);
+  return g;
+}
+function ctext(g, str, dy, o = {}) {
+  return cen(T(g, str, { x: 0, y: dy, size: o.size ?? 22, fill: o.fill ?? INK,
+    anchor: 'middle', weight: o.weight ?? 600, font: o.font }));
+}
+/* 带键 + 优先级的树节点（位置靠 g 的 x/y 变换，便于补间移动） */
+function tnode(p, x, y, key, pri, color, t, o = {}) {
+  const r = o.r ?? 31;
+  const g = G(p, { x, y, o: 0 });
+  mk('circle', { cx: 0, cy: 0, r, fill: o.fill ?? '#12222e', stroke: color, 'stroke-width': 2.5 }, g);
+  cen(T(g, String(key), { x: 0, y: pri === undefined ? 0 : -5, size: o.size ?? 21,
+    fill: color, anchor: 'middle', weight: 700, font: MONO }));
+  if (pri !== undefined) {
+    cen(T(g, 'p' + pri, { x: 0, y: 16, size: 12, fill: o.priFill ?? DIM, anchor: 'middle', weight: 600, font: MONO }));
+  }
+  if (t !== undefined) tw(g, { o: 1 }, t, .35);
+  return g;
+}
+function arwd(p, x1, y1, x2, y2, color, t, o = {}) {
+  const g = G(p, { o: 0 });
+  const ang = Math.atan2(y2 - y1, x2 - x1), L = 13;
+  mk('line', { x1, y1, x2: x2 - Math.cos(ang) * L, y2: y2 - Math.sin(ang) * L,
+    stroke: color, 'stroke-width': o.sw ?? 2.2, 'stroke-linecap': 'round' }, g);
+  mk('polygon', {
+    points: `${x2},${y2} ${x2 - Math.cos(ang - .4) * L},${y2 - Math.sin(ang - .4) * L} ${x2 - Math.cos(ang + .4) * L},${y2 - Math.sin(ang + .4) * L}`,
+    fill: color }, g);
+  if (t !== undefined) tw(g, { o: 1 }, t, .4);
+  return g;
+}
+function line(p, x1, y1, x2, y2, color, t, o = {}) {
+  const e = mk('line', { x1, y1, x2, y2, stroke: color, 'stroke-width': o.sw ?? 2,
+    'stroke-dasharray': o.dash ?? 'none', 'stroke-linecap': 'round', opacity: 0 }, p);
+  if (t !== undefined) tw(e, { o: o.o ?? .95 }, t, o.dur ?? .4);
+  return e;
+}
+function head(p, str, t) {
+  return txt(p, str, 800, 72, t, { size: 33, weight: 700, fill: INK });
+}
+function notes(p, str, y, t, color, size) {
+  return txt(p, str, 800, y, t, { size: size ?? 22, fill: color ?? DIM });
+}
+function breathe(g, dur) {
+  if (!g) return;
+  tw(g, { s: 1.045 }, Math.max(1, dur - 4.6), 2.9);
+}
+/* 连线：两个节点中心之间，半径内缩 */
+const NR = 31;   // 节点半径（不能叫 R —— 与引擎全局冲突）
+function edge(p, a, b, color, t, o = {}) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+  const ux = dx / L, uy = dy / L;
+  return line(p, a[0] + ux * NR, a[1] + uy * NR, b[0] - ux * NR, b[1] - uy * NR, color, t, o);
+}
+
+/* =========================================
+   BEATS
+   ========================================= */
+let BEATS = [
+
+/* ---- 1 ---- */
+['intro', '散列表丢了顺序', (m, dur) => {
+  const p = panel(0);
+  head(p, '既要 O(log n)，又要有序', m('title'));
+
+  const l = card(p, 800, 186, 1180, 70, RED, m('lost'));
+  ctext(l, '散列表丢了顺序：范围查询、前驱后继、按序遍历 全部失效', 0, { size: 21, fill: RED });
+
+  const rb = card(p, 800, 288, 1180, 70, GOLD, m('rb'));
+  ctext(rb, '红黑树可以做到，但它难写：旋转 + 颜色 + 五种情形分类讨论', 0, { size: 21, fill: GOLD });
+
+  notes(p, '这一章讲两条更轻的路', 380, m('lighter'), INK, 22);
+
+  const g = card(p, 800, 468, 1180, 66, CYAN, m('goal'));
+  ctext(g, '都能做到期望 O(log n)，都保留有序性，实现难度低得多', 0, { size: 21, fill: CYAN, weight: 600 });
+
+  const t1 = card(p, 400, 610, 620, 96, PURPLE, m('two'));
+  ctext(t1, 'Treap', -18, { size: 26, fill: PURPLE, weight: 700, font: MONO });
+  ctext(t1, '树 + 堆 + 随机优先级', 22, { size: 19, fill: INK });
+
+  const t2 = card(p, 1200, 610, 620, 96, GREEN, m('two') + .5);
+  ctext(t2, '跳表 Skiplist', -18, { size: 26, fill: GREEN, weight: 700, font: MONO });
+  ctext(t2, '多层链表 + 抛硬币', 22, { size: 19, fill: INK });
+  breathe(t2, dur);
+}],
+
+/* ---- 2 ---- */
+['treap-idea', 'Treap = Tree + Heap', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Treap = Tree + Heap', m('title'));
+
+  const nm = card(p, 800, 168, 1160, 60, PURPLE, m('name'));
+  ctext(nm, 'tree 和 heap 的拼接：同时是一棵搜索树，又是一个堆', 0, { size: 21, fill: PURPLE });
+
+  // 树：键满足 BST，p 是优先级（满足大根堆）
+  const P = { r: [800, 322], l: [610, 428], rr: [990, 428], ll: [520, 534], rl: [900, 534] };
+  const K = { r: [30, 87], l: [20, 53], rr: [45, 71], ll: [10, 22], rl: [40, 31] };
+  [['r', 'l'], ['r', 'rr'], ['l', 'll'], ['rr', 'rl']].forEach(([a, b], i) => {
+    edge(p, P[a], P[b], '#3d5266', m('both') + .6 + i * .15, { sw: 2.5 });
+  });
+  const draw = (k, t) => tnode(p, P[k][0], P[k][1], K[k][0], K[k][1],
+    k === 'r' ? GOLD : BLUE, t, { r: 34, size: 22 });
+  draw('r', m('both') + .1);
+  draw('l', m('both') + .35);
+  draw('rr', m('both') + .55);
+  draw('ll', m('node') + .3);
+  draw('rl', m('node') + .6);
+
+  txt(p, '圆内是键，下方的 p 是随机优先级', 1150, 236, m('node'), { size: 17, fill: DIM });
+
+  const bl = card(p, 400, 660, 620, 70, BLUE, m('bst'));
+  ctext(bl, '搜索树性质：左 < 根 < 右', 0, { size: 20, fill: BLUE, weight: 600 });
+
+  const hl = card(p, 1200, 660, 620, 70, GOLD, m('heap'));
+  ctext(hl, '堆性质：根的 p 大于两个孩子的 p', 0, { size: 20, fill: GOLD, weight: 600 });
+
+  notes(p, '键是使用者给的 —— 优先级是随机的', 762, m('random'), CYAN, 21);
+
+  const rs = card(p, 800, 848, 1180, 56, PURPLE, m('result'));
+  ctext(rs, '于是这棵树「按 key 有序、按随机优先级堆起来」', 0, { size: 20, fill: PURPLE, weight: 600 });
+  breathe(rs, dur);
+}],
+
+/* ---- 3 ---- */
+['treap-shape', '为什么随机优先级就够了', (m, dur) => {
+  const p = panel(0);
+  head(p, '为什么随机优先级就够了', m('title'));
+
+  // 左：有序插入 → 退化成链
+  txt(p, '有序插入 → 一条链，深度 n', 420, 168, m('shape'), { size: 20, fill: RED });
+  for (let i = 0; i < 5; i++) {
+    const x = 300 + i * 60, y = 240 + i * 66;
+    tnode(p, x, y, 10 + i * 10, undefined, RED, m('shape') + .2 + i * .12, { r: 24, size: 17 });
+    if (i > 0) line(p, x - 60 + 20, y - 66 + 20, x - 20, y - 20, '#3d5266', m('shape') + .2 + i * .12, { sw: 2 });
+  }
+
+  // 右：随机插入 → 平衡
+  txt(p, '随机插入 → 期望深度 log n', 1180, 168, m('order'), { size: 20, fill: GREEN });
+  const Q = { a: [1180, 250], b: [1020, 336], c: [1340, 336], d: [940, 424], e: [1100, 424] };
+  const KV = { a: 30, b: 20, c: 45, d: 10, e: 25 };
+  [['a', 'b'], ['a', 'c'], ['b', 'd'], ['b', 'e']].forEach(([x, y], i) => {
+    edge(p, Q[x], Q[y], '#3d5266', m('order') + .5 + i * .12, { sw: 2 });
+  });
+  Object.keys(Q).forEach((k, i) => tnode(p, Q[k][0], Q[k][1], KV[k], undefined, GREEN, m('order') + .3 + i * .15, { r: 26, size: 18 }));
+
+  const eq = card(p, 800, 560, 1220, 66, GOLD, m('equiv'));
+  ctext(eq, '随机优先级的 Treap  ≡  按随机顺序插入得到的 BST（形状分布完全相同）', 0, { size: 20, fill: GOLD, weight: 600 });
+
+  notes(p, '而随机 BST 的期望深度是 O(log n)', 648, m('expect'), INK, 21);
+
+  const nb = card(p, 800, 760, 1220, 66, PURPLE, m('noBalance'));
+  ctext(nb, '所以 Treap 不需要任何平衡操作 —— 随机性已经把形状管住了', 0, { size: 20, fill: PURPLE, weight: 700 });
+  breathe(nb, dur);
+}],
+
+/* ---- 4 ---- */
+['treap-insert', '插入：BST 插入 + 上浮旋转', (m, dur) => {
+  const p = panel(0);
+  head(p, '插入：先按 BST 挂成叶子，再旋转上浮', m('title'));
+
+  // 左：插入 25（p=95）后，违反堆性质
+  txt(p, '插入 25（p=95）', 400, 160, m('step1'), { size: 20, fill: CYAN });
+  const A = { r: [400, 246], l: [300, 336], x: [400, 426] };
+  edge(p, A.r, A.l, '#3d5266', m('step1') + .3, { sw: 2.5 });
+  line(p, A.l[0] + 21, A.l[1] + 20, A.x[0] - 21, A.x[1] - 20, RED, m('step1') + .5, { sw: 3, dash: '7 5' });
+  tnode(p, A.r[0], A.r[1], 30, 87, GOLD, m('step1') + .2, { r: 29, size: 20 });
+  tnode(p, A.l[0], A.l[1], 20, 53, BLUE, m('step1') + .35, { r: 29, size: 20 });
+  tnode(p, A.x[0], A.x[1], 25, 95, RED, m('step1') + .7, { r: 29, size: 20 });
+
+  const bk = card(p, 400, 520, 480, 56, RED, m('broken'));
+  ctext(bk, '95 > 53，堆性质被破坏', 0, { size: 19, fill: RED, weight: 700 });
+
+  // 中间箭头
+  arwd(p, 660, 340, 940, 340, GOLD, m('step2'), { sw: 3 });
+  txt(p, '旋转 ×2', 800, 310, m('step2') + .3, { size: 19, fill: GOLD, weight: 700 });
+
+  // 右：两次旋转后
+  txt(p, '旋转之后', 1200, 160, m('stop'), { size: 20, fill: GREEN });
+  const B = { r: [1200, 246], l: [1060, 336], ll: [990, 426], rr: [1360, 336] };
+  [['r', 'l'], ['l', 'll'], ['r', 'rr']].forEach(([a, b], i) => {
+    edge(p, B[a], B[b], '#3d5266', m('step2') + .6 + i * .15, { sw: 2.5 });
+  });
+  tnode(p, B.r[0], B.r[1], 25, 95, GREEN, m('step2') + .5, { r: 29, size: 20 });
+  tnode(p, B.l[0], B.l[1], 20, 53, BLUE, m('step2') + .65, { r: 29, size: 20 });
+  tnode(p, B.ll[0], B.ll[1], 10, 22, BLUE, m('step2') + .8, { r: 29, size: 20 });
+  tnode(p, B.rr[0], B.rr[1], 30, 87, GOLD, m('step2') + .95, { r: 29, size: 20 });
+
+  notes(p, '只要 p 比父亲大，就绕父亲转上去一格，直到 p 比父亲小或到根', 610, m('stop') + .4, INK, 20);
+  notes(p, '这就是堆里的 sift-up —— 转完两棵树的性质都还成立', 656, m('name'), DIM, 19);
+
+  const rs = card(p, 800, 772, 1220, 62, PURPLE, m('result'));
+  ctext(rs, '插入全程 O(树高) = 期望 O(log n)', 0, { size: 21, fill: PURPLE, weight: 700, font: MONO });
+  breathe(rs, dur);
+}],
+
+/* ---- 5 ---- */
+['treap-split', 'split 与 merge：Treap 的核心', (m, dur) => {
+  const p = panel(0);
+  head(p, '真正优雅的地方：split 与 merge', m('title'));
+
+  // 原树
+  const T0 = { r: [800, 240], l: [650, 330], rr: [950, 330], ll: [560, 420], rl: [730, 420] };
+  const K0 = { r: 30, l: 20, rr: 45, ll: 15, rl: 25 };
+  // 切线先画 → 位于节点之后，不会穿过根节点
+  line(p, 800, 200, 800, 470, RED, m('split'), { sw: 3, dash: '8 6' });
+
+  [['r', 'l'], ['r', 'rr'], ['l', 'll'], ['l', 'rl']].forEach(([a, b], i) => {
+    edge(p, T0[a], T0[b], '#3d5266', m('title') + .4 + i * .1, { sw: 2 });
+  });
+  Object.keys(T0).forEach((k, i) => tnode(p, T0[k][0], T0[k][1], K0[k], undefined, BLUE, m('title') + .3 + i * .1, { r: 26, size: 18 }));
+  txt(p, '按 k = 30 切开', 940, 200, m('split') + .3, { size: 19, fill: RED });
+
+  // 结果两棵树
+  txt(p, '全部 < 30', 340, 540, m('else'), { size: 19, fill: CYAN });
+  const L = { a: [340, 600], b: [250, 680], c: [420, 680] };
+  [['a', 'b'], ['a', 'c']].forEach(([x, y], i) => edge(p, L[x], L[y], '#3d5266', m('else') + .2 + i * .1, { sw: 2 }));
+  tnode(p, 340, 600, 20, undefined, CYAN, m('else') + .1, { r: 24, size: 17 });
+  tnode(p, 250, 680, 15, undefined, CYAN, m('else') + .25, { r: 24, size: 17 });
+  tnode(p, 420, 680, 25, undefined, CYAN, m('else') + .4, { r: 24, size: 17 });
+
+  txt(p, '全部 ≥ 30', 1260, 540, m('mirror'), { size: 19, fill: GOLD });
+  edge(p, [1260, 600], [1180, 680], '#3d5266', m('mirror') + .2, { sw: 2 });
+  tnode(p, 1260, 600, 45, undefined, GOLD, m('mirror') + .1, { r: 24, size: 17 });
+  tnode(p, 1180, 680, 30, undefined, GOLD, m('mirror') + .25, { r: 24, size: 17 });
+
+  notes(p, '比根小：根和左子树整个属于左边 → 只需把右子树递归切一刀，接回根的右边', 726, m('else') + .5, INK, 19);
+  notes(p, '反向情况对称处理 —— 没有旋转、没有颜色、没有情形分类，只有一次递归下降', 768, m('simple'), DIM, 19);
+  notes(p, '而插入 = 切一刀 + 建一个叶子 + merge 合起来', 810, m('insertAs'), CYAN, 19);
+
+  const mg = card(p, 800, 862, 1100, 44, PURPLE, m('merge'));
+  ctext(mg, 'merge(A,B)：按优先级挑根，剩下的递归合并', 0, { size: 18, fill: PURPLE, weight: 600 });
+  breathe(mg, dur);
+}],
+
+/* ---- 6 ---- */
+['treap-delete', '删除与复杂度边界', (m, dur) => {
+  const p = panel(0);
+  head(p, '删除：旋转下沉，或者 merge 两棵子树', m('title'));
+
+  // 左：待删节点（有两个孩子）
+  txt(p, '删 30（有两个孩子）', 420, 158, m('sink'), { size: 20, fill: CYAN });
+  const A = { r: [420, 236], l: [330, 322], rr: [510, 322], ll: [270, 410], rl: [390, 410] };
+  [['r', 'l'], ['r', 'rr'], ['l', 'll'], ['l', 'rl']].forEach(([a, b], i) => {
+    edge(p, A[a], A[b], '#3d5266', m('sink') + .3 + i * .1, { sw: 2 });
+  });
+  tnode(p, A.r[0], A.r[1], 30, 87, RED, m('sink') + .2, { r: 28, size: 19 });
+  tnode(p, A.l[0], A.l[1], 20, 71, BLUE, m('sink') + .35, { r: 28, size: 19 });
+  tnode(p, A.rr[0], A.rr[1], 45, 53, BLUE, m('sink') + .45, { r: 28, size: 19 });
+  tnode(p, A.ll[0], A.ll[1], 15, 22, BLUE, m('sink') + .6, { r: 28, size: 19 });
+  tnode(p, A.rl[0], A.rl[1], 25, 31, BLUE, m('sink') + .7, { r: 28, size: 19 });
+
+  arwd(p, 620, 330, 900, 330, GOLD, m('sink') + 1.6, { sw: 3 });
+
+  // 右：merge 左右子树
+  txt(p, '把左右子树 merge 起来', 1190, 158, m('merge'), { size: 20, fill: GREEN });
+  const B = { r: [1190, 236], l: [1060, 322], rr: [1310, 322], rl: [1220, 410] };
+  [['r', 'l'], ['r', 'rr'], ['rr', 'rl']].forEach(([a, b], i) => {
+    edge(p, B[a], B[b], '#3d5266', m('merge') + .4 + i * .12, { sw: 2 });
+  });
+  tnode(p, B.r[0], B.r[1], 20, 71, GREEN, m('merge') + .3, { r: 28, size: 19 });
+  tnode(p, B.l[0], B.l[1], 15, 22, BLUE, m('merge') + .45, { r: 28, size: 19 });
+  tnode(p, B.rr[0], B.rr[1], 45, 53, BLUE, m('merge') + .55, { r: 28, size: 19 });
+  tnode(p, B.rl[0], B.rl[1], 25, 31, BLUE, m('merge') + .7, { r: 28, size: 19 });
+
+  notes(p, '左子树全部小于右子树 → merge 的条件天然满足，一次调用就接上', 500, m('code'), INK, 20);
+  notes(p, '三个操作都能用 split / merge 写出来，代码量比红黑树少一个数量级', 546, m('expect'), DIM, 19);
+
+  const cv = card(p, 800, 664, 1220, 66, RED, m('caveat'));
+  ctext(cv, '代价：复杂度是期望意义下的 —— 随机数不好，理论上仍可退化成链', 0, { size: 20, fill: RED, weight: 600 });
+
+  const ok = card(p, 800, 770, 1220, 60, GREEN, m('caveat') + 1.2);
+  ctext(ok, '实践中用一个像样的 PRNG 就够了（种子必须随机，不能固定）', 0, { size: 20, fill: GREEN, weight: 600 });
+  breathe(ok, dur);
+}],
+
+/* ---- 7 ---- */
+['skiplist-idea', '跳表：多层链表', (m, dur) => {
+  const p = panel(0);
+  head(p, '跳表：一条链表，好几层', m('title'));
+
+  const keys = [2, 5, 8, 11, 14, 17, 20, 23];
+  const X = k => 250 + keys.indexOf(k) * 140;
+  const LY = { l1: 430, l2: 350, l3: 270, l4: 190 };
+  const inL2 = [5, 11, 17, 23], inL3 = [11, 23], inL4 = [11];
+  const W = 66, H = 46;
+
+  // 底层：全部
+  const row = (ks, y, color, t, base) => {
+    const xs = ks.map(X);
+    line(p, 190, y, 190 + (keys.length) * 140 - 60, y, '#2f4455', t, { sw: 2, o: .8 });
+    ks.forEach((k, i) => {
+      const g = G(p, { o: 0 });
+      mk('rect', { x: X(k) - W / 2, y: y - H / 2, width: W, height: H, rx: 8, fill: CELL, stroke: color, 'stroke-width': base ? 2.2 : 1.8 }, g);
+      cen(T(g, String(k), { x: X(k), y: y + 1, size: 18, fill: color, anchor: 'middle', weight: 700, font: MONO }));
+      tw(g, { o: 1 }, t + i * .06, .35);
+    });
+  };
+
+  row(keys, LY.l1, BLUE, m('base'), true);
+  txt(p, '最底层：全部 8 个元素的有序链表', 800, 486, m('base') + .8, { size: 19, fill: DIM });
+
+  row(inL2, LY.l2, CYAN, m('up1'), false);
+  txt(p, '每 2 个留 1 个', 800, 306, m('up1') + .5, { size: 18, fill: CYAN });
+
+  row(inL3, LY.l3, GOLD, m('up2'), false);
+  row(inL4, LY.l4, GREEN, m('top'), false);
+
+  txt(p, '顶层只剩一两个 —— 期望只有 log n 层', 800, 148, m('top') + .4, { size: 18, fill: GREEN });
+
+  const coin = card(p, 800, 600, 1160, 60, ORANGE, m('coin'));
+  ctext(coin, '每个元素往上加一层的概率 = 1/2（抛硬币）', 0, { size: 20, fill: ORANGE, weight: 600 });
+
+  const lv = card(p, 800, 700, 1160, 60, PURPLE, m('levels'));
+  ctext(lv, '层数随机，但期望只有 log₂n 层 → 空间 2n', 0, { size: 20, fill: PURPLE, weight: 600 });
+  breathe(lv, dur);
+}],
+
+/* ---- 8 ---- */
+['skiplist-search', '查找：能往右就往右', (m, dur) => {
+  const p = panel(0);
+  head(p, '查找 20：能往右就往右，不能就往下一层', m('title'));
+
+  const keys = [2, 5, 8, 11, 14, 17, 20, 23];
+  const X = k => 250 + keys.indexOf(k) * 140;
+  const LY = { l1: 470, l2: 380, l3: 290, l4: 200 };
+  const inL2 = [5, 11, 17, 23], inL3 = [11, 23], inL4 = [11];
+  const W = 66, H = 46;
+
+  // ① 路径先建（在格子之后，避免压住数字）
+  const W0 = [[190, LY.l4], [X(11), LY.l4], [X(11), LY.l3], [X(11), LY.l2],
+              [X(17), LY.l2], [X(17), LY.l1], [X(20), LY.l1]];
+  const segT = [m('start') + .4, m('right') + .2, m('down') + .2, m('repeat') + .2,
+                m('repeat') + 1.2, m('repeat') + 2.2, m('found')];
+  for (let i = 1; i < W0.length; i++) {
+    const [x1, y1] = W0[i - 1], [x2, y2] = W0[i];
+    line(p, x1, y1, x2, y2, ORANGE, segT[i], { sw: 4, o: .9 });
+  }
+  txt(p, 'head', 176, LY.l4 - 34, m('start'), { size: 16, fill: DIM });
+
+  // ② 再画格子和层线（覆盖路径中段，只在间隙里露出，像真正的链表箭头）
+  const row = (ks, y, color) => {
+    line(p, 190, y, 190 + keys.length * 140 - 60, y, '#2f4455', m('title') + .4, { sw: 2, o: .7 });
+    ks.forEach((k, i) => {
+      const g = G(p, { o: 0 });
+      mk('rect', { x: X(k) - W / 2, y: y - H / 2, width: W, height: H, rx: 8, fill: CELL, stroke: color, 'stroke-width': 1.8 }, g);
+      cen(T(g, String(k), { x: X(k), y: y + 1, size: 18, fill: color, anchor: 'middle', weight: 700, font: MONO }));
+      tw(g, { o: 1 }, m('title') + .5 + i * .05, .3);
+    });
+  };
+  row(keys, LY.l1, BLUE);
+  row(inL2, LY.l2, CYAN);
+  row(inL3, LY.l3, GOLD);
+  row(inL4, LY.l4, GREEN);
+
+  // ③ 命中框在最上层
+  const hit = G(p, { o: 0 });
+  mk('rect', { x: X(20) - W / 2 - 8, y: LY.l1 - H / 2 - 8, width: W + 16, height: H + 16, rx: 12,
+    fill: 'none', stroke: GREEN, 'stroke-width': 3 }, hit);
+  tw(hit, { o: 1 }, m('found') + .3, .4);
+  txt(p, '找到 20', X(20), LY.l1 - 44, m('found') + .5, { size: 18, fill: GREEN, weight: 700 });
+
+  notes(p, '每上一层，跨过的元素翻倍 → 总步数约 2 × 层数', 566, m('why'), INK, 20);
+
+  const bd = card(p, 800, 680, 1160, 62, GREEN, m('bound'));
+  ctext(bd, '所以查找期望 O(log n)，而且常数很小', 0, { size: 21, fill: GREEN, weight: 700 });
+  breathe(bd, dur);
+}],
+
+/* ---- 9 ---- */
+['skiplist-ops', '插入与删除，以及它为什么被采用', (m, dur) => {
+  const p = panel(0);
+  head(p, '插入 / 删除：只需改指针', m('title'));
+
+  const keys = [2, 5, 8, 11, 14, 17, 20, 23];
+  const X = k => 250 + keys.indexOf(k) * 140;
+  const LY = { l1: 420, l2: 348, l3: 276 };
+  const W = 66, H = 46;
+
+  const row = (ks, y, color) => {
+    line(p, 190, y, 190 + keys.length * 140 - 60, y, '#2f4455', m('title') + .4, { sw: 2, o: .7 });
+    ks.forEach(k => {
+      const g = G(p, { o: 0 });
+      mk('rect', { x: X(k) - W / 2, y: y - H / 2, width: W, height: H, rx: 8, fill: CELL, stroke: color, 'stroke-width': 1.8 }, g);
+      cen(T(g, String(k), { x: X(k), y: y + 1, size: 18, fill: color, anchor: 'middle', weight: 700, font: MONO }));
+      tw(g, { o: 1 }, m('title') + .5, .3);
+    });
+  };
+  row(keys, LY.l1, BLUE);
+  row([5, 11, 17, 23], LY.l2, CYAN);
+  row([11, 23], LY.l3, GOLD);
+
+  // 记录每层「最后一个比它小的节点」
+  notes(p, '先按查找路径走一遍，记下每一层「最后一个小于 19 的节点」', 500, m('path'), INK, 20);
+  [[X(17), LY.l3], [X(17), LY.l2], [X(17), LY.l1]].forEach(([x, y], i) => {
+    const m2 = G(p, { o: 0 });
+    mk('circle', { cx: x, cy: y, r: 40, fill: 'none', stroke: ORANGE, 'stroke-width': 2.5, 'stroke-dasharray': '6 5' }, m2);
+    tw(m2, { o: 1 }, m('path') + .5 + i * .3, .35);
+  });
+
+  // 插入 19：随机决定出现在 2 层
+  txt(p, '抛硬币 → 19 出现 2 层', 800, 560, m('insert'), { size: 19, fill: GREEN });
+  const ins = (x, y, t) => {
+    const g = G(p, { o: 0 });
+    mk('rect', { x: x - W / 2, y: y - H / 2, width: W, height: H, rx: 8, fill: CELL, stroke: GREEN, 'stroke-width': 2.4 }, g);
+    cen(T(g, String(19), { x, y: y + 1, size: 18, fill: GREEN, anchor: 'middle', weight: 700, font: MONO }));
+    tw(g, { o: 1 }, t, .4);
+  };
+  const X19 = X(17) + 70;
+  ins(X19, LY.l1, m('insert') + .4);
+  ins(X19, LY.l2, m('insert') + .7);
+
+  // 删除 11：各层摘掉
+  txt(p, '删除 11：在每一层把指针接过去', 800, 604, m('delete'), { size: 19, fill: RED });
+  const strike = G(p, { o: 0 });
+  mk('line', { x1: X(11) - 34, y1: LY.l1, x2: X(11) + 34, y2: LY.l1, stroke: RED, 'stroke-width': 3 }, strike);
+  mk('line', { x1: X(11) - 34, y1: LY.l2, x2: X(11) + 34, y2: LY.l2, stroke: RED, 'stroke-width': 3 }, strike);
+  mk('line', { x1: X(11) - 34, y1: LY.l3, x2: X(11) + 34, y2: LY.l3, stroke: RED, 'stroke-width': 3 }, strike);
+  tw(strike, { o: 1 }, m('delete') + .4, .5);
+
+  notes(p, '全程没有任何平衡操作 —— 这就是跳表最大的卖点', 676, m('noBalance'), GOLD, 21);
+
+  const us = card(p, 800, 780, 1240, 62, PURPLE, m('usage'));
+  ctext(us, '用在 Redis 有序集合、LevelDB 内存表：好写、好调、好加锁', 0, { size: 20, fill: PURPLE, weight: 600 });
+  breathe(us, dur);
+}],
+
+/* ---- 10 ---- */
+['compare', '三个结构怎么选', (m, dur) => {
+  const p = panel(0);
+  head(p, '红黑树 / Treap / 跳表，怎么选', m('title'));
+
+  const CX = [590, 920, 1250];
+  const hdr = [['红黑树', RED, m('rb')], ['Treap', PURPLE, m('treap')], ['跳表', GREEN, m('skip')]];
+  hdr.forEach(([s, c, t], i) => {
+    const g = card(p, CX[i], 176, 300, 60, c, t);
+    ctext(g, s, 0, { size: 23, fill: c, weight: 700 });
+  });
+
+  const rows = [
+    ['最坏', 'O(log n) 保证', 'O(n)（理论）', 'O(n)（理论）'],
+    ['期望', 'O(log n)', 'O(log n)', 'O(log n)'],
+    ['核心手法', '旋转 + 颜色', '随机优先级', '抛硬币 + 多层链'],
+    ['实现难度', '高', '低', '最低'],
+    ['额外空间', '—', '—', '≈ 1.5–2 倍指针'],
+  ];
+  rows.forEach((r, i) => {
+    const y = 288 + i * 84;
+    txt(p, r[0], 226, y, m('choose') + i * .12, { size: 18, fill: GOLD });
+    [1, 2, 3].forEach(j => {
+      if (j === 1) txt(p, r[j], CX[0], y, m('rb') + .4 + i * .12, { size: 19, fill: INK, weight: 600 });
+      if (j === 2) txt(p, r[j], CX[1], y, m('treap') + .2 + i * .12, { size: 19, fill: INK, weight: 600 });
+      if (j === 3) txt(p, r[j], CX[2], y, m('skip') + .2 + i * .12, { size: 19, fill: INK, weight: 600 });
+    });
+  });
+
+  const ru = card(p, 800, 760, 1240, 66, CYAN, m('rule'));
+  ctext(ru, '要硬保证 + 极致常数 → 红黑树；要写得快、维护简单 → Treap / 跳表', 0, { size: 20, fill: CYAN, weight: 700 });
+
+  notes(p, '三者的共同优势：都能范围查询、都能求前驱后继 —— 散列表做不到', 848, m('same'), GOLD, 19);
+}],
+
+/* ---- 11 ---- */
+['summary', '回顾：三件事', (m, dur) => {
+  const p = panel(0);
+  head(p, '回顾：三件事', m('title'));
+
+  const i1 = card(p, 800, 196, 1220, 74, BLUE, m('one'));
+  ctext(i1, '① 散列表丢顺序 —— 需要有序就回到树或跳表', 0, { size: 21, fill: BLUE, weight: 600 });
+
+  const i2 = card(p, 800, 322, 1220, 74, PURPLE, m('two'));
+  ctext(i2, '② Treap：随机优先级代替平衡操作，核心是 split / merge', 0, { size: 21, fill: PURPLE, weight: 600 });
+
+  const i3 = card(p, 800, 448, 1220, 74, GREEN, m('three'));
+  ctext(i3, '③ 跳表：多层链表 + 抛硬币，实现最简单', 0, { size: 21, fill: GREEN, weight: 600 });
+
+  const ins = card(p, 800, 578, 1240, 66, GOLD, m('insight'));
+  ctext(ins, '随机性可以替代精心设计的平衡规则', 0, { size: 22, fill: GOLD, weight: 700 });
+
+  const dp = card(p, 800, 700, 1300, 72, CYAN, m('deep'));
+  ctext(dp, '与其和坏输入硬碰，不如让对手猜不到你的结构', 0, { size: 21, fill: CYAN, weight: 600 });
+  breathe(dp, dur);
+}],
+
+];
+
+BEATS = BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+window.BEATS = BEATS;
+boot();
+</script>
+<script src="../analytics-config.js"></script>
+<script src="../analytics.js"></script>
+</body>
+</html>

@@ -86,6 +86,13 @@ let BEATS = [
   // 收尾这句要跟着旁白最后一句慢慢浮出来（marks 实测 [[today]] 在 28.6s，旁白讲到 36.2s），
   // 原来 0.6s 硬切完，后面 8 秒画面完全静止
   tw(question, { o: 1 }, m('today'), 2.4);
+
+  // [[dfs]]「深度优先搜索，简称 DFS，是图论中最基础的遍历算法之一。」——开场定调提示。
+  // 距标题（底 105）27px，距场景 1 文字（顶 182）27px，无重叠。
+  const dfsChip = T(p, '图论中最基础的遍历算法之一', {
+    x: 400, y: 150, size: 22, weight: 600, fill: VISITING, anchor: 'middle', o: 0
+  });
+  tw(dfsChip, { o: 1 }, m('dfs'));
 }, { audio: 'intro' }],
 
 ['concept', 'DFS 基本思想', (m, dur) => {
@@ -131,6 +138,11 @@ let BEATS = [
   
   // 添加填充动画以达到时长
   tw(process, { o: 1 }, dur * 0.95);
+
+  // [[three]]「DFS 有三个关键特征。」——过渡句：标题下加强调线。
+  // 距标题（底 105）13px，距特征卡 1（顶 170）50px，无重叠。
+  const threeLine = put(mk('line', { x1: 398, y1: 118, x2: 662, y2: 118, stroke: VISITING, 'stroke-width': 3 }, p), { o: 0 });
+  tw(threeLine, { o: 0.9 }, m('three'), 0.4);
 }, { audio: 'concept' }],
 
 ['recursive', '递归实现', (m, dur) => {
@@ -193,6 +205,11 @@ let BEATS = [
   
   // 添加填充动画到接近结束
   tw(note3, { o: 1 }, dur * 0.95);
+
+  // [[code]]「我们先看递归实现。」——过渡句：标题下加强调线。
+  // 距标题（底 88）10px，距代码行 0（顶 134）32px，无重叠。
+  const codeLine = put(mk('line', { x1: 398, y1: 100, x2: 578, y2: 100, stroke: VISITING, 'stroke-width': 3 }, p), { o: 0 });
+  tw(codeLine, { o: 0.9 }, m('code'), 0.4);
 }, { audio: 'recursive' }],
 
 ['iterative', '迭代实现', (m, dur) => {
@@ -232,6 +249,35 @@ let BEATS = [
     x: 400, y: 560, size: 26, weight: 600, fill: EDGE_ACTIVE, anchor: 'middle', o: 0 
   });
   tw(complexity, { o: 1 }, m('complexity'));
+
+  // 行高亮（ch21/ch20 同款）：rect 从 o:0 起、tw 到 0.16，时间取「mark」与
+  // 「行显现（stack + i*0.08）」的较晚者。代码行 y = 140 + i*26、size 18。
+  // 相邻组留缝：299→336（37px）、377→440（63px）、507→539（32px）。
+  const wOf = s => [...s].reduce((w, ch) => w + (ch.charCodeAt(0) > 255 ? 18 : 10.8), 0) + 16;
+  const hl = (from, to, mark) => {
+    const rect = put(mk('rect', {
+      x: 72, y: 140 + from * 26 - 12, width: Math.max(...lines.slice(from, to + 1).map(wOf)),
+      height: (to - from) * 26 + 15, fill: VISITING, rx: 3
+    }, p), { o: 0 });
+    tw(rect, { o: 0.16 }, Math.max(m(mark), m('stack') + from * 0.08));
+  };
+  hl(5, 6, 'loop');    // [[loop]]「进入循环：每次从栈顶弹出一个节点」→ while / pop
+  hl(8, 9, 'pop');     // [[pop]]「标记为已访问」→ if not in visited / visited.add
+  hl(12, 13, 'order'); // [[order]]「邻居入栈的顺序很重要」→ 注释 + for 行
+
+  // [[reverse]]「…需要按 reversed 遍历邻居列表。」——右列提示条，
+  // 距 order 高亮（x ≤ 617）143px，x 向完全分离。
+  const reverseChip = T(p, '反向遍历 → 顺序与递归一致', {
+    x: 760, y: 470, size: 19, weight: 600, fill: VISITING, anchor: 'start', o: 0
+  });
+  tw(reverseChip, { o: 1 }, m('reverse'));
+
+  // [[flexible]]「迭代版的优势是更灵活…」——右列提示条，
+  // 距 complexity（x ≤ 660）x 向完全分离；距 reverse 条（底 473）71px。
+  const flexibleChip = T(p, '更灵活：可中断 / 恢复 / 限制深度', {
+    x: 760, y: 560, size: 19, weight: 600, fill: TEXT_INK, anchor: 'start', o: 0
+  });
+  tw(flexibleChip, { o: 1 }, m('flexible'));
 }, { audio: 'iterative' }],
 
 ['dfs-demo', 'DFS 遍历演示', (m, dur) => {
@@ -434,6 +480,14 @@ let BEATS = [
   // 最终状态
   const finalNote = T(p, '遍历完成！', { x: 400, y: 560, size: 28, weight: 600, fill: VISITED, anchor: 'middle', o: 0 });
   tw(finalNote, { o: 1 }, tDone + 1.5);
+
+  // [[example]]「现在我们用一个具体例子演示 DFS 的遍历过程。」——过渡句：
+  // 右列提示条。节点/边到 start（13.4s）才显现，这条是 3.9–13.4s 的唯一内容。
+  // 距节点 G（x ≤ 685）与标题（x ≤ 666）x 向完全分离。
+  const exampleChip = T(p, '示例：一棵 7 节点的树', {
+    x: 780, y: 170, size: 20, weight: 600, fill: VISITING, anchor: 'start', o: 0
+  });
+  tw(exampleChip, { o: 1 }, m('example'));
 }, { audio: 'dfs-demo' }],
 
 ['comparison', 'DFS vs BFS', (m, dur) => {
@@ -481,6 +535,18 @@ let BEATS = [
   
   // 添加填充动画
   tw(title, { o: 1 }, m('suitable') + 1);
+
+  // [[two]]「DFS 和 BFS 是图遍历的两种基本算法，各有优势。」——过渡句：
+  // 标题下加强调线。距标题（底 88）10px，距表头（顶 144）42px。
+  const twoLine = put(mk('line', { x1: 398, y1: 100, x2: 734, y2: 100, stroke: VISITING, 'stroke-width': 3 }, p), { o: 0 });
+  tw(twoLine, { o: 0.9 }, m('two'), 0.4);
+
+  // [[narrow]]「如果图深而窄，DFS 节省空间；如果图宽而浅，BFS 节省空间。」——
+  // 右列提示条，距表格右列（x ≤ 708）72px，x 向完全分离。
+  const narrowChip = T(p, '深而窄 → DFS 省 · 宽而浅 → BFS 省', {
+    x: 780, y: 340, size: 19, weight: 600, fill: TEXT_INK, anchor: 'start', o: 0
+  });
+  tw(narrowChip, { o: 1 }, m('narrow'));
 }, { audio: 'comparison' }],
 
 ['path-finding', '应用：路径查找', (m, dur) => {
@@ -518,6 +584,39 @@ let BEATS = [
     x: 400, y: 620, size: 26, weight: 600, fill: VISITING, anchor: 'middle', o: 0 
   });
   tw(note, { o: 1 }, m('feasible'));
+
+  // [[first]]「DFS 的第一个应用是路径查找。」——过渡句：标题下强调线。
+  // 距标题（底 88）10px，距代码行 0（顶 126）24px。
+  const firstLine = put(mk('line', { x1: 398, y1: 100, x2: 710, y2: 100, stroke: VISITING, 'stroke-width': 3 }, p), { o: 0 });
+  tw(firstLine, { o: 0.9 }, m('first'), 0.4);
+
+  // [[find]]「给定一个起点和终点，找一条连通它们的路径。」——右列提示条。
+  // 代码到 record（12.5s）才显现，这条是 7.5–12.5s 的唯一内容；距代码（x ≤ 588）x 向分离。
+  const findChip = T(p, '给定起点和终点，找一条路径', {
+    x: 760, y: 200, size: 19, weight: 600, fill: TEXT_INK, anchor: 'start', o: 0
+  });
+  tw(findChip, { o: 1 }, m('find'));
+
+  // 行高亮（ch21/ch20 同款）：rect 从 o:0 起、tw 到 0.16，时间取「mark」与
+  // 「行显现（record + i*0.06）」的较晚者。代码行 y = 140 + i*26、size 18。
+  // 两组之间留缝 221→258（37px）。
+  const wOf = s => [...s].reduce((w, ch) => w + (ch.charCodeAt(0) > 255 ? 18 : 10.8), 0) + 16;
+  const hl = (from, to, mark) => {
+    const rect = put(mk('rect', {
+      x: 72, y: 140 + from * 26 - 12, width: Math.max(...lines.slice(from, to + 1).map(wOf)),
+      height: (to - from) * 26 + 15, fill: VISITING, rx: 3
+    }, p), { o: 0 });
+    tw(rect, { o: 0.16 }, Math.max(m(mark), m('record') + from * 0.06));
+  };
+  hl(3, 3, 'add');      // [[add]]「每访问一个节点，就把它加入路径」→ path.append(start)
+  hl(5, 6, 'return');   // [[return]]「到达目标时，返回这条路径」→ if start == target / return path
+
+  // [[avoid]]「如果走到死胡同，就回溯，尝试其他分支。」——右列提示条，
+  // 距 find 条（底 205）119px；距代码（x ≤ 588）x 向完全分离。
+  const avoidChip = T(p, '死胡同 → 回溯，尝试其他分支', {
+    x: 760, y: 340, size: 19, weight: 600, fill: TEXT_INK, anchor: 'start', o: 0
+  });
+  tw(avoidChip, { o: 1 }, m('avoid'));
 }, { audio: 'path-finding' }],
 
 ['cycle-detection', '应用：环检测', (m, dur) => {
@@ -562,6 +661,34 @@ let BEATS = [
     x: 400, y: 560, size: 26, weight: 600, fill: EDGE_ACTIVE, anchor: 'middle', o: 0 
   });
   tw(note, { o: 1 }, m('remove'));
+
+  // [[second]]「DFS 的第二个应用是环检测。」——过渡句：标题下强调线。
+  // 距标题（底 88）10px，距代码行 0（顶 117）15px。
+  const secondLine = put(mk('line', { x1: 398, y1: 100, x2: 666, y2: 100, stroke: VISITING, 'stroke-width': 3 }, p), { o: 0 });
+  tw(secondLine, { o: 0.9 }, m('second'), 0.4);
+
+  // [[directed]]「判断有向图中是否存在环。」——右列提示条。
+  // 代码到 two_sets（10.6s）才显现，这条是 6–10.6s 的唯一内容；距代码（x ≤ 445）x 向分离。
+  const directedChip = T(p, '判断有向图是否有环', {
+    x: 760, y: 160, size: 19, weight: 600, fill: TEXT_INK, anchor: 'start', o: 0
+  });
+  tw(directedChip, { o: 1 }, m('directed'));
+
+  // 行高亮（ch21/ch20 同款）：rect 从 o:0 起、tw 到 0.16，时间取「mark」与
+  // 「行显现（two_sets + i*0.05）」的较晚者。代码行 y = 130 + i*22、size 17。
+  // 相邻组留缝：177→228（51px）、265→294（29px）、353→382（29px）。
+  const wOf = s => [...s].reduce((w, ch) => w + (ch.charCodeAt(0) > 255 ? 17 : 10.2), 0) + 16;
+  const hl = (from, to, mark) => {
+    const rect = put(mk('rect', {
+      x: 62, y: 130 + from * 22 - 12, width: Math.max(...lines.slice(from, to + 1).map(wOf)),
+      height: (to - from) * 22 + 15, fill: VISITING, rx: 3
+    }, p), { o: 0 });
+    tw(rect, { o: 0.16 }, Math.max(m(mark), m('two_sets') + from * 0.05));
+  };
+  hl(1, 2, 'visited');  // [[visited]]「visited 记录所有访问过的节点，rec_stack 记录…」→ 两个集合声明
+  hl(5, 6, 'enter');    // [[enter]]「每进入一个节点，就把两个集合都加上」→ visited.add / rec_stack.add
+  hl(8, 10, 'recurse'); // [[recurse]]「邻居未访问过就递归」→ for / if / dfs(neighbor)
+  hl(12, 13, 'cycle');  // [[cycle]]「邻居在 rec_stack 中，说明形成环」→ elif / return True
 }, { audio: 'cycle-detection' }],
 
 ['components', '应用：连通分量', (m, dur) => {
@@ -617,6 +744,18 @@ let BEATS = [
   
   // 添加填充动画
   tw(note, { o: 1 }, dur * 0.95);
+
+  // [[third]]「DFS 的第三个应用是统计连通分量。」——过渡句：标题下强调线。
+  // 距标题（底 88）10px，距代码行 0（顶 134）32px。
+  const thirdLine = put(mk('line', { x1: 398, y1: 100, x2: 710, y2: 100, stroke: VISITING, 'stroke-width': 3 }, p), { o: 0 });
+  tw(thirdLine, { o: 0.9 }, m('third'), 0.4);
+
+  // [[undirected]]「对无向图，连通分量是互相可达的节点集合。」——右列提示条。
+  // 代码到 simple（13.7s）才显现，这条是 7.8–13.7s 的唯一内容；距代码（x ≤ 419）x 向分离。
+  const undirectedChip = T(p, '无向图：互相可达的节点集合', {
+    x: 760, y: 160, size: 19, weight: 600, fill: TEXT_INK, anchor: 'start', o: 0
+  });
+  tw(undirectedChip, { o: 1 }, m('undirected'));
 }, { audio: 'components' }],
 
 ['timestamps', 'DFS 时间戳', (m, dur) => {
@@ -683,6 +822,18 @@ let BEATS = [
   
   // 添加填充动画
   tw(note, { o: 1 }, m('edges') + 1);
+
+  // [[concept]]「DFS 还有一个重要概念：时间戳。」——过渡句：标题下强调线。
+  // 距标题（底 105）13px，距卡片 1（顶 165）45px。
+  const conceptLine = put(mk('line', { x1: 398, y1: 118, x2: 756, y2: 118, stroke: VISITING, 'stroke-width': 3 }, p), { o: 0 });
+  tw(conceptLine, { o: 0.9 }, m('concept'), 0.4);
+
+  // [[two]]「遍历过程中，我们可以给每个节点记录两个时间。」——右列提示条。
+  // 卡片到 discovery（11.8s）才显现，这条是 7.9–11.8s 的唯一内容；距卡片（x ≤ 720）x 向分离。
+  const twoChip = T(p, '每个节点记录两个时间', {
+    x: 760, y: 205, size: 19, weight: 600, fill: TEXT_INK, anchor: 'start', o: 0
+  });
+  tw(twoChip, { o: 1 }, m('two'));
 }, { audio: 'timestamps' }],
 
 ['tree-traversal', '树的遍历', (m, dur) => {
@@ -721,6 +872,18 @@ let BEATS = [
     x: 400, y: 540, size: 26, weight: 600, fill: EDGE_ACTIVE, anchor: 'middle', o: 0 
   });
   tw(note, { o: 1 }, m('common'));
+
+  // [[three]]「DFS 在树上有三种经典遍历方式。」——过渡句：标题下强调线。
+  // 距标题（底 105）13px，距卡片 1（顶 170）50px。
+  const threeLine = put(mk('line', { x1: 398, y1: 118, x2: 838, y2: 118, stroke: VISITING, 'stroke-width': 3 }, p), { o: 0 });
+  tw(threeLine, { o: 0.9 }, m('three'), 0.4);
+
+  // [[standard]]「先序遍历就是 DFS 的标准顺序。」——右列提示条，
+  // 距三张卡片（x ≤ 700）x 向完全分离。
+  const standardChip = T(p, '先序 = DFS 标准顺序', {
+    x: 760, y: 210, size: 19, weight: 600, fill: TEXT_INK, anchor: 'start', o: 0
+  });
+  tw(standardChip, { o: 1 }, m('standard'));
 }, { audio: 'tree-traversal' }],
 
 ['techniques', '实现技巧', (m, dur) => {
@@ -751,6 +914,11 @@ let BEATS = [
     });
     tw(textEl, { o: 1 }, t);
   });
+
+  // [[tips]]「实现 DFS 时有几个技巧要注意。」——过渡句：标题下强调线。
+  // 距标题（底 105）13px，距技巧 1（顶 179）59px。
+  const tipsLine = put(mk('line', { x1: 398, y1: 118, x2: 578, y2: 118, stroke: VISITING, 'stroke-width': 3 }, p), { o: 0 });
+  tw(tipsLine, { o: 0.9 }, m('tips'), 0.4);
 }, { audio: 'techniques' }],
 
 ['finish', '总结', (m, dur) => {
@@ -784,6 +952,30 @@ let BEATS = [
     x: 400, y: 570, size: 26, weight: 600, fill: EDGE_ACTIVE, anchor: 'middle', o: 0 
   });
   tw(complexity, { o: 1 }, m('complexity'));
+
+  // [[simple]]「DFS 是一个简单而强大的算法。」——开场定调提示。
+  // 距标题（底 88）23px，距应用行 1（顶 163）30px，无重叠。
+  const simpleChip = T(p, '简单而强大', {
+    x: 400, y: 130, size: 22, weight: 600, fill: VISITING, anchor: 'middle', o: 0
+  });
+  tw(simpleChip, { o: 1 }, m('simple'));
+
+  // [[core]]「强连通分量，用 Kosaraju 算法，也是基于 DFS。」——mark 在应用列表末句尾，
+  // mark 名指向下一句「回顾一下，DFS 的核心思想是：深入探索，遇到死路就回溯」——
+  // 右列提示条提前预览核心思想，summary（recursion，41.3s）接管时淡出，避免重复。
+  const coreChip = T(p, '核心：深入探索 + 死路回溯', {
+    x: 760, y: 300, size: 19, weight: 600, fill: TEXT_INK, anchor: 'start', o: 0
+  });
+  tw(coreChip, { o: 1 }, m('core'));
+  tw(coreChip, { o: 0 }, m('recursion'));
+
+  // [[foundation]]「时间复杂度 O(V + E)，空间复杂度 O(V)。」「掌握了 DFS，你就掌握了图算法的基础。」
+  // ——mark 在复杂度句尾，mark 名指向收尾句；在 complexity 下方加收尾提示。
+  // 距 complexity（底 576）28px，无重叠。
+  const foundationChip = T(p, '掌握 DFS = 图算法基础', {
+    x: 400, y: 620, size: 24, weight: 600, fill: STACK_BG, anchor: 'middle', o: 0
+  });
+  tw(foundationChip, { o: 1 }, m('foundation'));
 }, { audio: 'finish' }]
 
 ];

@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第五十章 随机化算法</title>
+<link rel="stylesheet" href="../lib/engine.css">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/math.js"></script>
+<script src="audio/zh/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 50, title: '随机化算法', language: 'zh', minutes: 7 };
+
+/* ---------- 配色 ---------- */
+const INK    = '#ecf0f1';
+const DIM    = '#8fa3b0';
+const PANEL  = '#22303f';
+const CELL   = '#1b2733';
+const BLUE   = '#4facfe';
+const GREEN  = '#43e97b';
+const RED    = '#ff6b6b';
+const GOLD   = '#f9c74f';
+const PURPLE = '#b388ff';
+const CYAN   = '#22d3ee';
+const ORANGE = '#fb923c';
+const MONO   = '"SF Mono","JetBrains Mono",Menlo,Consolas,monospace';
+
+/* ---------- 基础工具 ---------- */
+const cen = e => { e.setAttribute('dominant-baseline', 'central'); return e; };
+
+function txt(p, str, x, y, t, o = {}) {
+  const { size = 22, fill = INK, anchor = 'middle', weight = 500, font = undefined, dur = .45 } = o;
+  const e = T(p, str, { x, y, size, fill, anchor, weight, font, o: t === undefined ? 1 : 0 });
+  cen(e);
+  if (t !== undefined) tw(e, { o: 1 }, t, dur);
+  return e;
+}
+function card(p, x, y, w, h, color, t, o = {}) {
+  const g = G(p, { x, y, o: 0 });
+  mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 14,
+    fill: o.fill ?? PANEL, stroke: color, 'stroke-width': o.sw ?? 2 }, g);
+  if (t !== undefined) tw(g, { o: 1 }, t, o.dur ?? .42);
+  return g;
+}
+function ctext(g, str, dy, o = {}) {
+  return cen(T(g, str, { x: 0, y: dy, size: o.size ?? 22, fill: o.fill ?? INK,
+    anchor: 'middle', weight: o.weight ?? 600, font: o.font }));
+}
+/* 结点：外层 g 带 x/y，便于补间移动 */
+function vtx(p, x, y, label, color, t, o = {}) {
+  const r = o.r ?? 38;
+  const g = G(p, { x, y, o: 0 });
+  mk('circle', { cx: 0, cy: 0, r, fill: o.fill ?? '#12222e', stroke: color, 'stroke-width': o.sw ?? 2.6 }, g);
+  const lb = cen(T(g, label, { x: 0, y: 1, size: o.size ?? 22, fill: color, anchor: 'middle', weight: 700, font: MONO }));
+  if (t !== undefined) tw(g, { o: 1 }, t, .38);
+  return { g, lb, r };
+}
+function arwd(p, x1, y1, x2, y2, color, t, o = {}) {
+  const g = G(p, { o: 0 });
+  const ang = Math.atan2(y2 - y1, x2 - x1), L = 13;
+  mk('line', { x1, y1, x2: x2 - Math.cos(ang) * L, y2: y2 - Math.sin(ang) * L,
+    stroke: color, 'stroke-width': o.sw ?? 2.2, 'stroke-linecap': 'round' }, g);
+  mk('polygon', {
+    points: `${x2},${y2} ${x2 - Math.cos(ang - .4) * L},${y2 - Math.sin(ang - .4) * L} ${x2 - Math.cos(ang + .4) * L},${y2 - Math.sin(ang + .4) * L}`,
+    fill: color }, g);
+  if (t !== undefined) tw(g, { o: 1 }, t, .4);
+  return g;
+}
+function line(p, x1, y1, x2, y2, color, t, o = {}) {
+  const e = mk('line', { x1, y1, x2, y2, stroke: color, 'stroke-width': o.sw ?? 2,
+    'stroke-dasharray': o.dash ?? 'none', 'stroke-linecap': 'round', opacity: 0 }, p);
+  if (t !== undefined) tw(e, { o: o.o ?? .95 }, t, o.dur ?? .4);
+  return e;
+}
+function head(p, str, t) {
+  return txt(p, str, 800, 72, t, { size: 33, weight: 700, fill: INK });
+}
+function notes(p, str, y, t, color, size) {
+  return txt(p, str, 800, y, t, { size: size ?? 22, fill: color ?? DIM });
+}
+function breathe(g, dur) {
+  if (!g) return;
+  tw(g, { s: 1.045 }, Math.max(1, dur - 4.6), 2.9);
+}
+/* 两点之间的线段，两端各内缩 */
+function seg(p, a, b, color, t, o = {}) {
+  const r = o.r ?? 38;
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+  const ux = dx / L, uy = dy / L;
+  return line(p, a[0] + ux * r, a[1] + uy * r, b[0] - ux * r, b[1] - uy * r, color, t, o);
+}
+
+/* =========================================
+   BEATS
+   ========================================= */
+let BEATS = [
+
+/* ---- 1 ---- */
+['intro', '让算法自己掷骰子', (m, dur) => {
+  const p = panel(0);
+  head(p, '让算法自己在内部掷骰子', m('title'));
+
+  const idea = card(p, 800, 186, 1200, 68, PURPLE, m('idea'));
+  ctext(idea, '前面所有算法都是确定性的：同样输入 → 同样输出', 0, { size: 21, fill: PURPLE });
+
+  const w1 = card(p, 800, 288, 1200, 68, GREEN, m('why1'));
+  ctext(w1, '好处一：把「最坏情况」换成「极不可能的情况」', 0, { size: 21, fill: GREEN });
+
+  notes(p, '对手知道你用什么算法，也没法预先构造让它必然变慢的输入', 366, m('why2'), INK, 20);
+
+  const w2 = card(p, 800, 468, 1200, 68, CYAN, m('why3'));
+  ctext(w2, '好处二：有些看起来很贵的问题，加一点随机性就变便宜', 0, { size: 21, fill: CYAN });
+
+  const cost = card(p, 800, 600, 1200, 68, GOLD, m('cost'));
+  ctext(cost, '代价：时间和结果不再确定 —— 要改用概率的语言分析', 0, { size: 21, fill: GOLD });
+  breathe(cost, dur);
+}],
+
+/* ---- 2 ---- */
+['two-kinds', '拉斯维加斯 vs 蒙特卡洛', (m, dur) => {
+  const p = panel(0);
+  head(p, '两大类：拉斯维加斯 与 蒙特卡洛', m('title'));
+
+  const L = card(p, 400, 196, 620, 66, GREEN, m('vegas'));
+  ctext(L, '拉斯维加斯', 0, { size: 25, fill: GREEN, weight: 700 });
+
+  const L2 = card(p, 400, 296, 620, 90, GREEN, m('vegas2'));
+  ctext(L2, '答案永远正确', -20, { size: 21, fill: GREEN, weight: 700 });
+  ctext(L2, '运行时间随机', 20, { size: 20, fill: INK });
+
+  const R = card(p, 1200, 196, 620, 66, ORANGE, m('monte'));
+  ctext(R, '蒙特卡洛', 0, { size: 25, fill: ORANGE, weight: 700 });
+
+  const R2 = card(p, 1200, 296, 620, 90, ORANGE, m('monte2'));
+  ctext(R2, '运行时间固定', -20, { size: 21, fill: ORANGE, weight: 700 });
+  ctext(R2, '答案有概率是错的', 20, { size: 20, fill: INK });
+
+  txt(p, '随机快排', 400, 386, m('vegas2') + .8, { size: 19, fill: DIM });
+  txt(p, 'Miller-Rabin 素性测试', 1200, 386, m('monte2') + .8, { size: 19, fill: DIM });
+
+  const ch = card(p, 800, 486, 1180, 64, CYAN, m('choose'));
+  ctext(ch, '选哪一种，取决于「错一次」的代价有多大', 0, { size: 21, fill: CYAN });
+
+  const ru = card(p, 800, 610, 1240, 70, PURPLE, m('rule'));
+  ctext(ru, '能容忍极小错误率且要求时间确定 → 蒙特卡洛；绝不能错 → 拉斯维加斯', 0, { size: 20, fill: PURPLE, weight: 600 });
+  breathe(ru, dur);
+}],
+
+/* ---- 3 ---- */
+['quicksort', '随机快排：对固定输入取期望', (m, dur) => {
+  const p = panel(0);
+  head(p, '随机快排：期望是对「算法自己的随机性」取的', m('title'));
+
+  // 左：选第一个 pivot，已排序输入 → 每次砍掉 1 个
+  txt(p, '选第一个元素当 pivot', 400, 158, m('normal'), { size: 20, fill: RED });
+  const N = 6;
+  for (let i = 0; i < N; i++) {
+    const g = card(p, 400, 214 + i * 62, 520 - i * 8, 52, RED, m('normal') + .2 + i * .1);
+    ctext(g, '规模 ' + (N - i), 0, { size: 18, fill: RED, weight: 600, font: MONO });
+  }
+  txt(p, '已排好序的输入 → 每次只砍掉 1 个 → O(n²)', 400, 600, m('bad'), { size: 19, fill: RED });
+
+  // 右：随机 pivot → 期望均衡
+  txt(p, '每次随机挑 pivot', 1200, 158, m('random'), { size: 20, fill: GREEN });
+  const tree = [
+    [1200, 214, '规模 n', 200],
+    [1070, 320, '≈ n/2', 175], [1330, 320, '≈ n/2', 175],
+    [1000, 426, '≈ n/4', 150], [1140, 426, '≈ n/4', 150],
+    [1260, 426, '≈ n/4', 150], [1400, 426, '≈ n/4', 150],
+  ];
+  tree.forEach(([x, y, s, w], i) => {
+    const g = card(p, x, y, w, 48, GREEN, m('random') + .3 + i * .1);
+    ctext(g, s, 0, { size: 17, fill: GREEN, weight: 600, font: MONO });
+  });
+  txt(p, '期望层数 log n → 期望 O(n log n)', 1200, 512, m('result'), { size: 19, fill: GREEN });
+
+  const key = card(p, 800, 660, 1280, 60, GOLD, m('key'));
+  ctext(key, '「期望」是对算法的随机性取的，不是对输入分布取的', 0, { size: 20, fill: GOLD, weight: 700 });
+
+  notes(p, '所以对手即使完全知道你的算法，也没法构造出必然变慢的输入', 748, m('why'), INK, 20);
+  notes(p, '他能让它变慢 —— 但概率极低', 800, m('prob'), DIM, 19);
+}],
+
+/* ---- 4 ---- */
+['expected', '期望 O(n log n) 怎么算', (m, dur) => {
+  const p = panel(0);
+  head(p, '指示随机变量：期望 O(n log n) 怎么来的', m('title'));
+
+  // z1..z8
+  txt(p, '排好序后的元素 z₁ … zₙ', 800, 156, m('setup'), { size: 20, fill: DIM });
+  const N = 8, W = 78, PITCH = 88, X0 = 800 - (N - 1) * PITCH / 2;
+  const at = i => X0 + i * PITCH;
+  for (let i = 0; i < N; i++) {
+    const hi = (i >= 2 && i <= 5);
+    const g = G(p, { o: 0 });
+    mk('rect', { x: at(i) - W / 2, y: 214 - 33, width: W, height: 66, rx: 9,
+      fill: hi ? '#1d3a4a' : CELL, stroke: hi ? CYAN : '#3d5266', 'stroke-width': 2 }, g);
+    cen(T(g, 'z' + (i + 1), { x: at(i), y: 215, size: 20, fill: hi ? CYAN : DIM,
+      anchor: 'middle', weight: 700, font: MONO }));
+    tw(g, { o: 1 }, m('setup') + .2 + i * .05, .35);
+  }
+  // 区间括注
+  line(p, at(2), 268, at(5), 268, CYAN, m('insight'), { sw: 2.5 });
+  txt(p, '区间 i … j，共 j − i + 1 个元素', 800, 296, m('insight') + .3, { size: 19, fill: CYAN });
+
+  const vr = card(p, 800, 376, 1100, 58, BLUE, m('var'));
+  ctext(vr, 'Xᵢⱼ = 1  表示 zᵢ 与 zⱼ 被比较过；总比较次数 = Σ Xᵢⱼ', 0, { size: 19, fill: BLUE, weight: 600, font: MONO });
+
+  notes(p, 'zᵢ 与 zⱼ 被比较 ⟺ 区间里第一个被选为 pivot 的恰好是两端之一', 464, m('insight') + .9, INK, 19);
+  notes(p, '区间内每个元素成为「第一个 pivot」的概率相等', 512, m('uniform'), INK, 19);
+
+  const pr = card(p, 800, 594, 900, 62, GOLD, m('prob'));
+  ctext(pr, 'P(Xᵢⱼ = 1) = 2 / (j − i + 1)', 0, { size: 22, fill: GOLD, weight: 700, font: MONO });
+
+  const tl = card(p, 800, 690, 1000, 58, GREEN, m('total'));
+  ctext(tl, 'Σ 所有对 = O(n log n)', 0, { size: 21, fill: GREEN, weight: 700, font: MONO });
+
+  const ln = card(p, 800, 786, 1240, 60, PURPLE, m('linear'));
+  ctext(ln, '线性期望：不用管变量之间相不相关，期望照样能加', 0, { size: 20, fill: PURPLE, weight: 600 });
+  breathe(ln, dur);
+}],
+
+/* ---- 5 ---- */
+['karger-idea', 'Karger 最小割：随机缩边', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Karger 最小割：随机缩边', m('title'));
+
+  const mc = card(p, 800, 156, 1200, 56, BLUE, m('mincut'));
+  ctext(mc, '把顶点分成两半，让横跨两边的边数最少', 0, { size: 20, fill: BLUE });
+
+  const fl = card(p, 800, 230, 1200, 52, DIM, m('flow'));
+  ctext(fl, '经典解法：最小割 = 最大流，可用确定算法', 0, { size: 19, fill: DIM });
+
+  txt(p, 'Karger：随机挑一条边，把两端粘成一个超节点', 800, 316, m('karger'), { size: 20, fill: GOLD, weight: 600 });
+
+  // 方格 + 一条对角线 AC；5 条边
+  const P = { A: [430, 402], B: [1010, 402], C: [1010, 642], D: [430, 642] };
+  const E = [['A', 'B'], ['B', 'C'], ['C', 'D'], ['D', 'A'], ['A', 'C']];
+  const ED = {}, OG = {};
+  E.forEach(([x, y], i) => {
+    ED[x + y] = seg(p, P[x], P[y], '#4a6a86', m('karger') + .2 + i * .1, { sw: 3 });
+  });
+  Object.keys(P).forEach((k, i) => {
+    OG[k] = vtx(p, P[k][0], P[k][1], k, BLUE, m('karger') + .1 + i * .08);
+  });
+
+  // ① 选中 BC
+  const hi1 = seg(p, P.B, P.C, ORANGE, m('contract'), { sw: 6 });
+  tw(hi1, { o: 0 }, m('contract') + 2.4, .3);
+  notes(p, '① 选中 BC：B、C 粘成一个超节点 BC', 712, m('contract') + .4, ORANGE, 19);
+
+  // ② 再选 AB（此时 B 已是超节点的一部分）
+  const hi2 = seg(p, P.A, P.B, ORANGE, m('repeat'), { sw: 6 });
+  tw(hi2, { o: 0 }, m('repeat') + 1.6, .3);
+  notes(p, '② 再选 AB —— 此时它其实是 A—BC，A 也并进去', 748, m('repeat') + .2, INK, 19);
+
+  // ③ 两次收缩完成：{A,B,C} 与 {D}
+  const all = m('repeat') + 2.2;
+  Object.keys(OG).forEach(k => tw(OG[k].g, { o: 0 }, all, .5));
+  Object.keys(ED).forEach(k => tw(ED[k], { o: 0 }, all, .5));
+
+  const RA = [1010, 470], RB = [430, 642];
+  [0, 1].forEach(i => {
+    const d = (i - .5) * 18;
+    seg(p, [RA[0] + d, RA[1] - d], [RB[0] + d, RB[1] - d], GREEN, all + .3 + i * .2, { sw: 4, o: .95, r: 52 });
+  });
+  vtx(p, RA[0], RA[1], 'ABC', GOLD, all + .2, { r: 52, size: 19 });
+  vtx(p, RB[0], RB[1], 'D', GOLD, all + .3, { r: 46 });
+
+  const rs = card(p, 800, 816, 1040, 58, GREEN, m('result'));
+  ctext(rs, '横跨两边的只剩 CD、DA 两条 → 恰好是最小割', 0, { size: 20, fill: GREEN, weight: 700 });
+  breathe(rs, dur);
+}],
+
+/* ---- 6 ---- */
+['karger-steps', '它不讲道理的地方', (m, dur) => {
+  const p = panel(0);
+  head(p, '这个算法完全不做任何判断', m('title'));
+
+  const items = [
+    ['不比较权重', '不看哪条边更「重要」'],
+    ['不看结构', '不看图是不是分成了两块'],
+    ['不看候选割', '不维护「目前最好的那个割」'],
+  ];
+  items.forEach(([a, b], i) => {
+    const g = card(p, 800, 200 + i * 100, 1160, 80, ORANGE, m('naive') + i * .4);
+    ctext(g, a, -16, { size: 22, fill: ORANGE, weight: 700 });
+    ctext(g, b, 18, { size: 19, fill: INK });
+  });
+
+  const rnd = card(p, 800, 520, 1200, 62, GOLD, m('random'));
+  ctext(rnd, '就是随手挑一条边缩起来 —— 缩边顺序不同，结果完全不同', 0, { size: 20, fill: GOLD });
+
+  const q = card(p, 800, 640, 1180, 64, CYAN, m('question'));
+  ctext(q, '于是问题变成：它给出最小割的概率有多大？', 0, { size: 21, fill: CYAN, weight: 700 });
+
+  const hp = card(p, 800, 764, 1180, 64, GREEN, m('hope'));
+  ctext(hp, '只要这个概率不为零，重复足够多次，总有一次撞上', 0, { size: 20, fill: GREEN, weight: 600 });
+  breathe(hp, dur);
+}],
+
+/* ---- 7 ---- */
+['karger-prob', '成功率 ≥ 2/(n(n−1))', (m, dur) => {
+  const p = panel(0);
+  head(p, '成功率至少 2 / (n(n−1))', m('title'));
+
+  const st = card(p, 800, 152, 1100, 54, BLUE, m('setup'));
+  ctext(st, '设最小割大小 = c，当前还剩 i 个超节点', 0, { size: 19, fill: BLUE });
+
+  const ob = card(p, 800, 232, 1240, 56, GOLD, m('obs'));
+  ctext(ob, '观察：每个超节点至少贡献 1 条割边', 0, { size: 20, fill: GOLD, weight: 700 });
+
+  notes(p, '若某超节点没有割边 → 它整个在一边 → 挪到另一边割更小 → 与「已最小」矛盾', 306, m('why'), INK, 19);
+
+  const dg = card(p, 400, 388, 620, 60, CYAN, m('degree'));
+  ctext(dg, 'm ≥ i·c / 2', 0, { size: 22, fill: CYAN, weight: 700, font: MONO });
+
+  const pk = card(p, 1200, 388, 620, 60, RED, m('pick'));
+  ctext(pk, 'P(选中割边) ≤ c/m ≤ 2/i', 0, { size: 20, fill: RED, weight: 700, font: MONO });
+
+  const sf = card(p, 800, 488, 1240, 58, GREEN, m('safe'));
+  ctext(sf, '所以「不选中割边」的概率 ≥ 1 − 2/i', 0, { size: 20, fill: GREEN, weight: 700 });
+
+  // 连乘（i 从 n 到 3）
+  const chain = ['n−2', 'n−1', 'n−3', 'n−2', '…', '', '2', '4', '1', '3'];
+  txt(p, '(n−2)/n  ×  (n−3)/(n−1)  ×  …  ×  2/4  ×  1/3', 800, 588, m('product'), { size: 21, fill: CYAN, weight: 600, font: MONO });
+  txt(p, '中间项全部约掉', 800, 634, m('product') + .8, { size: 18, fill: DIM });
+
+  const res = card(p, 800, 726, 900, 66, GOLD, m('product') + 1.6);
+  ctext(res, '= 2 / (n(n−1))', 0, { size: 26, fill: GOLD, weight: 700, font: MONO });
+
+  notes(p, '这个数很小，但它不是零 —— 这就是 Karger 的立足点', 818, m('product') + 2.6, DIM, 19);
+}],
+
+/* ---- 8 ---- */
+['amplify', '靠重复把它放大', (m, dur) => {
+  const p = panel(0);
+  head(p, '成功率小不要紧 —— 重复就能放大', m('title'));
+
+  const nm = card(p, 800, 172, 1100, 58, RED, m('num'));
+  ctext(nm, '100 个点：成功率 = 1/4950', 0, { size: 21, fill: RED, weight: 600 });
+
+  const rp = card(p, 800, 264, 1100, 58, CYAN, m('repeat'));
+  ctext(rp, '跑 t 次，取其中最小的那个割', 0, { size: 20, fill: CYAN });
+
+  const bs = card(p, 800, 356, 1160, 58, GOLD, m('best'));
+  ctext(bs, 'P(全部失败) ≤ (1 − p)ᵗ', 0, { size: 21, fill: GOLD, weight: 700, font: MONO });
+
+  // t 与失败率
+  const rows = [['t = 100', '≈ 0.98'], ['t = 10⁴', '≈ 0.13'], ['t = n² log n', '< 1/poly']];
+  rows.forEach(([a, b], i) => {
+    const g = card(p, 800 + (i - 1) * 400, 466, 360, 76, PURPLE, m('power') + i * .35);
+    ctext(g, a, -16, { size: 20, fill: PURPLE, weight: 700, font: MONO });
+    ctext(g, '失败 ' + b, 18, { size: 18, fill: INK });
+  });
+
+  const ch = card(p, 800, 580, 1240, 58, GREEN, m('choice'));
+  ctext(ch, '取 t = n²·log n 就能把失败概率压到多项式分之一以下', 0, { size: 20, fill: GREEN, weight: 600 });
+
+  const cs = card(p, 800, 676, 1200, 58, ORANGE, m('cost'));
+  ctext(cs, '总时间  O(n² · m · log n)', 0, { size: 21, fill: ORANGE, weight: 700, font: MONO });
+
+  const id = card(p, 800, 784, 1280, 64, CYAN, m('idea'));
+  ctext(id, '第一次出现「不靠精细分析、靠重复」就能得到正确结果的思路', 0, { size: 20, fill: CYAN, weight: 600 });
+  breathe(id, dur);
+}],
+
+/* ---- 9 ---- */
+['monte-carlo', '蒙特卡洛：单边错误', (m, dur) => {
+  const p = panel(0);
+  head(p, '蒙特卡洛：单边错误可以重复压掉', m('title'));
+
+  const wh = card(p, 800, 168, 1160, 58, BLUE, m('what'));
+  ctext(wh, 'Miller-Rabin：快速判断 n 是不是合数', 0, { size: 20, fill: BLUE });
+
+  const co = card(p, 400, 286, 620, 90, ORANGE, m('composite'));
+  ctext(co, 'n 是合数', -20, { size: 21, fill: ORANGE, weight: 700 });
+  ctext(co, '大概率当场抓住', 20, { size: 19, fill: INK });
+
+  const pr = card(p, 1200, 286, 620, 90, GREEN, m('prime'));
+  ctext(pr, 'n 是素数', -20, { size: 21, fill: GREEN, weight: 700 });
+  ctext(pr, '永远不会冤枉你', 20, { size: 19, fill: INK });
+
+  const os = card(p, 800, 404, 1200, 60, GOLD, m('onesided'));
+  ctext(os, '只有单边错误：不会把素数说成合数，但可能把合数漏掉', 0, { size: 20, fill: GOLD, weight: 600 });
+
+  // 重复 k 次
+  for (let i = 0; i < 5; i++) {
+    const g = card(p, 420 + i * 190, 520, 150, 66, i === 4 ? PURPLE : CYAN, m('repeat') + i * .3);
+    ctext(g, i === 4 ? '…' : '第 ' + (i + 1) + ' 次', 0, { size: 18, fill: i === 4 ? PURPLE : CYAN, weight: 600 });
+  }
+  notes(p, '单次漏掉 ≤ 1/4，k 次都漏掉 ≤ 4⁻ᵏ', 594, m('repeat') + 1.8, GOLD, 21);
+
+  const us = card(p, 800, 686, 1240, 60, GREEN, m('useful'));
+  ctext(us, '错误率能压到任意小，时间只按 k 线性增长 —— 工程上最实用', 0, { size: 20, fill: GREEN, weight: 600 });
+
+  const ex = card(p, 800, 790, 1160, 58, DIM, m('useful') + 1.4);
+  ctext(ex, '对比：拉斯维加斯是「一定对」，蒙特卡洛是「几乎一定对」', 0, { size: 19, fill: DIM });
+  breathe(ex, dur);
+}],
+
+/* ---- 10 ---- */
+['compare', '三类算法怎么选', (m, dur) => {
+  const p = panel(0);
+  head(p, '确定性 / 拉斯维加斯 / 蒙特卡洛', m('title'));
+
+  const CX = [590, 920, 1250];
+  const hdr = [['确定性', DIM, m('det')], ['拉斯维加斯', GREEN, m('vegas')], ['蒙特卡洛', ORANGE, m('monte')]];
+  hdr.forEach(([s, c, t], i) => {
+    const g = card(p, CX[i], 176, 300, 60, c, t);
+    ctext(g, s, 0, { size: 22, fill: c, weight: 700 });
+  });
+
+  const rows = [
+    ['运行时间', '确定', '随机', '确定'],
+    ['结果正确性', '必然正确', '必然正确', '有概率错'],
+    ['最坏情况', '可能很差', '概率极小', '错误率可控'],
+    ['典型例子', '归并排序', '随机快排', 'Miller-Rabin'],
+  ];
+  rows.forEach((r, i) => {
+    const y = 292 + i * 84;
+    txt(p, r[0], 226, y, m('same') + i * .15, { size: 18, fill: GOLD });
+    [1, 2, 3].forEach(j => {
+      txt(p, r[j], CX[j - 1], y, (j === 1 ? m('det') : j === 2 ? m('vegas') : m('monte')) + .3 + i * .15,
+        { size: 19, fill: INK, weight: 600 });
+    });
+  });
+
+  const cv = card(p, 800, 664, 1280, 58, RED, m('caveat'));
+  ctext(cv, '两类都依赖「随机数真的随机」', 0, { size: 21, fill: RED, weight: 700 });
+
+  notes(p, '固定种子的伪随机数 → 对手能反推出序列 → 随机化退回确定性', 742, m('attack'), INK, 19);
+
+  const fx = card(p, 800, 834, 1100, 54, GREEN, m('fix'));
+  ctext(fx, '所以种子必须来自真随机源', 0, { size: 20, fill: GREEN, weight: 700 });
+}],
+
+/* ---- 11 ---- */
+['summary', '回顾：三件事', (m, dur) => {
+  const p = panel(0);
+  head(p, '回顾：三件事', m('title'));
+
+  const i1 = card(p, 800, 196, 1220, 74, GREEN, m('one'));
+  ctext(i1, '① 随机化把「最坏情况」换成「极不可能的情况」', 0, { size: 21, fill: GREEN, weight: 600 });
+
+  const i2 = card(p, 800, 322, 1220, 90, GOLD, m('two'));
+  ctext(i2, '② 拉斯维加斯：结果必对、时间随机', -20, { size: 21, fill: GOLD, weight: 700 });
+  ctext(i2, '蒙特卡洛：时间固定、允许极小错误', 20, { size: 20, fill: INK });
+
+  const i3 = card(p, 800, 462, 1220, 74, CYAN, m('three'));
+  ctext(i3, '③ 误差可以靠重复压到任意小 —— 工程上最实用', 0, { size: 21, fill: CYAN, weight: 600 });
+
+  const wn = card(p, 800, 610, 1240, 66, RED, m('warn'));
+  ctext(wn, '但随机数源必须是真随机的，否则一切归零', 0, { size: 21, fill: RED, weight: 700 });
+  breathe(wn, dur);
+}],
+
+];
+
+BEATS = BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+window.BEATS = BEATS;
+boot();
+</script>
+<script src="../analytics-config.js"></script>
+<script src="../analytics.js"></script>
+</body>
+</html>

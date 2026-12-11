@@ -206,8 +206,8 @@ let BEATS = [
     ['S', 'A', 3, 1],
     ['S', 'B', 4, 2],
     ['A', 'C', 2, 2],
-    ['A', 'B', 2, 1],
-    ['B', 'D', 3, 1],
+    ['A', 'B', 2, 2],
+    ['B', 'D', 4, 1],
     ['C', 'T', 2, 1],
     ['D', 'T', 4, 2]
   ];
@@ -254,7 +254,7 @@ let BEATS = [
     const offsetX = -uy * 15;
     const offsetY = ux * 15;
 
-    const label = T(p, `0/${cap}(${cost})`, {
+    const label = T(p, `${cap}/0(${cost})`, {
       x: midX + offsetX,
       y: midY + offsetY,
       size: 18,
@@ -279,7 +279,7 @@ let BEATS = [
   tw(edgeLabels[5].t, { c_fill: PATH_COLOR }, 32.0, 0.3);
 
   // 更新流量：增加2
-  tw(edgeLabels[0].t, { text: '2/3(1)' }, 37.8, 0.4);
+  tw(edgeLabels[0].t, { text: '3/2(1)' }, 37.8, 0.4);
   tw(edgeLabels[2].t, { text: '2/2(2)' }, 37.8, 0.4);
   tw(edgeLabels[5].t, { text: '2/2(1)' }, 37.8, 0.4);
   edgeLabels[0].flow = 2;
@@ -303,9 +303,9 @@ let BEATS = [
   tw(edgeLabels[6].t, { c_fill: PATH_COLOR }, 61.1, 0.3);
 
   // 更新流量：增加3
-  tw(edgeLabels[1].t, { text: '3/4(2)' }, 67.0, 0.4);
-  tw(edgeLabels[4].t, { text: '3/3(1)' }, 67.0, 0.4);
-  tw(edgeLabels[6].t, { text: '3/4(2)' }, 67.0, 0.4);
+  tw(edgeLabels[1].t, { text: '4/3(2)' }, 67.0, 0.4);
+  tw(edgeLabels[4].t, { text: '4/3(1)' }, 67.0, 0.4);
+  tw(edgeLabels[6].t, { text: '4/3(2)' }, 67.0, 0.4);
   edgeLabels[1].flow = 3;
   edgeLabels[4].flow = 3;
   edgeLabels[6].flow = 3;
@@ -328,8 +328,11 @@ let BEATS = [
 
   // 更新流量：增加1
   tw(edgeLabels[0].t, { text: '3/3(1)' }, 98.9, 0.4);
-  tw(edgeLabels[3].t, { text: '1/2(1)' }, 98.9, 0.4);
+  tw(edgeLabels[3].t, { text: '2/1(2)' }, 98.9, 0.4);
   tw(edgeLabels[6].t, { text: '4/4(2)' }, 98.9, 0.4);
+  // 第三轮路径 S→A→B→D→T 会把 B→D 也推 +1；原先漏了这一处，
+  // 导致末帧 B→D 停在 3 流量，而 D→T 已经是 4，节点不守恒。
+  tw(edgeLabels[4].t, { text: '4/4(1)' }, 98.9, 0.4);
   edgeLabels[0].flow = 3;
   edgeLabels[3].flow = 1;
   edgeLabels[6].flow = 4;

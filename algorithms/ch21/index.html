@@ -67,6 +67,12 @@ window.BEATS = [
 
   const title = T(p, '字典树（Trie）', { x: 400, y: 80, size: 48, weight: 700, fill: TEXT_INK, o: 0 });
   tw(title, { o: 1 }, 0);
+
+  // [[trie]] 标题句「英文叫 Trie，是一种专门用于字符串处理的树形数据结构」收在这个 mark 上——
+  // 给标题补一条词源徽标（Trie ← re-trie-val，信息检索），标题句不再干等 6 秒没有画面变化。
+  // 徽标 y=132：离标题基线（80）46px、离首张场景卡（180）30px，上下都不交叠。
+  const trieBadge = T(p, 'Trie ← re-trie-val（信息检索）', { x: 400, y: 132, size: 19, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(trieBadge, { o: 1 }, m('trie'));
   
   const scenarios = [
     { icon: '🔍', text: '搜索引擎自动补全', y: 180, mark: 'autocomplete' },
@@ -134,6 +140,33 @@ window.BEATS = [
     x: 500, y: 550, size: 24, weight: 600, fill: END_NODE_COLOR, anchor: 'start', o: 0 
   });
   tw(appleLabel, { o: 1 }, m('second') + 1);
+
+  // [[path]]「从根到某个节点的路径，拼起来就是一个字符串」——此时链条还没画（walk 才画），
+  // 先在根节点右侧（x=470）落一条路径示意 chip，离根节点圆（x≤425）45px、离标题（y≤64）76px。
+  const pathChip = T(p, 'root→a→p→p→l→e ＝ "apple"', { x: 470, y: 155, size: 18, fill: PATH_COLOR, anchor: 'start', family: 'monospace', o: 0 });
+  tw(pathChip, { o: 1 }, m('path'));
+
+  // [[example]]「比如我们要存 apple 这个单词」——根节点左侧（x=160）落待存单词 chip，
+  // 预告 walk 即将画出的 apple 链条；离根节点圆 99px、离 pathChip 194px，互不交叠。
+  const exampleChip = T(p, '存入 "apple"', { x: 160, y: 152, size: 18, fill: HIGHLIGHT, anchor: 'start', o: 0 });
+  tw(exampleChip, { o: 1 }, m('example'));
+
+  // [[properties]]「每个节点有两个属性：子节点映射 + 是否单词结尾」——
+  // 链条右侧空区（x 640-970，y 240-380）放一张节点解剖卡，把两个字段写出来；
+  // 与链条（x=400）、"app" 标注（x 500-570）、pathChip（y≤158）均不交叠。
+  const propsCard = G(p, { x: 640, y: 240, o: 0 });
+  mk('rect', { x: 0, y: 0, width: 330, height: 140, fill: '#22322d', stroke: TEXT_INK, 'stroke-width': 1.5, rx: 10 }, propsCard);
+  T(propsCard, '每个节点的两个属性', { x: 20, y: 36, size: 20, weight: 600, fill: HIGHLIGHT });
+  T(propsCard, 'children：字符 → 子节点', { x: 20, y: 76, size: 18, fill: TEXT_INK, family: 'monospace' });
+  T(propsCard, 'isEnd：是否是单词结尾', { x: 20, y: 112, size: 18, fill: TEXT_INK, family: 'monospace' });
+  tw(propsCard, { o: 1 }, m('properties'));
+
+  // [[reuse]]「如果再存 app，会复用前面的 a、p、p 路径」——
+  // 把复用的三段边（root→a→p→p）刷成 HIGHLIGHT 加粗；second 把第二个 p 标红时高亮保留，
+  // 成为「共享前缀路径」的视觉锚点。边在 x=400，与右侧所有 chip/卡片 x 向全分离。
+  tw(edgeA.line, { c_stroke: HIGHLIGHT, 'stroke-width': 4 }, m('reuse'));
+  tw(edgeP1.line, { c_stroke: HIGHLIGHT, 'stroke-width': 4 }, m('reuse') + 0.3);
+  tw(edgeP2.line, { c_stroke: HIGHLIGHT, 'stroke-width': 4 }, m('reuse') + 0.6);
   
   // 链条最底下的 e 节点圆到 y=575，而「apple」标注占到 y~563。
   // 图例原来放 y=560 就必然压住它们，下移到链条之外的 y=660。
@@ -181,6 +214,27 @@ window.BEATS = [
     
     tw(g, { o: 1 }, m(mark));
   });
+
+  // [[three]]「字典树支持三个核心操作」——标题与三张卡之间的空档（y=104）落一条总括行，
+  // 离标题（y=60）23px、离首卡名称（y=150）21px，预告随后逐个展开的三个操作。
+  const threeChip = T(p, '三个操作：插入 · 查找 · 前缀匹配', { x: 400, y: 104, size: 21, fill: TEXT_INK, anchor: 'middle', o: 0 });
+  tw(threeChip, { o: 1 }, m('three'));
+
+  // 旁白在每张卡出现后继续展开该操作的步骤（create/end → insert，walk/not_found/check → search，
+  // partial → startsWith）。三张卡占 x 100-380，右侧 x=620 起是空列，放步骤注解；
+  // 同一操作内行距 55px，操作组之间留 70px，全部与卡片 x 向分离。
+  const stepNotes = [
+    { mark: 'create', y: 150, text: '① 逐字符往下走，缺路就建新节点', fill: TEXT_INK },
+    { mark: 'end', y: 205, text: '② 结尾节点标 isEnd = true', fill: TEXT_INK },
+    { mark: 'walk', y: 295, text: '① 逐字符往下走', fill: TEXT_INK },
+    { mark: 'not_found', y: 350, text: '② 中途走不通 → 单词不存在', fill: END_NODE_COLOR },
+    { mark: 'check', y: 405, text: '③ 走完检查 isEnd，true 才算找到', fill: SUCCESS },
+    { mark: 'partial', y: 470, text: '走通前缀即 true，不查 isEnd', fill: PATH_COLOR }
+  ];
+  stepNotes.forEach(({ mark, y, text, fill }) => {
+    const note = T(p, text, { x: 620, y, size: 19, fill, anchor: 'start', o: 0 });
+    tw(note, { o: 1 }, m(mark));
+  });
 }],
 
 ['insert-demo', '插入操作演示', (m, dur) => {
@@ -191,6 +245,11 @@ window.BEATS = [
   // 根节点
   const root = drawNode(p, 400, 130, '●', false);
   tw(root.g, { o: 1 }, 0);
+
+  // [[demo]]「看插入操作的动画演示」是纯开场叙述——给根节点一个短促的高亮闪示，
+  // 提示「从这里开始」；0.9s 后还原成 NODE_COLOR 不留痕（words 的 wordLabel 随后接管画面）。
+  tw(root.circle, { c_fill: HIGHLIGHT }, m('demo'));
+  tw(root.circle, { c_fill: NODE_COLOR }, m('demo') + 0.9);
   
   // 插入 "apple" - "我们依次插入五个单词：apple、app、application、apply、banana。[[words]]"
   const wordLabel = T(p, '插入: "apple"', { x: 100, y: 100, size: 24, weight: 600, fill: HIGHLIGHT, o: 0 });
@@ -514,6 +573,32 @@ class Trie {
     });
     tw(text, { o: 1 }, startTime + i * timePerLine);
   });
+
+  // 13 个讲解 mark 各自把对应代码行组刷成高亮（留到片尾作重点标记，同 ch16 recursive /
+  // ch20 binary-code 的做法）。高亮矩形放在文字之后、低透明度；时刻取 max(mark, 行组出现时间)，
+  // 保证高亮不会在代码行浮现前就浮在半空（root / prefix_true 两个 mark 比所在行稍早）。
+  // 相邻行组之间留 3px 缝，矩形互不交叠。
+  const hl = (from, to, mark) => {
+    const w = Math.max(...lines.slice(from, to + 1).map(l => l.length)) * 7.8 + 16;
+    const rect = put(mk('rect', {
+      x: 44, y: 120 + from * 16 - 9, width: w, height: (to - from) * 16 + 13,
+      fill: HIGHLIGHT, rx: 4
+    }, p), { o: 0 });
+    tw(rect, { o: 0.18 }, Math.max(m(mark), startTime + from * timePerLine));
+  };
+  hl(0, 2, 'node');           // [[node]] children 映射
+  hl(3, 3, 'end');            // [[end]] isEnd 布尔
+  hl(9, 9, 'root');           // [[root]] 根节点
+  hl(12, 14, 'insert_start'); // [[insert_start]] insert：从根节点开始，遍历字符
+  hl(15, 16, 'create_node');  // [[create_node]] 没有这个字符就建新节点
+  hl(18, 18, 'move');         // [[move]] 移动到子节点
+  hl(20, 20, 'mark_end');     // [[mark_end]] 标记单词结尾
+  hl(23, 25, 'search_start'); // [[search_start]] search：从根节点开始
+  hl(26, 27, 'no_child');     // [[no_child]] 路不存在就返回 false
+  hl(29, 29, 'next_char');    // [[next_char]] 否则移动到子节点
+  hl(31, 31, 'return_end');   // [[return_end]] 返回 isEnd
+  hl(34, 37, 'prefix_code');  // [[prefix_code]] 前缀查找：和 search 类似但不查 isEnd
+  hl(42, 42, 'prefix_true');  // [[prefix_true]] 能走通前缀就返回 true
 }],
 
 ['complexity', '复杂度分析', (m, dur) => {
@@ -542,12 +627,32 @@ class Trie {
     x: 400, y: 520, size: 22, fill: PATH_COLOR, anchor: 'middle', o: 0 
   });
   tw(note, { o: 1 }, m('best_space'));
+
+  // [[analysis]]「我们来分析时间复杂度」——下面的公式用到 n、m 两个变量，
+  // 在右空列放变量图例，观众看到 O(n × m) 时不用猜。x 与四张卡（x≤520）全分离。
+  const legend = T(p, 'n = 单词数 · m = 单词长度', { x: 620, y: 150, size: 19, fill: TEXT_INK, anchor: 'start', o: 0 });
+  tw(legend, { o: 1 }, m('analysis'));
+
+  // [[constant]]「每个字符只需检查子节点是否存在，常数时间」——图例下方一行注，
+  // 解释为什么三个 O(m) 都是线性：逐字符检查是常数时间。
+  const constNote = T(p, '逐字符查子节点 = 常数时间', { x: 620, y: 205, size: 19, fill: SUCCESS, anchor: 'start', o: 0 });
+  tw(constNote, { o: 1 }, m('constant'));
+
+  // [[worst_space]]「最坏情况，n 个单词没有公共前缀，需要 O(n × m) 空间」——
+  // 注挂在空间卡右列下方，与左边的 O(n × m) 公式构成「公式 + 注解」一对。
+  const worstNote = T(p, '最坏：无公共前缀 → O(n × m)', { x: 620, y: 430, size: 19, fill: END_NODE_COLOR, anchor: 'start', o: 0 });
+  tw(worstNote, { o: 1 }, m('worst_space'));
 }],
 
 ['optimization', '空间优化', (m, dur) => {
   const p = panel(0);
   
   T(p, '压缩字典树（Radix Tree）', { x: 400, y: 60, size: 36, weight: 700, fill: TEXT_INK });
+
+  // [[optimization]]「字典树有一些优化技巧」是纯话题句——在标题下（y=72）画一条强调线，
+  // 提示「本拍围绕标题展开」；离两栏标题「普通/压缩 Trie」（y=130）38px，不交叠。
+  const optUnderline = put(mk('line', { x1: 400, y1: 72, x2: 850, y2: 72, stroke: HIGHLIGHT, 'stroke-width': 3 }, p), { o: 0 });
+  tw(optUnderline, { o: 1 }, m('optimization'));
   
   // 普通 Trie - "普通字典树每个节点可能有很多空指针，浪费空间。[[waste]]"
   T(p, '普通 Trie', { x: 200, y: 130, size: 24, weight: 600, fill: HIGHLIGHT });
@@ -632,6 +737,12 @@ class Trie {
     x: 820, y: 245, size: 18, fill: PATH_COLOR, anchor: 'start', o: 0 
   });
   tw(tradeoffNote, { o: 1 }, m('fixed'));
+
+  // [[example]]「比如 apple 这个单词，如果没有其他 a 开头的单词」——压缩的前提条件；
+  // 在「压缩 Trie」列右侧空区（x 760+，y=290）挂前提 chip，文字写明「压缩前提」避免误读；
+  // 离 arrayNote（y≤204）86px、离 tradeoffNote（y≤249）26px，不交叠。
+  const exampleNote = T(p, '压缩前提：没有其他 a- 开头的单词', { x: 760, y: 290, size: 18, fill: TEXT_INK, anchor: 'start', o: 0 });
+  tw(exampleNote, { o: 1 }, m('example'));
 }],
 
 ['autocomplete', '应用：自动补全', (m, dur) => {
@@ -685,6 +796,12 @@ class Trie {
   });
   process.style.whiteSpace = 'pre';
   tw(process, { o: 1 }, m('collect'));
+
+  // [[find_prefix]]「算法很简单：先用 startsWith 找到前缀对应的节点」——是流程的第①步；
+  // 在搜索框（y≤150）下方、建议列表（x≤480）右侧的空区（x=550，y=225）落步骤 chip，
+  // 离流程三行文本（y=280）33px、离建议卡 70px（x 向全分离）。
+  const findChip = T(p, '① startsWith("app") → 定位前缀节点', { x: 550, y: 225, size: 18, fill: PATH_COLOR, anchor: 'start', o: 0 });
+  tw(findChip, { o: 1 }, m('find_prefix'));
   
   // "时间复杂度是 O(m + k)，m 是前缀长度，k 是结果数量。[[time]]"
   const complexity = T(p, '时间：O(m + k)，m=前缀长度，k=结果数', { 
@@ -751,6 +868,21 @@ class Trie {
     x: 400, y: 540, size: 18, fill: SUCCESS, anchor: 'middle', o: 0 
   });
   tw(complexityNote, { o: 1 }, m('complexity'));
+
+  // [[similar]]「基本思想是在字典树中搜索与输入单词相似的单词」——思路 chip 挂右空列，
+  // x 与「输入: aple」（x 200-424）及虚线（x 190-270）全分离。
+  const similarNote = T(p, '思路：在 Trie 中找相似单词', { x: 560, y: 145, size: 19, fill: TEXT_INK, anchor: 'start', o: 0 });
+  tw(similarNote, { o: 1 }, m('similar'));
+
+  // [[edit]]「可以用编辑距离衡量相似度，允许插入、删除、替换字符」——
+  // 三种允许的编辑操作落在同列，离思路 chip 56px。
+  const editNote = T(p, '允许：插入 · 删除 · 替换', { x: 560, y: 220, size: 19, fill: HIGHLIGHT, anchor: 'start', o: 0 });
+  tw(editNote, { o: 1 }, m('edit'));
+
+  // [[prune]]「如果编辑距离超过阈值，剪枝不再往下搜」——剪枝规则挂同列底部，
+  // 离 edit chip 51px；x 与纠错卡 desc（x 400-508）全分离。
+  const pruneNote = T(p, '距离 > 阈值 → 剪枝', { x: 560, y: 290, size: 19, fill: END_NODE_COLOR, anchor: 'start', o: 0 });
+  tw(pruneNote, { o: 1 }, m('prune'));
 }],
 
 ['applications', '更多应用场景', (m, dur) => {
@@ -779,6 +911,12 @@ class Trie {
     x: 400, y: 540, size: 24, weight: 600, fill: SUCCESS, anchor: 'middle', o: 0 
   });
   tw(note, { o: 1 }, m('dna') + 2);
+
+  // [[more]]「字典树还有很多其他应用」是纯话题句——在标题右侧（x=640，同一基线）
+  // 落场景路线图，预告随后的四个场景；标题「字典树的应用」实宽 6×36=216（x≤616），
+  // 留缝 24px，不交叠（visual-audit 实测后修正，原 x=600 压标题 14px）。
+  const moreRoadmap = T(p, 'IP 路由 · 词频 · 过滤 · DNA', { x: 640, y: 60, size: 20, fill: TEXT_INK, anchor: 'start', o: 0 });
+  tw(moreRoadmap, { o: 1 }, m('more'));
 }],
 
 ['comparison', 'Trie vs 哈希表', (m, dur) => {
@@ -829,6 +967,12 @@ class Trie {
     x: 400, y: 520, size: 22, weight: 600, fill: PATH_COLOR, anchor: 'middle', o: 0 
   });
   tw(conclusion, { o: 1 }, m('prefix_ops'));
+
+  // [[comparison]]「字典树和哈希表都能存储字符串，有什么区别？」——问句落在强调线上：
+  // 在被对比的两列（哈希表 x 364-436、字典树 x 564-636）下方画线，
+  // 线 y=142 离表头（130）8px、离首行（180）24px，只跨两数据列、不跨「特性」。
+  const vsLine = put(mk('line', { x1: 360, y1: 142, x2: 640, y2: 142, stroke: HIGHLIGHT, 'stroke-width': 3 }, p), { o: 0 });
+  tw(vsLine, { o: 1 }, m('comparison'));
 }],
 
 ['variants', '高级变体', (m, dur) => {
@@ -876,6 +1020,12 @@ class Trie {
     tw(g, { o: 1 }, m(mark));
     tw(useText, { o: 1 }, m(mark2));
   });
+
+  // [[variants]]「字典树还有一些高级的变体」是纯话题句——在标题右侧（x=640，同一基线）
+  // 落三件套路线图，预告后缀树 / 三向字典树 / AC 自动机；标题「字典树的变体」
+  // 实宽 6×36=216（x≤616），留缝 24px，不交叠（visual-audit 实测后修正，原 x=600 压标题 14px）。
+  const variantRoadmap = T(p, '后缀树 · 三向字典树 · AC 自动机', { x: 640, y: 60, size: 20, fill: TEXT_INK, anchor: 'start', o: 0 });
+  tw(variantRoadmap, { o: 1 }, m('variants'));
 }],
 
 ['finish', '总结', (m, dur) => {
@@ -902,6 +1052,12 @@ class Trie {
     x: 400, y: 560, size: 26, weight: 700, fill: SUCCESS, anchor: 'middle', o: 0 
   });
   tw(motto, { o: 1 }, m('core'));
+
+  // [[powerful]]「字典树是处理字符串的 powerful 工具」是本章论点——
+  // 在标题（y=80）与首张要点卡（y=180）之间的空档落论点 chip；
+  // 离标题 24px、离首卡要点文本 28px，不交叠。
+  const powerfulChip = T(p, '字符串处理的有力工具', { x: 400, y: 128, size: 22, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(powerfulChip, { o: 1 }, m('powerful'));
 }]
 
 ];

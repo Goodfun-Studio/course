@@ -1,6 +1,6 @@
 # Ch21: 字典树（Trie）— 设计方案
 
-> 依据实际交付内容整理（14 beats / 649.8 s / 10.8 分钟），非事先设想。
+> 依据实际交付内容整理（14 beats / 624.4 s / 10.4 分钟），非事先设想。
 > 数据来源：`window.BEATS` + `window.TIMINGS` 运行时读取（Playwright），旁白取自 `narration.zh.json`。
 
 ## 章节概览
@@ -10,10 +10,10 @@
 | 章节 ID | ch21 |
 | 主题 | 字典树（Trie）：前缀共享的多叉树 |
 | beat 数 | **14** |
-| 总时长 | **649.8 s ≈ 10.8 分钟**（`TIMINGS` 各 beat `dur` 求和） |
+| 总时长 | **624.4 s ≈ 10.4 分钟**（`TIMINGS` 各 beat `dur` 求和） |
 | `CHAPTER.minutes` | 11（≈ 与实测相符） |
 | marks 总数 | **121**（非整数，来自词级时间戳） |
-| 音频 | 14 个 mp3，`ffprobe` 合计 **649.8 s**，与 `TIMINGS` **逐 beat 一致** |
+| 音频 | 14 个 mp3，`ffprobe` 合计 **610.4 s**；`dur` = 实测 + 1.0s 尾，`TIMINGS` 合计 **624.4 s** |
 | 时间轴 | mark 驱动；marks 为非整数 → 音频 WordBoundary 词级时间戳 |
 | 前置章节 | ch17 KMP（同为「前缀信息换时间」） |
 | 后续章节 | ch22 霍夫曼编码（边/路径标号）、ch23 图遍历（DFS 收集） |
@@ -24,8 +24,11 @@
 
 ## 时间轴约定
 
-- `TIMINGS` 的 `dur` 与 `marks` 都是小数（`insert-demo.apple = 15.24`、`search-demo.appl_search = 28.04`），
-  13 个 beat 的 `dur` 与 `ffprobe` 实测**逐 beat 相等**（无缩放差）。
+- `TIMINGS` 的 `dur` 与 `marks` 都是小数（`insert-demo.apple = 14.24`、`search-demo.appl_search = 24.86`），
+  14 个 beat 的 `dur` = `ffprobe` 实测 + 1.0s 尾，mark 来自 edge-tts WordBoundary 词级时间戳（非等距估算）。
+  `[[mark]]` 位于其标记句子的**末尾**，`m(k)` = 该句子**结束**的时刻。
+- 接线约定：有实质内容的 mark 补真变化；纯话题句用轻提示（路线图条 / 标题强调线）+ 注释；
+  同一 mark 多步窗口内错开、不跨下一个 mark；高亮/提示条时间取 `Math.max(m(mark), 实体显现时刻)` 钳位。
 - 动画写成 `tw(el, to, m('mark'), dur)`，第 3 位是**开始时刻**。
 - `insert-demo` / `search-demo` 用「一个 mark 推进一个字符」的节奏：
   `m('apple') + 1`、`m('apple') + 2` … 这种 `mark + k` 的偏移在 `application`（8 个节点）、
@@ -40,23 +43,23 @@
 
 | UI页码 | beat# | ID | 标题 | dur | marks | 核心内容 |
 |---|---|---|---|---|---|---|
-| 1/14 | 0 | `intro` | 问题引入 | 33.04 s | 6 | 搜索补全、拼写纠错——前缀匹配的场景 |
-| 2/14 | 1 | `structure` | 字典树结构 | 44.96 s | 9 | 每条边一个字符；存 apple 再存 app 复用前三个节点 |
-| 3/14 | 2 | `operations` | 三个核心操作 | 48.01 s | 10 | insert / search / startsWith 的差别（是否查 isEnd） |
-| 4/14 | 3 | `insert-demo` | ⭐ 插入操作演示 | 71.13 s | 13 | 5 个单词依次插入，看路径复用与分叉 |
-| 5/14 | 4 | `search-demo` | ⭐ 搜索操作演示 | 56.08 s | 11 | 命中 / 路径存在但非单词 / 路径不存在 / 前缀命中 |
-| 6/14 | 5 | `implementation` | 代码实现 | 64.24 s | 14 | TrieNode（children + isEnd）+ 三个方法 |
-| 7/14 | 6 | `complexity` | 复杂度分析 | 43.68 s | 8 | 时间 O(m)，空间最好/最坏 O(n×m) vs 共享 |
-| 8/14 | 7 | `optimization` | 空间优化 | 49.42 s | 9 | 压缩（Radix）、数组 vs 哈希存子节点 |
-| 9/14 | 8 | `autocomplete` | 应用：自动补全 | 38.56 s | 7 | 定位前缀节点 + DFS 收集 + O(m+k) |
-| 10/14 | 9 | `spellcheck` | 应用：拼写检查 | 44.25 s | 8 | 编辑距离 + 剪枝 DFS |
-| 11/14 | 10 | `applications` | 更多应用场景 | 32.08 s | 5 | IP 路由（压缩 Trie）、词频、敏感词过滤、DNA |
-| 12/14 | 11 | `comparison` | Trie vs 哈希表 | 42.42 s | 7 | O(1) 精确 vs O(m) 前缀/排序；冲突 vs 共享 |
-| 13/14 | 12 | `variants` | 高级变体 | 37.12 s | 7 | 后缀树、三向 Trie、AC 自动机 |
-| 14/14 | 13 | `finish` | 总结 | 44.8 s | 7 | 共享前缀 + 三个操作 + 取舍 |
+| 1/14 | 0 | `intro` | 问题引入 | 31.17 s | 6 | 搜索补全、拼写纠错——前缀匹配的场景 |
+| 2/14 | 1 | `structure` | 字典树结构 | 41.7 s | 9 | 每条边一个字符；存 apple 再存 app 复用前三个节点 |
+| 3/14 | 2 | `operations` | 三个核心操作 | 46.84 s | 10 | insert / search / startsWith 的差别（是否查 isEnd） |
+| 4/14 | 3 | `insert-demo` | ⭐ 插入操作演示 | 68.2 s | 13 | 5 个单词依次插入，看路径复用与分叉 |
+| 5/14 | 4 | `search-demo` | ⭐ 搜索操作演示 | 52.31 s | 11 | 命中 / 路径存在但非单词 / 路径不存在 / 前缀命中 |
+| 6/14 | 5 | `implementation` | 代码实现 | 59.8 s | 14 | TrieNode（children + isEnd）+ 三个方法 |
+| 7/14 | 6 | `complexity` | 复杂度分析 | 43.82 s | 8 | 时间 O(m)，空间最好/最坏 O(n×m) vs 共享 |
+| 8/14 | 7 | `optimization` | 空间优化 | 46.96 s | 9 | 压缩（Radix）、数组 vs 哈希存子节点 |
+| 9/14 | 8 | `autocomplete` | 应用：自动补全 | 37.74 s | 7 | 定位前缀节点 + DFS 收集 + O(m+k) |
+| 10/14 | 9 | `spellcheck` | 应用：拼写检查 | 43.55 s | 8 | 编辑距离 + 剪枝 DFS |
+| 11/14 | 10 | `applications` | 更多应用场景 | 30.28 s | 5 | IP 路由（压缩 Trie）、词频、敏感词过滤、DNA |
+| 12/14 | 11 | `comparison` | Trie vs 哈希表 | 40.65 s | 7 | O(1) 精确 vs O(m) 前缀/排序；冲突 vs 共享 |
+| 13/14 | 12 | `variants` | 高级变体 | 35.73 s | 7 | 后缀树、三向 Trie、AC 自动机 |
+| 14/14 | 13 | `finish` | 总结 | 45.69 s | 7 | 共享前缀 + 三个操作 + 取舍 |
 
 结构是「**场景 → 结构 → 操作 → 插入演示 → 搜索演示 → 代码 → 复杂度 → 优化 → 两个应用 → 更多应用 → 对比 → 变体**」，
-两个演示（71.13 s + 56.08 s）占全章 19.6%，是本章的重心：
+两个演示（68.2 s + 52.31 s）占全章 19.3%，是本章的重心：
 结构在图上长出来，比任何文字定义都直观。
 
 ## 核心动画：`insert-demo`（第 4 个，UI 4/14）

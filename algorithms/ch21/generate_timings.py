@@ -1,65 +1,32 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""第21章 时间轴生成 = 用 WordBoundary 词边界重建 marks + ffprobe 实测重写 dur。
+
+原实现按「字符比例 × dur」估算 marks（相邻间隔只有 2 个唯一值），和真实语音
+对不上 —— 那种估算已被 ch21 的 marks-audit 判定为假词边界。本文件现在只做一件事：
+委托 scripts/audio_generator.py（与 ch20 同名脚本同构）。mp3 已存在且有本地词边界
+缓存就复用缓存重算 marks/dur；要重录音频带 `--resynth`（或直接跑 generate_audio.py）。
+"""
 import json
-import subprocess
-import re
 import os
+import sys
 
-def get_audio_duration(audio_file):
-    """获取音频文件时长（秒）"""
-    result = subprocess.run(
-        ['ffprobe', '-v', 'error', '-show_entries', 'format=duration',
-         '-of', 'default=noprint_wrappers=1:nokey=1', audio_file],
-        capture_output=True, text=True
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..'))
+from scripts.audio_generator import generate_audio_for_chapter   # noqa: E402
+
+
+def main():
+    with open(os.path.join(HERE, 'narration.zh.json'), encoding='utf-8') as f:
+        narration = json.load(f)
+    generate_audio_for_chapter(
+        chapter_number=21,
+        chapter_dir=HERE,
+        narration=narration,
+        language='zh',
+        reuse_audio='--resynth' not in sys.argv,
     )
-    return float(result.stdout.strip())
 
-def parse_marks(text):
-    """解析文本中的标记 [[mark]]，返回标记列表"""
-    return re.findall(r'\[\[([^\]]+)\]\]', text)
-
-def generate_timings(narration_file, audio_dir, output_file):
-    with open(narration_file, 'r', encoding='utf-8') as f:
-        narrations = json.load(f)
-    
-    timings = {}
-    
-    for beat_id, text in narrations.items():
-        audio_file = os.path.join(audio_dir, f'{beat_id}.mp3')
-        
-        if not os.path.exists(audio_file):
-            print(f'Warning: {audio_file} not found, skipping')
-            continue
-        
-        duration = get_audio_duration(audio_file)
-        marks = parse_marks(text)
-        
-        if not marks:
-            timings[beat_id] = {
-                'audio': beat_id,
-                'marks': {}
-            }
-            continue
-        
-        # 均匀分配时间点
-        mark_timings = {}
-        for i, mark in enumerate(marks):
-            time_point = (i + 1) * duration / (len(marks) + 1)
-            mark_timings[mark] = round(time_point, 2)
-        
-        timings[beat_id] = {
-            'audio': beat_id,
-            'marks': mark_timings
-        }
-        
-        print(f'Processed: {beat_id} ({duration:.2f}s, {len(marks)} marks)')
-    
-    # 生成 JavaScript 文件
-    js_content = f'const TIMINGS = {json.dumps(timings, indent=2, ensure_ascii=False)};\n'
-    
-    with open(output_file, 'w', encoding='utf-8') as f:
-        f.write(js_content)
-    
-    print(f'\nGenerated: {output_file}')
 
 if __name__ == '__main__':
-    generate_timings('narration.zh.json', 'audio/zh', 'audio/zh/timings.js')
+    main()

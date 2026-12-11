@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第五十二章 线性规划与单纯形法</title>
+<link rel="stylesheet" href="../lib/engine.css">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/math.js"></script>
+<script src="audio/zh/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 52, title: '线性规划与单纯形法', language: 'zh', minutes: 6 };
+
+/* ---------- 配色 ---------- */
+const INK    = '#ecf0f1';
+const DIM    = '#8fa3b0';
+const PANEL  = '#22303f';
+const CELL   = '#1b2733';
+const BLUE   = '#4facfe';
+const GREEN  = '#43e97b';
+const RED    = '#ff6b6b';
+const GOLD   = '#f9c74f';
+const PURPLE = '#b388ff';
+const CYAN   = '#22d3ee';
+const ORANGE = '#fb923c';
+const MONO   = '"SF Mono","JetBrains Mono",Menlo,Consolas,monospace';
+
+/* ---------- 基础工具 ---------- */
+const cen = e => { e.setAttribute('dominant-baseline', 'central'); return e; };
+
+function txt(p, str, x, y, t, o = {}) {
+  const { size = 22, fill = INK, anchor = 'middle', weight = 500, font = undefined, dur = .45 } = o;
+  const e = T(p, str, { x, y, size, fill, anchor, weight, font, o: t === undefined ? 1 : 0 });
+  cen(e);
+  if (t !== undefined) tw(e, { o: 1 }, t, dur);
+  return e;
+}
+function card(p, x, y, w, h, color, t, o = {}) {
+  const g = G(p, { x, y, o: 0 });
+  mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 14,
+    fill: o.fill ?? PANEL, stroke: color, 'stroke-width': o.sw ?? 2 }, g);
+  if (t !== undefined) tw(g, { o: 1 }, t, o.dur ?? .42);
+  return g;
+}
+function ctext(g, str, dy, o = {}) {
+  return cen(T(g, str, { x: 0, y: dy, size: o.size ?? 22, fill: o.fill ?? INK,
+    anchor: 'middle', weight: o.weight ?? 600, font: o.font }));
+}
+function dotn(p, x, y, r, color, t, o = {}) {
+  const g = G(p, { o: 0 });
+  mk('circle', { cx: x, cy: y, r, fill: o.fill ?? color, stroke: color, 'stroke-width': o.sw ?? 2 }, g);
+  if (o.label) cen(T(g, o.label, { x, y: y + 1, size: o.size ?? 15, fill: o.textFill ?? '#0d1b24',
+    anchor: 'middle', weight: 700, font: MONO }));
+  if (t !== undefined) tw(g, { o: 1 }, t, .35);
+  return g;
+}
+function arwd(p, x1, y1, x2, y2, color, t, o = {}) {
+  const g = G(p, { o: 0 });
+  const ang = Math.atan2(y2 - y1, x2 - x1), L = 13;
+  mk('line', { x1, y1, x2: x2 - Math.cos(ang) * L, y2: y2 - Math.sin(ang) * L,
+    stroke: color, 'stroke-width': o.sw ?? 2.2, 'stroke-linecap': 'round' }, g);
+  mk('polygon', {
+    points: `${x2},${y2} ${x2 - Math.cos(ang - .4) * L},${y2 - Math.sin(ang - .4) * L} ${x2 - Math.cos(ang + .4) * L},${y2 - Math.sin(ang + .4) * L}`,
+    fill: color }, g);
+  if (t !== undefined) tw(g, { o: 1 }, t, .4);
+  return g;
+}
+function line(p, x1, y1, x2, y2, color, t, o = {}) {
+  const e = mk('line', { x1, y1, x2, y2, stroke: color, 'stroke-width': o.sw ?? 2,
+    'stroke-dasharray': o.dash ?? 'none', 'stroke-linecap': 'round', opacity: 0 }, p);
+  if (t !== undefined) tw(e, { o: o.o ?? .95 }, t, o.dur ?? .4);
+  return e;
+}
+function head(p, str, t) {
+  return txt(p, str, 800, 72, t, { size: 33, weight: 700, fill: INK });
+}
+function notes(p, str, y, t, color, size) {
+  return txt(p, str, 800, y, t, { size: size ?? 22, fill: color ?? DIM });
+}
+function breathe(g, dur) {
+  if (!g) return;
+  tw(g, { s: 1.045 }, Math.max(1, dur - 4.6), 2.9);
+}
+/* 可行域：单位坐标 → 屏幕坐标。每个 beat 用自己的 frame（画幅 900 高，位置要分别留位） */
+const POLY = [[0, 0], [4, 0], [2, 3], [0, 4]];   // x+2y≤8, 3x+2y≤12, x,y≥0
+function frame(ox, oy, sc) {
+  const PX = u => ox + u * sc, PY = v => oy - v * sc;
+  const D = 'M' + POLY.map(([u, v]) => `${PX(u)},${PY(v)}`).join('L') + 'Z';
+  return { PX, PY, D, ox, oy, sc };
+}
+
+/* =========================================
+   BEATS
+   ========================================= */
+let BEATS = [
+
+/* ---- 1 ---- */
+['intro', '最通用的优化工具', (m, dur) => {
+  const p = panel(0);
+  head(p, '线性规划：最通用的优化工具', m('title'));
+
+  const f = card(p, 800, 186, 1220, 66, BLUE, m('form'));
+  ctext(f, '在一个线性目标函数上求最大 / 最小，同时满足一组线性约束', 0, { size: 21, fill: BLUE });
+
+  notes(p, '看起来平淡，适用范围却极广', 274, m('look'), DIM, 20);
+
+  const sc = [['排班', CYAN], ['配货', GREEN], ['切料', GOLD], ['投资组合', PURPLE]];
+  sc.forEach(([s, c], i) => {
+    const g = card(p, 800 + (i - 1.5) * 300, 372, 260, 72, c, m('scope') + i * .3);
+    ctext(g, s, 0, { size: 22, fill: c, weight: 700 });
+  });
+
+  const fl = card(p, 800, 496, 1220, 62, ORANGE, m('flow'));
+  ctext(fl, '网络流其实是它的一个特例 —— 讲完你就明白为什么', 0, { size: 20, fill: ORANGE });
+
+  const cd = card(p, 800, 620, 1220, 66, PURPLE, m('flow') + 1.6);
+  ctext(cd, '三大要素：目标方向 c　·　约束矩阵 A　·　右端常数 b', 0, { size: 20, fill: PURPLE, weight: 600 });
+  breathe(cd, dur);
+}],
+
+/* ---- 2 ---- */
+['standard', '标准形', (m, dur) => {
+  const p = panel(0);
+  head(p, '标准形：写成矩阵的样子', m('title'));
+
+  const st = card(p, 800, 176, 1220, 60, BLUE, m('std'));
+  ctext(st, '变量全部非负 · 约束全部是「≤」· 目标是最大化', 0, { size: 20, fill: BLUE });
+
+  const mt = card(p, 800, 268, 1000, 66, CYAN, m('matrix'));
+  ctext(mt, 'max  cᵀx      s.t.  Ax ≤ b ,  x ≥ 0', 0, { size: 24, fill: CYAN, weight: 700, font: MONO });
+
+  // A × x ≤ b
+  const bx = (x, y, w, h, s, c, t) => {
+    const g = card(p, x, y, w, h, c, t);
+    ctext(g, s, 0, { size: 20, fill: c, weight: 700, font: MONO });
+  };
+  bx(560, 420, 240, 78, 'A   m×n', DIM, m('parts'));
+  bx(800, 420, 120, 78, 'x', BLUE, m('parts') + .2);
+  bx(1000, 420, 140, 78, 'b', GOLD, m('parts') + .4);
+  txt(p, '≤', 910, 420, m('parts') + .3, { size: 26, fill: DIM });
+  txt(p, '·', 880, 420, m('parts') + .3, { size: 24, fill: DIM });
+
+  const mn = card(p, 800, 546, 1220, 60, GREEN, m('meaning'));
+  ctext(mn, '每个约束像一个「预算」：A 的一行乘 x 不能超过 b 的那一项', 0, { size: 20, fill: GREEN });
+
+  const it = card(p, 800, 660, 1220, 66, PURPLE, m('intuition'));
+  ctext(it, '所以本质是：在一堆预算之间分配有限资源，让收益最大', 0, { size: 20, fill: PURPLE, weight: 600 });
+  breathe(it, dur);
+}],
+
+/* ---- 3 ---- */
+['geometry', '可行域：一块凸多边形', (m, dur) => {
+  const p = panel(0);
+  head(p, '两个变量时，可行域是一块凸多边形', m('title'));
+
+  const F = frame(380, 640, 88);
+  const { PX, PY } = F;
+
+  line(p, F.ox - 30, F.oy, PX(4.6), F.oy, '#3d5266', m('region'), { sw: 2, o: .9 });
+  line(p, F.ox, F.oy + 30, F.ox, PY(4.6), '#3d5266', m('region'), { sw: 2, o: .9 });
+  txt(p, 'x', PX(4.6) + 14, F.oy + 18, m('region') + .2, { size: 17, fill: DIM });
+  txt(p, 'y', F.ox - 22, PY(4.6) - 8, m('region') + .2, { size: 17, fill: DIM });
+  notes(p, '约束：x + 2y ≤ 8　，　3x + 2y ≤ 12　，　x, y ≥ 0', 158, m('region') + .3, DIM, 19);
+
+  const reg = mk('path', { d: F.D, fill: 'rgba(79,172,254,0.14)', stroke: BLUE, 'stroke-width': 2.5, opacity: 0 }, p);
+  tw(reg, { o: 1 }, m('region') + .6, .8);
+
+  const V = [['(0,0)', 0, 0], ['(4,0)', 4, 0], ['(2,3)', 2, 3], ['(0,4)', 0, 4]];
+  V.forEach(([lb, u, v], i) => {
+    dotn(p, PX(u), PY(v), 6, BLUE, m('region') + 1.2 + i * .15);
+    const dx = u === 0 ? -42 : u === 4 ? 12 : 0;
+    const dy = v === 0 ? 26 : -22;
+    txt(p, lb, PX(u) + dx, PY(v) + dy, m('region') + 1.3 + i * .15, { size: 16, fill: DIM });
+  });
+
+  // 目标等值线 x + y = v 逐步上移
+  arwd(p, PX(0.35), PY(0.35), PX(1.45), PY(1.45), GOLD, m('slide'), { sw: 3 });
+  txt(p, 'c', PX(1.45) + 20, PY(1.45) - 14, m('slide') + .2, { size: 18, fill: GOLD, weight: 700 });
+  [2, 3, 4, 5].forEach((v, i) => {
+    line(p, PX(v), PY(0), PX(0), PY(v), v === 5 ? GOLD : '#6b7f92',
+      m('slide') + .5 + i * .65, { sw: v === 5 ? 3 : 1.8, dash: v === 5 ? 'none' : '7 6', o: v === 5 ? 1 : .55 });
+  });
+
+  const ed = card(p, 800, 764, 1240, 56, ORANGE, m('edge'));
+  ctext(ed, '可行域空 → 无解；目标朝无界方向 → 最优值无穷', 0, { size: 19, fill: ORANGE });
+
+  dotn(p, PX(2), PY(3), 11, GREEN, m('slide') + 3.2);
+  txt(p, '最优 (2,3)，值 5', PX(2) + 120, PY(3) - 6, m('slide') + 3.4, { size: 19, fill: GREEN, weight: 700 });
+
+  notes(p, '等值线朝 c 平移，最后离开可行域的那一点 = 最优', 846, m('slide') + 2.6, GOLD, 20);
+}],
+
+/* ---- 4 ---- */
+['vertex', '最优解一定在顶点', (m, dur) => {
+  const p = panel(0);
+  head(p, '为什么最优解一定落在顶点上', m('title'));
+
+  const F = frame(470, 520, 74);   // 底部顶点标签必须落在说明卡上方
+  const { PX, PY } = F;
+
+  const reg = mk('path', { d: F.D, fill: 'rgba(79,172,254,0.12)', stroke: BLUE, 'stroke-width': 2.5, opacity: 0 }, p);
+  tw(reg, { o: 1 }, m('poly'), .7);
+
+  txt(p, '四个顶点的目标值：0 / 4 / 5 / 4', 800, 158, m('poly') + 1.4, { size: 19, fill: DIM });
+
+  const V = [['0', 0, 0], ['4', 4, 0], ['5', 2, 3], ['4', 0, 4]];
+  V.forEach(([val, u, v], i) => {
+    const best = val === '5';
+    dotn(p, PX(u), PY(v), best ? 12 : 8, best ? GREEN : BLUE, m('poly') + .6 + i * .18);
+    const dx = u === 0 ? -50 : u === 4 ? 50 : 0;
+    const dy = v === 0 ? 28 : v === 4 ? -22 : -26;
+    txt(p, 'f = ' + val, PX(u) + dx, PY(v) + dy, m('poly') + .7 + i * .18,
+      { size: 17, fill: best ? GREEN : DIM, weight: best ? 700 : 500 });
+  });
+
+  const ln = card(p, 800, 600, 1240, 60, CYAN, m('linear'));
+  ctext(ln, '沿一条边移动时，目标值是线性的 → 一条边上的最大值必在端点', 0, { size: 19, fill: CYAN, weight: 600 });
+
+  const cc = card(p, 800, 690, 1240, 60, GOLD, m('conclusion'));
+  ctext(cc, '区域内每个点都在某条边上 → 全局最优必在某个顶点', 0, { size: 19, fill: GOLD, weight: 700 });
+
+  const sh = card(p, 800, 780, 1240, 58, PURPLE, m('shrink'));
+  ctext(sh, '从「连续无穷多个点」缩小到「有限几个顶点」', 0, { size: 20, fill: PURPLE });
+
+  const sm = card(p, 800, 856, 1000, 46, GREEN, m('simplex'));
+  ctext(sm, '这就是单纯形法的出发点', 0, { size: 19, fill: GREEN, weight: 700 });
+  breathe(sm, dur);
+}],
+
+/* ---- 5 ---- */
+['convert', '标准化：松弛变量', (m, dur) => {
+  const p = panel(0);
+  head(p, '标准化：松弛变量与非负拆分', m('title'));
+
+  const vr = card(p, 800, 168, 1220, 56, DIM, m('variants'));
+  ctext(vr, '实际约束常不是标准形：有「≥」、有等式、变量可能为负', 0, { size: 19, fill: DIM });
+
+  const tl = card(p, 800, 254, 1220, 56, BLUE, m('tools'));
+  ctext(tl, '两个手段就够了', 0, { size: 20, fill: BLUE, weight: 600 });
+
+  // 松弛变量
+  const sl = card(p, 800, 356, 1220, 76, CYAN, m('slack'));
+  ctext(sl, 'x + 2y ≤ 8    →    x + 2y + s = 8 ,   s ≥ 0', 0, { size: 22, fill: CYAN, weight: 700, font: MONO });
+  notes(p, 's 就是「这条预算里还剩多少没用掉」', 420, m('slack') + 1.0, DIM, 19);
+
+  // 非负拆分
+  const sp = card(p, 800, 512, 1220, 76, GOLD, m('split'));
+  ctext(sp, 'x 可为负    →    x = x⁺ − x⁻ ,   x⁺, x⁻ ≥ 0', 0, { size: 22, fill: GOLD, weight: 700, font: MONO });
+
+  const rs = card(p, 800, 640, 1220, 62, GREEN, m('result'));
+  ctext(rs, '做完这两步，所有问题都能写成同一副标准形', 0, { size: 20, fill: GREEN, weight: 600 });
+
+  const wy = card(p, 800, 750, 1220, 62, PURPLE, m('why'));
+  ctext(wy, '这也是为什么求解器只需要实现一种形式', 0, { size: 20, fill: PURPLE });
+  breathe(wy, dur);
+}],
+
+/* ---- 6 ---- */
+['simplex', '单纯形：沿顶点往上爬', (m, dur) => {
+  const p = panel(0);
+  head(p, '单纯形：沿顶点往上爬', m('title'));
+
+  const F = frame(470, 556, 80);
+  const { PX, PY } = F;
+
+  const reg = mk('path', { d: F.D, fill: 'rgba(79,172,254,0.10)', stroke: BLUE, 'stroke-width': 2, opacity: 0 }, p);
+  tw(reg, { o: 1 }, m('title') + .5, .6);
+
+  [[0, 0], [4, 0], [2, 3], [0, 4]].forEach(([u, v], i) => {
+    dotn(p, PX(u), PY(v), 7, '#4a6a86', m('title') + .7 + i * .12);
+  });
+
+  // 起点
+  dotn(p, PX(0), PY(0), 12, GREEN, m('start'));
+  txt(p, '起点 f = 0', PX(0) + 84, PY(0) + 24, m('start') + .3, { size: 18, fill: GREEN, weight: 700 });
+
+  // 第一步：沿 x 轴到 (4,0)
+  arwd(p, PX(0.4), PY(0), PX(3.6), PY(0), ORANGE, m('step'), { sw: 3 });
+  txt(p, '进基 x：3x + 2y ≤ 12 → x ≤ 4', 1060, 300, m('step') + .5, { size: 18, fill: ORANGE, anchor: 'middle' });
+  dotn(p, PX(4), PY(0), 12, GREEN, m('move'));
+  txt(p, 'f = 4', PX(4) + 10, PY(0) - 28, m('move') + .3, { size: 18, fill: GREEN, weight: 700 });
+
+  // 第二步：沿 3x+2y=12 上到 (2,3)
+  arwd(p, PX(3.6), PY(0.6), PX(2.3), PY(2.55), ORANGE, m('ratio'), { sw: 5 });   // 严格落在 3x+2y=12 这条边上
+  txt(p, '比值检验：取最小步长 → 撞到 x + 2y = 8', 1080, 360, m('ratio') + .5, { size: 18, fill: ORANGE, anchor: 'middle' });
+  dotn(p, PX(2), PY(3), 13, GREEN, m('stop'));
+  txt(p, '最优 f = 5', PX(2) + 108, PY(3) - 22, m('stop') + .3, { size: 19, fill: GREEN, weight: 700 });
+
+  notes(p, '每一步目标值都不降，落在一个相邻顶点上', 632, m('move') + 1.0, CYAN, 20);
+
+  const st = card(p, 800, 716, 1240, 58, GOLD, m('stop') + .8);
+  ctext(st, '没有任何方向能改进 → 停，当前顶点即最优', 0, { size: 20, fill: GOLD, weight: 700 });
+
+  const rt = card(p, 800, 806, 1240, 56, PURPLE, m('ratio') + 2.0);
+  ctext(rt, '出基由比值检验决定：取所有候选 bᵢ/aᵢⱼ 中最小的', 0, { size: 19, fill: PURPLE });
+  breathe(rt, dur);
+}],
+
+/* ---- 7 ---- */
+['simplex-why', '为什么一定停', (m, dur) => {
+  const p = panel(0);
+  head(p, '为什么一定停得下来', m('title'));
+
+  const mo = card(p, 800, 178, 1220, 62, GREEN, m('mono'));
+  ctext(mo, '每一步目标值都不下降（单调）', 0, { size: 21, fill: GREEN, weight: 700 });
+
+  const fi = card(p, 800, 274, 1220, 62, BLUE, m('finite'));
+  ctext(fi, '顶点个数有限 → 只要不来回绕，就会在有限步内停', 0, { size: 20, fill: BLUE });
+
+  const dg = card(p, 800, 384, 1220, 62, ORANGE, m('degenerate'));
+  ctext(dg, '绕圈只发生在退化顶点：多个约束同时取等号 → 步长为 0', 0, { size: 19, fill: ORANGE });
+
+  const cy = card(p, 800, 474, 1220, 56, RED, m('cycle'));
+  ctext(cy, '这时可能原地打转（循环）', 0, { size: 20, fill: RED, weight: 700 });
+
+  const bl = card(p, 800, 592, 1220, 62, CYAN, m('bland'));
+  ctext(bl, '工程解法：按 Bland 法则永远选下标最小的候选 → 可证不循环', 0, { size: 19, fill: CYAN });
+
+  const tt = card(p, 800, 800, 1240, 58, GOLD, m('bland') + 2.4);
+  ctext(tt, '单调 + 有限 + 防循环 = 一定终止，且在最优顶点终止', 0, { size: 20, fill: GOLD, weight: 700 });
+  breathe(tt, dur);
+}],
+
+/* ---- 8 ---- */
+['duality', '对偶：最优性证书', (m, dur) => {
+  const p = panel(0);
+  head(p, '对偶：机械地写出另一个问题', m('title'));
+
+  const PL = card(p, 400, 178, 620, 84, BLUE, m('title') + .6);
+  ctext(PL, '原问题', -20, { size: 21, fill: BLUE, weight: 700 });
+  ctext(PL, 'max cᵀx  s.t. Ax ≤ b', 24, { size: 18, fill: INK, font: MONO });
+
+  const DL = card(p, 1200, 178, 620, 84, GREEN, m('dual'));
+  ctext(DL, '对偶', -20, { size: 21, fill: GREEN, weight: 700 });
+  ctext(DL, 'min bᵀy  s.t. Aᵀy ≥ c', 24, { size: 18, fill: INK, font: MONO });
+
+  arwd(p, 730, 178, 890, 178, GOLD, m('dual') + .6, { sw: 2.5 });
+  txt(p, 'c↔b', 810, 152, m('dual') + .8, { size: 16, fill: GOLD });
+
+  const st = card(p, 800, 316, 1240, 66, GOLD, m('strong'));
+  ctext(st, '强对偶：两个问题的最优值相等', 0, { size: 21, fill: GOLD, weight: 700 });
+
+  const wk = card(p, 800, 428, 1240, 66, CYAN, m('weak'));
+  ctext(wk, '弱对偶：对偶的任意可行解，都是原问题最优值的上界', 0, { size: 20, fill: CYAN });
+
+  const cf = card(p, 800, 556, 1240, 72, PURPLE, m('cert'));
+  ctext(cf, '找到原问题解 x* 与对偶解 y*，若目标值相等', -14, { size: 20, fill: PURPLE, weight: 600 });
+  ctext(cf, '→ 直接证明 x* 最优，不用再算', 24, { size: 19, fill: INK });
+
+  notes(p, '这就是「最优性证书」—— 验证比求解便宜得多', 700, m('cert') + 2.0, GREEN, 20);
+
+  const nt = card(p, 800, 806, 1240, 58, CYAN, m('cert') + 3.2);
+  ctext(nt, '求解器一般同时维护原问题与对偶的基，两边的值一相遇就停', 0, { size: 19, fill: CYAN });
+  breathe(nt, dur);
+}],
+
+/* ---- 9 ---- */
+['shadow', '影子价格', (m, dur) => {
+  const p = panel(0);
+  head(p, '影子价格：多一单位资源值多少钱', m('title'));
+
+  const yy = card(p, 800, 172, 1220, 58, BLUE, m('y'));
+  ctext(yy, '对偶变量 y 的每个分量，对应原问题的一条约束', 0, { size: 20, fill: BLUE });
+
+  const pr = card(p, 800, 282, 1220, 66, GOLD, m('price'));
+  ctext(pr, 'yᵢ = 第 i 条约束右端 +1 时，最优目标值涨多少', 0, { size: 20, fill: GOLD, weight: 600 });
+
+  // 条形图：资源增加 1 单位的边际收益
+  const bars = [['车间 A', 0.8, GREEN], ['车间 B', 0.35, CYAN], ['车间 C', 0.0, DIM]];
+  bars.forEach(([lb, h, c], i) => {
+    const x = 560 + i * 240, base = 640, hh = h * 200;
+    line(p, x, base, x, base - 200, '#3d5266', m('value') + i * .3, { sw: 1, o: .5 });
+    if (hh > 0) {
+      const r = mk('rect', { x: x - 34, y: base - hh, width: 68, height: hh, rx: 6, fill: 'none', stroke: c, 'stroke-width': 2.5, opacity: 0 }, p);
+      tw(r, { o: .9 }, m('value') + i * .3, .5);
+      txt(p, '+' + h, x, base - hh - 18, m('value') + i * .3 + .2, { size: 17, fill: c, weight: 700 });
+    } else {
+      txt(p, '0', x, base - 12, m('value') + i * .3 + .2, { size: 17, fill: DIM, weight: 700 });
+    }
+    txt(p, lb, x, base + 24, m('value') + i * .3 + .3, { size: 17, fill: DIM });
+  });
+
+  notes(p, '柱子越高，说明这种资源越稀缺、越值得多买', 480, m('value') + 1.2, DIM, 19);
+
+  const us = card(p, 800, 708, 1240, 62, ORANGE, m('use'));
+  ctext(us, '生产排产里，影子价格直接就是「多加班一小时该付多少」的定价依据', 0, { size: 19, fill: ORANGE, weight: 600 });
+
+  const wy = card(p, 800, 806, 1240, 56, PURPLE, m('why'));
+  ctext(wy, '这也解释了对偶为什么必然有解：每项资源都有个边际价值', 0, { size: 19, fill: PURPLE });
+}],
+
+/* ---- 10 ---- */
+['complexity', '反直觉：实用极快，最坏指数', (m, dur) => {
+  const p = panel(0);
+  head(p, '反直觉：实用极快，最坏指数', m('title'));
+
+  const fa = card(p, 400, 178, 620, 88, GREEN, m('fast'));
+  ctext(fa, '实践中', -20, { size: 21, fill: GREEN, weight: 700 });
+  ctext(fa, '几乎总是多项式级步数', 22, { size: 19, fill: INK });
+
+  const bd = card(p, 1200, 178, 620, 88, RED, m('bad'));
+  ctext(bd, '最坏情况', -20, { size: 21, fill: RED, weight: 700 });
+  ctext(bd, '指数级', 22, { size: 19, fill: INK });
+
+  const kl = card(p, 800, 306, 1240, 62, ORANGE, m('klee'));
+  ctext(kl, 'Klee–Minty 立方体：按最常用的选方向规则，会走遍全部 2ⁿ 个顶点', 0, { size: 19, fill: ORANGE });
+
+  // 指数增长的示意
+  const bars = [[3, 8], [4, 16], [5, 32], [6, 64]];
+  bars.forEach(([n, c], i) => {
+    const x = 560 + i * 240, base = 620, hh = c * 3.2;
+    const r = mk('rect', { x: x - 40, y: base - hh, width: 80, height: hh, rx: 6, fill: 'none', stroke: RED, 'stroke-width': 2, opacity: 0 }, p);
+    tw(r, { o: .85 }, m('klee') + 1.0 + i * .3, .5);
+    txt(p, '2^' + n + ' = ' + c, x, base - hh - 16, m('klee') + 1.1 + i * .3, { size: 16, fill: RED, font: MONO });
+    txt(p, 'n = ' + n, x, base + 22, m('klee') + 1.2 + i * .3, { size: 16, fill: DIM });
+  });
+
+  const ft = card(p, 800, 690, 1240, 58, GOLD, m('fact'));
+  ctext(ft, '所以单纯形本身没有多项式时间保证 —— 不是理论极端，是确实如此', 0, { size: 19, fill: GOLD });
+
+  const lt = card(p, 800, 786, 1240, 58, CYAN, m('later'));
+  ctext(lt, '后来有了多项式算法：椭球法（1979）、内点法（1984）', 0, { size: 19, fill: CYAN });
+
+  const nw = card(p, 800, 858, 1280, 52, GREEN, m('now'));
+  ctext(nw, '现状：内点法有保证，单纯形中小规模更快 —— 求解器两个都实现', 0, { size: 18, fill: GREEN, weight: 600 });
+  breathe(nw, dur);
+}],
+
+/* ---- 11 ---- */
+['summary', '回顾：三件事', (m, dur) => {
+  const p = panel(0);
+  head(p, '回顾：三件事', m('title'));
+
+  const i1 = card(p, 800, 176, 1220, 72, BLUE, m('one'));
+  ctext(i1, '① LP = 线性目标 + 线性约束；可行域是凸多面体，最优在顶点', 0, { size: 20, fill: BLUE, weight: 600 });
+
+  const i2 = card(p, 800, 288, 1220, 72, CYAN, m('two'));
+  ctext(i2, '② 单纯形沿顶点爬，每步不降；退化时按 Bland 法则防循环', 0, { size: 20, fill: CYAN, weight: 600 });
+
+  const i3 = card(p, 800, 400, 1220, 72, GREEN, m('three'));
+  ctext(i3, '③ 对偶 = 最优性证书 + 影子价格，这是它被大量使用的原因', 0, { size: 20, fill: GREEN, weight: 600 });
+
+  const i4 = card(p, 800, 512, 1220, 72, GOLD, m('four'));
+  ctext(i4, '④ 单纯形最坏指数、实用极快；多项式保证要靠内点法', 0, { size: 20, fill: GOLD, weight: 600 });
+
+  const cl = card(p, 800, 664, 1280, 76, PURPLE, m('close'));
+  ctext(cl, '到此，教材的主线都走到了：', -16, { size: 20, fill: PURPLE, weight: 700 });
+  ctext(cl, '数据结构 · 图 · 字符串 · DP · 难解性 · 近似与随机化 · 线性代数方法', 24, { size: 18, fill: INK });
+  breathe(cl, dur);
+}],
+
+];
+
+BEATS = BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+window.BEATS = BEATS;
+boot();
+</script>
+<script src="../analytics-config.js"></script>
+<script src="../analytics.js"></script>
+</body>
+</html>

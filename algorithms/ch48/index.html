@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第四十八章 散列表：哈希表</title>
+<link rel="stylesheet" href="../lib/engine.css">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/math.js"></script>
+<script src="audio/zh/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 48, title: '散列表：哈希表', language: 'zh', minutes: 8 };
+
+/* ---------- 配色 ---------- */
+const INK    = '#ecf0f1';
+const DIM    = '#8fa3b0';
+const PANEL  = '#22303f';
+const CELL   = '#1b2733';
+const BLUE   = '#4facfe';
+const GREEN  = '#43e97b';
+const RED    = '#ff6b6b';
+const GOLD   = '#f9c74f';
+const PURPLE = '#b388ff';
+const CYAN   = '#22d3ee';
+const ORANGE = '#fb923c';
+const MONO   = '"SF Mono","JetBrains Mono",Menlo,Consolas,monospace';
+
+/* ---------- 基础工具 ---------- */
+const cen = e => { e.setAttribute('dominant-baseline', 'central'); return e; };
+
+function txt(p, str, x, y, t, o = {}) {
+  const { size = 22, fill = INK, anchor = 'middle', weight = 500, font = undefined, dur = .45 } = o;
+  const e = T(p, str, { x, y, size, fill, anchor, weight, font, o: t === undefined ? 1 : 0 });
+  cen(e);
+  if (t !== undefined) tw(e, { o: 1 }, t, dur);
+  return e;
+}
+function card(p, x, y, w, h, color, t, o = {}) {
+  const g = G(p, { x, y, o: 0 });
+  mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 14,
+    fill: o.fill ?? PANEL, stroke: color, 'stroke-width': o.sw ?? 2 }, g);
+  if (t !== undefined) tw(g, { o: 1 }, t, o.dur ?? .42);
+  return g;
+}
+function ctext(g, str, dy, o = {}) {
+  return cen(T(g, str, { x: 0, y: dy, size: o.size ?? 22, fill: o.fill ?? INK,
+    anchor: 'middle', weight: o.weight ?? 600, font: o.font }));
+}
+/* 数组格子：cx/cy 为中心（不能叫 slot —— 与引擎全局名冲突）*/
+function cell(p, cx, cy, w, h, label, color, t, o = {}) {
+  const g = G(p, { o: 0 });
+  mk('rect', { x: cx - w / 2, y: cy - h / 2, width: w, height: h, rx: 9,
+    fill: o.fill ?? CELL, stroke: color, 'stroke-width': o.sw ?? 2 }, g);
+  if (label !== undefined && label !== null) {
+    cen(T(g, String(label), { x: cx, y: cy + 1, size: o.size ?? 22, fill: o.textFill ?? color,
+      anchor: 'middle', weight: 700, font: MONO }));
+  }
+  if (t !== undefined) tw(g, { o: 1 }, t, .38);
+  return g;
+}
+function arwd(p, x1, y1, x2, y2, color, t, o = {}) {
+  const g = G(p, { o: 0 });
+  const ang = Math.atan2(y2 - y1, x2 - x1), L = 13;
+  mk('line', { x1, y1, x2: x2 - Math.cos(ang) * L, y2: y2 - Math.sin(ang) * L,
+    stroke: color, 'stroke-width': o.sw ?? 2.2, 'stroke-linecap': 'round' }, g);
+  mk('polygon', {
+    points: `${x2},${y2} ${x2 - Math.cos(ang - .4) * L},${y2 - Math.sin(ang - .4) * L} ${x2 - Math.cos(ang + .4) * L},${y2 - Math.sin(ang + .4) * L}`,
+    fill: color }, g);
+  if (t !== undefined) tw(g, { o: 1 }, t, .4);
+  return g;
+}
+function line(p, x1, y1, x2, y2, color, t, o = {}) {
+  const e = mk('line', { x1, y1, x2, y2, stroke: color, 'stroke-width': o.sw ?? 2,
+    'stroke-dasharray': o.dash ?? 'none', 'stroke-linecap': 'round', opacity: 0 }, p);
+  if (t !== undefined) tw(e, { o: o.o ?? .95 }, t, .4);
+  return e;
+}
+function head(p, str, t) {
+  return txt(p, str, 800, 72, t, { size: 33, weight: 700, fill: INK });
+}
+function notes(p, str, y, t, color, size) {
+  return txt(p, str, 800, y, t, { size: size ?? 22, fill: color ?? DIM });
+}
+function breathe(g, dur) {
+  if (!g) return;
+  tw(g, { s: 1.045 }, Math.max(1, dur - 4.6), 2.9);
+}
+
+/* =========================================
+   BEATS
+   ========================================= */
+let BEATS = [
+
+/* ---- 1 ---- */
+['intro', '从 O(log n) 到 O(1)', (m, dur) => {
+  const p = panel(0);
+  head(p, '从 O(log n) 到 O(1)', m('title'));
+
+  const b = card(p, 800, 200, 1160, 74, BLUE, m('bst'));
+  ctext(b, '二叉搜索树：查找一个键要 O(log n)', 0, { size: 23, fill: BLUE });
+
+  const n = card(p, 800, 306, 1160, 64, GOLD, m('need'));
+  ctext(n, '但它依赖一个前提：键之间可以比较大小', 0, { size: 22, fill: GOLD });
+
+  txt(p, '可很多场景只问「在不在」，根本不需要顺序', 800, 402, m('need') + 2.2, { size: 21, fill: DIM });
+
+  txt(p, '能不能 O(1)？', 800, 470, m('o1'), { size: 30, fill: CYAN, weight: 700 });
+
+  const idea = card(p, 800, 566, 1200, 76, CYAN, m('idea'));
+  ctext(idea, '散列表 = 一个数组 + 一个函数：算下标，直接跳过去', 0, { size: 22, fill: CYAN, weight: 600 });
+
+  const pl = card(p, 800, 690, 1200, 68, PURPLE, m('plan'));
+  ctext(pl, '这一章：散列函数怎么设计 · 冲突怎么处理 · 常数为什么这么好', 0, { size: 21, fill: PURPLE });
+  breathe(pl, dur);
+}],
+
+/* ---- 2 ---- */
+['direct', '直接寻址表：最朴素的想法', (m, dur) => {
+  const p = panel(0);
+  head(p, '直接寻址表：键就是下标', m('title'));
+
+  const N = 12, W = 88, PITCH = 98, X0 = 800 - (N - 1) * PITCH / 2;
+  const filled = { 3: '3', 7: '7' };   // 键 k 必须落在下标 k 上
+  for (let i = 0; i < N; i++) {
+    cell(p, X0 + i * PITCH, 250, W, 72, filled[i] ?? '', filled[i] ? GREEN : '#3d5266', m('table') + i * .05);
+    txt(p, i, X0 + i * PITCH, 306, m('table') + .55, { size: 16, fill: DIM });
+  }
+  notes(p, '键 k 直接当下标 → 一趟跳过去，不用比较', 372, m('table') + 1.2, DIM, 20);
+
+  const o1 = card(p, 800, 440, 1000, 60, GREEN, m('o1'));
+  ctext(o1, '查找 / 插入 / 删除 全是 O(1) —— 算都不用算', 0, { size: 21, fill: GREEN, weight: 600 });
+
+  const pb = card(p, 800, 540, 1000, 56, RED, m('problem'));
+  ctext(pb, '但它有两个致命的毛病', 0, { size: 21, fill: RED, weight: 700 });
+
+  const g1 = card(p, 400, 636, 660, 70, ORANGE, m('big'));
+  ctext(g1, '① U 可能大得离谱', 0, { size: 22, fill: ORANGE, weight: 700 });
+
+  const g2 = card(p, 1200, 636, 660, 70, ORANGE, m('phone'));
+  ctext(g2, '手机号当键 → U = 一千亿', 0, { size: 21, fill: ORANGE });
+
+  const sp = card(p, 800, 740, 1200, 62, GOLD, m('sparse'));
+  ctext(sp, '② 就算开得起：实际只用几百个键，99.99% 是空位', 0, { size: 21, fill: GOLD });
+
+  const nd = card(p, 800, 840, 1220, 60, CYAN, m('need'));
+  ctext(nd, '需要压缩：把巨大的键空间挤进 m 个桶 —— 这就是散列函数', 0, { size: 21, fill: CYAN, weight: 600 });
+  breathe(nd, dur);
+}],
+
+/* ---- 3 ---- */
+['hashfn', '散列函数：取余与 m 的选择', (m, dur) => {
+  const p = panel(0);
+  head(p, '散列函数 h(k)：把键压进 m 个桶', m('title'));
+
+  const f = card(p, 800, 190, 900, 78, CYAN, m('mod'));
+  ctext(f, 'h(k) = k  mod  m        ( 0 ≤ h(k) < m )', 0, { size: 26, fill: CYAN, weight: 700, font: MONO });
+
+  // 例子：手机号后四位 → mod 997
+  txt(p, '例：手机号 139 1234 5678', 800, 300, m('example'), { size: 21, fill: DIM });
+  const phones = ['139', '1234', '5678'];
+  phones.forEach((s, i) => {
+    const x = 800 + (i - 1) * 200;
+    cell(p, x, 372, 170, 64, s, i === 2 ? GOLD : '#3d5266', m('example') + .4 + i * .2, { size: 22, textFill: i === 2 ? GOLD : '#9fb6c9' });
+  });
+  txt(p, '取后四位', 800, 430, m('example') + 1.3, { size: 18, fill: DIM });
+  txt(p, '5678  mod  997  =  693', 800, 490, m('example') + 1.8, { size: 26, fill: GREEN, weight: 700, font: MONO });
+  arwd(p, 800, 452, 800, 470, GREEN, m('example') + 1.6);
+
+  const tr = card(p, 800, 578, 1100, 64, RED, m('trap'));
+  ctext(tr, '小坑：m 不能取成 2 的幂', 0, { size: 22, fill: RED, weight: 700 });
+
+  notes(p, '对 2ᵏ 取余 = 只保留 k 的低位，高位全被扔掉 → 键一集中就撞成一堆', 664, m('why'), ORANGE, 20);
+
+  const ad = card(p, 800, 758, 1140, 62, GREEN, m('advice'));
+  ctext(ad, '建议：m 取不太接近 2 的幂的质数 —— 997、10007', 0, { size: 21, fill: GREEN, weight: 600 });
+  breathe(ad, dur);
+}],
+
+/* ---- 4 ---- */
+['collision', '冲突：压缩的必然代价', (m, dur) => {
+  const p = panel(0);
+  head(p, '冲突：压缩的必然代价', m('title'));
+
+  const M = 7, W = 130, PITCH = 160, X0 = 800 - (M - 1) * PITCH / 2;
+  for (let i = 0; i < M; i++) cell(p, X0 + i * PITCH, 220, W, 66, '', '#3d5266', m('pigeon') + i * .06);
+  txt(p, 'm = 7 个桶', 800, 284, m('pigeon') + .5, { size: 18, fill: DIM });
+
+  // 9 个键落进来，两个撞在桶 3
+  const keys = [1, 4, 9, 2, 6, 8, 3, 5, 7];
+  keys.forEach((k, i) => {
+    const b = k % M;
+    const stack = keys.slice(0, i).filter(x => x % M === b).length;
+    txt(p, String(k), X0 + b * PITCH, 348 + stack * 34, m('pigeon') + .9 + i * .18,
+      { size: 19, fill: b === 3 ? RED : BLUE, weight: 700, font: MONO });
+  });
+  txt(p, '9 个键 → 必然有桶被撞两次', 800, 480, m('pigeon') + 2.7, { size: 20, fill: RED });
+
+  notes(p, 'n > m 时鸽巢原理保证冲突；n < m 时随机落点也会撞 —— 这是概率，不是 bug', 552, m('prob'), INK, 20);
+
+  const sh = card(p, 800, 646, 1180, 62, GOLD, m('shift'));
+  ctext(sh, '核心难题不是「怎么不冲突」，而是「冲突了怎么办」', 0, { size: 21, fill: GOLD, weight: 700 });
+
+  const c1 = card(p, 400, 764, 620, 72, CYAN, m('two'));
+  ctext(c1, '① 链地址法', 0, { size: 23, fill: CYAN, weight: 700 });
+  const c2 = card(p, 1200, 764, 620, 72, PURPLE, m('two') + .5);
+  ctext(c2, '② 开放寻址', 0, { size: 23, fill: PURPLE, weight: 700 });
+  breathe(c2, dur);
+}],
+
+/* ---- 5 ---- */
+['chaining', '链地址法', (m, dur) => {
+  const p = panel(0);
+  head(p, '链地址法：每个桶挂一条链表', m('title'));
+
+  const M = 7, W = 130, PITCH = 160, X0 = 800 - (M - 1) * PITCH / 2;
+  const cx = i => X0 + i * PITCH;
+  for (let i = 0; i < M; i++) {
+    cell(p, cx(i), 210, W, 64, null, '#3d5266', m('idea') + i * .05);
+    txt(p, i, cx(i), 168, m('idea') + .4, { size: 16, fill: DIM });
+  }
+
+  // 预置链：桶 1 的链头位置留给稍后插入的 15
+  const chains = { 1: [22, 8], 3: [10, 17], 5: [12, 19] };
+  const d0 = { 1: 1, 3: 0, 5: 0 };
+  const nodeY = d => 288 + d * 58;
+  Object.keys(chains).forEach(b => {
+    const buf = +b, base = d0[buf];
+    line(p, cx(buf), 242, cx(buf), nodeY(base) - 22, '#3d5266', m('idea') + .8, { sw: 2 });
+    chains[b].forEach((k, j) => {
+      const d = base + j;
+      if (j > 0) line(p, cx(buf), nodeY(d - 1) + 22, cx(buf), nodeY(d) - 22, '#3d5266', m('idea') + .8, { sw: 2 });
+      cell(p, cx(buf), nodeY(d), 84, 44, k, BLUE, m('idea') + .9, { size: 19 });
+    });
+  });
+
+  // 插入 15：15 mod 7 = 1 → 桶 1 的链头
+  txt(p, '插入 15：15 mod 7 = 1 → 落到桶 1 的链头，O(1)', 800, 448, m('insert'), { size: 21, fill: GREEN });
+  cell(p, cx(1), nodeY(0), 84, 44, 15, GREEN, m('insert') + .5, { size: 19 });
+
+  notes(p, '查 8：算下标 = 1，沿链走 15 → 22 → 8', 506, m('search'), CYAN, 20);
+  notes(p, '删除同理：算下标，在链上摘掉就行', 552, m('delete'), INK, 20);
+  notes(p, '这是它比开放寻址省心的地方 —— 删除不用特殊处理', 596, m('easy'), DIM, 19);
+
+  const c = card(p, 800, 668, 1160, 58, GOLD, m('cost'));
+  ctext(c, '代价 = 链长 = 平均每条链挂多少键', 0, { size: 21, fill: GOLD, weight: 600 });
+
+  const al = card(p, 800, 772, 1160, 76, PURPLE, m('alpha'));
+  ctext(al, '装填因子  α = n / m', -17, { size: 23, fill: PURPLE, weight: 700, font: MONO });
+  ctext(al, 'α 就是平均链长', 20, { size: 19, fill: DIM });
+  breathe(al, dur);
+}],
+
+/* ---- 6 ---- */
+['loadfactor', '装填因子与期望代价', (m, dur) => {
+  const p = panel(0);
+  head(p, '装填因子 α 决定一切', m('title'));
+
+  const d = card(p, 800, 186, 900, 66, PURPLE, m('title') + 1.2);
+  ctext(d, 'α = n / m   （平均每条链的长度）', 0, { size: 23, fill: PURPLE, weight: 700, font: MONO });
+
+  const l = card(p, 420, 306, 660, 96, RED, m('unsucc'));
+  ctext(l, '不成功查找', -22, { size: 21, fill: RED, weight: 700 });
+  ctext(l, '≈ α 次', 20, { size: 24, fill: INK, weight: 700, font: MONO });
+
+  const r = card(p, 1180, 306, 660, 96, GREEN, m('succ'));
+  ctext(r, '成功查找', -22, { size: 21, fill: GREEN, weight: 700 });
+  ctext(r, '≈ 1 + α/2 次', 20, { size: 24, fill: INK, weight: 700, font: MONO });
+
+  notes(p, '（均匀散列假设：每个键等概率落到每个桶）', 400, m('unsucc') + 1.2, DIM, 19);
+
+  const k = card(p, 800, 486, 1180, 62, GOLD, m('key'));
+  ctext(k, '两个式子只跟 α 有关 —— 跟 n、m 各自多大无关', 0, { size: 21, fill: GOLD, weight: 700 });
+
+  // α 与代价的小表
+  const rows = [['α = 1', '1.5 次'], ['α = 2', '2.0 次'], ['α = 4', '3.0 次']];
+  rows.forEach(([a1, a2], i) => {
+    const x = 800 + (i - 1) * 340;
+    const g = card(p, x, 604, 300, 78, CYAN, m('const') + i * .25);
+    ctext(g, a1, -15, { size: 20, fill: CYAN, weight: 700, font: MONO });
+    ctext(g, '成功查找 ' + a2, 18, { size: 19, fill: INK, weight: 500 });
+  });
+
+  const re = card(p, 800, 742, 1240, 70, GREEN, m('real'));
+  ctext(re, 'O(1) 的真正含义：不是一次，是一个不随 n 增长的常数', 0, { size: 21, fill: GREEN, weight: 700 });
+  breathe(re, dur);
+}],
+
+/* ---- 7 ---- */
+['resize', '动态扩容与摊还分析', (m, dur) => {
+  const p = panel(0);
+  head(p, '动态扩容：rehash 与摊还', m('title'));
+
+  const keys = [3, 9, 14, 12];   // 4 个键 mod 4 与 mod 8 都互不相同，避免演示图里重叠
+
+  // 旧表 m = 4
+  txt(p, '旧表  m = 4，α = 1', 800, 160, m('title') + .8, { size: 19, fill: DIM });
+  for (let i = 0; i < 4; i++) {
+    cell(p, 635 + i * 110, 224, 92, 64, '', '#3d5266', m('title') + 1.1);
+    txt(p, i, 635 + i * 110, 272, m('title') + 1.3, { size: 15, fill: DIM });
+  }
+  keys.forEach(k => txt(p, String(k), 635 + (k % 4) * 110, 224, m('title') + 1.6,
+    { size: 20, fill: BLUE, weight: 700, font: MONO }));
+
+  // 新表 m = 8
+  txt(p, '新表  m = 8', 800, 356, m('grow'), { size: 19, fill: DIM });
+  for (let i = 0; i < 8; i++) {
+    cell(p, 235 + i * 150, 424, 128, 64, '', '#3d5266', m('grow') + .2 + i * .04);
+    txt(p, i, 235 + i * 150, 472, m('grow') + .6, { size: 15, fill: DIM });
+  }
+
+  // rehash：新下标 = k mod 8
+  keys.forEach((k, i) => {
+    const t = m('rehash') + i * .35;
+    txt(p, String(k), 235 + (k % 8) * 150, 424, t, { size: 20, fill: GREEN, weight: 700, font: MONO });
+  });
+
+  notes(p, '注意：不是拷贝数组 —— m 变了，k mod m 全变，每个键都要重算下标', 540, m('careful'), ORANGE, 20);
+
+  const c = card(p, 800, 626, 1160, 58, RED, m('cost'));
+  ctext(c, '一次扩容要搬 n 个键 —— 看起来很贵', 0, { size: 21, fill: RED });
+
+  notes(p, '但两次扩容之间，至少要插入同样多的键来「付账」', 716, m('amortize'), GOLD, 20);
+
+  const a = card(p, 800, 800, 1200, 62, GREEN, m('avg'));
+  ctext(a, '摊到每次插入仍是 O(1) —— 这就是为什么扩容在 α ≈ 0.75 才做', 0, { size: 20, fill: GREEN, weight: 700 });
+  breathe(a, dur);
+}],
+
+/* ---- 8 ---- */
+['open', '开放寻址：线性探测', (m, dur) => {
+  const p = panel(0);
+  head(p, '开放寻址：不挂链，冲突就往后找', m('title'));
+
+  const N = 10, W = 108, PITCH = 128, X0 = 800 - (N - 1) * PITCH / 2;
+  const at = i => X0 + i * PITCH;
+  for (let i = 0; i < N; i++) {
+    cell(p, at(i), 300, W, 72, null, '#3d5266', m('title') + .8 + i * .04);
+    txt(p, i, at(i), 352, m('title') + 1.1, { size: 16, fill: DIM });
+  }
+  txt(p, '13', at(3), 300, m('title') + 1.5, { size: 21, fill: BLUE, weight: 700, font: MONO });
+
+  notes(p, '不挂链 → 一个桶只放一个键 → m ≥ n，α 天然小于 1', 426, m('limit'), GOLD, 20);
+
+  // 插入 23：算出 3 但被占 → 往后一格
+  txt(p, '插入 23：23 mod 10 = 3，被 13 占着', 800, 492, m('probe'), { size: 20, fill: ORANGE });
+  arwd(p, at(3), 232, at(4), 232, ORANGE, m('probe') + .5);
+  txt(p, '23', at(4), 300, m('probe') + .9, { size: 21, fill: GREEN, weight: 700, font: MONO });
+
+  notes(p, '线性探测：往后一格一格试，到底绕回开头', 552, m('linear'), CYAN, 20);
+
+  // 插入 33：3、4 都被占 → 5
+  arwd(p, at(4), 232, at(5), 232, GREEN, m('search') + .2);
+  txt(p, '33', at(5), 300, m('search') + .5, { size: 21, fill: GREEN, weight: 700, font: MONO });
+  notes(p, '查 33：算下标 3，往后走 3 → 4 → 5，碰到就停', 610, m('search') + .8, INK, 20);
+
+  notes(p, '遇到空位 = 断定不存在（插入时走的是同一条路径）', 664, m('stop'), GOLD, 20);
+
+  const w = card(p, 800, 772, 1200, 62, PURPLE, m('why'));
+  ctext(w, '所以停止条件是「撞见空位」，不是「走完全表」', 0, { size: 20, fill: PURPLE, weight: 700 });
+  breathe(w, dur);
+}],
+
+/* ---- 9 ---- */
+['clustering', '一次聚集与墓碑', (m, dur) => {
+  const p = panel(0);
+  head(p, '一次聚集：线性探测的著名毛病', m('title'));
+
+  const N = 12, W = 88, PITCH = 106, X0 = 800 - (N - 1) * PITCH / 2;
+  const at = i => X0 + i * PITCH;
+  const occ = { 2: '2', 3: '3', 4: '4', 5: '5', 6: '6', 8: '8' };
+  let g4 = null;
+  for (let i = 0; i < N; i++) {
+    const on = occ[i];
+    const g = cell(p, at(i), 232, W, 68, on ?? '', on ? BLUE : '#3d5266', m('title') + .6 + i * .04, { size: 20 });
+    if (i === 4) g4 = g;
+    txt(p, i, at(i), 296, m('title') + .9, { size: 15, fill: DIM });
+  }
+
+  // 聚集区间 2..6 高亮
+  const cl = G(p, { o: 0 });
+  mk('rect', { x: at(2) - W / 2 - 12, y: 178, width: (at(6) - at(2)) + W + 24, height: 92,
+    rx: 14, fill: 'none', stroke: RED, 'stroke-width': 3, 'stroke-dasharray': '8 6' }, cl);
+  tw(cl, { o: 1 }, m('cluster'), .5);
+  txt(p, '一段连续被占 → 后来的键全被挤到这一段末尾', 800, 344, m('cluster') + .6, { size: 20, fill: RED });
+
+  notes(p, '这一段越长，越容易被撞上 —— 正反馈', 412, m('grow'), ORANGE, 20);
+
+  const w = card(p, 800, 494, 1180, 56, RED, m('worse'));
+  ctext(w, 'α = 0.9 时，不成功查找的平均探测次数已接近 50 次', 0, { size: 20, fill: RED, weight: 700 });
+
+  const b = card(p, 800, 588, 1180, 58, GOLD, m('bound'));
+  ctext(b, '所以开放寻址的 α 要压得更低：一般控制在 0.5 ~ 0.7', 0, { size: 20, fill: GOLD, weight: 700 });
+
+  notes(p, '第二个坑：删除 —— 不能真的把元素抹掉', 690, m('delete'), INK, 20);
+
+  // 墓碑：把 4 变成墓碑
+  // 把 4 换成墓碑：原格子淡出，墓碑淡入
+  tw(g4, { o: 0 }, m('tomb'), .4);
+  cell(p, at(4), 232, W, 68, '†', ORANGE, m('tomb') + .25, { size: 26 });
+  txt(p, '墓碑 †：位置空出来，但查找经过时要继续往后走', 800, 758, m('tomb') + .6, { size: 20, fill: ORANGE });
+
+  notes(p, '否则「遇空位就停」会在这里提前终止，后面的键就找不到了；墓碑多了要重建', 822, m('fix'), DIM, 19);
+}],
+
+/* ---- 10 ---- */
+['goodhash', '好的散列函数与碰撞攻击', (m, dur) => {
+  const p = panel(0);
+  head(p, '好的散列函数，与碰撞攻击', m('title'));
+
+  const f = card(p, 800, 180, 1000, 66, CYAN, m('mult'));
+  ctext(f, '乘法散列：h(k) = ⌊ m · (kA mod 1) ⌋      A ≈ 0.618', 0, { size: 22, fill: CYAN, weight: 700, font: MONO });
+
+  notes(p, '常数取黄金比例的倒数，它的倍数小数部分分布特别均匀', 268, m('golden'), GOLD, 20);
+
+  // 两组桶分布：均匀 vs 全撞一个
+  const M = 8, W = 64, PITCH = 76, X0 = 320;
+  const lx = i => X0 + i * PITCH;        // 320 .. 852
+  const rx = i => 1000 + i * PITCH;      // 1000 .. 1532
+
+  txt(p, '正常输入：8 个键，8 个桶', 586, 342, m('weak'), { size: 19, fill: GREEN });
+  for (let i = 0; i < M; i++) cell(p, lx(i), 400, W, 56, '1', '#2f4a5e', m('weak') + .3 + i * .05, { size: 17, textFill: GREEN });
+
+  txt(p, '对抗输入：8 个键全撞一个桶', 1266, 342, m('attack'), { size: 19, fill: RED });
+  for (let i = 0; i < M; i++) cell(p, rx(i), 400, W, 56, i === 0 ? '8' : null, i === 0 ? RED : '#2f4a5e', m('attack') + .3 + i * .05, { size: 17 });
+
+  notes(p, '散列函数是公开的、确定的 → 对手能构造一批全撞同一个桶的键', 496, m('attack') + .8, ORANGE, 20);
+
+  const re = card(p, 800, 582, 1180, 56, RED, m('real'));
+  ctext(re, '把 O(1) 打成 O(n) —— 哈希碰撞攻击是真实的安全问题', 0, { size: 20, fill: RED, weight: 700 });
+
+  const u = card(p, 800, 686, 1200, 66, PURPLE, m('universal'));
+  ctext(u, '通用散列：从一族函数里随机挑一个，每次运行都不同', 0, { size: 21, fill: PURPLE, weight: 600 });
+
+  const ex = card(p, 800, 790, 1200, 62, GREEN, m('expect'));
+  ctext(ex, '这样「期望 O(1)」才对任意固定输入成立 —— 注意是期望', 0, { size: 20, fill: GREEN, weight: 700 });
+  breathe(ex, dur);
+}],
+
+/* ---- 11 ---- */
+['compare', '散列表 vs 平衡二叉搜索树', (m, dur) => {
+  const p = panel(0);
+  head(p, '散列表 vs 平衡搜索树', m('title'));
+
+  const LX = 480, RX = 1180, HY = 196;
+  const h1 = card(p, LX, HY, 620, 64, CYAN, m('hash'));
+  ctext(h1, '散列表', 0, { size: 23, fill: CYAN, weight: 700 });
+  const h2 = card(p, RX, HY, 620, 64, GOLD, m('bst'));
+  ctext(h2, '平衡二叉搜索树', 0, { size: 23, fill: GOLD, weight: 700 });
+
+  const rows = [
+    ['查找 / 插入 / 删除', '平均 O(1)', 'O(log n)'],
+    ['最坏情况', 'O(n)', 'O(log n) 保证'],
+    ['键需要可比较？', '不需要', '需要'],
+    ['按顺序遍历', '不支持', '支持'],
+    ['范围查询 / 前驱后继', '不支持', '支持'],
+  ];
+  rows.forEach(([a, b, c], i) => {
+    const y = 292 + i * 74;
+    txt(p, a, 800, y, m('hash') + .5 + i * .2, { size: 19, fill: DIM });
+    txt(p, b, LX, y, m('hash') + .5 + i * .2, { size: 20, fill: CYAN, weight: 600 });
+    txt(p, c, RX, y, m('bst') + i * .2, { size: 20, fill: GOLD, weight: 600 });
+  });
+
+  const ch = card(p, 800, 700, 1200, 62, GREEN, m('choose'));
+  ctext(ch, '只问在不在 → 散列表；要顺序、要范围 → 平衡树', 0, { size: 21, fill: GREEN, weight: 700 });
+
+  notes(p, '还有一点常被忽略：散列表的常数优势依赖内存局部性', 792, m('cache'), DIM, 20);
+
+  const ca = card(p, 800, 858, 1160, 56, PURPLE, m('cache') + 1.4);
+  ctext(ca, '链地址法跳来跳去，缓存上其实不如开放寻址', 0, { size: 20, fill: PURPLE, weight: 600 });
+  breathe(ca, dur);
+}],
+
+/* ---- 12 ---- */
+['summary', '回顾：三件事', (m, dur) => {
+  const p = panel(0);
+  head(p, '回顾：三件事', m('title'));
+
+  const i1 = card(p, 800, 202, 1220, 74, GREEN, m('one'));
+  ctext(i1, '① 散列表 = 数组 + 散列函数，把查找变成算下标', 0, { size: 21, fill: GREEN, weight: 600 });
+
+  const i2 = card(p, 800, 330, 1220, 96, GOLD, m('two'));
+  ctext(i2, '② 冲突是必然的，两种解法各有取舍', -22, { size: 21, fill: GOLD, weight: 700 });
+  ctext(i2, '链地址法删除简单；开放寻址缓存友好，但要墓碑', 22, { size: 20, fill: INK, weight: 500 });
+
+  const i3 = card(p, 800, 478, 1220, 78, CYAN, m('three'));
+  ctext(i3, '③ O(1) 是「不随 n 增长的常数」，前提是 α 被控住', 0, { size: 21, fill: CYAN, weight: 600 });
+
+  const lo = card(p, 800, 604, 1000, 60, RED, m('lost'));
+  ctext(lo, '但它丢掉了一样东西：顺序', 0, { size: 21, fill: RED, weight: 700 });
+
+  const nx = card(p, 800, 736, 1160, 80, PURPLE, m('next'));
+  ctext(nx, '下一章：Treap 与跳表', -13, { size: 23, fill: PURPLE, weight: 700 });
+  ctext(nx, '既有 O(log n)，又保留有序性', 24, { size: 19, fill: DIM, weight: 500 });
+  breathe(nx, dur);
+}],
+
+];
+
+BEATS = BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+window.BEATS = BEATS;
+boot();
+</script>
+<script src="../analytics-config.js"></script>
+<script src="../analytics.js"></script>
+</body>
+</html>

@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第四十七章 NP 完全性（下）：经典问题与近似算法</title>
+<link rel="stylesheet" href="../lib/engine.css">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/math.js"></script>
+<script src="audio/zh/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 47, title: 'NP 完全性（下）：经典问题与近似算法', language: 'zh', minutes: 9 };
+
+/* ---------- 配色 ---------- */
+const INK    = '#ecf0f1';
+const DIM    = '#8fa3b0';
+const PANEL  = '#22303f';
+const GRID   = '#31465c';
+const BLUE   = '#4facfe';
+const GREEN  = '#43e97b';
+const RED    = '#ff6b6b';
+const GOLD   = '#f9c74f';
+const PURPLE = '#b388ff';
+const CYAN   = '#22d3ee';
+const ORANGE = '#fb923c';
+const MONO   = '"SF Mono","JetBrains Mono",Menlo,Consolas,monospace';
+
+/* ---------- 基础工具 ---------- */
+const cen = e => { e.setAttribute('dominant-baseline', 'central'); return e; };
+
+function txt(p, str, x, y, t, o = {}) {
+  const { size = 22, fill = INK, anchor = 'middle', weight = 500, font = undefined, dur = .45 } = o;
+  const e = T(p, str, { x, y, size, fill, anchor, weight, font, o: t === undefined ? 1 : 0 });
+  cen(e);
+  if (t !== undefined) tw(e, { o: 1 }, t, dur);
+  return e;
+}
+function card(p, x, y, w, h, color, t, o = {}) {
+  const g = G(p, { x, y, o: 0 });
+  mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 14,
+    fill: o.fill ?? PANEL, stroke: color, 'stroke-width': o.sw ?? 2 }, g);
+  if (t !== undefined) tw(g, { o: 1 }, t, o.dur ?? .42);
+  return g;
+}
+function ctext(g, str, dy, o = {}) {
+  return cen(T(g, str, { x: 0, y: dy, size: o.size ?? 22, fill: o.fill ?? INK,
+    anchor: 'middle', weight: o.weight ?? 600, font: o.font }));
+}
+function arwd(p, x1, y1, x2, y2, color, t, o = {}) {
+  const g = G(p, { o: 0 });
+  const ang = Math.atan2(y2 - y1, x2 - x1), L = 13;
+  mk('line', { x1, y1, x2: x2 - Math.cos(ang) * L, y2: y2 - Math.sin(ang) * L,
+    stroke: color, 'stroke-width': o.sw ?? 2.2, 'stroke-linecap': 'round' }, g);
+  mk('polygon', {
+    points: `${x2},${y2} ${x2 - Math.cos(ang - .4) * L},${y2 - Math.sin(ang - .4) * L} ${x2 - Math.cos(ang + .4) * L},${y2 - Math.sin(ang + .4) * L}`,
+    fill: color }, g);
+  if (t !== undefined) tw(g, { o: 1 }, t, .4);
+  return g;
+}
+function dot(p, x, y, r, color, t, o = {}) {
+  const g = G(p, { o: 0 });
+  const c = mk('circle', { cx: x, cy: y, r, fill: color, stroke: color, 'stroke-width': o.sw ?? 2.4 }, g);
+  if (o.label) cen(T(g, o.label, { x, y: y + 1, size: o.size ?? 18,
+    fill: o.textFill ?? INK, anchor: 'middle', weight: 700 }));
+  if (t !== undefined) tw(g, { o: 1 }, t, .38);
+  return { g, c };
+}
+function line(p, x1, y1, x2, y2, color, t, o = {}) {
+  const e = mk('line', { x1, y1, x2, y2, stroke: color, 'stroke-width': o.sw ?? 2,
+    'stroke-dasharray': o.dash ?? 'none', 'stroke-linecap': 'round', opacity: 0 }, p);
+  if (t !== undefined) tw(e, { o: o.o ?? .95 }, t, .4);
+  return e;
+}
+function head(p, str, t) {
+  return txt(p, str, 800, 72, t, { size: 33, weight: 700, fill: INK });
+}
+function notes(p, str, y, t, color, size) {
+  return txt(p, str, 800, y, t, { size: size ?? 22, fill: color ?? DIM });
+}
+/* 收尾：最后一句时让结论卡轻微放大，避免动画提前收尾 */
+function breathe(g, dur) {
+  if (!g) return;
+  tw(g, { s: 1.045 }, Math.max(1, dur - 4.6), 2.9);
+}
+
+/* =========================================
+   BEATS
+   ========================================= */
+let BEATS = [
+
+/* ---- 1 ---- */
+['intro', '继承上一章的种子', (m, dur) => {
+  const p = panel(0);
+  head(p, '从一颗种子，长出一整片', m('title'));
+
+  const rc = card(p, 800, 180, 1080, 74, GREEN, m('recap'));
+  ctext(rc, '上一章：3-SAT 是第一个被严格证明的难问题', 0, { size: 23, fill: GREEN, weight: 600 });
+
+  const one = card(p, 800, 282, 1080, 64, GOLD, m('one'));
+  ctext(one, '它说的是：一堆三文字子句，能不能让全部成立', 0, { size: 22, fill: GOLD });
+
+  const ask = card(p, 800, 380, 1080, 64, ORANGE, m('ask'));
+  ctext(ask, '但一个孤立的难问题用处有限 —— 手上这个新问题，难不难？', 0, { size: 22, fill: ORANGE });
+
+  const ch = card(p, 800, 478, 1080, 70, CYAN, m('chain'));
+  ctext(ch, '归约：A ≤ₚ B   且  A 难   ⟹   B 也难', 0, { size: 23, fill: CYAN, weight: 700, font: MONO });
+
+  const pl = txt(p, '这一章：顺着归约链往下走，看「难」能传多远', 800, 570, m('plan'), { size: 22, fill: INK });
+
+  const nx = card(p, 800, 668, 1100, 78, PURPLE, m('next'));
+  ctext(nx, '然后讲更实际的：精确解不出来，工程上怎么办', 0, { size: 22, fill: PURPLE, weight: 600 });
+  breathe(nx, dur);
+}],
+
+/* ---- 2 ---- */
+['chain', '归约链全景', (m, dur) => {
+  const p = panel(0);
+  head(p, '归约链全景：难度怎么传播', m('title'));
+
+  const N = {
+    sat: { x: 210, y: 330, s: '3-SAT 种子', c: GREEN,  w: 200 },
+    is:  { x: 620, y: 330, s: '独立集',     c: ORANGE, w: 220 },
+    vc:  { x: 1080, y: 220, s: '顶点覆盖',   c: ORANGE, w: 240 },
+    clq: { x: 1080, y: 370, s: '团',        c: ORANGE, w: 160 },
+    cov: { x: 1450, y: 170, s: '集合覆盖',   c: RED,    w: 240 },
+    col: { x: 1450, y: 300, s: '图着色',     c: RED,    w: 220 },
+    sub: { x: 620, y: 560, s: '子集和',      c: RED,    w: 220 },
+    ham: { x: 1080, y: 560, s: '哈密顿回路', c: RED,    w: 260 },
+  };
+  const put = (k, t) => {
+    const n = N[k], g = card(p, n.x, n.y, n.w, 74, n.c, t, { dur: .5 });
+    ctext(g, n.s, 0, { size: 23, fill: n.c, weight: 700 });
+  };
+
+  put('sat', m('left'));
+  put('is', m('right'));
+  arwd(p, 315, 330, 500, 330, GOLD, m('right') - .25);
+
+  put('vc', m('more'));
+  put('clq', m('more') + .3);
+  arwd(p, 735, 322, 950, 236, GOLD, m('more') - .25);
+  arwd(p, 735, 348, 993, 366, GOLD, m('more') + .05);
+
+  put('cov', m('more2'));
+  put('col', m('more2') + .3);
+  arwd(p, 1205, 212, 1325, 182, GOLD, m('more2') - .25);
+  arwd(p, 1205, 240, 1330, 294, GOLD, m('more2') + .05);
+
+  put('sub', m('more3'));
+  put('ham', m('more3') + .3);
+  arwd(p, 250, 370, 505, 522, GOLD, m('more3') - .25);
+  arwd(p, 735, 560, 945, 560, GOLD, m('more3') + .05);
+
+  const mean = card(p, 800, 668, 1220, 60, GOLD, m('meaning'));
+  ctext(mean, '每条箭头：右边那个问题，至少和左边一样难', 0, { size: 21, fill: GOLD });
+
+  const cc = card(p, 800, 752, 1220, 60, GREEN, m('conclusion'));
+  ctext(cc, '所以一个 3-SAT，就长出了一整片难问题', 0, { size: 21, fill: GREEN, weight: 700 });
+
+  const tk = card(p, 800, 840, 1280, 62, PURPLE, m('takeaway'));
+  ctext(tk, '遇到新问题：先找一条归约，而不是先动手写算法', 0, { size: 21, fill: PURPLE, weight: 700 });
+  breathe(tk, dur);
+}],
+
+/* ---- 3 ---- */
+['subset', '子集和：和背包差在哪', (m, dur) => {
+  const p = panel(0);
+  head(p, '子集和：和背包到底差在哪', m('title'));
+
+  const df = card(p, 800, 168, 1120, 70, BLUE, m('def'));
+  ctext(df, '给一堆整数和目标 T：能不能挑出一些，加起来正好等于 T？', 0, { size: 21, fill: BLUE });
+
+  notes(p, '它和第 14 章的背包几乎一样，差别却很关键：', 246, m('vs'), INK, 21);
+
+  const l = card(p, 420, 352, 640, 152, GOLD, m('pseudo'));
+  ctext(l, '背包  O(nW)', -48, { size: 25, fill: GOLD, weight: 700, font: MONO });
+  ctext(l, 'W 是数值，二进制只要 log W 位', -6, { size: 19, fill: INK, weight: 500 });
+
+  const lw = ctext(l, 'W 很大 → 相对输入长度是指数', 44, { size: 19, fill: ORANGE, weight: 600 });
+  put(lw, { o: 0 });
+  tw(lw, { o: 1 }, m('exp'), .45);
+
+  const r = card(p, 1180, 352, 640, 152, RED, m('named'));
+  ctext(r, '伪多项式', -48, { size: 25, fill: RED, weight: 700 });
+  ctext(r, '多项式的是「数值」，不是「位数」', -6, { size: 19, fill: INK, weight: 500 });
+  ctext(r, '所以它不是真正的多项式算法', 44, { size: 19, fill: RED, weight: 600 });
+
+  const real = card(p, 800, 484, 1120, 66, ORANGE, m('real'));
+  ctext(real, '子集和 / 划分：没有这样的参数可借', 0, { size: 21, fill: ORANGE });
+
+  notes(p, '目标值本身就是要凑出来的，没有可当表长的量', 566, m('whole'), INK, 21);
+
+  const dv = card(p, 800, 656, 1120, 70, PURPLE, m('divide'));
+  ctext(dv, '所以它是真的难：判定「能不能正好凑出 T」是 NP 完全的', 0, { size: 21, fill: PURPLE });
+
+  const tk = card(p, 800, 758, 1240, 64, CYAN, m('takeaway'));
+  ctext(tk, '口诀：看到多项式复杂度，先问参数是「数值」还是「规模」', 0, { size: 21, fill: CYAN, weight: 700 });
+  breathe(tk, dur);
+}],
+
+/* ---- 4 ---- */
+['hamilton', '哈密顿回路：和 MST 差一条约束', (m, dur) => {
+  const p = panel(0);
+  head(p, '哈密顿回路：和 MST 只差一条约束', m('title'));
+
+  const df = card(p, 800, 205, 1120, 70, BLUE, m('def'));
+  ctext(df, '走遍所有顶点，每个恰好一次，最后回到起点', 0, { size: 22, fill: BLUE });
+
+  const l = card(p, 420, 390, 640, 132, GREEN, m('mst'));
+  ctext(l, '最小生成树', -34, { size: 24, fill: GREEN, weight: 700 });
+  ctext(l, '只要连通 + 无环', 6, { size: 20, fill: INK, weight: 500 });
+
+  const lok = ctext(l, '贪心就能解  ✓', 44, { size: 20, fill: GREEN, weight: 700 });
+  put(lok, { o: 0 });
+  tw(lok, { o: 1 }, m('mst2'), .45);
+
+  const r = card(p, 1180, 390, 640, 132, RED, m('diff'));
+  ctext(r, '哈密顿回路', -34, { size: 24, fill: RED, weight: 700 });
+  ctext(r, '连通 + 无环 + 每点度数恰好为 2', 6, { size: 20, fill: INK, weight: 500 });
+
+  const rbad = ctext(r, 'NP 完全  ✗', 44, { size: 20, fill: RED, weight: 700 });
+  put(rbad, { o: 0 });
+  tw(rbad, { o: 1 }, m('jump'), .45);
+
+  line(p, 800, 330, 800, 452, ORANGE, m('diff') + .4, { sw: 3, dash: '7 6' });
+  notes(p, '只多「度数恰好为二」这一条', 522, m('diff') + .7, ORANGE, 20);
+
+  const tsp = card(p, 800, 640, 1120, 74, GOLD, m('tsp'));
+  ctext(tsp, 'TSP = 加权版：不只走一圈，还要最短的那一圈', 0, { size: 22, fill: GOLD });
+
+  const why = card(p, 800, 755, 1200, 66, PURPLE, m('why'));
+  ctext(why, '旅行商难，不是因为城市多 —— 是「恰好一圈」这个约束本身难', 0, { size: 21, fill: PURPLE });
+  breathe(why, dur);
+}],
+
+/* ---- 5 ---- */
+['coloring', '图着色：从 2 到 3 就跨过了坎', (m, dur) => {
+  const p = panel(0);
+  head(p, '图着色：从 2 到 3，就跨过了那道坎', m('title'));
+
+  const df = card(p, 800, 168, 1120, 70, BLUE, m('def'));
+  ctext(df, '给每点染色，相邻点颜色不同；k 种颜色够不够？', 0, { size: 21, fill: BLUE });
+
+  const l = card(p, 420, 316, 640, 128, GREEN, m('two'));
+  ctext(l, 'k = 2：二分图', -32, { size: 24, fill: GREEN, weight: 700 });
+  ctext(l, '一遍 BFS 交替染色', 8, { size: 20, fill: INK, weight: 500 });
+
+  const lb = ctext(l, 'O(V + E)  ✓', 44, { size: 20, fill: GREEN, weight: 700, font: MONO });
+  put(lb, { o: 0 });
+  tw(lb, { o: 1 }, m('bfs'), .45);
+
+  const r = card(p, 1180, 316, 640, 128, RED, m('three'));
+  ctext(r, 'k = 3：三着色', -32, { size: 24, fill: RED, weight: 700 });
+  ctext(r, '只多了一种颜色', 8, { size: 20, fill: INK, weight: 500 });
+  ctext(r, 'NP 完全  ✗', 44, { size: 20, fill: RED, weight: 700 });
+
+  const gp = card(p, 800, 452, 1000, 58, ORANGE, m('gap'));
+  ctext(gp, '「阈值」现象：难度在 2 → 3 处跳变', 0, { size: 20, fill: ORANGE, weight: 600 });
+
+  const cq = card(p, 800, 570, 1120, 72, PURPLE, m('clique'));
+  ctext(cq, '团问题：找大小为 k 的完全子图', 0, { size: 22, fill: PURPLE });
+
+  notes(p, '它和独立集是同一件事：取补图，独立集就变成团', 668, m('clique2'), GOLD, 21);
+
+  const sm = card(p, 800, 764, 1120, 66, CYAN, m('same'));
+  ctext(sm, '所以团也是 NP 完全的', 0, { size: 21, fill: CYAN, weight: 700 });
+  breathe(sm, dur);
+}],
+
+/* ---- 6 ---- */
+['decide-hard', '判定难 ⟹ 优化也难', (m, dur) => {
+  const p = panel(0);
+  head(p, '判定难，意味着优化也难', m('title'));
+
+  const l = card(p, 400, 246, 580, 120, GREEN, m('opt'));
+  ctext(l, '会求最优值', -24, { size: 23, fill: GREEN, weight: 700 });
+  ctext(l, '就能回答「有没有 ≤ 它」', 20, { size: 20, fill: INK, weight: 500 });
+
+  const r = card(p, 1200, 246, 580, 120, CYAN, m('bisect'));
+  ctext(r, '会判定', -24, { size: 23, fill: CYAN, weight: 700 });
+  ctext(r, '二分就能逼出最优值', 20, { size: 20, fill: INK, weight: 500 });
+
+  arwd(p, 700, 226, 900, 226, GOLD, m('opt') + .5);
+  arwd(p, 900, 272, 700, 272, GOLD, m('bisect') + .4);
+
+  const sm = card(p, 800, 452, 1080, 76, PURPLE, m('same'));
+  ctext(sm, '两个方向都是多项式次调用  ⟹  两者难度等价', 0, { size: 22, fill: PURPLE, weight: 700 });
+
+  notes(p, '这就是上一章一上来就把问题改写成「是 / 否」的理由', 566, m('why'), GOLD, 21);
+
+  const cc = card(p, 800, 668, 1160, 68, GREEN, m('concl'));
+  ctext(cc, '只需研究判定版本，结论自动适用于优化版本', 0, { size: 21, fill: GREEN, weight: 700 });
+  breathe(cc, dur);
+}],
+
+/* ---- 7 ---- */
+['routes', '三条路，重点讲近似', (m, dur) => {
+  const p = panel(0);
+  head(p, '三条路，重点讲近似', m('title'));
+
+  const ways = [
+    { x: 350, t: '① 小规模精确', c: GREEN },
+    { x: 800, t: '② 近似算法',   c: GOLD },
+    { x: 1250, t: '③ 启发式',    c: PURPLE },
+  ];
+  ways.forEach((w, i) => {
+    const g = card(p, w.x, 215, 400, 90, w.c, m('three') + i * .4);
+    ctext(g, w.t, 0, { size: 24, fill: w.c, weight: 700 });
+  });
+
+  card(p, 800, 215, 424, 114, GOLD, m('focus'), { sw: 4, fill: 'none' });
+
+  notes(p, '近似是三条里唯一能给出「可证明」质量保证的', 328, m('guarantee'), INK, 21);
+
+  const qt = card(p, 800, 396, 1180, 56, GOLD, m('guarantee') + 1.3);
+  ctext(qt, '不是「跑得快、看起来不错」—— 而是「最坏情况不超过最优解多少倍」', 0, { size: 20, fill: GOLD, weight: 600 });
+
+  const lb = txt(p, '近似比  ρ(n)', 800, 496, m('def'), { size: 24, fill: CYAN, weight: 700 });
+
+  const fm = card(p, 800, 588, 1200, 76, CYAN, m('formal'));
+  ctext(fm, '对任意规模 n： 解 ≤ ρ(n) × 最优解', 0, { size: 22, fill: CYAN, weight: 700, font: MONO });
+
+  notes(p, 'ρ 越接近 1 越好；ρ = 1 就是精确算法', 700, m('better'), DIM, 21);
+
+  // ρ 刻度轴：把抽象的近似比落到具体位置（后续两章会用到 2 与 ∞）
+  const t0 = m('better') + 1.4;
+  line(p, 380, 790, 1220, 790, DIM, t0, { sw: 2, o: .8 });
+  arwd(p, 1220, 790, 1264, 790, DIM, t0 + .25);
+  const tick = (x, lab, sub, col, dt) => {
+    line(p, x, 772, x, 808, col, t0 + dt, { sw: 3 });
+    txt(p, lab, x, 828, t0 + dt, { size: 21, fill: col, weight: 700 });
+    txt(p, sub, x, 858, t0 + dt, { size: 17, fill: DIM });
+  };
+  tick(420, '1', '精确算法', GREEN, .45);
+  tick(800, '2', '顶点覆盖', GOLD, .8);
+  tick(1180, '∞', '一般 TSP', RED, 1.15);
+
+  breathe(fm, dur);
+}],
+
+/* ---- 8 ---- */
+['vc-approx', '顶点覆盖的 2-近似', (m, dur) => {
+  const p = panel(0);
+  head(p, '顶点覆盖的 2-近似：三步', m('title'));
+
+  const V = { A: [290, 250], B: [610, 250], C: [290, 430], D: [610, 430], E: [880, 340] };
+  const E = { AB: ['A', 'B'], AC: ['A', 'C'], BD: ['B', 'D'], CD: ['C', 'D'], BE: ['B', 'E'], DE: ['D', 'E'] };
+  const eg = {};
+  Object.keys(E).forEach(k => {
+    const [a, b] = E[k];
+    eg[k] = line(p, V[a][0], V[a][1], V[b][0], V[b][1], '#5a769a', m('title') + .4, { sw: 3, o: 1 });
+  });
+  const nd = {};
+  Object.keys(V).forEach(k => {
+    nd[k] = dot(p, V[k][0], V[k][1], 27, BLUE, m('title') + .7, { label: k, textFill: '#0d1b24', size: 20 });
+  });
+
+  const LX = 1230;
+  const lab = (str, y, t, c) => txt(p, str, LX, y, t, { size: 21, fill: c, anchor: 'middle', weight: 600 });
+
+  notes(p, '算法只有三步，简单得出人意料', 200, m('intro'), DIM, 21);
+
+  // ① 挑 AB —— 用叠加高亮线，不能在建元素时直接改 stroke（那样从 t=0 就是绿的）
+  line(p, V.A[0], V.A[1], V.B[0], V.B[1], GREEN, m('step1'), { sw: 5 });
+  ['A', 'B'].forEach(k => {
+    tw(nd[k].c, { c_fill: GREEN }, m('step1'), .35);
+    tw(nd[k].c, { c_stroke: GREEN }, m('step1'), .35);
+  });
+  lab('① 挑一条边 AB，两端都入解', 262, m('step1'), GREEN);
+
+  // ② 删掉被覆盖的边
+  ['AC', 'BD', 'BE'].forEach((k, i) => tw(eg[k], { o: .34 }, m('step2') + i * .25, .4));
+  lab('② 删掉被 A、B 覆盖的边', 318, m('step2'), CYAN);
+  lab('（删边，不是删点）', 358, m('step2b'), DIM);
+
+  // ③ 重复：挑 CD
+  ['C', 'D'].forEach(k => {
+    tw(nd[k].c, { c_fill: GREEN }, m('step3'), .35);
+    tw(nd[k].c, { c_stroke: GREEN }, m('step3'), .35);
+  });
+  line(p, V.C[0], V.C[1], V.D[0], V.D[1], GREEN, m('step3'), { sw: 5 });
+  tw(eg.DE, { o: .34 }, m('step3') + 1.1, .4);
+  lab('③ 再挑 CD → 共选中 4 个点', 414, m('step3'), GREEN);
+
+  const why = card(p, 800, 522, 1240, 56, ORANGE, m('why'));
+  ctext(why, '为什么保证是两倍？', 0, { size: 21, fill: ORANGE, weight: 700 });
+
+  notes(p, '关键：挑出来的边，两两之间没有公共端点', 592, m('key'), INK, 21);
+  notes(p, '（有的话，前面那一步已经把它删掉了）', 632, m('key2'), DIM, 20);
+
+  const bd = card(p, 800, 702, 1300, 60, GREEN, m('bound'));
+  ctext(bd, '这些边每条至少需 1 点 ⟹ OPT ≥ k/2 ⟹ k ≤ 2·OPT', 0, { size: 19, fill: GREEN, weight: 700, font: MONO });
+
+  notes(p, '我们每个挑中的边放了 2 个点 —— 正好是它的两倍', 768, m('twice'), GOLD, 21);
+
+  const cl = card(p, 800, 838, 1080, 56, CYAN, m('close'));
+  ctext(cl, '所以我们的解，不超过最优解的两倍', 0, { size: 21, fill: CYAN, weight: 700 });
+  breathe(cl, dur);
+}],
+
+/* ---- 9 ---- */
+['tsp-approx', 'TSP 的 2-近似：MST 绕行 + 抄近路', (m, dur) => {
+  const p = panel(0);
+  head(p, 'TSP 的 2-近似：MST 绕行 + 抄近路', m('title'));
+
+  // 顶点排成一条「拱形路径」，使得合成回路的收尾边是一条全新的弦
+  const V = { A: [430, 420], B: [600, 250], C: [830, 190], D: [1060, 250], E: [1230, 420] };
+  const mst = [['A', 'B'], ['B', 'C'], ['C', 'D'], ['D', 'E']];
+
+  Object.keys(V).forEach(k => {
+    dot(p, V[k][0], V[k][1], 25, BLUE, m('title') + .4, { label: k, textFill: '#061a26', size: 20 });
+  });
+
+  // 把线段沿法向平移 d 像素，让三层线并排可辨（否则完全重合，看不出区别）
+  const offs = (a, b, d) => {
+    const [x1, y1] = a, [x2, y2] = b;
+    const L = Math.hypot(x2 - x1, y2 - y1) || 1;
+    const nx = -(y2 - y1) / L * d, ny = (x2 - x1) / L * d;
+    return [x1 + nx, y1 + ny, x2 + nx, y2 + ny];
+  };
+
+  // ① MST —— 金色实线，法向 -8
+  mst.forEach(([a, b], i) => {
+    const [x1, y1, x2, y2] = offs(V[a], V[b], -8);
+    line(p, x1, y1, x2, y2, GOLD, m('mst') + i * .3, { sw: 3 });
+  });
+  notes(p, '① 求一棵最小生成树', 530, m('mst'), GOLD, 20);
+
+  // ② DFS 绕行 —— 青色虚线，法向 +8，与金线并排
+  mst.forEach(([a, b], i) => {
+    const [x1, y1, x2, y2] = offs(V[a], V[b], 8);
+    line(p, x1, y1, x2, y2, CYAN, m('walk') + i * .3, { sw: 5, dash: '9 7', o: .85 });
+  });
+  notes(p, '② 沿树 DFS 走一遍：每条树边正好走两次', 566, m('walk'), CYAN, 20);
+  notes(p, '→ 回路长度恰好 = 2 × MST', 602, m('twice'), CYAN, 20);
+
+  // ③ 抄近路 —— 绿线只画那条「不在树上」的收尾弦 E→A
+  line(p, V.E[0], V.E[1], V.A[0], V.A[1], GREEN, m('shortcut'), { sw: 4 });
+  notes(p, '③ 抄近路后：4 条树边 + 1 条收尾新边 E→A', 638, m('shortcut') + .2, GREEN, 20);
+  notes(p, '三角不等式保证抄近路只会更短', 674, m('tri'), DIM, 19);
+
+  notes(p, '最优回路去掉一条边 = 一棵生成树  ⟹  OPT ≥ MST', 712, m('opt'), GOLD, 20);
+
+  const cl = card(p, 800, 778, 1180, 58, PURPLE, m('close'));
+  ctext(cl, '我们 ≤ 2·MST ≤ 2·OPT', 0, { size: 22, fill: PURPLE, weight: 700, font: MONO });
+
+  const en = card(p, 800, 850, 900, 50, GREEN, m('end'));
+  ctext(en, '这就是 TSP 的两倍近似', 0, { size: 20, fill: GREEN, weight: 700 });
+  breathe(en, dur);
+}],
+
+/* ---- 10 ---- */
+['no-approx', '去掉三角不等式：连近似都没有', (m, dur) => {
+  const p = panel(0);
+  head(p, '去掉三角不等式，连近似都没有', m('title'));
+
+  const g1 = card(p, 800, 170, 1180, 70, RED, m('general'));
+  ctext(g1, '一般 TSP：不存在常数倍近似算法 —— 除非 P = NP', 0, { size: 21, fill: RED, weight: 700 });
+
+  notes(p, '思路：假设有 ρ 倍近似算法，拿它来判定哈密顿回路', 254, m('why'), INK, 21);
+
+  const l = card(p, 420, 372, 640, 128, GOLD, m('how'));
+  ctext(l, '有边：权 = 1', -30, { size: 23, fill: GOLD, weight: 700 });
+  ctext(l, 'n 个点全走遍 → 总长约 n', 16, { size: 20, fill: INK, weight: 500 });
+
+  const r = card(p, 1180, 372, 640, 128, ORANGE, m('how') + .5);
+  ctext(r, '没边：权 = 一个很大的数', -30, { size: 23, fill: ORANGE, weight: 700 });
+  ctext(r, '必须借道 → 总长一下跳上去', 16, { size: 20, fill: INK, weight: 500 });
+
+  notes(p, '是哈密顿回路 → 约 n；不是 → 至少借一条很大的边', 490, m('jump'), INK, 21);
+  notes(p, 'ρ 是常数，跳上去之后一定分得开', 534, m('split'), CYAN, 21);
+
+  const le = card(p, 800, 640, 1180, 64, PURPLE, m('lesson'));
+  ctext(le, '所以 NP 完全问题，不是「再努力一点就能近似」', 0, { size: 21, fill: PURPLE, weight: 700 });
+
+  const ds = card(p, 800, 756, 1240, 66, GOLD, m('distinguish'));
+  ctext(ds, '有的能近似（顶点覆盖 2 倍）；有的根本不行（一般 TSP）', 0, { size: 20, fill: GOLD, weight: 600 });
+  breathe(ds, dur);
+}],
+
+/* ---- 11 ---- */
+['summary', '回顾：三件事', (m, dur) => {
+  const p = panel(0);
+  head(p, '回顾：三件事', m('title'));
+
+  const i1 = card(p, 800, 190, 1220, 78, GREEN, m('one'));
+  ctext(i1, '① 归约链：一个 3-SAT 长成一整片难问题', 0, { size: 21, fill: GREEN, weight: 600 });
+
+  notes(p, '遇到新问题，第一反应是找归约，不是动手写算法', 264, m('one2'), DIM, 20);
+
+  const i2 = card(p, 800, 350, 1220, 78, GOLD, m('two'));
+  ctext(i2, '② 判定与优化难度等价 —— 用判定形式讨论就够', 0, { size: 21, fill: GOLD, weight: 600 });
+
+  const i3 = card(p, 800, 486, 1220, 96, PURPLE, m('three'));
+  ctext(i3, '③ 近似要分清两种东西', -22, { size: 21, fill: PURPLE, weight: 700 });
+  ctext(i3, '「有证明保证的近似」  vs  「看起来不错的启发式」', 22, { size: 20, fill: INK, weight: 500 });
+
+  notes(p, '前者能写进文档承诺 SLA，后者不能', 574, m('three2'), DIM, 20);
+
+  const nx = card(p, 800, 700, 1100, 80, CYAN, m('next'));
+  ctext(nx, '下一章：回到数据结构 —— 哈希表', -12, { size: 23, fill: CYAN, weight: 700 });
+  ctext(nx, '几乎所有程序都在用，本课程却一直没正式讲', 24, { size: 19, fill: DIM, weight: 500 });
+  breathe(nx, dur);
+}],
+
+];
+
+BEATS = BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+window.BEATS = BEATS;
+boot();
+</script>
+<script src="../analytics-config.js"></script>
+<script src="../analytics.js"></script>
+</body>
+</html>

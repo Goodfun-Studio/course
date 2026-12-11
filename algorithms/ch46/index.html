@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第四十六章 NP 完全性（上）：多项式时间与归约</title>
+<link rel="stylesheet" href="../lib/engine.css">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/math.js"></script>
+<script src="audio/zh/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 46, title: 'NP 完全性（上）：多项式时间与归约', language: 'zh', minutes: 9 };
+
+/* ---------- 配色 ---------- */
+const INK    = '#ecf0f1';
+const DIM    = '#8fa3b0';
+const PANEL  = '#22303f';
+const CELL   = '#1b2733';
+const GRID   = '#31465c';
+const BLUE   = '#4facfe';
+const GREEN  = '#43e97b';
+const RED    = '#ff6b6b';
+const GOLD   = '#f9c74f';
+const PURPLE = '#b388ff';
+const CYAN   = '#22d3ee';
+const ORANGE = '#fb923c';
+const MONO   = '"SF Mono","JetBrains Mono",Menlo,Consolas,monospace';
+
+/* ---------- 基础工具 ---------- */
+const cen = e => { e.setAttribute('dominant-baseline', 'central'); return e; };
+
+function txt(p, str, x, y, t, o = {}) {
+  const { size = 22, fill = INK, anchor = 'middle', weight = 500, font = undefined } = o;
+  const e = T(p, str, { x, y, size, fill, anchor, weight, font, o: t === undefined ? 1 : 0 });
+  cen(e);
+  if (t !== undefined) tw(e, { o: 1 }, t, o.dur ?? .45);
+  return e;
+}
+function card(p, x, y, w, h, color, t, o = {}) {
+  const g = G(p, { x, y, o: 0 });
+  mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 14,
+    fill: o.fill ?? PANEL, stroke: color, 'stroke-width': o.sw ?? 2 }, g);
+  if (t !== undefined) tw(g, { o: 1 }, t, o.dur ?? .42);
+  return g;
+}
+function pill(p, x, y, str, color, t, o = {}) {
+  const size = o.size ?? 21, h = o.h ?? 46;
+  const w = o.w ?? (uiW(str, size) + 44);
+  const g = G(p, { x, y, o: 0 });
+  mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 10,
+    fill: '#1a2634', stroke: color, 'stroke-width': 2 }, g);
+  cen(T(g, str, { x: 0, y: 0, size, fill: color, anchor: 'middle', weight: 600 }));
+  if (t !== undefined) tw(g, { o: 1 }, t, o.dur ?? .4);
+  return g;
+}
+function arw(p, x1, x2, y, color, t, o = {}) {
+  const g = G(p, { o: 0 });
+  mk('line', { x1, y1: 0, x2: x2 - 12, y2: 0, stroke: color, 'stroke-width': o.sw ?? 2.6, 'stroke-linecap': 'round' }, g);
+  mk('polygon', { points: `${x2},0 ${x2 - 14},-7 ${x2 - 14},7`, fill: color }, g);
+  put(g, { x: 0, y });
+  if (t !== undefined) tw(g, { o: 1 }, t, .4);
+  return g;
+}
+function arwd(p, x1, y1, x2, y2, color, t, o = {}) {
+  const g = G(p, { o: 0 });
+  const ang = Math.atan2(y2 - y1, x2 - x1), L = 14;
+  const ex = x2 - Math.cos(ang) * L, ey = y2 - Math.sin(ang) * L;
+  mk('line', { x1, y1, x2: ex, y2: ey, stroke: color, 'stroke-width': o.sw ?? 2.2 }, g);
+  mk('polygon', {
+    points: `${x2},${y2} ${x2 - Math.cos(ang - .4) * L},${y2 - Math.sin(ang - .4) * L} ${x2 - Math.cos(ang + .4) * L},${y2 - Math.sin(ang + .4) * L}`,
+    fill: color }, g);
+  if (t !== undefined) tw(g, { o: 1 }, t, .4);
+  return g;
+}
+function dot(p, x, y, r, color, t, o = {}) {
+  const g = G(p, { o: 0 });
+  const c = mk('circle', { cx: x, cy: y, r, fill: o.hollow ? 'none' : color,
+    stroke: color, 'stroke-width': o.sw ?? 2.4 }, g);
+  if (o.label) cen(T(g, o.label, { x, y: y + 1, size: o.size ?? 18, fill: o.textFill ?? INK, anchor: 'middle', weight: 700 }));
+  put(g, { o: 0 });
+  if (t !== undefined) tw(g, { o: 1 }, t, .38);
+  return { g, c };
+}
+function line(p, x1, y1, x2, y2, color, t, o = {}) {
+  const e = mk('line', { x1, y1, x2, y2, stroke: color, 'stroke-width': o.sw ?? 2,
+    'stroke-dasharray': o.dash ?? 'none', opacity: 0 }, p);
+  if (t !== undefined) tw(e, { o: o.o ?? .9 }, t, .4);
+  return e;
+}
+function head(p, str, t) {
+  return txt(p, str, 800, 76, t, { size: 36, weight: 700, fill: INK });
+}
+function notes(p, str, y, t, color) {
+  return txt(p, str, 800, y, t, { size: 24, fill: color ?? DIM });
+}
+
+/* =========================================
+   BEATS
+   ========================================= */
+let BEATS = [
+
+/* ---- 1 ---- */
+['intro', '一直更快，然后撞上墙', (m, dur) => {
+  const p = panel(0);
+  head(p, '一直在更快——然后撞上墙', m('title'));
+
+  // fast：这门课到现在的成绩（三张卡依次出现）
+  const perf = [
+    { x: 330, t: '排序  O(n log n)' },
+    { x: 800, t: '最短路  接近线性' },
+    { x: 1270, t: '最大流  O(VE²)' },
+  ];
+  perf.forEach((c, i) => {
+    const g = card(p, c.x, 250, 400, 110, GREEN, m('fast') + i * .5);
+    cen(T(g, c.t, { x: 0, y: 0, size: 25, fill: GREEN, anchor: 'middle', weight: 700 }));
+  });
+  notes(p, '仿佛只要设计得够好，一切问题都算得动', 350, m('fast') + 1.6, DIM);
+
+  // problem：三个"题面很简单"的例外
+  const probs = ['旅行商：走遍所有城市再回来，最短多远？',
+                 '装箱：这些物品最少装几个箱子？',
+                 '排班：这个课表能不能排开？'];
+  probs.forEach((s, i) => {
+    const g = card(p, 800, 430 + i * 78, 760, 62, ORANGE, m('problem') + i * .55);
+    cen(T(g, s, { x: 0, y: 0, size: 22, fill: ORANGE, anchor: 'middle', weight: 600 }));
+  });
+
+  // wall：一道红墙 + 几十年无人跨过
+  const wall = card(p, 800, 690, 900, 66, RED, m('wall'));
+  cen(T(wall, '几十年来，没有人找到过它们的多项式算法', { x: 0, y: 0, size: 26, fill: RED, anchor: 'middle', weight: 700 }));
+
+  // prove：但我们能证明"它们一样难"
+  notes(p, '不过我们能做另一件事：证明「它们彼此一样难」', 770, m('prove'), GOLD);
+
+  // stop：这一章的主题
+  const stop = card(p, 800, 830, 1000, 56, PURPLE, m('stop'));
+  cen(T(stop, '这一章：为什么有些问题，注定算不动', { x: 0, y: 0, size: 26, fill: PURPLE, anchor: 'middle', weight: 700 }));
+}],
+
+/* ---- 2 ---- */
+['decision', '第一步：全部改写成「是/否」', (m, dur) => {
+  const p = panel(0);
+  head(p, '第一步：把问题改写成“是 / 否”', m('title'));
+
+  // opt：优化问题
+  const o1 = card(p, 420, 260, 620, 150, BLUE, m('opt'));
+  cen(T(o1, '优化问题', { x: 0, y: -42, size: 24, fill: BLUE, anchor: 'middle', weight: 700 }));
+  cen(T(o1, '两点间最短路的长度是多少？', { x: 0, y: 14, size: 24, fill: INK, anchor: 'middle' }));
+  cen(T(o1, '答案：一个数字', { x: 0, y: 56, size: 20, fill: DIM, anchor: 'middle' }));
+
+  // dec：判定问题（右边）
+  const d1 = card(p, 1180, 260, 620, 150, GREEN, m('dec'));
+  cen(T(d1, '判定问题', { x: 0, y: -42, size: 24, fill: GREEN, anchor: 'middle', weight: 700 }));
+  cen(T(d1, '存在长度不超过 10 的路吗？', { x: 0, y: 14, size: 24, fill: INK, anchor: 'middle' }));
+  cen(T(d1, '答案：是 / 否', { x: 0, y: 56, size: 20, fill: DIM, anchor: 'middle' }));
+  arw(p, 740, 860, 260, GOLD, m('dec') + .4);
+
+  // why：为什么理论偏爱判定问题
+  notes(p, '答案只有两种，难度才容易排座次', 400, m('why'), GOLD);
+
+  // hard：判定版并不更简单
+  const h = card(p, 800, 490, 900, 80, ORANGE, m('hard'));
+  cen(T(h, '判定版并不更简单：会判「有没有」不等于知道「最短多长」', { x: 0, y: 0, size: 23, fill: ORANGE, anchor: 'middle', weight: 600 }));
+
+  // bisect：优化 ↔ 判定 用二分互相转换
+  const b = card(p, 800, 610, 900, 80, CYAN, m('bisect'));
+  cen(T(b, '二分答案：对长度 L 反复问「有没有 ≤ L 的路」', { x: 0, y: 0, size: 22, fill: CYAN, anchor: 'middle', weight: 600 }));
+
+  // habit：以后的约定
+  notes(p, '所以本章之后：一律用判定问题的口径讨论难度', 720, m('habit'), GOLD);
+}],
+
+/* ---- 3 ---- */
+['pclass', '第二个度量：多项式时间', (m, dur) => {
+  const p = panel(0);
+  head(p, '第二个度量：多项式时间', m('title'));
+
+  const def = card(p, 800, 200, 1000, 80, BLUE, m('def'));
+  cen(T(def, 'P 类 = 存在多项式时间算法的问题', { x: 0, y: 0, size: 26, fill: BLUE, anchor: 'middle', weight: 700 }));
+
+  // poly：复杂度阶梯逐条出现
+  const lv = [
+    { s: 'n',   c: '线性',     col: GREEN },
+    { s: 'n log n', c: '排序', col: GREEN },
+    { s: 'n²',  c: '两两比较', col: GOLD },
+    { s: 'n³',  c: '三重循环', col: GOLD },
+  ];
+  lv.forEach((v, i) => {
+    const g = card(p, 300 + i * 300, 340, 250, 100, v.col, m('poly') + i * .6);
+    cen(T(g, v.s, { x: 0, y: -14, size: 30, fill: v.col, anchor: 'middle', weight: 700, font: MONO }));
+    cen(T(g, v.c, { x: 0, y: 26, size: 19, fill: DIM, anchor: 'middle' }));
+  });
+
+  // home：本课程大半内容都在 P 类
+  notes(p, '这门课的大半内容，其实都住在 P 类里', 460, m('home'), GOLD);
+
+  // examples：三个例子
+  const exs = ['排序', '最短路', '最大流'];
+  exs.forEach((s, i) => {
+    const g = pill(p, 480 + i * 320, 550, s, GREEN, m('examples') + i * .5, { size: 22 });
+  });
+
+  // scale：n 变大 10 倍会怎样
+  notes(p, '但换一档看：n 从 10 万涨到 100 万', 640, m('scale'), CYAN);
+
+  // cube：立方项仍可接受
+  const cube = pill(p, 500, 720, 'n³：10 万 → 10 亿次/年量级', GOLD, m('cube'), { size: 21 });
+  // expo：指数项彻底不可行
+  const expo = pill(p, 1160, 720, '2ⁿ：n = 100 就已经算不完', RED, m('expo'), { size: 21 });
+
+  // gap：多项式与指数之间的鸿沟
+  const gap = T(p, '多项式  ⟷  指数：中间是一道鸿沟', { x: 800, y: 830, size: 26, fill: PURPLE, anchor: 'middle', weight: 700, o: 0 });
+  tw(gap, { o: 1 }, m('gap'), .5);
+}],
+
+/* ---- 4 ---- */
+['reduce-intuition', '武器：归约', (m, dur) => {
+  const p = panel(0);
+  head(p, '武器：归约（reduction）', m('title'));
+
+  // idea：A、B 两个盒子
+  const A = card(p, 380, 280, 320, 140, GREEN, m('idea'));
+  cen(T(A, '问题 A', { x: 0, y: -34, size: 26, fill: GREEN, anchor: 'middle', weight: 700 }));
+  cen(T(A, '我已经会解', { x: 0, y: 18, size: 22, fill: INK, anchor: 'middle' }));
+
+  const B = card(p, 1220, 280, 320, 140, ORANGE, m('idea') + .4);
+  cen(T(B, '问题 B', { x: 0, y: -34, size: 26, fill: ORANGE, anchor: 'middle', weight: 700 }));
+  cen(T(B, '我还不会解', { x: 0, y: 18, size: 22, fill: INK, anchor: 'middle' }));
+
+  // how：三步转换流程（中间的流水线）
+  const steps = [
+    { x: 700, s: '① 把 B 的输入\n改写成 A 的输入' },
+    { x: 940, s: '② 交给 A 的解法' },
+    { x: 1180, s: '③ 把输出翻译回来' },
+  ];
+  steps.forEach((st, i) => {
+    const g = card(p, st.x, 470, 220, 120, CYAN, m('how') + i * .8);
+    st.s.split('\n').forEach((ln, j) => {
+      cen(T(g, ln, { x: 0, y: -16 + j * 30, size: 18, fill: CYAN, anchor: 'middle', weight: 600 }));
+    });
+  });
+  arw(p, 560, 660, 470, CYAN, m('how') + .3);
+  arw(p, 810, 900, 470, CYAN, m('how') + 1.1);
+  arw(p, 1050, 1140, 470, CYAN, m('how') + 1.9);
+
+  // claim：A 能解 ⇒ B 就能解
+  const cl = card(p, 800, 640, 1000, 70, GREEN, m('claim'));
+  cen(T(cl, 'A 能解  ⇒  B 就能解', { x: 0, y: 0, size: 28, fill: GREEN, anchor: 'middle', weight: 700 }));
+
+  // reverse：反过来读，就是难度的传递
+  const rv = card(p, 800, 750, 1000, 70, RED, m('reverse'));
+  cen(T(rv, '反过来读：B 难  ⇒  A 也难', { x: 0, y: 0, size: 28, fill: RED, anchor: 'middle', weight: 700 }));
+
+  // weapon：归约不解决问题，只搬运难度
+  notes(p, '归约本身不解任何问题——它只搬运「难度」', 830, m('weapon'), GOLD);
+}],
+
+/* ---- 5 ---- */
+['reduce-formal', '把直觉写成数学', (m, dur) => {
+  const p = panel(0);
+  head(p, '把直觉写成数学', m('title'));
+
+  // notation：A ≤p B
+  const nt = T(p, 'A  ≤ₚ  B', { x: 800, y: 220, size: 64, fill: GOLD, anchor: 'middle', weight: 700, font: MONO, o: 0 });
+  tw(nt, { o: 1 }, m('notation'), .5);
+  notes(p, '读作：A 多项式时间归约到 B', 280, m('notation') + .5, DIM);
+
+  // def：一个转换过程
+  const df = card(p, 800, 380, 900, 80, BLUE, m('def'));
+  cen(T(df, '一个转换：输入 A 的实例  →  输出 B 的实例', { x: 0, y: 0, size: 23, fill: BLUE, anchor: 'middle', weight: 600 }));
+
+  // poly：要求一
+  const r1 = card(p, 800, 510, 900, 74, CYAN, m('poly'));
+  cen(T(r1, '要求一：转换本身必须是多项式时间的', { x: 0, y: 0, size: 23, fill: CYAN, anchor: 'middle', weight: 600 }));
+
+  // iff：要求二
+  const r2 = card(p, 800, 610, 900, 74, CYAN, m('iff'));
+  cen(T(r2, '要求二：A 的答案是「是」 ⟺ B 的答案是「是」', { x: 0, y: 0, size: 23, fill: CYAN, anchor: 'middle', weight: 600 }));
+
+  // direction：方向记忆法
+  notes(p, '箭头方向 = 难度的流向：A 流向 B', 710, m('direction'), ORANGE);
+
+  // reading：正确读法
+  notes(p, '所以 A ≤ₚ B 的意思是：B 至少和 A 一样难', 780, m('reading'), RED);
+
+  // 收尾一句（同时把本 beat 的动画尾拉到接近 dur，否则比值只有 0.78）
+  const tail = T(p, '记住方向：难的流向右边的「易」', { x: 800, y: 848, size: 24, fill: GOLD, anchor: 'middle', weight: 600, o: 0 });
+  tw(tail, { o: 1 }, m('reading') + 3.2, .6);
+}],
+
+/* ---- 6 ---- */
+['sat3', '第一个难问题：3-SAT', (m, dur) => {
+  const p = panel(0);
+  head(p, '第一个难问题：3-SAT', m('title'));
+
+  const q = card(p, 800, 200, 1060, 84, GOLD, m('q'));
+  cen(T(q, '能否给每个变量赋真/假，让所有子句同时成立？', { x: 0, y: 0, size: 24, fill: GOLD, anchor: 'middle', weight: 600 }));
+
+  const th = card(p, 800, 310, 1060, 70, BLUE, m('three'));
+  cen(T(th, '每个子句恰好三个文字；文字 = 变量本身，或它的取反', { x: 0, y: 0, size: 22, fill: BLUE, anchor: 'middle', weight: 600 }));
+
+  const cn = card(p, 800, 404, 1060, 64, PURPLE, m('cnf'));
+  cen(T(cn, '子句内用「或」连接，子句之间用「且」连接（合取范式 CNF）', { x: 0, y: 0, size: 21, fill: PURPLE, anchor: 'middle', weight: 600 }));
+
+  notes(p, '举个例子，三个变量、三个子句：', 490, m('example'), DIM);
+
+  // 三个子句逐个出现
+  const cls = [
+    '( x₁ ∨ ¬x₂ ∨ x₃ )',
+    '( ¬x₁ ∨ x₂ ∨ x₃ )',
+    '( x₁ ∨ x₂ ∨ ¬x₃ )',
+  ];
+  cls.forEach((s, i) => {
+    const g = card(p, 800, 570 + i * 74, 520, 62, CYAN, m(['c1', 'c2', 'c3'][i]));
+    cen(T(g, s, { x: 0, y: 0, size: 26, fill: CYAN, anchor: 'middle', weight: 700, font: MONO }));
+  });
+  // 连接符 ∧
+  [0, 1].forEach(i => {
+    const a = T(p, '∧', { x: 380, y: 604 + i * 74, size: 28, fill: GOLD, anchor: 'middle', weight: 700, o: 0 });
+    tw(a, { o: 1 }, m(['c2', 'c3'][i]), .4);
+  });
+
+  // universal：所有 SAT 都能归约到 3-SAT
+  const u = card(p, 800, 830, 1060, 62, RED, m('universal'));
+  cen(T(u, '任何 SAT 问题都能归约到 3-SAT —— 所以它足够“代表”整个难类', { x: 0, y: 0, size: 21, fill: RED, anchor: 'middle', weight: 600 }));
+
+  // brute：暴力枚举
+  notes(p, '暴力解：枚举 2ⁿ 种赋值', 905, m('brute'), ORANGE);
+}],
+
+/* ---- 7 ---- */
+['sat-iss', '核心构造：3-SAT → 独立集', (m, dur) => {
+  const p = panel(0);
+  head(p, '核心构造：3-SAT → 独立集', m('title'));
+
+  // is：独立集定义
+  const isd = card(p, 800, 176, 1000, 64, BLUE, m('is'));
+  cen(T(isd, '独立集：挑一堆点，任意两点之间都没有边', { x: 0, y: 0, size: 22, fill: BLUE, anchor: 'middle', weight: 600 }));
+
+  // build：三步构造
+  notes(p, '构造分三步。取 2 个变量、2 个子句：', 250, m('build'), GOLD);
+
+  // 坐标：左区变量组，右区子句组
+  const VX = 300, CX = 1120;
+  const trueY = 360, falseY = 500;
+
+  // groups：变量组（每组两点 + 组内边）
+  const vars = [
+    { name: 'x₁', y0: 320 },
+    { name: 'x₂', y0: 520 },
+  ];
+  vars.forEach((v, i) => {
+    const t0 = m('groups') + i * .7;
+    tw(T(p, v.name, { x: VX, y: v.y0 - 60, size: 24, fill: DIM, anchor: 'middle', weight: 700, o: 0 }), { o: 1 }, t0, .3);
+    dot(p, VX, v.y0, 26, GREEN, t0 + .2, { label: 'T', textFill: '#12301f' });
+    dot(p, VX, v.y0 + 100, 26, RED, t0 + .4, { label: 'F', textFill: '#3b1111' });
+    line(p, VX, v.y0, VX, v.y0 + 100, DIM, t0 + .6, { sw: 2.4 });
+  });
+
+  // triangles：子句组（每组三点互连）
+  const cl = [
+    { name: 'C₁', y0: 300 },
+    { name: 'C₂', y0: 560 },
+  ];
+  cl.forEach((c, i) => {
+    const t0 = m('triangles') + i * .8;
+    const pts = [[CX - 70, c.y0], [CX + 70, c.y0], [CX, c.y0 + 90]];
+    tw(T(p, c.name, { x: CX, y: c.y0 - 46, size: 24, fill: DIM, anchor: 'middle', weight: 700, o: 0 }), { o: 1 }, t0, .3);
+    pts.forEach((q, j) => dot(p, q[0], q[1], 22, CYAN, t0 + .15 + j * .2));
+    line(p, pts[0][0], pts[0][1], pts[1][0], pts[1][1], CYAN, t0 + .8, { sw: 2.2 });
+    line(p, pts[1][0], pts[1][1], pts[2][0], pts[2][1], CYAN, t0 + .9, { sw: 2.2 });
+    line(p, pts[0][0], pts[0][1], pts[2][0], pts[2][1], CYAN, t0 + 1.0, { sw: 2.2 });
+  });
+
+  // 下半区排四行，行距 46，避免互相压（原先六行挤在 720~890 且卡片高 56 会重叠）
+  const contra = card(p, 800, 706, 860, 50, RED, m('contra'));
+  cen(T(contra, '第三步：x 与 ¬x 之间连边', { x: 0, y: 0, size: 19, fill: RED, anchor: 'middle', weight: 600 }));
+
+  const whyN = notes(p, '每组取一个点 + 不取矛盾对  ⟺  一次合法赋值', 754, m('why'), GOLD);
+
+  const ch = card(p, 800, 802, 900, 50, PURPLE, m('challenge'));
+  cen(T(ch, '原问题：有没有大小为「子句数」的独立集？', { x: 0, y: 0, size: 19, fill: PURPLE, anchor: 'middle', weight: 600 }));
+
+  // pick：选一个解（每组一个点，金色圈标出）
+  const picks = [[VX, 320], [VX, 620], [CX - 70, 300], [CX, 650]];
+  picks.forEach((q, i) => {
+    const g = G(p, { o: 0 });
+    mk('circle', { cx: q[0], cy: q[1], r: 34, fill: 'none', stroke: GOLD, 'stroke-width': 4 }, g);
+    tw(g, { o: 1 }, m('pick') + i * .3, .35);
+  });
+
+  // witness / verify / iff 三句轮流出现（同一个位置，后一句到点把前一句淡出）
+  const w1 = notes(p, '把这四个点交给你 —— 这就是一份可检验的「证书」', 850, m('witness'), GOLD);
+  const w2 = notes(p, '验证：逐条边看一眼，确认两端没有被同时选中', 850, m('verify'), CYAN);
+  const w3 = notes(p, '两向都成立 ⇒ 3-SAT 有解 ⟺ 图里有该大小的独立集', 850, m('iff'), GREEN);
+  tw(w1, { o: 0 }, m('verify'), .3);
+  tw(w2, { o: 0 }, m('iff'), .3);
+
+  // conclusion 放在同一行，到点替换掉 w3
+  tw(w3, { o: 0 }, m('conclusion'), .3);
+  const cc = card(p, 800, 850, 1000, 50, GREEN, m('conclusion'));
+  cen(T(cc, '于是 3-SAT ≤ₚ 独立集：独立集至少和 3-SAT 一样难', { x: 0, y: 0, size: 19, fill: GREEN, anchor: 'middle', weight: 700 }));
+}],
+
+/* ---- 8 ---- */
+['iss-vc', '顺流而下：独立集 → 顶点覆盖', (m, dur) => {
+  const p = panel(0);
+  head(p, '顺流而下：独立集 → 顶点覆盖', m('title'));
+
+  const vc = card(p, 800, 200, 1000, 74, BLUE, m('vc'));
+  cen(T(vc, '顶点覆盖：选最少的点，让每条边至少碰到一个端点', { x: 0, y: 0, size: 22, fill: BLUE, anchor: 'middle', weight: 600 }));
+
+  const cp = card(p, 800, 320, 1000, 84, GOLD, m('complement'));
+  cen(T(cp, '两者互补：S 是独立集  ⟺  V ∖ S 是顶点覆盖', { x: 0, y: 0, size: 24, fill: GOLD, anchor: 'middle', weight: 700 }));
+
+  // proof：一句证明
+  notes(p, '证：一条边两端都在 S 里 ⟺ S 不独立', 430, m('proof'), CYAN);
+  notes(p, '每条边都被 V ∖ S 接住 ⟺ V ∖ S 是覆盖', 490, m('proof') + 1.2, CYAN);
+
+  // how：所以归约是"取补"
+  const hw = card(p, 800, 610, 900, 74, PURPLE, m('how'));
+  cen(T(hw, '归约极其简单：图不变，答案大小换成 n − k', { x: 0, y: 0, size: 22, fill: PURPLE, anchor: 'middle', weight: 600 }));
+
+  // conclusion：又一个新的难问题
+  const cc = card(p, 800, 740, 1000, 70, RED, m('conclusion'));
+  cen(T(cc, '于是顶点覆盖也是 NP 完全 —— 归约可以一路传下去', { x: 0, y: 0, size: 23, fill: RED, anchor: 'middle', weight: 700 }));
+}],
+
+/* ---- 9 ---- */
+['np', 'NP：不是「不会解」，是「能验证」', (m, dur) => {
+  const p = panel(0);
+  head(p, 'NP：不是“解不出”，是“能验证”', m('title'));
+
+  const df = card(p, 800, 200, 1060, 84, GOLD, m('def'));
+  cen(T(df, 'NP：给定一个候选解，能在多项式时间里验证它对不对', { x: 0, y: 0, size: 23, fill: GOLD, anchor: 'middle', weight: 600 }));
+
+  notes(p, '注意：是「验证」，不是「求解」', 310, m('check'), RED);
+
+  // verify：两个方向的对比
+  const l = card(p, 420, 430, 620, 120, RED, m('verify'));
+  cen(T(l, '求解：自己找出一个解', { x: 0, y: -24, size: 24, fill: RED, anchor: 'middle', weight: 700 }));
+  cen(T(l, '可能要做 2ⁿ 次尝试', { x: 0, y: 22, size: 21, fill: INK, anchor: 'middle' }));
+
+  const r = card(p, 1180, 430, 620, 120, GREEN, m('verify') + .6);
+  cen(T(r, '验证：别人给你一个解', { x: 0, y: -24, size: 24, fill: GREEN, anchor: 'middle', weight: 700 }));
+  cen(T(r, '只需逐条边检查，O(V+E)', { x: 0, y: 22, size: 21, fill: INK, anchor: 'middle' }));
+
+  // example：刚才那个六点选择
+  notes(p, '刚才那四个点就是一份证书：逐条边看一眼就能确认', 560, m('example'), CYAN);
+
+  // contain：P ⊆ NP
+  const ct = card(p, 800, 660, 900, 70, BLUE, m('contain'));
+  cen(T(ct, 'P ⊆ NP：会解，当然也会验证', { x: 0, y: 0, size: 24, fill: BLUE, anchor: 'middle', weight: 700 }));
+
+  // venn：Venn 图（P 在里，NP 在外）
+  const vg = G(p, { o: 0 });
+  mk('circle', { cx: 800, cy: 800, r: 70, fill: 'none', stroke: BLUE, 'stroke-width': 3 }, vg);
+  tw(vg, { o: 1 }, m('venn'), .5);
+  T(vg, 'P', { x: 800, y: 802, size: 26, fill: BLUE, anchor: 'middle', weight: 700 });
+  const vg2 = G(p, { o: 0 });
+  mk('circle', { cx: 800, cy: 800, r: 130, fill: 'none', stroke: GOLD, 'stroke-width': 3, 'stroke-dasharray': '8 6' }, vg2);
+  tw(vg2, { o: 1 }, m('venn') + .6, .5);
+  T(vg2, 'NP', { x: 800, y: 690, size: 24, fill: GOLD, anchor: 'middle', weight: 700 });
+}],
+
+/* ---- 10 ---- */
+['npc', 'NP 完全：给最难的那批发证', (m, dur) => {
+  const p = panel(0);
+  head(p, 'NP 完全：给最难的那批发证', m('title'));
+
+  const df = card(p, 800, 200, 1100, 84, RED, m('def'));
+  cen(T(df, '属于 NP，且 NP 里所有问题都能归约到它', { x: 0, y: 0, size: 23, fill: RED, anchor: 'middle', weight: 600 }));
+
+  // intersect：NP ∩ NP-hard
+  const vg = G(p, { o: 0 });
+  mk('ellipse', { cx: 640, cy: 420, rx: 250, ry: 150, fill: 'none', stroke: GOLD, 'stroke-width': 3 }, vg);
+  tw(vg, { o: 1 }, m('intersect'), .5);
+  T(vg, 'NP', { x: 520, y: 300, size: 26, fill: GOLD, anchor: 'middle', weight: 700 });
+
+  const vg2 = G(p, { o: 0 });
+  mk('ellipse', { cx: 960, cy: 420, rx: 250, ry: 150, fill: 'none', stroke: ORANGE, 'stroke-width': 3 }, vg2);
+  tw(vg2, { o: 1 }, m('intersect') + .5, .5);
+  T(vg2, 'NP-难', { x: 1080, y: 300, size: 26, fill: ORANGE, anchor: 'middle', weight: 700 });
+
+  const nx = G(p, { o: 0 });
+  mk('ellipse', { cx: 800, cy: 420, rx: 110, ry: 120, fill: 'rgba(255,107,107,.18)', stroke: RED, 'stroke-width': 3 }, nx);
+  tw(nx, { o: 1 }, m('intersect') + 1.0, .5);
+  T(nx, 'NP 完全', { x: 800, y: 420, size: 22, fill: RED, anchor: 'middle', weight: 700 });
+
+  // first：3-SAT 是第一个
+  const f = card(p, 800, 620, 900, 70, GREEN, m('first'));
+  cen(T(f, '3-SAT 是第一个被严格证明的 NP 完全问题', { x: 0, y: 0, size: 23, fill: GREEN, anchor: 'middle', weight: 700 }));
+
+  // list：其他成员
+  const list = ['独立集', '顶点覆盖', '团', '旅行商', '图着色', '子集和'];
+  list.forEach((s, i) => {
+    pill(p, 340 + (i % 3) * 300, 730 + Math.floor(i / 3) * 66, s, ORANGE, m('list') + i * .3, { size: 20 });
+  });
+
+  // growing：名单还在增长
+  notes(p, '这份名单还在增长，如今已经有几千个成员', 880, m('growing'), DIM);
+}],
+
+/* ---- 11 ---- */
+['chain', '接起来，就是这一章的分量', (m, dur) => {
+  const p = panel(0);
+  head(p, '接起来，就是这一章的分量', m('title'));
+
+  // pieces：归约链（3-SAT 在左，向右展开）
+  const nodes = [
+    { x: 260, s: '3-SAT', c: GREEN },
+    { x: 620, s: '独立集', c: ORANGE },
+    { x: 980, s: '顶点覆盖', c: ORANGE },
+    { x: 1340, s: '团', c: ORANGE },
+  ];
+  nodes.forEach((n, i) => {
+    const g = card(p, n.x, 320, 260, 90, n.c, m('pieces') + i * .5);
+    cen(T(g, n.s, { x: 0, y: 0, size: 25, fill: n.c, anchor: 'middle', weight: 700 }));
+    if (i > 0) arw(p, nodes[i - 1].x + 140, n.x - 140, 320, GOLD, m('pieces') + i * .5 - .2);
+  });
+  notes(p, '所有 NP 问题 → 3-SAT → 独立集 → 顶点覆盖 …', 410, m('pieces') + 2.0, DIM);
+
+  // consequence：反着走的意义
+  const cs = card(p, 800, 530, 1160, 84, RED, m('consequence'));
+  cen(T(cs, '谁给出其中任何一个的多项式算法，反着走一遍，整个 NP 就都解决了', { x: 0, y: 0, size: 22, fill: RED, anchor: 'middle', weight: 600 }));
+
+  // millennium：P vs NP
+  const ml = card(p, 800, 660, 900, 74, PURPLE, m('millennium'));
+  cen(T(ml, 'P = NP 吗？千禧年七问题之一，悬赏一百万美元', { x: 0, y: 0, size: 22, fill: PURPLE, anchor: 'middle', weight: 600 }));
+
+  // open：至今未解
+  notes(p, '至今没有人证明 P ≠ NP，也几乎没有人相信 P = NP', 760, m('open'), GOLD);
+
+  // doable：但实践上的结论已经足够
+  notes(p, '但对工程实践来说，结论已经足够清楚', 830, m('doable'), CYAN);
+}],
+
+/* ---- 12 ---- */
+['three-ways', '工程上的三条路', (m, dur) => {
+  const p = panel(0);
+  head(p, '工程上遇到 NP 完全问题，只有三条路', m('title'));
+
+  const ways = [
+    { x: 340, t: '① 小规模精确', d: '暴力枚举 / 分支限界', c: GREEN },
+    { x: 800, t: '② 近似算法', d: '有证明的质量保证', c: GOLD },
+    { x: 1260, t: '③ 启发式', d: '局部搜索 / 模拟退火', c: PURPLE },
+  ];
+  ways.forEach((w, i) => {
+    const g = card(p, w.x, 330, 400, 170, w.c, m(['small', 'approx', 'heuristic'][i]));
+    cen(T(g, w.t, { x: 0, y: -40, size: 28, fill: w.c, anchor: 'middle', weight: 700 }));
+    cen(T(g, w.d, { x: 0, y: 20, size: 21, fill: INK, anchor: 'middle' }));
+  });
+
+  // small 的补充
+  notes(p, '规模一大就顶不住：2ⁿ 涨得比任何硬件都快', 470, m('small') + .8, GREEN);
+
+  // approx 的补充
+  notes(p, '近似不保证最优，但误差不超过某个倍数（下一章细讲）', 530, m('approx') + .8, GOLD);
+
+  // heuristic 的补充
+  notes(p, '启发式很快很好用，但通常没有最坏情况的保证', 590, m('heuristic') + .8, PURPLE);
+
+  // choose：怎么选
+  const c = card(p, 800, 730, 1060, 80, CYAN, m('choose'));
+  cen(T(c, '怎么选：看规模、看能不能容忍误差、看要不要可证明的保证', { x: 0, y: 0, size: 21, fill: CYAN, anchor: 'middle', weight: 600 }));
+}],
+
+/* ---- 13 ---- */
+['summary', '回顾：四件事', (m, dur) => {
+  const p = panel(0);
+  head(p, '回顾：四件事', m('title'));
+
+  const items = [
+    { s: '① 度量：把问题写成判定形式，用多项式时间统一 measure', t: 'one' },
+    { s: '② 归约：A 化到 B —— 会解 B 就会解 A，A 难则 B 难', t: 'two' },
+    { s: '③ 3-SAT 是第一个 NP 完全问题，独立集、顶点覆盖都归到它', t: 'three' },
+    { s: '④ NP 完全 = NP 里最难的那批；P = NP 至今未解', t: 'four' },
+  ];
+  items.forEach((it, i) => {
+    const g = card(p, 800, 230 + i * 110, 1200, 88, [BLUE, GOLD, ORANGE, RED][i], m(it.t));
+    cen(T(g, it.s, { x: 0, y: 0, size: 21, fill: [BLUE, GOLD, ORANGE, RED][i], anchor: 'middle', weight: 600 }));
+  });
+
+  // next：指向下一章
+  const nx = card(p, 800, 760, 1000, 74, PURPLE, m('next'));
+  cen(T(nx, '下一章：还有哪些问题也是 NP 完全的，以及「近似」怎么做', { x: 0, y: 0, size: 22, fill: PURPLE, anchor: 'middle', weight: 600 }));
+}],
+
+];
+
+BEATS = BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+window.BEATS = BEATS;
+boot();
+</script>
+<script src="../analytics-config.js"></script>
+<script src="../analytics.js"></script>
+</body>
+</html>

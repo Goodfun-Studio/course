@@ -674,7 +674,9 @@ window.BEATS = [
   const slackEls7 = {};
   [[0, 4], [1, 1], [2, 6], [3, 'T']].forEach(([j, v], k) => {
     const g = G(p, { x: MX + j * CW + CW / 2, y: MY + 4 * CH + 42, o: 0 });
-    cen(T(g, String(v), { x: 0, y: 0, size: 24, fill: v === 'T' ? BLUE : GOLD, anchor: 'middle', weight: 700 }));
+    // 'T' 是「无穷」的内部哨兵值；直接 String(v) 会把字母 T 打到画面上，
+  // 而同一章的 mcmf 页里 T 又是汇点，一个字母两个意思。这里统一渲染成 ∞。
+  cen(T(g, v === 'T' ? '∞' : String(v), { x: 0, y: 0, size: 24, fill: v === 'T' ? BLUE : GOLD, anchor: 'middle', weight: 700 }));
     tw(g, { o: 1 }, m('d1') + .2 + k * .18, .35);
     slackEls7[j] = g;
   });
@@ -753,7 +755,9 @@ window.BEATS = [
   txt(p, 'slack', 74, MY + 4 * CH + 42, m('d2'), { size: 19, fill: GOLD, anchor: 'start' });
   [[0, 'T'], [1, 'T'], [2, 2], [3, 'T']].forEach(([j, v], k) => {
     const g = G(p, { x: MX + j * CW + CW / 2, y: MY + 4 * CH + 42, o: 0 });
-    cen(T(g, String(v), { x: 0, y: 0, size: 24, fill: v === 'T' ? BLUE : GOLD, anchor: 'middle', weight: 700 }));
+    // 'T' 是「无穷」的内部哨兵值；直接 String(v) 会把字母 T 打到画面上，
+  // 而同一章的 mcmf 页里 T 又是汇点，一个字母两个意思。这里统一渲染成 ∞。
+  cen(T(g, v === 'T' ? '∞' : String(v), { x: 0, y: 0, size: 24, fill: v === 'T' ? BLUE : GOLD, anchor: 'middle', weight: 700 }));
     tw(g, { o: 1 }, m('d2') + .2 + k * .18, .35);
   });
   const db = card(p, 780, 700, 320, 64, GOLD);

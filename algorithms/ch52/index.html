@@ -86,7 +86,7 @@ function breathe(g, dur) {
 }
 /* 可行域：单位坐标 → 屏幕坐标。每个 beat 用自己的 frame（画幅 900 高，位置要分别留位） */
 const POLY = [[0, 0], [4, 0], [2, 3], [0, 4]];   // x+2y≤8, 3x+2y≤12, x,y≥0
-function frame(ox, oy, sc) {
+function lpFrame(ox, oy, sc) {   // 绝不能叫 frame —— 会覆盖引擎的 rAF 回调，时钟直接不走
   const PX = u => ox + u * sc, PY = v => oy - v * sc;
   const D = 'M' + POLY.map(([u, v]) => `${PX(u)},${PY(v)}`).join('L') + 'Z';
   return { PX, PY, D, ox, oy, sc };
@@ -156,7 +156,7 @@ let BEATS = [
   const p = panel(0);
   head(p, '两个变量时，可行域是一块凸多边形', m('title'));
 
-  const F = frame(380, 640, 88);
+  const F = lpFrame(380, 640, 88);
   const { PX, PY } = F;
 
   line(p, F.ox - 30, F.oy, PX(4.6), F.oy, '#3d5266', m('region'), { sw: 2, o: .9 });
@@ -198,7 +198,7 @@ let BEATS = [
   const p = panel(0);
   head(p, '为什么最优解一定落在顶点上', m('title'));
 
-  const F = frame(470, 520, 74);   // 底部顶点标签必须落在说明卡上方
+  const F = lpFrame(470, 520, 74);   // 底部顶点标签必须落在说明卡上方
   const { PX, PY } = F;
 
   const reg = mk('path', { d: F.D, fill: 'rgba(79,172,254,0.12)', stroke: BLUE, 'stroke-width': 2.5, opacity: 0 }, p);
@@ -263,7 +263,7 @@ let BEATS = [
   const p = panel(0);
   head(p, '单纯形：沿顶点往上爬', m('title'));
 
-  const F = frame(470, 556, 80);
+  const F = lpFrame(470, 556, 80);
   const { PX, PY } = F;
 
   const reg = mk('path', { d: F.D, fill: 'rgba(79,172,254,0.10)', stroke: BLUE, 'stroke-width': 2, opacity: 0 }, p);

@@ -242,6 +242,18 @@ function checkDead(ch) {                                      // [3]
   return { ok: false, why: [`从未显示的元素 ${n} 个，涉及 beat ${m[2]} 个（建了但没 tw 到 o>0）`, ...detail.map(l => l.trim())] };
 }
 
+function checkPlay(ch) {                                      // [11]
+  const f = path.join(SCRIPTS, 'play-smoke.js');
+  if (!fs.existsSync(f)) return { ok: false, why: [`找不到 ${f}`] };
+  const r = sh('node', [f, ch]);
+  const lines = r.out.split('\n').map(l => l.replace(/\s+$/, '')).filter(Boolean);
+  if (r.timedOut) return { ok: false, why: [`超时 >${TIMEOUT}s：node algorithms/scripts/play-smoke.js ${ch}`] };
+  const own = lines.find(l => new RegExp('^' + ch + '\\s').test(l));
+  if (!own) return { ok: false, why: ['没有本章的结果行，脚本可能崩了', ...tail(lines)], raw: r.out };
+  if (/✓/.test(own)) return { ok: true, info: own.replace(/^\S+\s+✓\s+/, '') };
+  return { ok: false, why: [own.replace(/^\S+\s+✗\s+/, '')] };
+}
+
 function checkContrast(ch) {                                  // [4]
   const f = path.join(SCRIPTS, 'contrast-audit.js');
   if (!fs.existsSync(f)) return { ok: false, why: [`找不到 ${f}`] };
@@ -497,8 +509,9 @@ const NAMES = {
   8: '章节结构（末尾三句）',
   9: '目录登记（index.html units）',
   10: '设计文档（DESIGN.md 与实测对账）',
+  11: '真实播放冒烟（play-smoke）',
 };
-const SHORT = { 1: '动画指标', 2: '视觉体检', 3: '死元素', 4: '对比度', 5: 'tw参数', 6: '音频', 7: 'timings格式', 8: '结构', 9: '目录登记', 10: '设计文档' };
+const SHORT = { 1: '动画指标', 2: '视觉体检', 3: '死元素', 4: '对比度', 5: 'tw参数', 6: '音频', 7: 'timings格式', 8: '结构', 9: '目录登记', 10: '设计文档', 11: '播放冒烟' };
 
 function runChapter(ch) {
   const htmlFile = path.join(ROOT, ch, 'index.html');
@@ -508,7 +521,7 @@ function runChapter(ch) {
   if (fs.existsSync(tf)) ctx.timingsSrc = loadTimings(tf);
   ctx.timings = ctx.timingsSrc.timings;
 
-  const order = FAST ? [5, 6, 7, 8, 9, 10] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const order = FAST ? [5, 6, 7, 8, 9, 10] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
   const total = order.length;
   const results = [];
 
@@ -538,7 +551,8 @@ function runChapter(ch) {
                   : k === 7 ? checkTimings(ch, ctx)
                     : k === 8 ? checkStructure(ch, ctx)
                       : k === 9 ? checkRegistry(ch)
-                        : checkDesign(ch, ctx);
+                        : k === 10 ? checkDesign(ch, ctx)
+                          : checkPlay(ch);
     } catch (e) {
       r = { ok: false, why: [`检查项内部异常：${e && e.message}`, (e && e.stack || '').split('\n')[1] || ''] };
     }

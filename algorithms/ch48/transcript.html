@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第四十八章 散列表：哈希表 · 文字稿</title>
+<meta name="description" content="第四十八章 散列表：哈希表 的完整旁白文字稿，共 12 段，约 8 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch48/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第四十八章 散列表：哈希表</h1>
+  <p class="meta">文字稿 · 共 12 段 · 约 8 分钟 · 1826 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>从 O(log n) 到 O(1)<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>直接寻址表：最朴素的想法<span class="tc">0:34</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>散列函数：取余与 m 的选择<span class="tc">1:19</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>冲突：压缩的必然代价<span class="tc">1:59</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>链地址法<span class="tc">2:27</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>装填因子与期望代价<span class="tc">3:04</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>动态扩容与摊还分析<span class="tc">3:45</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>开放寻址：线性探测<span class="tc">4:29</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>一次聚集与墓碑<span class="tc">5:13</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>好的散列函数与碰撞攻击<span class="tc">6:03</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>散列表 vs 平衡二叉搜索树<span class="tc">6:55</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>回顾：三件事<span class="tc">7:36</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>从 O(log n) 到 O(1)<span class="tc">0:00</span></h2>
+      <p>前面第 20 章我们讲过二叉搜索树：查一个键要 O(log n)。log n 已经很好，但它依赖一个前提：键之间可以比较大小。</p>
+      <p>可很多场景里，我们要的只是「这个键在不在」，根本不需要顺序。能不能做到 O(1)？</p>
+      <p>能，这就是散列表。它用一个数组加一个函数，把「查找」变成「算一下下标，直接跳过去」。</p>
+      <p>这一章讲清三件事：散列函数怎么设计、冲突怎么处理、以及为什么它的常数这么好。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>直接寻址表：最朴素的想法<span class="tc">0:34</span></h2>
+      <p>最朴素的想法，是直接寻址表。如果键的范围是 0 到 U 减 1，那就开一个长度 U 的数组，键本身就是下标。</p>
+      <p>查找、插入、删除全是 O(1)：算都不用算，直接跳过去。但它有两个致命的毛病。</p>
+      <p>第一，U 可能大得离谱。比如拿手机号当键，U 就是一千亿，开不出这么大的数组。</p>
+      <p>第二，就算开得起，实际用到的键往往只有几百个，剩下 99.99% 全是空位，空间被彻底浪费。所以我们需要一个压缩的动作：把巨大的键空间，挤进 m 个桶里。</p>
+      <p>这个压缩函数，就叫散列函数。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>散列函数：取余与 m 的选择<span class="tc">1:19</span></h2>
+      <p>散列函数 h，把任意键映射成 0 到 m 减 1 的下标。最常用的一种是取余：h(k) 等于 k 除以 m 的余数。</p>
+      <p>比如手机号一共十一位，我们取后四位再对 m 取余。数字看着完全没规律，落点却很均匀。</p>
+      <p>这里有个小坑：m 不能取成 2 的幂。因为对 2 的幂取余，等价于只保留 k 的低几位二进制，高位全被扔掉；</p>
+      <p>键一集中，就会撞成一堆。一般的建议是取一个不太接近 2 的幂的质数，比如 997，或者 10007。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>冲突：压缩的必然代价<span class="tc">1:59</span></h2>
+      <p>压缩必然带来冲突。m 个桶要装 n 个键，只要 n 大于 m，鸽巢原理就保证了至少有两个键落在同一个桶里。</p>
+      <p>哪怕 n 小于 m，随机落点也会撞上。这是概率问题，不是设计失误。</p>
+      <p>所以散列表的核心难题不是「怎么不冲突」，而是「冲突了怎么办」。两种主流解法：链地址法，和开放寻址。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>链地址法<span class="tc">2:27</span></h2>
+      <p>先看链地址法。每个桶挂一条链表，所有散列到这里的键，都串在这条链上。</p>
+      <p>插入最简单：算下标，插到链头，O(1)。查找要算下标，再沿着链往下走，直到找到或者走完。</p>
+      <p>删除也一样：算下标，在链上摘掉。这也是它比开放寻址省心的地方——删除不用特殊处理。</p>
+      <p>复杂度取决于链有多长。我们把 n 除以 m 叫作装填因子，记作 α。</p>
+      <p>α 就是平均每条链的长度。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>装填因子与期望代价<span class="tc">3:04</span></h2>
+      <p>在均匀散列的假设下，也就是每个键等概率落到每个桶，期望代价是可以算出来的。不成功的查找，要把整条链走完，期望大约 α 次。</p>
+      <p>成功的查找，平均只走半条链，再加自己那一次，期望大约 1 加 α 的一半。关键在于：这两个式子只跟 α 有关，跟 n 和 m 各自多大无关。</p>
+      <p>所以只要控制住 α，比如让它不超过 2，无论表里装了几百万还是几亿个键，每次查找都是常数次比较。这就是 O(1) 的真正含义：不是一次，是一个不随 n 增长的常数。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>动态扩容与摊还分析<span class="tc">3:45</span></h2>
+      <p>那 α 由谁来控制？不能让它无限涨。</p>
+      <p>做法是动态扩容：当 α 超过一个阈值，就新建一个两倍大的表，把所有键重新散列一遍搬过去。注意不是简单地把数组拷过去。</p>
+      <p>m 变了，k 对 m 取余的结果就全变了，每个键都必须重算下标。这叫 rehash。</p>
+      <p>代价看起来很高：一次扩容要搬 n 个键。但用摊还分析看，两次扩容之间，至少插入了同样多的键来付账。</p>
+      <p>所以摊到每次插入，代价仍然是 O(1)。这也是为什么扩容一般只在装填因子超过 0.75 左右才做。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>开放寻址：线性探测<span class="tc">4:29</span></h2>
+      <p>开放寻址走的是另一条路：不要链表，所有键都直接放在数组里。因为不挂链，一个桶只能放一个键，所以 m 必须大于等于 n，α 天然小于 1。</p>
+      <p>冲突了怎么办？探测。</p>
+      <p>算出位置被占了，就按某个规则找下一个空位。最简单的是线性探测：往后一格一格试，到底了绕回开头。</p>
+      <p>查找时也一样：从 h(k) 开始往后走，直到找到，或者遇到一个空位。遇到空位就可以断定不存在。</p>
+      <p>因为插入时也是沿着同样的路径走的，真存在的话，一定会在遇到空位之前碰到它。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>一次聚集与墓碑<span class="tc">5:13</span></h2>
+      <p>线性探测有个著名的毛病：一次聚集。一旦连续几个位置被占满，后来的键只要落在这段里，就会被挤到这一段末尾。</p>
+      <p>然后这一段变长，更容易被撞上。聚集会让平均探测次数迅速恶化。</p>
+      <p>α 到 0.9 的时候，不成功查找的平均探测次数已经接近 50 次。所以开放寻址的 α 必须压得更低，一般控制在 0.5 到 0.7 之间。</p>
+      <p>还有第二个坑：删除。开放寻址不能真的把元素抹掉。</p>
+      <p>否则「遇到空位就停」的规则会在墓碑那里提前终止，后面的键就找不到了。标准做法是留一个墓碑标记：查找经过时要继续往后走。</p>
+      <p>墓碑多了也要重建。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>好的散列函数与碰撞攻击<span class="tc">6:03</span></h2>
+      <p>最后说散列函数本身。取余法要求 m 选得好；</p>
+      <p>另一种是乘法散列：先乘一个常数，取小数部分，再乘 m。这里的常数取黄金比例的近似值 0.618 效果很好，因为它的倍数的分布特别均匀。</p>
+      <p>但这两个方法都有同一个软肋：它们都是公开的、确定的。如果输入是别人给的，对手完全可以构造一批全部落在同一个桶里的键，把 O(1) 打成 O(n)。</p>
+      <p>这叫哈希碰撞攻击，是真实的安全问题。解决办法是通用散列：从一族散列函数里随机挑一个，每次运行都不一样，对手没法提前构造。</p>
+      <p>这样期望复杂度才真的成立，注意是期望，对任何固定输入都成立。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>散列表 vs 平衡二叉搜索树<span class="tc">6:55</span></h2>
+      <p>把散列表和二叉搜索树放在一起看。散列表：查找、插入、删除平均 O(1)，最坏 O(n)，键不需要可比，但完全无序。</p>
+      <p>平衡树：三个操作都是 O(log n)，而且最坏也保证 O(log n)，键有序，能范围查询、能找前驱后继。所以选择很直接。</p>
+      <p>只问在不在，用散列表；需要按顺序遍历或者范围查询，用平衡树。</p>
+      <p>还有一个常被忽略的点：散列表的常数优势依赖内存局部性，链地址法在缓存上其实不如开放寻址。</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>回顾：三件事<span class="tc">7:36</span></h2>
+      <p>收一下。第一：散列表等于数组加散列函数，把查找变成算下标。</p>
+      <p>第二：冲突是必然的。链地址法删除简单，开放寻址缓存友好但要墓碑。</p>
+      <p>第三：O(1) 指的是不随 n 增长的常数，前提是装填因子被控制住。但它丢掉了一样东西：顺序。</p>
+      <p>下一章我们讲两个既有 O(log n) 又保留有序性的结构：Treap 和跳表。</p>
+    </section>
+
+  <footer>
+    <a href="../ch47/transcript.html">← 第 47 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch49/transcript.html">第 49 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

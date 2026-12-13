@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第十八章 活动选择问题（贪心算法） · 文字稿</title>
+<meta name="description" content="第十八章 活动选择问题（贪心算法） 的完整旁白文字稿，共 13 段，约 9 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch18/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第十八章 活动选择问题（贪心算法）</h1>
+  <p class="meta">文字稿 · 共 13 段 · 约 9 分钟 · 1941 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>问题引入<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>问题定义<span class="tc">0:35</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>贪心思想<span class="tc">1:11</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>错误策略1：按开始时间<span class="tc">1:47</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>错误策略2：按持续时间<span class="tc">2:27</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>正确策略：按结束时间<span class="tc">3:05</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>贪心选择过程动画<span class="tc">3:42</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>算法实现<span class="tc">4:34</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>正确性证明<span class="tc">5:17</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>应用场景<span class="tc">6:00</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>贪心 vs 动态规划<span class="tc">6:42</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>变体问题<span class="tc">7:27</span></a></li>
+      <li><a href="#b13"><span class="no">13</span>总结<span class="tc">8:17</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>问题引入<span class="tc">0:00</span></h2>
+      <p>活动选择问题是贪心算法的经典入门案例。想象一下，你有一个会议室，收到了很多会议申请。</p>
+      <p>每个会议都有开始和结束时间，但会议室只能同时容纳一个会议。怎样安排才能开最多的会议呢？</p>
+      <p>这就是活动选择问题。它在现实中无处不在：任务调度、课程安排、CPU时间片分配。</p>
+      <p>今天我们要学会用贪心算法解决它，并理解为什么贪心策略是正确的。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>问题定义<span class="tc">0:35</span></h2>
+      <p>先严格定义一下问题。给定n个活动，每个活动有开始时间和结束时间。</p>
+      <p>如果两个活动的时间不重叠，我们说它们兼容。目标是选出最多的兼容活动。</p>
+      <p>比如这个例子：活动A1从1点到4点，A2从3点到5点，A3从5点到9点。A1和A2有重叠，不兼容。</p>
+      <p>但A1和A3不重叠，可以一起选。这个问题看起来需要尝试所有组合，但贪心算法给了我们优雅的解法。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>贪心思想<span class="tc">1:11</span></h2>
+      <p>贪心算法的核心思想是：每一步都做局部最优选择，希望最终得到全局最优。这和动态规划不同。</p>
+      <p>动态规划要考虑所有子问题的解。贪心算法只看当前最好的选择，然后直接前进。</p>
+      <p>但贪心不是万能的。它需要问题满足贪心选择性质：局部最优选择不会影响剩余子问题的最优解。</p>
+      <p>只有这样，局部最优才能累积成全局最优。活动选择正好满足这个性质。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>错误策略1：按开始时间<span class="tc">1:47</span></h2>
+      <p>那么应该用什么贪心策略呢？第一个想法：选开始时间最早的活动。</p>
+      <p>直觉上，越早开始，给后面留的时间越多。但这个策略是错的。</p>
+      <p>看这个反例：A1从0点到10点，横跨整个时间段。A2、A3、A4都很短，分别在1到3点、4到6点、7到9点。</p>
+      <p>如果选A1，它和所有其他活动都冲突。我们只能选1个活动。</p>
+      <p>但最优解是选A2、A3、A4，一共3个。所以按开始时间贪心是错的。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>错误策略2：按持续时间<span class="tc">2:27</span></h2>
+      <p>第二个想法：选持续时间最短的活动。直觉上，短活动占用少，能塞下更多。</p>
+      <p>这个策略也是错的。看这个反例：A2和A4都只有1小时，A1有3小时，A3有7小时。</p>
+      <p>按持续时间排序，我们会选A2和A4。但它们之间有空隙，只能选2个。</p>
+      <p>最优解是选A1、A2、A4，一共3个。A1虽然长，但它和后面的活动不冲突。</p>
+      <p>所以按持续时间贪心也不对。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>正确策略：按结束时间<span class="tc">3:05</span></h2>
+      <p>正确的策略是：选结束时间最早的活动。为什么呢？</p>
+      <p>因为越早结束，给后续活动留的空间越大。我们总是希望尽快释放资源，让更多活动有机会。</p>
+      <p>看这个例子：按结束时间排序，A1最早结束，在3点。选A1。</p>
+      <p>A2与A1冲突，跳过。A3在4点开始，不冲突，选它。</p>
+      <p>A4与A3冲突，跳过。最终选了A1和A3，这就是最优解。</p>
+      <p>这个策略是对的。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>贪心选择过程动画<span class="tc">3:42</span></h2>
+      <p>现在用一个大一点的例子演示完整过程。我们有10个活动，时间各不相同。</p>
+      <p>第一步，按结束时间排序。排序后的顺序在这里。</p>
+      <p>第二步，贪心选择。从第一个活动开始考察。</p>
+      <p>A1结束最早，选它。维护一个变量记录上次结束时间。</p>
+      <p>然后看下一个活动。如果它的开始时间大于等于上次结束时间，就选它。</p>
+      <p>否则跳过。橙色表示正在考察，绿色表示选中，红色表示拒绝。</p>
+      <p>看，算法很快就遍历完了所有活动。最终我们选出了4个活动，这就是最大数量。</p>
+      <p>整个过程就是：排序一次，扫描一遍，非常高效。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>算法实现<span class="tc">4:34</span></h2>
+      <p>算法实现非常简洁。首先把活动按结束时间排序。</p>
+      <p>初始化一个空列表存放选中的活动。用一个变量记录上次活动的结束时间，初始为负无穷。</p>
+      <p>然后遍历每个活动。如果当前活动的开始时间大于等于上次结束时间，说明不冲突。</p>
+      <p>就把它加入结果，并更新上次结束时间。遍历结束后，返回选中的活动列表。</p>
+      <p>时间复杂度主要是排序的O(n log n)。遍历本身只要O(n)。</p>
+      <p>空间复杂度是O(1)，因为只需要几个变量。非常高效的算法。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>正确性证明<span class="tc">5:17</span></h2>
+      <p>为什么这个贪心策略是正确的？我们需要严格证明。</p>
+      <p>证明方法叫交换论证。假设最优解不包含结束最早的活动a1。</p>
+      <p>那么最优解的第一个活动是某个ak。因为a1结束最早，它的结束时间不晚于ak。</p>
+      <p>现在我们把ak替换成a1。因为a1结束更早，它不会和后续活动冲突。</p>
+      <p>所以新解仍然可行，大小不变。这说明包含a1的最优解一定存在。</p>
+      <p>这就证明了贪心选择性质：选择结束最早的活动是安全的，不会错过最优解。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>应用场景<span class="tc">6:00</span></h2>
+      <p>活动选择在实际中有很多应用。第一个是会议室管理。</p>
+      <p>一个会议室，很多会议申请，怎么安排最多会议？直接用活动选择算法。</p>
+      <p>第二个是CPU任务调度。单核CPU要执行多个任务，选择能执行最多任务的方案。</p>
+      <p>第三个是课程安排。同一个教室，多门课要上，怎样排最多的课？</p>
+      <p>第四个是电视节目编排。一个频道，很多节目，播放最多节目。</p>
+      <p>这些问题的共同点是：资源有限，活动有时间冲突，要最大化利用。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>贪心 vs 动态规划<span class="tc">6:42</span></h2>
+      <p>贪心算法和动态规划有什么区别？策略上，贪心是局部最优，动态规划是全局考虑。</p>
+      <p>选择上，贪心的选择不可撤销，一旦选了就不回头。动态规划会尝试所有可能，可以回溯。</p>
+      <p>子问题上，贪心只需要解决一个子问题。动态规划要解决多个重叠的子问题。</p>
+      <p>时间上，贪心通常更快，动态规划要枚举更多状态。适用性上，贪心只对特殊问题有效，需要证明。</p>
+      <p>动态规划更广泛适用。关键是，贪心需要证明贪心选择性质和最优子结构，否则就是错的。</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>变体问题<span class="tc">7:27</span></h2>
+      <p>活动选择有几个变体问题。第一个是带权重的活动选择。</p>
+      <p>每个活动有一个价值，我们要最大化总价值，而不是数量。这时贪心不再适用，必须用动态规划。</p>
+      <p>按结束时间排序，然后定义状态。第二个变体是多个会议室。</p>
+      <p>给定k个会议室，安排所有活动最少需要几个？这个可以用贪心。</p>
+      <p>按开始时间排序，用一个最小堆维护每个会议室的结束时间。每次把活动分配到最早空闲的会议室。</p>
+      <p>第三个变体是活动有依赖关系。某些活动必须在其他活动之后执行。</p>
+      <p>需要先做拓扑排序，然后再用贪心或动态规划。</p>
+    </section>
+    <section id="b13">
+      <h2><span class="no">13</span>总结<span class="tc">8:17</span></h2>
+      <p>总结一下活动选择问题。问题是选择最多不冲突的活动。</p>
+      <p>贪心策略是按结束时间排序，依次选择兼容的活动。关键性质是贪心选择性质和最优子结构。</p>
+      <p>时间复杂度是O(n log n)，由排序决定。应用场景包括资源调度、任务安排、会议室管理。</p>
+      <p>但要注意，并非所有问题都适合贪心。带权重的活动选择就需要动态规划。</p>
+      <p>贪心算法的魅力在于简单高效，但需要严格的正确性证明。掌握了活动选择，你就打开了贪心算法的大门。</p>
+    </section>
+
+  <footer>
+    <a href="../ch17/transcript.html">← 第 17 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch19/transcript.html">第 19 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>博弈论基础：Nim游戏与SG函数 · 文字稿</title>
+<meta name="description" content="博弈论基础：Nim游戏与SG函数 的完整旁白文字稿，共 14 段，约 5 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch37/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>博弈论基础：Nim游戏与SG函数</h1>
+  <p class="meta">文字稿 · 共 14 段 · 约 5 分钟 · 1068 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>问题引入<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>公平组合游戏<span class="tc">0:20</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>Nim游戏介绍<span class="tc">0:41</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>Nim游戏演示<span class="tc">0:59</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>异或运算<span class="tc">1:23</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>Nim必胜策略<span class="tc">1:43</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>异或和为零<span class="tc">2:08</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>SG函数介绍<span class="tc">2:27</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>SG函数演示<span class="tc">2:50</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>mex运算详解<span class="tc">3:21</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>SG定理<span class="tc">3:46</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>应用场景<span class="tc">4:13</span></a></li>
+      <li><a href="#b13"><span class="no">13</span>Nim变体<span class="tc">4:36</span></a></li>
+      <li><a href="#b14"><span class="no">14</span>总结<span class="tc">5:00</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>问题引入<span class="tc">0:00</span></h2>
+      <p>欢迎来到博弈论基础。今天我们要探讨的是 Nim 游戏和 SG 函数。</p>
+      <p>什么是博弈论？它是研究决策者之间策略互动的数学理论。</p>
+      <p>在计算机科学中，博弈论被广泛应用于游戏 AI、决策树搜索和组合优化。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>公平组合游戏<span class="tc">0:20</span></h2>
+      <p>什么是公平组合游戏？它满足三个条件：双人参与、完全信息、没有随机因素。</p>
+      <p>所谓完全信息，是指双方都能看到游戏的完整状态。典型的公平组合游戏包括围棋、国际象棋、以及我们今天的主角 Nim 游戏。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>Nim游戏介绍<span class="tc">0:41</span></h2>
+      <p>Nim 游戏是这样的：有三堆石子，双方轮流操作。每次可以从任意一堆中取走任意数量的石子，至少取一个。</p>
+      <p>取走最后一颗石子的人获胜。看起来很简单，但其中隐藏着精妙的数学原理。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>Nim游戏演示<span class="tc">0:59</span></h2>
+      <p>让我们看一个实例。三堆石子分别有 3 个、5 个、7 个。</p>
+      <p>先手玩家从第三堆取走 5 个，留下 2 个。现在局面是 3、5、2。</p>
+      <p>后手从第二堆取走 4 个，留下 1 个。变成 3、1、2。</p>
+      <p>看起来双方都在随意操作，但实际上存在必胜策略。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>异或运算<span class="tc">1:23</span></h2>
+      <p>关键在于异或运算。什么是异或？</p>
+      <p>对于二进制位，相同为 0、不同为 1。例如 3 的二进制是 011，5 是 101，7 是 111。</p>
+      <p>它们的异或和是 011 异或 101 异或 111，等于 001，也就是 1。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>Nim必胜策略<span class="tc">1:43</span></h2>
+      <p>Nim 游戏的必胜策略是：如果当前所有堆的异或和不为零，先手有必胜策略。策略是什么？</p>
+      <p>找到异或和的最高位 1，找到该位也为 1 的某一堆，从这一堆取走若干个，使得异或和变为 0。之后无论对手怎么取，异或和都会变成非零，你再次把它变回 0。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>异或和为零<span class="tc">2:08</span></h2>
+      <p>当异或和为 0 时，先手必败。为什么？</p>
+      <p>因为无论先手怎么取，都会破坏这个平衡，使异或和变为非零。后手只需要每次都把异或和恢复为 0，最终会让先手无子可取。</p>
+      <p>这就是 Nim 游戏的数学本质。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>SG函数介绍<span class="tc">2:27</span></h2>
+      <p>从 Nim 游戏出发，数学家发现了更一般的理论：SG 函数。SG 函数，全称 Sprague-Grundy 函数，可以把任意公平组合游戏转化为 Nim 游戏。</p>
+      <p>它的定义是：SG 值等于当前状态所有后继状态 SG 值的最小排除数。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>SG函数演示<span class="tc">2:50</span></h2>
+      <p>让我们看一个例子。取石子游戏：一堆有 n 个石子，每次可以取 1 个或 2 个。</p>
+      <p>我们计算每个状态的 SG 值。0 个石子时，无法移动，SG 值为 0。</p>
+      <p>1 个石子时，可以取 1 个到达状态 0，SG 值的集合是 {0}，最小排除数是 1。2 个石子时，可以到达状态 0 或 1，集合是 {0, 1}，最小排除数是 2。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>mex运算详解<span class="tc">3:21</span></h2>
+      <p>什么是最小排除数？英文叫 mex，minimal excludant。</p>
+      <p>给定一个非负整数集合，找最小的不在集合中的数。例如 {0, 1, 2} 的 mex 是 3，{1, 2, 3} 的 mex 是 0，{0, 2, 4} 的 mex 是 1。</p>
+      <p>通过 mex 运算，我们可以递归计算出每个游戏状态的 SG 值。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>SG定理<span class="tc">3:46</span></h2>
+      <p>Sprague-Grundy 定理告诉我们：多个独立游戏的组合，其 SG 值等于各个游戏 SG 值的异或和。这意味着什么？</p>
+      <p>任何公平组合游戏都等价于某个 Nim 游戏。如果组合游戏的 SG 值不为 0，先手必胜；</p>
+      <p>如果为 0，先手必败。这是博弈论中最强大的工具之一。</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>应用场景<span class="tc">4:13</span></h2>
+      <p>博弈论在计算机科学中有广泛应用。游戏 AI 使用博弈树搜索，结合 alpha-beta 剪枝和 SG 函数优化决策。</p>
+      <p>组合优化问题可以转化为博弈模型求解。多智能体系统使用博弈论分析策略均衡。</p>
+      <p>甚至区块链的共识算法也涉及博弈论分析。</p>
+    </section>
+    <section id="b13">
+      <h2><span class="no">13</span>Nim变体<span class="tc">4:36</span></h2>
+      <p>Nim 游戏有很多变体。Bash 游戏：一堆石子，每次最多取 m 个。</p>
+      <p>阶梯 Nim：石子排成阶梯，每次从某一级移动若干个到下一级。Anti-Nim：取走最后一颗石子的人输掉游戏。</p>
+      <p>每种变体都有独特的必胜策略和 SG 函数分析方法。</p>
+    </section>
+    <section id="b14">
+      <h2><span class="no">14</span>总结<span class="tc">5:00</span></h2>
+      <p>总结一下。Nim 游戏教会我们异或运算的威力。</p>
+      <p>SG 函数将任意游戏统一到同一个框架。Sprague-Grundy 定理连接了所有公平组合游戏。</p>
+      <p>掌握这些工具，你就能分析任何组合游戏的必胜策略。博弈论不仅是数学理论，更是算法设计的重要思想。</p>
+    </section>
+
+  <footer>
+    <a href="../ch36/transcript.html">← 第 36 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch38/transcript.html">第 38 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

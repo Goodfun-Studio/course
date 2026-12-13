@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第十章 归并排序：分治思想的典范 · 文字稿</title>
+<meta name="description" content="第十章 归并排序：分治思想的典范 的完整旁白文字稿，共 11 段，约 3 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch10/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第十章 归并排序：分治思想的典范</h1>
+  <p class="meta">文字稿 · 共 11 段 · 约 3 分钟 · 639 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>归并排序简介<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>快速排序的局限<span class="tc">0:16</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>分治思想<span class="tc">0:32</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>合并过程详解<span class="tc">0:47</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>归并排序动画演示<span class="tc">1:03</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>递归树深度<span class="tc">1:18</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>复杂度分析<span class="tc">1:32</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>与快速排序对比<span class="tc">1:46</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>应用场景<span class="tc">2:03</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>优化技巧<span class="tc">2:18</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>总结<span class="tc">2:30</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>归并排序简介<span class="tc">0:00</span></h2>
+      <p>归并排序是一种基于分治思想的排序算法，由约翰·冯·诺伊曼在1945年发明。它将数组分成两半，递归排序后再合并，保证了O(n log n)的时间复杂度。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>快速排序的局限<span class="tc">0:16</span></h2>
+      <p>快速排序虽然平均性能优秀，但在最坏情况下会退化到O(n²)。而归并排序能保证任何情况下都是O(n log n)，且是稳定排序，适用于链表和外部排序。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>分治思想<span class="tc">0:32</span></h2>
+      <p>分治思想包含三个步骤：分，将问题分成更小的子问题；治，递归解决子问题；</p>
+      <p>合，将子问题的解合并成原问题的解。归并排序正是分治思想的完美体现。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>合并过程详解<span class="tc">0:47</span></h2>
+      <p>合并过程使用双指针技巧：比较两个有序数组的当前元素，选择较小者放入结果数组，然后移动对应指针。这个过程的时间复杂度是O(n)，线性时间完成合并。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>归并排序动画演示<span class="tc">1:03</span></h2>
+      <p>让我们看一个完整的归并排序过程。8个元素的数组逐层分解，直到单个元素。</p>
+      <p>然后从底层开始，两两合并，每次合并都保持有序。最终得到完整的有序数组。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>递归树深度<span class="tc">1:18</span></h2>
+      <p>递归树展示了归并排序的执行过程。树的深度是log n，每一层的合并操作总共需要O(n)时间。</p>
+      <p>所以总时间复杂度是O(n log n)。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>复杂度分析<span class="tc">1:32</span></h2>
+      <p>归并排序的时间复杂度在最好、平均、最坏情况下都是O(n log n)，这是它的优势。但它需要O(n)的额外空间来存储临时数组，这是它的劣势。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>与快速排序对比<span class="tc">1:46</span></h2>
+      <p>归并排序和快速排序都是基于分治思想，但策略不同。归并排序在合并时做功，保证时间复杂度，但需要额外空间。</p>
+      <p>快速排序在分区时做功，原地排序，但最坏情况性能较差。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>应用场景<span class="tc">2:03</span></h2>
+      <p>归并排序特别适合链表排序，因为不需要随机访问。它也是外部排序的基础，可以对无法一次性载入内存的大文件排序。</p>
+      <p>此外，需要稳定性的场景也会选择归并排序。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>优化技巧<span class="tc">2:18</span></h2>
+      <p>归并排序有一些优化技巧：对小数组使用插入排序可以减少递归开销；自然归并利用已有的有序段；</p>
+      <p>原地归并虽然复杂但能节省空间。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>总结<span class="tc">2:30</span></h2>
+      <p>归并排序是稳定且高效的排序算法，保证O(n log n)时间复杂度。它体现了分治思想的精髓，是算法设计的经典案例。</p>
+      <p>虽然需要额外空间，但在特定场景下是最佳选择。</p>
+    </section>
+
+  <footer>
+    <a href="../ch09/transcript.html">← 第 9 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch11/transcript.html">第 11 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

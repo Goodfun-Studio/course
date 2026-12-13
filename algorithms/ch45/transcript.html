@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第四十五章 Rabin-Karp 滚动哈希字符串匹配 · 文字稿</title>
+<meta name="description" content="第四十五章 Rabin-Karp 滚动哈希字符串匹配 的完整旁白文字稿，共 14 段，约 11 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch45/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第四十五章 Rabin-Karp 滚动哈希字符串匹配</h1>
+  <p class="meta">文字稿 · 共 14 段 · 约 11 分钟 · 2426 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>问题：为什么朴素匹配慢<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>演示：朴素匹配的浪费<span class="tc">0:57</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>把字符串变成数字<span class="tc">1:41</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>滚动哈希：三步，与 m 无关<span class="tc">2:38</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>演示：哈希跟着窗口滚<span class="tc">3:39</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>前缀哈希：任意区间 O(1)<span class="tc">4:45</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>哈希碰撞：必要的，不是充分的<span class="tc">5:31</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>命中之后必须回验<span class="tc">6:17</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>第 9 段<span class="tc">6:57</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>优势：一次扫描，多个模式<span class="tc">7:40</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>最坏情况：对抗输入<span class="tc">8:19</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>实现：四段，逐行看<span class="tc">8:56</span></a></li>
+      <li><a href="#b13"><span class="no">13</span>五个坑<span class="tc">9:48</span></a></li>
+      <li><a href="#b14"><span class="no">14</span>总结：三件套<span class="tc">10:34</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>问题：为什么朴素匹配慢<span class="tc">0:00</span></h2>
+      <p>在长文本里找一个词，是每个编辑器、每个搜索引擎、每一台服务器每天都要做的事。朴素的办法是：拿着模式串，从文本第一个字符开始，逐个比对。</p>
+      <p>比到一半发现不对，就把模式串往右挪一位，从头再来。问题在于，每一次比对都可能白比了很多个字符。</p>
+      <p>最坏情况下，文本有 n 个字符、模式有 m 个，要做 n 乘 m 次比较。比如在一兆字节的日志里找一个二十字符的错误码，就是两千万次比较。</p>
+      <p>Rabin-Karp 换了个思路：不比较字符，比较数字。把每一个长度为 m 的子串，压缩成一个整数。</p>
+      <p>这样比较两个子串，就变成了比较两个整数，一次比较就够。这一章我们就把这个把戏拆开看清楚：为什么它能一次算完，以及它会在哪里骗你。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>演示：朴素匹配的浪费<span class="tc">0:57</span></h2>
+      <p>先把朴素匹配的代价看清楚。文本是 31415926，要找的模式是 26。</p>
+      <p>第一个位置，比 3 和 2，不一样，一次比较就失败。第二个位置比 1 和 2，也失败。</p>
+      <p>每次失败，窗口只往右挪一格。真正的问题在这里：每次挪动之后，之前比过的字符信息全丢了。</p>
+      <p>可你看，前后两个窗口其实高度重叠，只差一个字符。重叠的信息被扔掉，这才是浪费的来源。</p>
+      <p>如果每个字符都只被处理常数次，整件事就能做到线性。Rabin-Karp 的出发点就是：别再从零数一遍。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>把字符串变成数字<span class="tc">1:41</span></h2>
+      <p>把字符串变成数字，最自然的办法是把它当成一个进制数。先给每个字符一个数字，数字字符就用它的面值，字母就用它在字母表里的位置。</p>
+      <p>再选一个基数 b，通常比字符种类数大一些；再选一个模数 M。</p>
+      <p>长度为 m 的串，就是一个 m 位的 b 进制数。写成求和式：每一位乘以 b 的对应次幂，再加起来。</p>
+      <p>从最高位开始，一边乘 b 一边加下一位，这叫 Horner 法。每一步只做一次乘法和一次加法，所以算一个长度为 m 的串要 m 次运算。</p>
+      <p>比如 26 在十进制下，就是 2 乘 10 加 6，等于 26。最后再对 M 取模，把数压回可以快速运算的小范围。</p>
+      <p>取模之后加法、乘法、减法都还能对得上，这是它能滚动的前提。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>滚动哈希：三步，与 m 无关<span class="tc">2:38</span></h2>
+      <p>现在是这一章最关键的一步，请跟紧。下一个窗口，和当前窗口只差两个字符：左边走掉一个，右边进来一个。</p>
+      <p>如果重新算一遍，又要 m 次运算，那就白省了。关键观察是：窗口右移一位，整个 b 进制数相当于先去掉最高位，再整体左移一位。</p>
+      <p>第一步，减掉最高位的贡献，最高位的权重是 b 的 m 减一次方。第二步，剩下的部分乘 b，等于所有位一起左移一位。</p>
+      <p>第三步，加上新进来的那一位。三步各一次乘法或加法，与窗口长度 m 无关，所以是常数时间。</p>
+      <p>写成式子：新哈希等于旧哈希减去高位乘 b 的 m 减一次方，再乘 b，加新位，最后取模。这就是滚动哈希，整个算法的魔法都在这三行里。</p>
+      <p>再强调一遍：省下来的不是常数，是一整个 m 因子。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>演示：哈希跟着窗口滚<span class="tc">3:39</span></h2>
+      <p>用真实的数跑一遍。文本是 31415926，模式是 26，基数 10，模数 97。</p>
+      <p>模式的哈希：2 乘 10 加 6，等于 26。第一个窗口是 31，哈希 31，不等于 26。</p>
+      <p>右移一位：31 减掉最高位 3 乘 10 得 1，再乘 10 加 4，得 14。再右移：14 减 1 乘 10 得 4，乘 10 加 1，得 41。</p>
+      <p>继续：41 减 4 乘 10 得 1，乘 10 加 5，得 15。15 减 1 乘 10 得 5，乘 10 加 9，得 59。</p>
+      <p>59 减 5 乘 10 得 9，乘 10 加 2，得 92。最后一步：92 减 9 乘 10 得 2，乘 10 加 6，得 26。</p>
+      <p>哈希相等了。但相等不等于匹配，还要回头把两个字符比一遍。</p>
+      <p>26 对 26，逐位相同，确认命中。七个窗口，每个只花一次乘加，总共走了七个常数步。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>前缀哈希：任意区间 O(1)<span class="tc">4:45</span></h2>
+      <p>刚才我们假设只有一个模式串。如果要查长度各不相同的很多模式，逐个滑不现实。</p>
+      <p>更好的做法是先预处理文本的前缀哈希。h 下标 i 表示文本前 i 个字符的哈希值。</p>
+      <p>从左往右一遍就能算出来，同样是 Horner 递推。有了前缀哈希，任意区间 l 到 r 的哈希可以一次算出来。</p>
+      <p>把前缀 r 减去前缀 l 减一乘以 b 的区间长度次幂。它的代价是预处理 O(n)，之后每次查询 O(1)。</p>
+      <p>要多存一张幂表，和一个长度为 n 的数组。有了它，任意长度的模式串都能一次取哈希，不必真的滑动窗口。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>哈希碰撞：必要的，不是充分的<span class="tc">5:31</span></h2>
+      <p>哈希有一个躲不掉的问题：不同的字符串可能算出同一个数。把模数换小一点，M 等于 13，两字符窗口只有十三种可能的哈希值。</p>
+      <p>比如 26 对 13 取模等于 0；13 对 13 取模也等于 0。</p>
+      <p>26 和 13 是两个完全不同的串，哈希却撞在一起。这不是 bug，是抽屉原理：字符串的个数远远超过哈希值的范围。</p>
+      <p>长度为 m 的串有 b 的 m 次方种，哈希只有 M 种，平均每个值挤着 b 的 m 次方除以 M 个串。所以哈希相等只是必要条件，不是充分条件。</p>
+      <p>一旦把哈希相等当成匹配，就会报出假位置。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>命中之后必须回验<span class="tc">6:17</span></h2>
+      <p>解决办法只有一个字：验。哈希相等之后，把窗口和模式串逐字符比一遍。</p>
+      <p>验证失败，说明撞了哈希，继续右移。验证成功，才是一个真正的匹配。</p>
+      <p>这看起来把省下的时间又还回去了，但算一下期望。随机文本上，每个位置碰撞的概率约是 M 分之一，全程期望 n 除以 M 次验证。</p>
+      <p>只要 M 远大于 n 乘 m，验证的代价可以忽略，期望复杂度就是 O(n 加 m)。但期望不是保证，这句话要记清楚。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>第 9 段<span class="tc">6:57</span></h2>
+      <p>拿它和 KMP 比一下，各自的定位就清楚了。KMP 的最坏情况也是 O(n 加 m)，而且是确定性的。</p>
+      <p>Rabin-Karp 最坏是 O(n 乘 m)，期望才是 O(n 加 m)。所以一句话：KMP 更稳，Rabin-Karp 更好写、更灵活。</p>
+      <p>KMP 的失败函数需要想清楚失效后跳到哪里，代码不容易一次写对。Rabin-Karp 的核心只有一个乘法和一个减法，几乎不会写错。</p>
+      <p>还有一个实际差别：KMP 必须能随机访问文本，Rabin-Karp 可以流式地滚。选哪个，取决于你更怕最坏情况，还是更怕 bug。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>优势：一次扫描，多个模式<span class="tc">7:40</span></h2>
+      <p>Rabin-Karp 真正的优势在多个模式。假设要在一篇文档里同时找一百个敏感词。</p>
+      <p>KMP 只能一个词一个词地扫，一百个词就是一百遍全文。Rabin-Karp 把一百个模式的哈希放进一张表，文本只扫一遍。</p>
+      <p>每个窗口算一次哈希，去表里查一次，命中再验证。总代价是 n 加 100 乘 m，而不是 100 乘 n。</p>
+      <p>如果模式长度不一样，就按长度分组，或者直接用前缀哈希。这也是它在大规模文本过滤、查重和抄袭检测里流行的原因。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>最坏情况：对抗输入<span class="tc">8:19</span></h2>
+      <p>期望线性有一个前提：输入是随机的。如果输入是被人为构造的，Rabin-Karp 会退化。</p>
+      <p>比如所有窗口的哈希都相同，那么每个位置都要验证，而且都失败。验证一次是 m，验证 n 次就是 n 乘 m，直接退化成朴素匹配。</p>
+      <p>防守的办法是随机化：运行时随机选一个基数 b，而不是写死三十一。攻击者不知道 b，就没法预先构造碰撞。</p>
+      <p>产业界常把两个模数一起用，把碰撞概率再压低几个数量级。</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>实现：四段，逐行看<span class="tc">8:56</span></h2>
+      <p>看一下实现，一共四个部分。第一部分：算模式的哈希，顺便算出基数的高次幂，也就是 b 的 m 减一次方。</p>
+      <p>第二部分：算文本第一个窗口的哈希，同样是 Horner 递推。第三部分：主循环，每个位置先比哈希，不相等就直接右移。</p>
+      <p>更新哈希的那一行，就是刚才的三步：减高位、乘 b、加新位。比较之前记得把负数取模修正回正数，否则负数会让比较无故失配。</p>
+      <p>第四部分：只有哈希相等时才逐字符验证。循环里只有一次乘、一次减、一次加、一次查表，没有内层 m 循环。</p>
+      <p>这就是全部：一个 O(m) 的预处理，加一次 O(n) 的扫描。</p>
+    </section>
+    <section id="b13">
+      <h2><span class="no">13</span>五个坑<span class="tc">9:48</span></h2>
+      <p>五个坑。第一个：溢出。</p>
+      <p>乘法很容易超出整数范围，要用 64 位，或者用双精度浮点数配素数模数。第二个：负数取模。</p>
+      <p>很多语言对负数取模得到负数，必须加 M 再取模。第三个：模数太小。</p>
+      <p>碰撞变多，验证开销上升，甚至退化成朴素。第四个：字符归一化。</p>
+      <p>大小写、全角半角、编码不一致，同一个词会算出不同哈希。第五个：把基数和模数散落在代码各处，改一处忘了另一处。</p>
+      <p>把这五个坑记成一条：只要哈希值参与比较，就一定有出错的可能。</p>
+    </section>
+    <section id="b14">
+      <h2><span class="no">14</span>总结：三件套<span class="tc">10:34</span></h2>
+      <p>总结这一章。第一件事：把字符串看成 b 进制数，比较字符串就变成比较整数。</p>
+      <p>第二件事：窗口右移时，哈希可以 O(1) 更新：去高位、左移、加新位。第三件事：哈希相等必须回验，否则会把碰撞当成匹配。</p>
+      <p>复杂度上，期望 O(n 加 m)，最坏 O(n 乘 m)。它的长处是简单、可扩展、能一次扫多个模式，代价是要接受一个概率性的保证。</p>
+      <p>下一个相关的话题，是把一百个模式一起做成一台自动机，也就是 AC 自动机。</p>
+    </section>
+
+  <footer>
+    <a href="../ch44/transcript.html">← 第 44 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch46/transcript.html">第 46 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

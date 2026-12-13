@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第四十四章 带权二分匹配（KM 算法） · 文字稿</title>
+<meta name="description" content="第四十四章 带权二分匹配（KM 算法） 的完整旁白文字稿，共 14 段，约 13 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch44/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第四十四章 带权二分匹配（KM 算法）</h1>
+  <p class="meta">文字稿 · 共 14 段 · 约 13 分钟 · 3188 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>从无权匹配到带权匹配<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>问题形式化：最大权完美匹配<span class="tc">1:00</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>核心概念：顶标与相等子图<span class="tc">1:54</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>定理：相等子图的完美匹配最优<span class="tc">2:42</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>第 5 段<span class="tc">3:47</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>第 6 段<span class="tc">4:46</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>第 7 段<span class="tc">5:45</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>第 8 段<span class="tc">6:44</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>第 9 段<span class="tc">7:41</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>复杂度：O(n³) 与优化<span class="tc">8:46</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>和最小费用最大流的关系<span class="tc">9:34</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>应用：分配、跟踪、投放<span class="tc">10:26</span></a></li>
+      <li><a href="#b13"><span class="no">13</span>实现中的六个坑<span class="tc">11:25</span></a></li>
+      <li><a href="#b14"><span class="no">14</span>总结：三件套<span class="tc">12:19</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>从无权匹配到带权匹配<span class="tc">0:00</span></h2>
+      <p>上一章我们做的是无权匹配，只关心能配出多少对。这一章换一个问题：每一对搭配都自带一个权重。</p>
+      <p>比如把四个任务派给四个工程师，有人擅长前端，有人擅长后端，收益各不相同。这时候配对数一样多，总收益可能差很多。</p>
+      <p>所以我们要的是：找出一个完美匹配，让权重总和最大。这就是带权二分匹配，也叫最优匹配问题。</p>
+      <p>经典解法是 Kuhn 和 Munkres 提出的 KM 算法，可以理解成匈牙利算法的带权版本。它和普通匈牙利算法的骨架几乎一样，但多了一个关键角色：顶标。</p>
+      <p>难点在于：n 的阶乘种配对里只有极少数是最优的，随便配一个大概率不是。这一章我们分四步走：先讲顶标，再讲定理，然后手推一个四乘四的例子，最后谈复杂度和应用。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>问题形式化：最大权完美匹配<span class="tc">1:00</span></h2>
+      <p>先把问题写清楚。左边 n 个工人，右边 n 个任务，每一对之间都有一个权重 w。</p>
+      <p>我们找一组一一配对，也就是一个完美匹配，记作 M。目标函数是所有被选中边的权重之和。</p>
+      <p>写成数学式就是：最大化 M 中所有 w 的和。同一个框架也能处理最小化代价，把权重取负就行。</p>
+      <p>如果不加任何约束，暴力枚举所有配对要 n 的阶乘次，二十个工人就是天文数字。KM 给出的答案是 n 的三次方，完全可以在毫秒级跑完几百个点。</p>
+      <p>而且光是判断一个匹配好不好，就要和所有其它匹配去比较，这就是组合爆炸的来源。注意这里假设左右两边一样多，而且任意一对之间都有边，这就是所谓的完全二分图。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>核心概念：顶标与相等子图<span class="tc">1:54</span></h2>
+      <p>KM 的核心是一个叫顶标的东西。给每个左顶点一个数，叫它左顶标；</p>
+      <p>每个右顶点也给一个数，叫右顶标。可行性要求是：任意一条边，两个顶标之和不小于这条边的权重。</p>
+      <p>初始时，让左边取该行的最大值，右边全部取零，这个条件天然成立。然后我们只关心那些取等号的边，也就是两个顶标之和正好等于权重的边。</p>
+      <p>所有等号边组成的子图，叫相等子图。顶标的作用就在这里：它把带权问题，变成了一个只看等号边的无权匹配问题。</p>
+      <p>换句话说，顶标给了我们一把尺子，用它可以把边分成两类：等号边和松弛边。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>定理：相等子图的完美匹配最优<span class="tc">2:42</span></h2>
+      <p>接下来是最关键的一条定理。如果相等子图里存在一个完美匹配，那么这个完美匹配一定是最优的。</p>
+      <p>证明很短，我们一步步来。设 M 是相等子图里的完美匹配，M 撇是任意一个完美匹配。</p>
+      <p>因为顶标可行，任意一条边都满足左顶标加右顶标不小于权重。把所有边加起来，顶标和是一个只跟 n 有关的常数，与具体怎么配无关。</p>
+      <p>所以 M 撇的权值一定不超过这个常数。而 M 的每条边都取等号，它的权值正好等于这个常数。</p>
+      <p>上界被取到了，所以 M 就是最优。定理也把求解路径讲清楚了：不断扩大相等子图，直到它有完美匹配。</p>
+      <p>记住一句话：后面所有动画其实都在做同一件事，把松弛边变成等号边。这里用到的关键事实只有两条：顶标可行，以及等号边上顶标之和恰好等于权重。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>第 5 段<span class="tc">3:47</span></h2>
+      <p>我们用这个四乘四的例子走一遍。行是四个工人，列是四个任务。</p>
+      <p>权重依次是：第一行七、四、三、三；第二行九、七、二、四；</p>
+      <p>第三行七、七、三、九；第四行三、八、二、九。</p>
+      <p>初始化顶标：左边取每行最大值，得到七、九、九、九。右边全部取零。</p>
+      <p>检查可行性，每一格的两个顶标之和都不小于它的权重。注意那些灰色格子，它们的松弛量大于零，暂时不在相等子图里。</p>
+      <p>松弛量的定义是左顶标加右顶标再减去权重，只有松弛量等于零的格子才是等号边。右边的图里先只画等号边，它们就是这一轮可以使用的全部边。</p>
+      <p>先只看左边的权重矩阵，右边的图会随着等号边出现慢慢补全。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>第 6 段<span class="tc">4:46</span></h2>
+      <p>开始逐行找匹配。第一行 A，只有第一格的松弛量为零，匹配 A 到任务一。</p>
+      <p>第二行 B，松弛量为零的也只有第一列，可第一列已经被 A 占了。于是我们从 B 出发找增广路：B 到任务一，任务一再到 A，走不通。</p>
+      <p>标准匈牙利在这一步失败，说明这两行在当前的相等子图里没办法都匹配上。现在调整顶标。</p>
+      <p>计算没被访问的列上最小的松弛量，d 等于二。左边被访问的 A 和 B 各减二，右边被访问的任务一加二。</p>
+      <p>调完之后，B 到任务二的松弛量降为零，新的等号边出现了。相等子图扩大，再找增广路：B 到任务二，直接成功。</p>
+      <p>验证一下：B 到任务二两个顶标之和是七，正好等于这条边的权重，所以它现在是等号边。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>第 7 段<span class="tc">5:45</span></h2>
+      <p>第三行 C，最大的权重是九。松弛量为零的格子只有第四列，第四列还空着，直接匹配。</p>
+      <p>于是 A 配任务一，B 配任务二，C 配任务四，没有冲突，这一步不需要调整顶标。第四行 D，最大的权重也是九，对应第四列，可第四列被 C 占了。</p>
+      <p>从 D 出发：D 到任务四，任务四再到 C，还是走不通。找 d：没被访问的列里最小松弛量是一，调整顶标。</p>
+      <p>左减右加，此时 D 到任务二的松弛量降为零。沿 D 到任务二，任务二在 B 手里，交错树扩到 B。</p>
+      <p>再看 B，B 到任务一的松弛量也降为零。任务一在 A 手里，树继续扩到 A。</p>
+      <p>这时没被访问的列是任务二和任务三，松弛量分别是一和五，所以 d 等于一。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>第 8 段<span class="tc">6:44</span></h2>
+      <p>这时访问到的左边是 A、B、C、D 全部，右边是任务一、二、四。还没访问的只剩任务三，它在四个顶标下最小的松弛量都是二，所以 d 等于二。</p>
+      <p>左边四个顶标各减二，变成三、五、六、六。右边被访问的三个加二，得到四、二、零、三。</p>
+      <p>任务三的松弛量降为零，成了一列自由边。增广路终于打通：D 拿任务二，B 拿任务一，A 拿任务三，C 保持任务四。</p>
+      <p>四个工人都匹配上了，相等子图存在完美匹配。由刚才的定理，这个匹配一定最优，总权重是三加九加九加八，等于二十九。</p>
+      <p>顺便看对偶性：左右顶标之和同样是二十九，和匹配的权值完全相等，这就是强对偶。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>第 9 段<span class="tc">7:41</span></h2>
+      <p>补一个经常被忽略的细节：松弛量怎么维护。朴素做法是每一轮都重新算一遍所有格子的左顶标加右顶标减权重，一次就是 n 平方。</p>
+      <p>更快的做法是缓存一个 slack 数组，初始时全部取成无穷大。每次把一个左顶点加进访问集合，就用它的所有出边去更新每个未访问列的最小松弛量。</p>
+      <p>调整顶标的时候，所有未访问列的 slack 直接减 d，不需要重算。这样一整轮增广的复杂度是 n 平方，而不是 n 立方。</p>
+      <p>还有一点特别重要：d 必须取未访问列里最小的 slack。d 取大了会跳过一些本该变成等号的边，d 取小了相等子图根本不会扩大。</p>
+      <p>因为 d 取的是松弛量的最小值，减完之后至少有一条边会变成等号边，子图一定会扩大。很多资料把这个最小松弛量叫 d，把整棵交错树叫匈牙利树，名字不同，东西是同一个。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>复杂度：O(n³) 与优化<span class="tc">8:46</span></h2>
+      <p>复杂度分析。外层要对 n 个左顶点各做一次增广。</p>
+      <p>每次增广最多调整 n 次顶标，每次调整要扫描 n 乘 n 的松弛量。所以朴素实现是 O n 立方。</p>
+      <p>加上 slack 缓存之后，每轮增广是 O n 平方，总时间还是 O n 立方，只是常数小很多。n 等于五百时大约是一亿多次基本操作，实测在几百毫秒到一秒的量级。</p>
+      <p>更快的做法有稀疏图上的 Dijkstra 势能版本，能到 O n 平方 log n。工程上 O n 立方已经够用，因为实际的任务分配规模通常在几百以内。</p>
+      <p>空间上只需要 O n 平方存权重矩阵，再加 O n 的顶标和松弛量数组。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>和最小费用最大流的关系<span class="tc">9:34</span></h2>
+      <p>顺带说一个很漂亮的关系。把权重取负变成费用，再补一个源点和一个汇点。</p>
+      <p>源点到每个工人一条容量一的边，费用为零。每个工人到每个任务一条容量一、费用为负权重的边。</p>
+      <p>每个任务到汇点一条容量一的边，费用为零。求这张图的最小费用最大流，流出来的路径正好是一个最大权完美匹配。</p>
+      <p>而顶标其实就是这个网络的对偶变量，也就是势能。所以 KM 算法可以看成最小费用流在这个特殊网络上的对偶解法。</p>
+      <p>差别在复杂度：KM 是 O n 立方，一般费用流要慢一到两个数量级。这也顺带解释了为什么 KM 的顶标要初始化成行最大值：它对应费用流里的初始势能。</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>应用：分配、跟踪、投放<span class="tc">10:26</span></h2>
+      <p>实际应用里 KM 出现得非常频繁。第一个是任务分配：把工人和任务配起来，最大化总产出，或者最小化总耗时。</p>
+      <p>第二个是多目标跟踪：把上一帧的检测框和这一帧的检测框配起来，权重取相似度，这样数目不变，身份也保住了。第三个是广告投放：把广告位和素材配起来，权重取预估收益。</p>
+      <p>还有工人排班、论文审稿分配、医学上器官和受体的配对。它们共同的特点是：两端数目接近，而且希望整体最优，不是贪心最优。</p>
+      <p>贪心在这一类问题上会踩坑，局部最大的一组往往让后面的全部变差。实际工程里如果 n 上千，一般会换成稀疏图上的近似算法或者拍卖算法。</p>
+      <p>这也是为什么这类问题不用通用最大流去求：专门的算法又快又稳。</p>
+    </section>
+    <section id="b13">
+      <h2><span class="no">13</span>实现中的六个坑<span class="tc">11:25</span></h2>
+      <p>几个实现上的坑，都是实战里踩出来的。第一，初始顶标必须取每行最大值，不能取零，取零可能破坏可行性。</p>
+      <p>第二，如果两边数目不等或者有断边，补零边把它变成完全二分图。第三，要求最小代价时，把权重取相反数再跑最大权，不要直接改比较方向，很容易漏改。</p>
+      <p>第四，d 理论上大于零，但最好加一句断言来抓 bug。第五，结果要回代验证：用原始权重求和，再检查每条边是否满足顶标可行性。</p>
+      <p>最后，顶点编号和一维数组下标的转换是最常见的越界来源，写完先拿 n 等于三的手算例子跑通。每加一条优化，都拿这个四乘四的例子回归一次，比盯着代码看快得多。</p>
+    </section>
+    <section id="b14">
+      <h2><span class="no">14</span>总结：三件套<span class="tc">12:19</span></h2>
+      <p>最后总结。带权二分匹配要的是整体最优的完美匹配，不是尽量多配对。</p>
+      <p>顶标和相等子图把带权问题变成了无权问题，这是 KM 的核心思想。主循环就是三步：找增广路，调整顶标，扩大相等子图。</p>
+      <p>一旦相等子图里出现完美匹配，答案就一定最优。朴素复杂度 O n 立方，缓存 slack 之后常数更小。</p>
+      <p>它和最小费用最大流是对偶的，理解了 KM 也就理解了费用流的一大块。下一章我们换个方向，讲讲网络流里的另一种模型。</p>
+      <p>谢谢观看，动手把四乘四的例子跑一遍，KM 就真的会了。如果只记一件事，就记这三件套：可行顶标、相等子图、增广。</p>
+      <p>换个说法：把顶标想成价格，把相等子图想成能成交的市场，KM 就是在不断调价直到全部成交。</p>
+    </section>
+
+  <footer>
+    <a href="../ch43/transcript.html">← 第 43 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch45/transcript.html">第 45 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

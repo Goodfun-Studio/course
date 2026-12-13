@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>汉诺塔：递归的第一课 · 文字稿</title>
+<meta name="description" content="汉诺塔：递归的第一课 的完整旁白文字稿，共 16 段，约 2 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch01/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>汉诺塔：递归的第一课</h1>
+  <p class="meta">文字稿 · 共 16 段 · 约 2 分钟 · 769 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>问题呈现<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>暴力尝试的困境<span class="tc">0:09</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>递归的核心思路<span class="tc">0:19</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>第一步：移小盘到备用柱<span class="tc">0:29</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>第二步：移最大盘<span class="tc">0:39</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>第三步：移小盘到目标柱<span class="tc">0:44</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>展开一层递归<span class="tc">0:52</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>递归的边界<span class="tc">1:00</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>空盘的禅意<span class="tc">1:07</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>伪代码<span class="tc">1:17</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>复杂度爆炸<span class="tc">1:26</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>完整演示<span class="tc">1:38</span></a></li>
+      <li><a href="#b13"><span class="no">13</span>练习 1<span class="tc">1:46</span></a></li>
+      <li><a href="#b14"><span class="no">14</span>练习 2<span class="tc">1:49</span></a></li>
+      <li><a href="#b15"><span class="no">15</span>练习 3<span class="tc">1:52</span></a></li>
+      <li><a href="#b16"><span class="no">16</span>完成<span class="tc">1:55</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>问题呈现<span class="tc">0:00</span></h2>
+      <p>汉诺塔：递归的第一课, opacity: .5 }); diskEls[d] = g; } return diskEls; } // Put every disk where the model says it is, without animation. function layoutDisks(n = 4) { tower.pegs.forEach((stack, peg) =&gt; stack.forEach((d, i) =&gt; { const g = diskEls[d]; if (!g) return; put(g, { x: diskX(peg, d), y: dslot(peg, i) }); })); } // Slide one disk from a peg to a peg. function slideDisk(diskNum, toPeg, t0, dur = .7) { // 找到这个盘子当前在哪个柱子上 const fromPeg = tower.pegs.findIndex(stack =&gt; stack.includes(diskNum)); if (fromPeg === -1) return; // 盘子不存在 // 从原柱子上移除 tower.pegs[fromPeg].splice(tower.pegs[fromPeg].indexOf(diskNum), 1); // 添加到目标柱子 const newIndex = tower.pegs[toPeg].length; tower.pegs[toPeg].push(diskNum); // 动画 const g = diskEls[diskNum]; if (!g) return; const s = st(g); const x0 = s.x, y0 = s.y; const x1 = diskX(toPeg, diskNum), y1 = dslot(toPeg, newIndex); // lift, carry, set down tw(g, { y: y0 - 90 }, t0, dur * .35, out); tw(g, { x: x1 }, t0 + dur * .35, dur * .4, io); tw(g, { y: y1 }, t0 + dur * .75, dur * .25, back); } /* ---------- beats ---------- */ const BEATS = [ [把一叠盘子从左边移到右边</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>暴力尝试的困境<span class="tc">0:09</span></h2>
+      <p>一次只能搬一个，大盘不能压在小盘上面等等，下一步该搬哪个？每一步的选择太多，很快就会漏掉解法</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>递归的核心思路<span class="tc">0:19</span></h2>
+      <p>只盯着最大的那个盘子要移动最大的盘，只有办法：先把上面挡路的全部搬走第一步：移小盘到备用柱</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>第一步：移小盘到备用柱<span class="tc">0:29</span></h2>
+      <p>第一步：把 n-1 个小盘移到备用柱怎么移？交给递归仙女——她用同样的办法处理更小的问题第三步：移小盘到目标柱</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>第二步：移最大盘<span class="tc">0:39</span></h2>
+      <p>第三步：把 n-1 个小盘移到目标柱那三个小盘具体怎么移？同样的三步，只是规模更小</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>第三步：移小盘到目标柱<span class="tc">0:44</span></h2>
+      <p>移动一次，就结束了每展开一层，问题规模减一 —— 这就是递归只剩一个盘子，不需要递归 —— 直接搬</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>展开一层递归<span class="tc">0:52</span></h2>
+      <p>, o: 0 }); tw(zen, { o: .7 }, 6.5274, .8); /* 这一行原先是 COL.dim，正好横跨中间那根柱子（#8a8f98），WCAG 1.35 —— 换成 chalk，底面和柱子都够亮。 */ const zen2 = T(p,// 递归：小盘移到备用柱, .35), opacity: 0 }, p); tw(box, { o: .95 }, 0.7338, .5); // highlight rectangles (create first so they appear behind text) // 原先是一条 #f5a623@0.50 的半透明琥珀带，绿色的注释行（#6a9955）压上去只剩 1.53。</p>
+      <p> // 0.50 的琥珀叠在代码底色 #131c19 上，实际显示就是 #4c3e1c —— 直接画这个实色， // 效果一样（注释行 3.13 / 关键字 3.54），但实色不靠透明度，对比度和覆盖都算得清。 const hl = [2, 4, 5]; hl.forEach((lineIdx, j) =&gt; { const r = mk(</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>递归的边界<span class="tc">1:00</span></h2>
+      <p>每递归一次就翻一倍 —— 宇宙都不够用完整演示：4 个盘子，15 步, o: 0 }); tw(counter, { o: 1 }, 0.1018, .4); // the canonical 15 moves for 4 disks, src=0 dst=2 spare=1 const moves = [ [0, 2], [0, 1], [2, 1], [0, 2], [1, 0], [1, 2], [0, 2], [0, 1], [2, 1], [2, 0], [1, 0], [2, 1], [0, 2], [0, 1], [2, 1], ]; let t = 0.5092; // 1.0 * factor (factor = 0.5092) moves.forEach((mv, i) =&gt; { // 找到 fromPeg 顶部的盘子 const [fromPeg, toPeg] = mv; const topDisk = tower.pegs[fromPeg][tower.pegs[fromPeg].length - 1]; if (topDisk) slideDisk(topDisk, toPeg, t, .55); /* 计数器是一个元素换文字，不再每步新建一个再淡出淡入： 15 步只跑 5.7 秒，每步一枚新元素只有 0.38 秒寿命，画面上是持续闪烁， 而每枚都「从未被测到」——改成同一个元素改 textContent，编号连续、不闪。 */ tw(counter, { _text: `第 ${i + 1} / 15 步` }, t + 0.1018); t += 0.3819; // 0.75 * factor }); const fin = T(p,</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>空盘的禅意<span class="tc">1:07</span></h2>
+      <p>移动 5 个盘子需要多少步？那是 4 个盘子的步数那是 6 个盘子的步数</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>伪代码<span class="tc">1:17</span></h2>
+      <p>每递归一次步数翻倍再减一：T(n) = 2T(n−1) + 1，解得 T(n) = 2ⁿ − 1。n = 5 时是 32 − 1 = 31 步。</p>
+      <p>汉诺塔递归的核心思路是？只关注最大盘，把更小的问题交给递归</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>复杂度爆炸<span class="tc">1:26</span></h2>
+      <p>这正是"归约"：n 盘问题归约为两个 (n−1) 盘问题记住每一步的完整顺序记住顺序不需要递归；递归的本质正是把顺序问题交出去</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>完整演示<span class="tc">1:38</span></h2>
+      <p>用循环遍历所有可能的移动暴力枚举是 3ⁿ 的复杂度，递归是 2ⁿ从最小的盘子开始移动</p>
+    </section>
+    <section id="b13">
+      <h2><span class="no">13</span>练习 1<span class="tc">1:46</span></h2>
+      <p>最小的盘子最后才动，甚至最后才第一次能被移动递归归约：先把 n−1 个小盘移开，再移最大盘，最后把小盘移上来。中间那步是唯一必须自己想的一步。</p>
+      <p>空盘已经在目标位置，递归到此为止</p>
+    </section>
+    <section id="b14">
+      <h2><span class="no">14</span>练习 2<span class="tc">1:49</span></h2>
+      <p>不存在空盘子可移动0 个盘子是合法的输入把所有盘子都移动一遍</p>
+    </section>
+    <section id="b15">
+      <h2><span class="no">15</span>练习 3<span class="tc">1:52</span></h2>
+      <p>那会移动一个根本不存在的塔T(0) = 0 是递归的边界情形。它也是"归约必须能停下来"的保证：递归最终一定会走到 n = 0。</p>
+    </section>
+    <section id="b16">
+      <h2><span class="no">16</span>完成<span class="tc">1:55</span></h2>
+      <p>（本节为画面演示，旁白文本见上方播放页。）</p>
+    </section>
+
+  <footer>
+
+    <a href="../index.html">课程目录</a>
+    <a href="../ch02/transcript.html">第 2 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

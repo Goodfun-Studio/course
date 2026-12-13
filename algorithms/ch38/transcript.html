@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第三十八章 布隆过滤器（Bloom Filter） · 文字稿</title>
+<meta name="description" content="第三十八章 布隆过滤器（Bloom Filter） 的完整旁白文字稿，共 12 段，约 9 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch38/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第三十八章 布隆过滤器（Bloom Filter）</h1>
+  <p class="meta">文字稿 · 共 12 段 · 约 9 分钟 · 1918 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>问题引入<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>问题定义<span class="tc">0:43</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>数据结构<span class="tc">1:29</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>第 4 段<span class="tc">2:01</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>第 5 段<span class="tc">2:42</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>第 6 段<span class="tc">3:43</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>参数选择示例<span class="tc">4:26</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>应用场景<span class="tc">5:05</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>第 9 段<span class="tc">5:50</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>变体和改进<span class="tc">6:47</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>代码实现<span class="tc">7:32</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>总结<span class="tc">8:27</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>问题引入<span class="tc">0:00</span></h2>
+      <p>想象你是一个网站管理员，要拦截百万恶意网址。用哈希表存储，需要几百兆内存。</p>
+      <p>但如果用布隆过滤器，只需要几兆。或者你在做Redis缓存，要防止缓存穿透。</p>
+      <p>有人恶意查询不存在的数据，打穿缓存直达数据库。布隆过滤器可以快速判断，拦截这些请求。</p>
+      <p>再或者你在做爬虫，要对百亿URL去重。传统方案需要几百GB内存，但布隆过滤器只需几GB。</p>
+      <p>今天我们学习布隆过滤器，一种概率型数据结构。用小概率误判，换取巨大的空间节省。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>问题定义<span class="tc">0:43</span></h2>
+      <p>先看看需要解决什么问题。传统的哈希表或集合，查询是百分之百准确的。</p>
+      <p>但空间占用很大。一亿个URL，每个平均80字节，需要8GB内存。</p>
+      <p>对于缓存、去重这些场景，成本太高。布隆过滤器提供了另一种方案。</p>
+      <p>它用极小的空间，快速判断元素是否存在。代价是有小概率误判。</p>
+      <p>一亿URL只需要120MB，节省了98%的空间。误判率可以控制，比如设为1%。</p>
+      <p>这意味着100次查询，平均有1次会误判。但关键是，它只会把不存在的误判为可能存在。</p>
+      <p>不会把存在的误判为不存在。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>数据结构<span class="tc">1:29</span></h2>
+      <p>布隆过滤器由两部分组成。第一部分是一个位数组。</p>
+      <p>有m个位，初始全是0。第二部分是k个独立的哈希函数。</p>
+      <p>每个函数把输入映射到0到m减1的范围。这三个参数m、k、n决定了过滤器的性能。</p>
+      <p>m是位数组大小，k是哈希函数个数。n是要插入的元素数量。</p>
+      <p>这些参数的选择很关键，直接影响误判率和空间效率。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>第 4 段<span class="tc">2:01</span></h2>
+      <p>看插入操作的动画演示。假设我们要插入字符串apple。</p>
+      <p>先用三个哈希函数计算。第一个哈希函数h1把apple映射到位置3。</p>
+      <p>第二个哈希函数h2映射到位置7。第三个哈希函数h3映射到位置12。</p>
+      <p>然后把位数组的这三个位置都设为1。位置3设为1。</p>
+      <p>位置7设为1。位置12设为1。</p>
+      <p>插入完成。时间复杂度是O(k)，k是哈希函数个数。</p>
+      <p>通常k很小，比如3到10个。所以插入非常快。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>第 5 段<span class="tc">2:42</span></h2>
+      <p>再看查询操作。位数组现在的状态是：位置3、7、12是1，其他是0。</p>
+      <p>这是插入apple后的结果。现在查询banana是否存在。</p>
+      <p>同样用三个哈希函数计算。h1得到位置2，h2得到位置7，h3得到位置15。</p>
+      <p>检查这三个位置。位置2是0。</p>
+      <p>只要有一个位置是0，就说明一定不存在。所以banana一定没有插入过。</p>
+      <p>这是准确的，不会误判。再查询cherry。</p>
+      <p>三个哈希函数得到位置3、7、12。检查这三个位置，都是1。</p>
+      <p>按理说应该存在。但实际上我们从未插入过cherry。</p>
+      <p>这就是误判。因为这三个位置恰好被apple设置了。</p>
+      <p>所以布隆过滤器返回可能存在。这种误判是概率性的，可以通过参数控制。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>第 6 段<span class="tc">3:43</span></h2>
+      <p>误判率是如何计算的？误判的定义是：元素未插入，但所有哈希位置都是1。</p>
+      <p>这是因为其他元素恰好设置了这些位。数学上有一个近似公式。</p>
+      <p>误判率P约等于1减e的负kn除以m次方，再k次方。k是哈希函数个数，n是已插入元素数量，m是位数组大小。</p>
+      <p>这个公式可以帮助我们选择最优参数。理论上，当k等于m除以n乘以自然对数2时，误判率最低。</p>
+      <p>约等于0.693倍的m除以n。实际应用中，k通常取3到10。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>参数选择示例<span class="tc">4:26</span></h2>
+      <p>看几个参数配置的例子。假设要存储1亿个URL，容忍1%的误判率。</p>
+      <p>计算得到位数组需要约120MB。哈希函数需要7个。</p>
+      <p>这比传统哈希表节省了98%的空间。如果是1000万用户，容忍0.1%的误判率。</p>
+      <p>需要约18MB空间，10个哈希函数。如果是100万商品，容忍5%的误判率。</p>
+      <p>只需要约800KB空间，4个哈希函数。可以看到，误判率越低，需要的空间越大。</p>
+      <p>但即使是很低的误判率，空间仍然比哈希表小得多。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>应用场景<span class="tc">5:05</span></h2>
+      <p>布隆过滤器在工程中有很多应用。Redis缓存穿透防护。</p>
+      <p>在查询缓存之前，先用布隆过滤器判断key是否存在。如果不存在，直接返回，不查数据库。</p>
+      <p>爬虫URL去重。百亿URL去重，用布隆过滤器只需几GB内存。</p>
+      <p>垃圾邮件过滤。快速判断邮件地址或域名是否在黑名单。</p>
+      <p>区块链轻节点。Bitcoin的SPV轻客户端用布隆过滤器同步交易。</p>
+      <p>数据库查询优化。HBase和Cassandra用布隆过滤器判断行是否存在。</p>
+      <p>避免无效的磁盘读取。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>第 9 段<span class="tc">5:50</span></h2>
+      <p>总结一下优缺点。优点是空间效率极高。</p>
+      <p>同样的数据，布隆过滤器比哈希表小几十倍。查询速度快，时间复杂度O(k)。</p>
+      <p>不存储原始数据，隐私保护好。易于并行化，多个哈希函数可以并行计算。</p>
+      <p>缺点是存在误判。会把不存在的误判为可能存在。</p>
+      <p>不支持删除元素。因为一个位可能被多个元素共享。</p>
+      <p>删除一个元素会影响其他元素。无法获取原始数据，只能判断存在性。</p>
+      <p>不支持计数，不知道插入了多少次。容量固定，扩展比较困难。</p>
+      <p>但这些缺点在很多场景下是可以接受的。关键要记住：布隆过滤器没有假阴性。</p>
+      <p>不会把存在的误判为不存在。只会把不存在的误判为可能存在。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>变体和改进<span class="tc">6:47</span></h2>
+      <p>布隆过滤器有一些改进变体。Counting Bloom Filter，计数型布隆过滤器。</p>
+      <p>用计数器代替位，每个位置存一个小整数。插入时计数器加1，删除时减1。</p>
+      <p>这样就支持删除了。代价是空间增加3到4倍。</p>
+      <p>Cuckoo Filter，布谷鸟过滤器。基于布谷鸟哈希表，也支持删除。</p>
+      <p>空间效率和布隆过滤器类似，但查询更快。Scalable Bloom Filter，可扩展布隆过滤器。</p>
+      <p>用多个过滤器链接起来，容量可以动态增长。Blocked Bloom Filter，分块布隆过滤器。</p>
+      <p>把位数组分成多个块，提高CPU缓存命中率。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>代码实现<span class="tc">7:32</span></h2>
+      <p>看一个简单的代码实现。定义一个BloomFilter类。</p>
+      <p>构造函数接收位数组大小和哈希函数个数。初始化位数组，全部为0。</p>
+      <p>定义哈希函数。这里用简单的字符串哈希。</p>
+      <p>通过不同的种子生成多个哈希函数。插入方法add。</p>
+      <p>对每个哈希函数，计算索引并设置为1。查询方法contains。</p>
+      <p>对每个哈希函数，检查对应位置。如果有任何一个位置是0，返回false，一定不存在。</p>
+      <p>如果所有位置都是1，返回true，可能存在。使用示例。</p>
+      <p>创建一个位数组大小1000、3个哈希函数的过滤器。插入apple，查询apple返回true。</p>
+      <p>查询banana可能返回false。查询cherry可能误判为true。</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>总结<span class="tc">8:27</span></h2>
+      <p>总结一下布隆过滤器。它由位数组加多个哈希函数组成。</p>
+      <p>核心优势是空间效率极高，速度快。关键特性是无假阴性，有假阳性。</p>
+      <p>不会漏判，但会误判。误判率可以通过m、k、n三个参数控制。</p>
+      <p>适合海量数据的快速存在性判断。比如缓存穿透防护、URL去重、黑名单过滤。</p>
+      <p>核心思想是用小概率误判换取巨大空间节省。在大数据场景中，这是非常值得的权衡。</p>
+      <p>布隆过滤器是大数据处理的利器。掌握它的原理和应用，能解决很多实际问题。</p>
+    </section>
+
+  <footer>
+    <a href="../ch37/transcript.html">← 第 37 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch39/transcript.html">第 39 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

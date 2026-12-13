@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第八章 Bellman-Ford 负权边最短路径 · 文字稿</title>
+<meta name="description" content="第八章 Bellman-Ford 负权边最短路径 的完整旁白文字稿，共 13 段，约 5 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch08/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第八章 Bellman-Ford 负权边最短路径</h1>
+  <p class="meta">文字稿 · 共 13 段 · 约 5 分钟 · 906 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>Bellman-Ford 算法简介<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>第 2 段<span class="tc">0:17</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>第 3 段<span class="tc">0:37</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>第 4 段<span class="tc">0:59</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>松弛操作<span class="tc">1:16</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>第 6 段<span class="tc">1:39</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>第 7 段<span class="tc">2:00</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>第 8 段<span class="tc">2:18</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>第 9 段<span class="tc">3:07</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>第 10 段<span class="tc">3:30</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>复杂度分析<span class="tc">3:49</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>算法对比<span class="tc">4:13</span></a></li>
+      <li><a href="#b13"><span class="no">13</span>总结<span class="tc">4:35</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>Bellman-Ford 算法简介<span class="tc">0:00</span></h2>
+      <p>Dijkstra算法很强大，但有个致命缺陷：不能处理负权边。 如果图里有条路「倒贴油费」，算法就会失效。</p>
+      <p> Bellman-Ford算法应运而生，专门解决这个问题。 它不仅能处理负权边，还能检测负权环。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>第 2 段<span class="tc">0:17</span></h2>
+      <p>负权边在现实中真的存在吗？ 当然！</p>
+      <p>外汇套利就是经典例子。 把汇率取对数变成加法，套利机会就是负权环。</p>
+      <p> 还有化学反应、时间旅行悖论，都能建模成负权图。 Dijkstra的贪心策略在这里完全失效。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>第 3 段<span class="tc">0:37</span></h2>
+      <p>为什么Dijkstra不行？ 看这个例子：A到B直达距离是5，但通过C绕一圈只要-2。</p>
+      <p> Dijkstra的贪心会先确定B为5，之后就不再更新。 但通过负权边，还有更短的路径！</p>
+      <p> 贪心策略的前提是「越走越远」，负权边打破了这个假设。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>第 4 段<span class="tc">0:59</span></h2>
+      <p>Bellman-Ford的核心思想：反复松弛所有边。 不管三七二十一，把每条边都试一遍。</p>
+      <p> 重复n减1次，n是节点数。 为什么是n减1次？</p>
+      <p>因为最短简单路径最多经过n减1条边。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>松弛操作<span class="tc">1:16</span></h2>
+      <p>松弛操作和Dijkstra一样： 如果通过u到v更近，就更新dist[v]。 公式是：dist[v] = min(dist[v], dist[u] + w(u,v))。</p>
+      <p> 区别在于，Dijkstra只松弛已确定节点的邻居， Bellman-Ford对所有边无差别松弛。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>第 6 段<span class="tc">1:39</span></h2>
+      <p>为什么要重复n减1轮？ 每轮松弛最多让路径延长一条边。</p>
+      <p> 第一轮：找到1条边的最短路径。 第二轮：找到2条边的最短路径。</p>
+      <p> n减1轮后：找到n减1条边的最短路径，这就是最长简单路径。 简单路径不重复经过节点。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>第 7 段<span class="tc">2:00</span></h2>
+      <p>来看实际演示！ 6个节点的有向图，包含负权边。</p>
+      <p> 起点A的距离初始化为0，其他节点为无穷大。 6个节点最多要跑5轮松弛，每轮按顺序检查所有的边。</p>
+      <p> 看看距离标签怎么一步步更新。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>第 8 段<span class="tc">2:18</span></h2>
+      <p>第一轮开始！ 按顺序检查每一条边。</p>
+      <p>A到B，权重4，B从无穷变成4。 A到C，权重2，C变成2。</p>
+      <p> B到D，B已经是4，4加3等于7，D从无穷变成7。 接着C到D，-5是负数！</p>
+      <p>2加负5等于-3，D从7再降到-3。 B到E，4加2等于6。</p>
+      <p> D到E，-3加1等于-2，比6更近。 D到F，-3加4等于1。</p>
+      <p> E到F，-2加负1等于-3，F也降了。 第一轮结束，B、C、D、E、F五个节点都被更新过。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>第 9 段<span class="tc">3:07</span></h2>
+      <p>第二轮：把所有的边再扫一遍。 这一次每个候选值都不比现有的更小，一个距离也没有变。</p>
+      <p> 按规矩还要再跑几轮确认，结果依旧不变。 第5轮：所有距离都不再变化，算法收敛！</p>
+      <p> 绿色标记的是最终确定的最短距离。负权边没有破坏算法。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>第 10 段<span class="tc">3:30</span></h2>
+      <p>如果存在负权环怎么办？ 负权环就是总权重为负的环路。</p>
+      <p> 在环上绕一圈，距离反而减少。 Bellman-Ford用第n轮松弛检测：如果还能更新距离，说明有负权环。</p>
+      <p> 这时候根本不存在最短路径，可以无限减小。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>复杂度分析<span class="tc">3:49</span></h2>
+      <p>时间复杂度：O(VE)，V是节点数，E是边数。 每轮O(E)，重复V减1轮。</p>
+      <p> 空间复杂度：O(V)，只需存储距离数组。 比Dijkstra的O((V+E)logV)慢很多，但能处理负权边。</p>
+      <p> 选择哪个算法，取决于图的性质。</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>算法对比<span class="tc">4:13</span></h2>
+      <p>对比一下两个算法。 Dijkstra：贪心策略，需要优先队列，不支持负权边，更快。</p>
+      <p> Bellman-Ford：动态规划，暴力松弛，支持负权边，能检测负权环，更慢。 如果确定没有负权边，优先用Dijkstra。</p>
+      <p> 需要处理负权边或检测套利机会，用Bellman-Ford。</p>
+    </section>
+    <section id="b13">
+      <h2><span class="no">13</span>总结<span class="tc">4:35</span></h2>
+      <p>总结Bellman-Ford算法： 初始化：起点0，其他无穷大。 重复n减1轮：对所有边执行松弛操作。</p>
+      <p> 第n轮检测：如果还能更新，说明有负权环。 简单但强大，负权图的标准解法！</p>
+    </section>
+
+  <footer>
+    <a href="../ch07/transcript.html">← 第 7 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch09/transcript.html">第 9 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

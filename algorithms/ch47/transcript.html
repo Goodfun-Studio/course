@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第四十七章 NP 完全性（下）：经典问题与近似算法 · 文字稿</title>
+<meta name="description" content="第四十七章 NP 完全性（下）：经典问题与近似算法 的完整旁白文字稿，共 11 段，约 9 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch47/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第四十七章 NP 完全性（下）：经典问题与近似算法</h1>
+  <p class="meta">文字稿 · 共 11 段 · 约 9 分钟 · 2033 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>继承上一章的种子<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>归约链全景<span class="tc">0:38</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>子集和：和背包差在哪<span class="tc">1:22</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>哈密顿回路：和 MST 差一条约束<span class="tc">2:19</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>图着色：从 2 到 3 就跨过了坎<span class="tc">3:05</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>判定难 ⟹ 优化也难<span class="tc">3:52</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>三条路，重点讲近似<span class="tc">4:28</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>顶点覆盖的 2-近似<span class="tc">5:09</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>TSP 的 2-近似：MST 绕行 + 抄近路<span class="tc">6:06</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>去掉三角不等式：连近似都没有<span class="tc">7:03</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>回顾：三件事<span class="tc">7:55</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>继承上一章的种子<span class="tc">0:00</span></h2>
+      <p>上一章我们找到了第一个被严格证明的难问题：3-SAT。它说的是：给定一堆三个文字的子句，问能不能给变量赋真假值让全部成立。</p>
+      <p>但一个孤立的难问题，用处有限。我们真正想知道的是：手上这个新问题，到底难不难？</p>
+      <p>答案靠归约：只要 A 能归约到 B，A 难就意味着 B 也难。这一章顺着归约链往下走，看「难」到底能传多远；</p>
+      <p>然后讲一件更实际的事：既然精确解不出来，工程上究竟怎么办。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>归约链全景<span class="tc">0:38</span></h2>
+      <p>先看全景图。最左边是种子 3-SAT，它是整条链的源头。</p>
+      <p>往右第一层：独立集——上一章已经证过 3-SAT 归约到它。独立集再往右，分出两条：一条到顶点覆盖，一条到团。</p>
+      <p>团再往下，可以继续归约到集合覆盖、图着色。而 3-SAT 自己，还能直接归约到子集和、哈密顿回路。</p>
+      <p>每一条箭头都表示同一件事：右边那个问题，至少和左边一样难。所以一个 3-SAT，就长出了一整片难问题。</p>
+      <p>以后遇到新问题，只要找到一条从左往右的归约，就立刻知道它也难。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>子集和：和背包差在哪<span class="tc">1:22</span></h2>
+      <p>先看第一个老朋友：子集和。给一堆整数和一个目标 T，问能不能挑出其中一些，加起来正好等于 T。</p>
+      <p>它和第 14 章的背包问题长得几乎一样，差别却非常关键。背包的复杂度写作 O(nW)，这里的 W 是数值，不是位数——W 用二进制写只要 log W 位就装得下。</p>
+      <p>所以当 W 很大时，O(nW) 相对输入长度其实是指数级的。这种复杂度有个专门的名字，叫伪多项式。</p>
+      <p>子集和、划分问题没有这样的参数可借。目标值本身就是要凑出来的，没有可以拿来做表长的量。</p>
+      <p>所以它们是真的难：判定「能不能正好凑出 T」，是 NP 完全的。这个例子说明：看到多项式级别的复杂度，先问一句，里面的参数到底是数值还是规模。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>哈密顿回路：和 MST 差一条约束<span class="tc">2:19</span></h2>
+      <p>第二个例子：哈密顿回路。问能不能走遍所有顶点，每个点恰好经过一次，最后回到起点。</p>
+      <p>拿第 7 章的最小生成树对照一下，差别一目了然。MST 只要求连通、无环，所以贪心就能解：按边权排序，能加就加。</p>
+      <p>哈密顿回路只多了一条约束：每个点的度数必须恰好是二，而且整体要连成一个圈。就这一点点差别，问题从多项式跳到了 NP 完全。</p>
+      <p>TSP 是它的加权版——不只要走一圈，还要找最短的那一圈。所以旅行商问题难，不是因为城市多，是因为那个「恰好一圈」的约束本身难。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>图着色：从 2 到 3 就跨过了坎<span class="tc">3:05</span></h2>
+      <p>第三个例子：图着色。给每个点染色，相邻的点颜色不能相同，问 k 种颜色够不够用。</p>
+      <p>k 等于二的时候，这就是判断二分图，一遍 BFS 就能做。把起点染成红，邻居染成蓝，交替下去，冲突了就不是二分图。</p>
+      <p>可 k 等于三的时候，问题立刻变成 NP 完全。从二到三只多了一种颜色，难度就跨过了整道坎。</p>
+      <p>这种「阈值」现象，在 NP 完全性里很常见。顺带说团问题：找大小为 k 的完全子图。</p>
+      <p>它和独立集其实是同一件事——取补图，独立集就变成团。所以团也是 NP 完全的。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>判定难 ⟹ 优化也难<span class="tc">3:52</span></h2>
+      <p>这里要补一句逻辑，把上一章的口径接上：判定难，意味着优化也难。道理是单向的：你要是能求出最优值，当然就能回答「有没有不超过这个值的」。</p>
+      <p>反过来，判定结果可以二分——对目标值反复问「能不能不超过它」，就能逼出最优值。两个方向都是多项式次调用，所以两者难度等价。</p>
+      <p>这就是为什么上一章一上来就把所有问题改写成是或否。我们只需要研究判定版本，结论自动适用于优化版本。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>三条路，重点讲近似<span class="tc">4:28</span></h2>
+      <p>那工程上怎么办？只剩三条路：小规模精确、近似、启发式。</p>
+      <p>上一章提过这三条，这一章重点讲第二条——近似。因为它是三条里唯一能给出可证明质量保证的。</p>
+      <p>不是「跑得快、看起来不错」，而是「最坏情况下也不会超过最优解多少倍」。这个倍数记作 ρ(n)，读作近似比。</p>
+      <p>如果对任意规模为 n 的输入，算法给出的解都不超过最优解的 ρ(n) 倍，就称它是 ρ(n)-近似算法。ρ 越接近一越好；</p>
+      <p>ρ 等于一，那就是精确算法了。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>顶点覆盖的 2-近似<span class="tc">5:09</span></h2>
+      <p>先看一个最干净的近似：顶点覆盖的两倍近似。算法只有三步，简单得出人意料。</p>
+      <p>第一步：随便挑一条还没被覆盖的边，把它两个端点都放进解里。第二步：删掉所有已经被这两个端点覆盖的边。</p>
+      <p>注意是删边，不是删点，其它边还在。第三步：重复前两步，直到一条边都不剩。</p>
+      <p>为什么保证是两倍？关键在于：我们挑出来的那些边，两两之间没有公共端点。</p>
+      <p>因为一旦某条边被挑中，它两端的所有边都被删掉了，不可能再被挑第二次。所以在任何一个合法覆盖里，要盖住这些互不相邻的边，至少需要每条边一个点，也就是我们所选数量的一半。</p>
+      <p>而我们每个挑中的边，放了两个点，正好是它的两倍。于是我们的解，不超过最优解的两倍。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>TSP 的 2-近似：MST 绕行 + 抄近路<span class="tc">6:06</span></h2>
+      <p>TSP 要麻烦一些，但如果满足三角不等式，也就是「抄近路不会更长」，就有一个漂亮的近似。第一步：求一棵最小生成树。</p>
+      <p>第二步：沿着这棵树做一次深度优先遍历，进去出来，每条树边正好走两次。这样得到一个回路，长度恰好是两倍 MST。</p>
+      <p>第三步：抄近路。遍历时遇到已经访问过的点，就跳过，直接走到下一个还没访问的点。</p>
+      <p>因为三角不等式，抄近路只会更短，不会更长。然后算账：最优的那个哈密顿回路，随便去掉一条边，就退化成一棵生成树，所以最优值不小于 MST。</p>
+      <p>合起来：我们的解不超过两倍 MST，MST 又不超过最优值，所以我们不超过最优值的两倍。这就是 TSP 的两倍近似。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>去掉三角不等式：连近似都没有<span class="tc">7:03</span></h2>
+      <p>但一旦去掉三角不等式，故事就完全变了。一般的 TSP，连常数倍近似都不存在——除非 P 等于 NP。</p>
+      <p>原因不难理解：假设真有个 ρ 倍近似算法，我们就能拿它来判定哈密顿回路。做法是把有边的权设成一，没边的权设成一个很大的数，然后问近似算法给出的回路有多长。</p>
+      <p>如果是哈密顿回路，答案大约是 n；如果不是，任何回路都至少要用一条很大的边，长度就跳上去了。</p>
+      <p>ρ 是个常数，跳上去之后一定分得开。所以 NP 完全问题，不是「再努力一点就能近似」。</p>
+      <p>有的可以，比如顶点覆盖两倍；有的根本不行，比如一般 TSP。</p>
+      <p>分清这两类，是工程上选方案的第一步。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>回顾：三件事<span class="tc">7:55</span></h2>
+      <p>收一下这一章。第一：归约链让一个 3-SAT 长成一整片难问题。</p>
+      <p>以后遇到新问题，第一反应应该是去找一条归约，而不是直接动手写算法。第二：判定与优化难度等价，所以讨论难度，用判定形式就够。</p>
+      <p>第三：近似是工程上最有用的一条路，但要分清「有证明保证的近似」和「看起来不错的启发式」。前者能写进文档承诺 SLA，后者不能。</p>
+      <p>下一章我们回到数据结构，讲一个几乎所有程序都在用、但本课程一直没正式讲的东西：哈希表。</p>
+    </section>
+
+  <footer>
+    <a href="../ch46/transcript.html">← 第 46 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch48/transcript.html">第 48 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

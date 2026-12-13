@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第二章 N-Queens 问题 · 文字稿</title>
+<meta name="description" content="第二章 N-Queens 问题 的完整旁白文字稿，共 12 段，约 3 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch02/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第二章 N-Queens 问题</h1>
+  <p class="meta">文字稿 · 共 12 段 · 约 3 分钟 · 407 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>问题呈现<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>暴力枚举的困境<span class="tc">0:15</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>约束条件<span class="tc">0:29</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>回溯思想<span class="tc">0:44</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>逐步演示<span class="tc">0:58</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>完整解<span class="tc">1:18</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>伪代码<span class="tc">1:29</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>安全检查<span class="tc">1:48</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>8 皇后问题<span class="tc">2:09</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>复杂度分析<span class="tc">2:23</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>优化技巧<span class="tc">2:39</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>总结<span class="tc">2:54</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>问题呈现<span class="tc">0:00</span></h2>
+      <p>; // 本章的 timings.js 把表放在脚本作用域的 const 上（其它章是 window.TIMINGS = …）。 // 引擎读的是裸 TIMINGS，播放没问题，但审计脚本读的是 window.TIMINGS，读不到就退回 12s 的 // 兜底值，于是每 beat 只采样到 12s —— 12s 之后才出现的元素全被误判成「从未显示」。</p>
+      <p> // 挂上去，让工具量到真实的 beat 长度。 window.TIMINGS = TIMINGS; const CHAPTER = { number: 2, title:; /* ---------- 棋盘尺寸 ---------- */ const CELL_SIZE = 70; const boardX = (n) =&gt; 800 - (n * CELL_SIZE) / 2; const boardY = 200; /* ---------- 绘制棋盘 ---------- */ function drawBoard(parent, n, x = boardX(n), y = boardY) { const board = G(parent, { x, y }); // 格子 for (let r = 0; r &lt; n; r++) { for (let c = 0; c &lt; n; c++) { const color = (r + c) % 2 === 0 ? LIGHT_SQ : DARK_SQ; mk(</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>暴力枚举的困境<span class="tc">0:15</span></h2>
+      <p>), 0.4); // 演示三个无效配置。原先是「亮 0.2s 就灭」的闪烁（12 个皇后各自闪一下，一眨眼就过去了， // 观众根本读不出摆法）。</p>
+      <p>改成 4 个皇后一直亮着、整体跳到下一个错误摆法，每个配置停 ~1.7s。 const invalid = [[0,0,0,0], [0,1,0,1], [0,1,2,3]]; const tFlash = m() + 0.5; const queens = invalid[0].map((col, row) =&gt; drawQueen(p, row, col, 4, 360)); queens.forEach((q, row) =&gt; tw(q, { o: 1 }, tFlash + row * 0.08, 0.25)); invalid.forEach((config, i) =&gt; { if (!i) return; // 第一个配置就是初始摆法 const t1 = tFlash + i * 1.7; config.forEach((col, row) =&gt; { tw(queens[row], { x: boardX(4) + col * CELL_SIZE + CELL_SIZE / 2 }, t1, 0.35); }); }); queens.forEach(q =&gt; tw(q, { o: 0 }, tFlash + 4.9, 0.5)); // m(</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>约束条件<span class="tc">0:29</span></h2>
+      <p>, o: 0 }); tw(title, { o: 1 }, 0, 0.5); const board = drawBoard(p, 4); tw(board, { o: 1 }, 0, 0.3); // 放一个皇后在 (1,1) const q = drawQueen(p, 1, 1, 4); tw(q, { o: 1 }, 0, 0.4); // 同行攻击 for (let c = 0; c &lt; 4; c++) { if (c !== 1) { const line = drawAttackLine(p, 1, 1, 1, c, 4); tw(line, { o: 0.5 }, m(每行只能放一个皇后</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>回溯思想<span class="tc">0:44</span></h2>
+      <p>), 0.5); // 扩展：搜索空间对比，铺到 dur*0.87 // dur=15.432，目标 ~13.4s const spaceLabel = T(p,逐行尝试，遇到冲突就回退</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>逐步演示<span class="tc">0:58</span></h2>
+      <p>, o: 0 }); tw(idea, { o: 1 }, 0, 0.4); // 简化的搜索树 const treeX = 800, treeY = 320; const nodeR = 25; // 根节点 const root = mk() + 0.3 + i * 0.2, 0.3); } // 剪枝示例：第4个节点标记为冲突 const pruneX = treeX + 150; const cross = T(p,</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>完整解<span class="tc">1:18</span></h2>
+      <p>, o: 0 }); tw(title, { o: 1 }, 0, 0.5); const board = drawBoard(p, 4, 300, 250); tw(board, { o: 1 }, 0, 0.3); // 标记要检查的位置 const testR = 2, testC = 1; const highlight = mk(几毫秒找到全部解</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>伪代码<span class="tc">1:29</span></h2>
+      <p>), 0.4); // 最后一个皇后在 tree+7*0.3=10.1s，需要拉到 dur*0.9≈12.1s // tree=7.8，dur=13.488 // 这两条注释原先是 x=800, y=680/740 —— 正压在 8×8 棋盘（y 200…760）里面， // 最后一颗皇后 ♛（row 7, cy≈725）和 y=740 那行相互压住（相交 843px²）。 // 棋盘右界 1040，但 ♛ 字号 48，最右那颗延伸到 1084，所以旁注落在 x=1130。</p>
+      <p> const treeLabel = T(p,)=12.2 → 旁白「这是第一个解。」：右侧补一条确认标注（fade-in）， // 让这句解说在画面上有对应的可见变化。</p>
+      <p> const firstLabel = T(p,</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>安全检查<span class="tc">1:48</span></h2>
+      <p>8 皇后：2000+ 节点 vs 800 万种可能用位掩码表示列和对角线</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>8 皇后问题<span class="tc">2:09</span></h2>
+      <p>只搜索一半，利用对称性优先尝试冲突少的位置</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>复杂度分析<span class="tc">2:23</span></h2>
+      <p>应用：数独、图着色、排列组合...关键：找到高效的剪枝条件</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>优化技巧<span class="tc">2:39</span></h2>
+      <p>（本节为画面演示，旁白文本见上方播放页。）</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>总结<span class="tc">2:54</span></h2>
+      <p>（本节为画面演示，旁白文本见上方播放页。）</p>
+    </section>
+
+  <footer>
+    <a href="../ch01/transcript.html">← 第 1 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch03/transcript.html">第 3 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

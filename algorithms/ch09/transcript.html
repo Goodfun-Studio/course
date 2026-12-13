@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第九章 Floyd-Warshall 全源最短路径 · 文字稿</title>
+<meta name="description" content="第九章 Floyd-Warshall 全源最短路径 的完整旁白文字稿，共 15 段，约 5 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch09/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第九章 Floyd-Warshall 全源最短路径</h1>
+  <p class="meta">文字稿 · 共 15 段 · 约 5 分钟 · 1006 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>引入：全源最短路径<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>问题定义<span class="tc">0:14</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>应用场景<span class="tc">0:34</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>第 4 段<span class="tc">0:54</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>状态转移方程<span class="tc">1:13</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>算法实现<span class="tc">1:42</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>第 7 段<span class="tc">2:05</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>第 8 段<span class="tc">2:21</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>第 9 段<span class="tc">2:55</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>第 10 段<span class="tc">3:19</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>第 11 段<span class="tc">3:42</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>第 12 段<span class="tc">3:58</span></a></li>
+      <li><a href="#b13"><span class="no">13</span>复杂度分析<span class="tc">4:16</span></a></li>
+      <li><a href="#b14"><span class="no">14</span>算法对比<span class="tc">4:36</span></a></li>
+      <li><a href="#b15"><span class="no">15</span>init_sum<span class="tc">5:03</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>引入：全源最短路径<span class="tc">0:00</span></h2>
+      <p>单源最短路径算法我们学了两个： Dijkstra处理非负权边， Bellman-Ford处理负权边。 但如果要求所有点对之间的最短路径呢？</p>
+      <p> Floyd-Warshall算法应运而生！</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>问题定义<span class="tc">0:14</span></h2>
+      <p>全源最短路径问题： 给定一个加权图，计算任意两点之间的最短距离。 一种方法是对每个节点跑一次Dijkstra， 时间复杂度O(V²logV + VE)。</p>
+      <p> Floyd-Warshall用动态规划思想， 代码更简洁，只需三重循环！</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>应用场景<span class="tc">0:34</span></h2>
+      <p>应用场景非常广泛！ 网络路由表计算：路由器需要知道到所有目的地的最短路径。</p>
+      <p> 城市交通规划：计算任意两地的最短通勤时间。 社交网络距离：六度分隔理论的计算基础。</p>
+      <p> 只要涉及「全局距离矩阵」，就是Floyd-Warshall的主场。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>第 4 段<span class="tc">0:54</span></h2>
+      <p>核心是动态规划！ 定义状态：dist[i][j][k]表示只经过前k个节点时， i到j的最短路径长度。</p>
+      <p> 状态转移很优雅： 要么不经过k，要么经过k中转。 取两者的最小值即可！</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>状态转移方程<span class="tc">1:13</span></h2>
+      <p>状态转移方程： dist[i][j][k]等于min括号， dist[i][j][k-1]逗号， dist[i][k][k-1]加dist[k][j][k-1]括号。 第一项表示不经过k， 第二项表示经过k中转。</p>
+      <p> 神奇的是，可以用二维数组滚动更新，省掉第三维！</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>算法实现<span class="tc">1:42</span></h2>
+      <p>算法实现非常简洁！ 初始化：直接边权值，自环为0，无边为无穷大。</p>
+      <p> 三重循环：最外层枚举中转点k， 内两层枚举所有点对i和j。 每次用经过k的路径尝试松弛。</p>
+      <p> 为什么k在最外层？因为每轮必须用同一个k版本的距离！</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>第 7 段<span class="tc">2:05</span></h2>
+      <p>来看动画演示！ 5个节点的加权有向图， 初始化5乘5的距离矩阵。</p>
+      <p> 对角线是0，直接边填权值， 无边的位置是无穷大。 接下来逐个中转点迭代，看矩阵如何更新！</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>第 8 段<span class="tc">2:21</span></h2>
+      <p>第一轮：中转点k等于0，也就是节点A。 要判断经过A能不能更短，先看各点到A的距离。</p>
+      <p> 这张图里没有任何一条边指向A，所以除了A自己，到A这一列全是无穷大。 看B到D：B到A是无穷大，经过A这条路根本走不通。</p>
+      <p> 而直连的B到D权重是3，本来就短。 所以这一轮整张矩阵一个格子都不会变。</p>
+      <p> 中转点得先能走到，才有资格当中转。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>第 9 段<span class="tc">2:55</span></h2>
+      <p>第二轮：中转点k等于1，节点B。 高亮B节点， 逐个检查点对能否通过B优化。</p>
+      <p> A到D：直接7，经过B是4加3也是7，不变。 A到C：直接无穷大，经过B是4加8等于12， 黄色闪烁后更新为12！</p>
+      <p> 继续检查其他点对。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>第 10 段<span class="tc">3:19</span></h2>
+      <p>第三轮：中转点k等于2，节点C。 C连接了几条关键边， 会触发多次更新！</p>
+      <p> B到E：直接无穷大，经过C是8加6等于14。 D到E：直接3，经过C是负5加6等于1，更短！</p>
+      <p> 负权边在这里起作用了。 矩阵继续优化。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>第 11 段<span class="tc">3:42</span></h2>
+      <p>第四轮和第五轮： 继续用D和E做中转点。 矩阵逐步收敛， 最终得到完整的全源最短路径矩阵！</p>
+      <p> 所有单元格变成蓝色表示确定。 现在知道任意两点的最短距离了。</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>第 12 段<span class="tc">3:58</span></h2>
+      <p>负权环检测很简单！ 跑完算法后检查对角线： 如果dist[i][i]小于0， 说明存在负权环，i在环上。</p>
+      <p> 这时候最短路径无定义，可以无限减小。 比Bellman-Ford的检测更直观！</p>
+    </section>
+    <section id="b13">
+      <h2><span class="no">13</span>复杂度分析<span class="tc">4:16</span></h2>
+      <p>时间复杂度：O(V³)，三重循环。 空间复杂度：O(V²)，距离矩阵。</p>
+      <p> 虽然是立方复杂度， 但代码极其简洁，常数小， 而且支持负权边！ 密集图V接近E时，比跑V次Bellman-Ford还快。</p>
+    </section>
+    <section id="b14">
+      <h2><span class="no">14</span>算法对比<span class="tc">4:36</span></h2>
+      <p>三大最短路径算法对比！ Dijkstra：单源、贪心、O括号V加E括号logV、不支持负权边。</p>
+      <p> Bellman-Ford：单源、动态规划、O(VE)、支持负权边和检测负权环。 Floyd-Warshall：全源、动态规划、O(V³)、支持负权边、代码最简洁！</p>
+      <p> 根据图的性质选择合适的算法。</p>
+    </section>
+    <section id="b15">
+      <h2><span class="no">15</span>init_sum<span class="tc">5:03</span></h2>
+      <p>总结Floyd-Warshall算法： 初始化距离矩阵：直接边和自环。 三重循环：枚举中转点k和点对i、j。</p>
+      <p> 状态转移：不经过k或经过k取最小值。 负权环检测：检查对角线。</p>
+      <p> 全源最短路径的标准解法，简洁优雅！</p>
+    </section>
+
+  <footer>
+    <a href="../ch08/transcript.html">← 第 8 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch10/transcript.html">第 10 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第五十一章 快速傅里叶变换（FFT） · 文字稿</title>
+<meta name="description" content="第五十一章 快速傅里叶变换（FFT） 的完整旁白文字稿，共 10 段，约 6 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch51/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第五十一章 快速傅里叶变换（FFT）</h1>
+  <p class="meta">文字稿 · 共 10 段 · 约 6 分钟 · 1280 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>把 O(n²) 变成 O(n log n)<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>两种表示，两种乘法<span class="tc">0:36</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>为什么 n 个点就够<span class="tc">1:11</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>直接求值还是 O(n²)<span class="tc">1:48</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>单位根：分治的来源<span class="tc">2:21</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>分治：T(n) = 2T(n/2) + O(n)<span class="tc">3:01</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>蝶形运算<span class="tc">3:42</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>逆变换：换成共轭再除以 n<span class="tc">4:12</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>FFT 是卷积加速器<span class="tc">4:47</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>回顾：三件事<span class="tc">5:26</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>把 O(n²) 变成 O(n log n)<span class="tc">0:00</span></h2>
+      <p>这一章讲一个把 O(n²) 变成 O(n log n) 的算法：快速傅里叶变换。先说它解决什么问题——多项式乘法。</p>
+      <p>给两个多项式，各 n 项，逐项相乘再合并同类项，朴素做法是两两配对，O(n²)。它慢的原因很具体：我们用的是「系数表示」。</p>
+      <p>换成另一种表示，乘法会突然变成一次遍历。而 FFT 就是那台「在两种表示之间来回搬运」的机器，单程 O(n log n)。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>两种表示，两种乘法<span class="tc">0:36</span></h2>
+      <p>多项式有两种表示法。第一种是系数表示：把 a₀ 到 a 下标 n 减 1 列出来，也就是我们平常写的多项式。</p>
+      <p>第二种是点值表示：给出 n 个点，以及多项式在这些点上的取值。差别在于乘法的代价。</p>
+      <p>系数表示下，两个多项式相乘要做 n 平方次配对相乘。点值表示下，只要把同一个点上的两个值乘起来，一次遍历就好。</p>
+      <p>所以思路很清楚：换到点值，做乘法，再换回来。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>为什么 n 个点就够<span class="tc">1:11</span></h2>
+      <p>为什么点值表示是合法的？因为 n 个点唯一确定一个次数小于 n 的多项式。</p>
+      <p>这是个定理，不是近似——两个不同的次数小于 n 的多项式，最多只能在 n 减 1 个点上相等。所以给出 n 个不同的点，就锁死了唯一的多项式。</p>
+      <p>注意一个细节：两个各 n 项的多项式相乘，结果有 2n 减 1 项。所以取点的时候要取 2n 减 1 个，而不是 n 个。</p>
+      <p>取 2n 个点、算 2n 个点值、点乘、再插值回来，就是完整流程。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>直接求值还是 O(n²)<span class="tc">1:48</span></h2>
+      <p>直接把点值算出来，代价是多少？取 n 个点，每个点都要把 n 项代进去求和。</p>
+      <p>这就是 n 乘 n，也就是 O(n²)。我们绕了一圈，又回到了 n 平方——只不过从「乘法」换成了「求值」。</p>
+      <p>问题出在求值这一步。普通的点没有结构，算每个点都要从头加一遍。</p>
+      <p>如果能选出一组「互相有关系」的点，让求值可以分治，那就有戏了。这组点，就是单位根。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>单位根：分治的来源<span class="tc">2:21</span></h2>
+      <p>单位根是方程 x 的 n 次方等于 1 在复数域上的 n 个解。它们在复平面上均匀分布在一个单位圆上，角间隔是 2π 除以 n。</p>
+      <p>记 ω 为角度最小、非 1 的那个，其余的幂都是它的幂次。关键性质有两条。</p>
+      <p>第一，ω 的二分之 n 次方等于负一，也就是「转半圈」等于取负。第二，ω 的平方，恰好是 n 除以 2 次单位根。</p>
+      <p>第二条才是分治的来源：它意味着「对 n 个点求值」可以拆成「对 n 除以 2 个点求值，再复用」。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>分治：T(n) = 2T(n/2) + O(n)<span class="tc">3:01</span></h2>
+      <p>FFT 的分治就建立在刚刚那条性质上。把多项式按下标奇偶拆成两个：偶数项一个，奇数项一个。</p>
+      <p>那么原多项式在 x 上的值，等于偶部在 x 平方上的值，加上 x 乘奇部在 x 平方上的值。x 取单位根时，x 平方只取到 n 除以 2 个单位根，而且每个值被用两次——一次对应 x，一次对应负 x。</p>
+      <p>所以只需要递归算两个规模减半的 DFT，再把结果拼起来，拼接是线性的。递推式是 T 等于 2 乘 T 的 n 除以 2 加 O(n)，标准解法给出 O(n log n)。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>蝶形运算<span class="tc">3:42</span></h2>
+      <p>实际写法里，这个递归通常展开成迭代，形状像一对蝴蝶。每一层按「步长」把相邻两块配对，算出两个值：一个是和，一个是差乘以一个旋转因子。</p>
+      <p>旋转因子就来自单位根的幂，每层不同。层数是 log n，每层处理 n 个元素，所以总共 n log n 次基本运算。</p>
+      <p>这也是为什么它常数小、能被塞进硬件的原因。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>逆变换：换成共轭再除以 n<span class="tc">4:12</span></h2>
+      <p>算完点乘，还得换回来。逆变换的形式非常对称：把 ω 换成它的共轭，也就是 ω 的负一次方，再跑一遍同样的 FFT，最后把每个结果除以 n。</p>
+      <p>因为 ω 的共轭就是 ω 的逆，而单位根的逆仍是单位根，所以可以直接复用同一份代码。这样一次乘法流程是：两次正向 FFT、一次点乘、一次逆向 FFT。</p>
+      <p>总代价三次 O(n log n) 加一次 O(n)，还是 O(n log n)。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>FFT 是卷积加速器<span class="tc">4:47</span></h2>
+      <p>FFT 的意义远不止多项式乘法。凡是「卷积」形式的运算，都能套这个框。</p>
+      <p>多项式乘法就是卷积；大整数乘法可以拆成系数再做卷积；</p>
+      <p>信号处理里的滤波是卷积；图像模糊也是卷积。</p>
+      <p>所以它不是「一个算法」，而是「一类问题的标准加速器」。工程上要注意两点。</p>
+      <p>第一，浮点误差：复数运算是近似值，位数多了精度会掉，大整数乘法要用定点或分块。第二，长度必须是 2 的幂最好，不足就补零。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>回顾：三件事<span class="tc">5:26</span></h2>
+      <p>收一下。第一：多项式的系数表示乘法是 O(n²)，点值表示乘法是 O(n)，价值在两种表示之间。</p>
+      <p>第二：FFT 用单位根的分治性质，把求值从 O(n²) 降到 O(n log n)。第三：逆变换只需换成共轭再除 n，同一份代码复用。</p>
+      <p>所以完整的乘法是：补零、正向两次、点乘、逆向一次。这一章的方法，是「换一个表示，让运算变简单」的典型例子。</p>
+    </section>
+
+  <footer>
+    <a href="../ch50/transcript.html">← 第 50 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch52/transcript.html">第 52 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

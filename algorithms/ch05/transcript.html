@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第五章 Dijkstra 最短路径算法 · 文字稿</title>
+<meta name="description" content="第五章 Dijkstra 最短路径算法 的完整旁白文字稿，共 12 段，约 4 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch05/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第五章 Dijkstra 最短路径算法</h1>
+  <p class="meta">文字稿 · 共 12 段 · 约 4 分钟 · 794 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>算法简介<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>第 2 段<span class="tc">0:18</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>朴素方案<span class="tc">0:37</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>第 4 段<span class="tc">0:54</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>松弛操作<span class="tc">1:14</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>第 6 段<span class="tc">1:36</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>第 7 段<span class="tc">1:58</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>第 8 段<span class="tc">2:14</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>第 9 段<span class="tc">2:36</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>复杂度分析<span class="tc">3:02</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>应用场景<span class="tc">3:22</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>总结回顾<span class="tc">3:40</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>算法简介<span class="tc">0:00</span></h2>
+      <p>每天我们都在用地图导航，手机怎么找到最短路线？ 这背后就是大名鼎鼎的Dijkstra算法。</p>
+      <p> 由荷兰计算机科学家狄克斯特拉在1956年发明，只用了二十分钟构思出来。 今天我们一步步来理解它。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>第 2 段<span class="tc">0:18</span></h2>
+      <p>Dijkstra处理的是加权图。 图由节点和边组成，每条边有一个权重，表示距离或代价。</p>
+      <p> 我们的例子：六个城市，用道路相连，数字是路程公里数。 目标是从城市A出发，找到到达每个城市的最短路径。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>朴素方案<span class="tc">0:37</span></h2>
+      <p>最朴素的想法：穷举所有路径，找最小的。 但路径数量会爆炸式增长，城市越多越慢。</p>
+      <p> Dijkstra的核心思想是贪心：每次选择当前距离最近的节点。 这个贪心策略为什么正确？</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>第 4 段<span class="tc">0:54</span></h2>
+      <p>关键洞察：对于非负权重的图，已确定最短路径的节点不会再被更新。 因为所有边的权重都是正数，经过更多节点只会让路径更长。</p>
+      <p> 就像高速公路只能越走越远，不会走回头路让距离变小。 这就保证了贪心策略的正确性。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>松弛操作<span class="tc">1:14</span></h2>
+      <p>算法的核心操作叫做「松弛」。 当我们通过节点u到达节点v时，如果dist[u] + w(u,v) 小于 dist[v]，就更新dist[v]。</p>
+      <p> 这就像发现了一条更近的路，立刻更新地图。 每次松弛都可能找到更短的路径。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>第 6 段<span class="tc">1:36</span></h2>
+      <p>优先队列是Dijkstra的加速器。 每次要选「距离最近的未访问节点」，如果暴力扫描需要O(n)时间。</p>
+      <p> 用最小堆实现的优先队列，每次取出最小值只需O(log n)。 这把总时间复杂度从O(n²)降到了O((n+m)log n)。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>第 7 段<span class="tc">1:58</span></h2>
+      <p>让我们动手跑一遍！ 起点A的距离设为0，其他所有节点设为无穷大。</p>
+      <p> 把A加入优先队列，开始循环：取出距离最小的节点，松弛它的所有邻居。 看着距离标签一个个被更新。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>第 8 段<span class="tc">2:14</span></h2>
+      <p>从A出发，A到B是4，A到C是2。 C更近，先处理C。</p>
+      <p> 通过C可以更新D：2加8等于10，D的距离从无穷变成10。 通过C也能更新B：2加1等于3，比直接从A走的4更近！</p>
+      <p> B的距离从4更新到3。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>第 9 段<span class="tc">2:36</span></h2>
+      <p>继续，取出B，距离3。 通过B把D从10更新到8：3加5等于8。</p>
+      <p> 取出D，距离8，松弛E和F：8加2等于10，8加6等于14。 E再把F从14松弛到13：10加3等于13。</p>
+      <p> 最终每个节点都被确定了最短距离。 已确定的节点用绿色标记，路径清晰呈现。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>复杂度分析<span class="tc">3:02</span></h2>
+      <p>时间复杂度：O((V+E) log V)，V是节点数，E是边数。 空间复杂度：O(V+E)，存储距离数组和图。</p>
+      <p> 注意：Dijkstra只适用于非负权重的图。 如果有负权重，要用Bellman-Ford算法。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>应用场景<span class="tc">3:22</span></h2>
+      <p>Dijkstra的应用无处不在。 导航地图、网络路由协议OSPF、游戏AI寻路。</p>
+      <p> 它也是很多算法的基础，比如A*算法就是在Dijkstra上加了启发函数。 图算法是软件工程中的必备武器。</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>总结回顾<span class="tc">3:40</span></h2>
+      <p>总结一下Dijkstra算法： 初始化：起点距离0，其他无穷大。 贪心选择：每次取距离最小的未访问节点。</p>
+      <p> 松弛操作：更新邻居的最短距离。 重复直到所有节点处理完毕。</p>
+      <p> 贪心加优先队列，简洁而高效！</p>
+    </section>
+
+  <footer>
+    <a href="../ch04/transcript.html">← 第 4 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch06/transcript.html">第 6 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

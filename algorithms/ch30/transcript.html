@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第三十章 凸包算法（Graham Scan） · 文字稿</title>
+<meta name="description" content="第三十章 凸包算法（Graham Scan） 的完整旁白文字稿，共 12 段，约 9 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch30/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第三十章 凸包算法（Graham Scan）</h1>
+  <p class="meta">文字稿 · 共 12 段 · 约 9 分钟 · 1845 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>问题引入<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>凸包定义<span class="tc">0:33</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>Graham扫描算法<span class="tc">1:03</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>第 4 段<span class="tc">1:47</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>第 5 段<span class="tc">2:37</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>第 6 段<span class="tc">3:17</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>代码实现<span class="tc">4:25</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>第 8 段<span class="tc">5:22</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>复杂度分析<span class="tc">6:07</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>实际应用<span class="tc">6:49</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>其他凸包算法<span class="tc">7:31</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>总结<span class="tc">8:20</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>问题引入<span class="tc">0:00</span></h2>
+      <p>想象你是一个农场主，手里有一把钉子，要在平地上围出一个最小的围栏。每个钉子都要在围栏里面或者边界上。</p>
+      <p>或者你在做碰撞检测，想用最简单的多边形包住一个复杂的形状。再或者你在图像识别中，要提取一组点的轮廓边界。</p>
+      <p>这些问题的核心都是凸包。今天我们要学习 Graham 扫描算法，用极角排序和栈操作，在 O(n log n) 时间内求出凸包。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>凸包定义<span class="tc">0:33</span></h2>
+      <p>什么是凸包？给定平面上一组点，凸包是包含所有点的最小凸多边形。</p>
+      <p>凸的意思是，多边形内部任意两点的连线都在多边形内。可以想象用一根橡皮筋套住所有的点。</p>
+      <p>橡皮筋自然收缩后形成的形状就是凸包。凸包的顶点一定是原始点集中的点。</p>
+      <p>而且凸包顶点的数量不会超过点集大小。数学上，凸包是包含所有点的最小凸集。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>Graham扫描算法<span class="tc">1:03</span></h2>
+      <p>Graham 扫描算法的核心思想有三步。第一步，找到最低点作为起点，如果有多个最低点，选最左边的。</p>
+      <p>第二步，把所有其他点按照相对起点的极角排序。极角就是从起点到该点的射线与 x 轴的夹角。</p>
+      <p>第三步，用栈维护凸包的顶点。按排序后的顺序逐个处理点。</p>
+      <p>每加入一个新点，检查它和栈顶的两个点是否构成左转。如果是右转，说明栈顶点不在凸包上，弹出。</p>
+      <p>重复检查直到左转或栈中只剩一个点，然后把新点压入栈。最后栈中剩下的点就是凸包的顶点。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>第 4 段<span class="tc">1:47</span></h2>
+      <p>如何判断三个点是左转还是右转？这需要用到向量的叉积。</p>
+      <p>给定三个点 p0、p1、p2，构造两个向量。向量 v1 从 p0 指向 p1，向量 v2 从 p0 指向 p2。</p>
+      <p>计算叉积 v1 × v2，也就是 (x1 - x0) × (y2 - y0) - (y1 - y0) × (x2 - x0)。叉积的符号告诉我们转向。</p>
+      <p>如果叉积大于零，从 p0 → p1 → p2 是逆时针，也就是左转。如果叉积小于零，是顺时针，也就是右转。</p>
+      <p>如果叉积等于零，三点共线。叉积的绝对值还表示两个向量构成的平行四边形面积。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>第 5 段<span class="tc">2:37</span></h2>
+      <p>看极角排序的动画演示。我们有 10 个随机分布的点。</p>
+      <p>首先找到 y 坐标最小的点，就是最低点。如果有多个，选 x 坐标最小的。</p>
+      <p>把这个点标记为红色，作为起点 p0。从 p0 到其他每个点，计算极角。</p>
+      <p>极角可以用 atan2(y - y0, x - x0) 计算。按极角从小到大排序所有点。</p>
+      <p>极角相同的点，距离近的排在前面。排序后给每个点标上序号 1 到 9。</p>
+      <p>这个顺序就是我们处理点的顺序。你看，所有点按逆时针顺序围绕起点排列。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>第 6 段<span class="tc">3:17</span></h2>
+      <p>看凸包构建的动画演示。初始化一个栈，先把起点 p0 压入。</p>
+      <p>再把排序后的第一个点 p1 压入。现在栈中有两个点。</p>
+      <p>开始处理第三个点 p2。检查栈顶的三个点 p0、p1、p2 的转向。</p>
+      <p>计算叉积，发现是左转，把 p2 压入栈。处理第四个点 p3。</p>
+      <p>检查 p1、p2、p3 的转向，发现是右转。这说明 p2 不在凸包上，把 p2 弹出栈。</p>
+      <p>继续检查 p0、p1、p3，是左转，把 p3 压入栈。处理第五个点 p4。</p>
+      <p>检查 p1、p3、p4，是左转，压入栈。继续处理后面的点。</p>
+      <p>每次都先弹出右转的点，再压入新点。处理完所有点后，栈中剩下 6 个点。</p>
+      <p>这 6 个点按顺序连接，形成凸包的边界。绘制凸包的轮廓，一个完整的凸多边形。</p>
+      <p>原始的点都在凸包内部或边界上。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>代码实现<span class="tc">4:25</span></h2>
+      <p>看代码实现。首先定义一个函数计算叉积。</p>
+      <p>输入三个点，返回 (p1 - p0) × (p2 - p0)。然后是主算法函数。</p>
+      <p>输入是点的数组，输出是凸包顶点。第一步，找到最低点，作为起点。</p>
+      <p>遍历所有点，记录 y 最小的，y 相同时 x 最小的。第二步，按极角排序其他点。</p>
+      <p>用 atan2 计算极角，作为排序键。极角相同时，按距离排序。</p>
+      <p>第三步，初始化栈，压入起点和第一个点。第四步，遍历排序后的点。</p>
+      <p>对于每个新点，当栈中至少有两个点且构成右转时，弹出栈顶。检查完毕后，把新点压入栈。</p>
+      <p>最后返回栈中所有点，就是凸包。代码不到 50 行，逻辑清晰。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>第 8 段<span class="tc">5:22</span></h2>
+      <p>再看一下叉积计算的几何意义。给定两个向量 v1 = (x1, y1) 和 v2 = (x2, y2)。</p>
+      <p>叉积 v1 × v2 = x1 × y2 - y1 × x2。这个值等于以 v1、v2 为邻边的平行四边形的有向面积。</p>
+      <p>如果 v2 在 v1 的逆时针方向，面积为正。如果在顺时针方向，面积为负。</p>
+      <p>在凸包算法中，我们用叉积判断点是否在左侧。如果 p2 在向量 p0 → p1 的左侧，保留。</p>
+      <p>如果在右侧或共线，说明 p1 不是凸包顶点。叉积操作是常数时间，非常高效。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>复杂度分析<span class="tc">6:07</span></h2>
+      <p>分析一下时间复杂度。第一步，找最低点需要遍历所有点，时间 O(n)。</p>
+      <p>第二步，极角排序需要 O(n log n) 时间。第三步，构建凸包需要遍历所有点。</p>
+      <p>每个点最多入栈一次，最多出栈一次。所以构建凸包的时间是 O(n)。</p>
+      <p>总时间由排序主导，是 O(n log n)。空间复杂度是 O(n)，需要存储栈和排序后的点。</p>
+      <p>相比暴力枚举所有子集，这个算法非常高效。在实际应用中，n 可能有几千上万。</p>
+      <p>O(n log n) 的算法完全可以接受。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>实际应用<span class="tc">6:49</span></h2>
+      <p>凸包算法有很多实际应用。在计算几何中，凸包是很多高级算法的基础。</p>
+      <p>比如旋转卡壳算法，用于求最远点对，就需要先求凸包。在图形学中，凸包用于碰撞检测。</p>
+      <p>用简单的凸多边形代替复杂形状，加速判断。在模式识别中，凸包用于提取形状的轮廓特征。</p>
+      <p>在 GIS 系统中，凸包用于计算一组位置的覆盖范围。在机器人路径规划中，凸包用于避障和区域划分。</p>
+      <p>凸包还可以用于离群点检测。凸包顶点通常是数据的边界点，距离中心较远。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>其他凸包算法<span class="tc">7:31</span></h2>
+      <p>除了 Graham 扫描，还有其他凸包算法。Jarvis March，也叫礼品包装算法。</p>
+      <p>从最左边的点开始，每次选择极角最小的下一个点。时间是 O(n × h)，h 是凸包顶点数。</p>
+      <p>当 h 很小时，可能比 Graham 快。QuickHull 算法，类似快速排序的分治思想。</p>
+      <p>找到最左和最右的点，递归处理上下两部分。平均时间 O(n log n)，最坏 O(n²)。</p>
+      <p>Chan 算法结合了 Jarvis 和 Graham 的优点。时间是 O(n log h)，在 h 很小时更优。</p>
+      <p>三维凸包的算法更复杂，常用增量法或分治法。选择算法要看数据特点和应用场景。</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>总结<span class="tc">8:20</span></h2>
+      <p>总结一下凸包算法。凸包是包含所有点的最小凸多边形。</p>
+      <p>Graham 扫描算法用三个步骤求凸包。找最低点，极角排序，栈维护顶点。</p>
+      <p>核心工具是向量叉积，判断三点转向。时间复杂度 O(n log n)，由排序决定。</p>
+      <p>凸包在计算几何、图形学、机器人等领域广泛应用。掌握了凸包，你就掌握了计算几何的基石。</p>
+      <p>记住核心思想：极角排序确定顺序，栈操作维护凸性。叉积判断转向，左转保留，右转弹出。</p>
+    </section>
+
+  <footer>
+    <a href="../ch29/transcript.html">← 第 29 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch31/transcript.html">第 31 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

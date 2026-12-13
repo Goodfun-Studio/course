@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第二十三章 强连通分量（Strongly Connected Components） · 文字稿</title>
+<meta name="description" content="第二十三章 强连通分量（Strongly Connected Components） 的完整旁白文字稿，共 12 段，约 16 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch23/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第二十三章 强连通分量（Strongly Connected Components）</h1>
+  <p class="meta">文字稿 · 共 12 段 · 约 16 分钟 · 2246 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>问题引入<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>强连通定义<span class="tc">0:46</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>SCC概念<span class="tc">1:44</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>Kosaraju概述<span class="tc">2:40</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>Kosaraju演示<span class="tc">3:38</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>Kosaraju实现<span class="tc">5:51</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>Tarjan概述<span class="tc">7:04</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>Tarjan演示<span class="tc">8:03</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>Tarjan实现<span class="tc">10:33</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>算法对比<span class="tc">12:04</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>应用场景<span class="tc">13:07</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>缩点与DAG<span class="tc">14:17</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>问题引入<span class="tc">0:00</span></h2>
+      <p>强连通分量，是图论中最重要的概念之一。想象互联网上的网页，通过超链接互相连接。</p>
+      <p>有些网页可以互相到达，形成一个紧密的群组。社交网络中，有些用户可以互相关注，构成一个社区。</p>
+      <p>软件依赖关系中，有些模块互相引用，形成循环依赖。这些都是强连通分量的应用场景。</p>
+      <p>今天我们要学习两种经典算法：Kosaraju算法和Tarjan算法。它们能在线性时间内找出有向图中的所有强连通分量。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>强连通定义<span class="tc">0:46</span></h2>
+      <p>什么是强连通？在有向图中，如果从顶点u可以到达顶点v，同时从v也可以到达u，那么u和v就是强连通的。</p>
+      <p>强连通是一种等价关系。它满足三个性质：自反性、对称性和传递性。</p>
+      <p>自反性：任何顶点都可以到达自己。对称性：如果u可以到达v，v也可以到达u。</p>
+      <p>传递性：如果u和v强连通，v和w强连通，那么u和w也强连通。有了等价关系，我们就可以把图中的顶点划分成若干等价类。</p>
+      <p>每个等价类就是一个强连通分量。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>SCC概念<span class="tc">1:44</span></h2>
+      <p>强连通分量的定义是：极大的强连通子图。极大意味着，不能再加入其他顶点而保持强连通。</p>
+      <p>看这个例子。有八个顶点，它们通过有向边连接。</p>
+      <p>顶点0、1、2可以互相到达，形成一个强连通分量。顶点3、4、5也可以互相到达，是另一个强连通分量。</p>
+      <p>顶点6和7各自独立，每个都是一个强连通分量。总共四个强连通分量。</p>
+      <p>注意，从SCC1可以到达SCC2，但反过来不行。所以它们不在同一个强连通分量中。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>Kosaraju概述<span class="tc">2:40</span></h2>
+      <p>Kosaraju算法是最容易理解的SCC算法。它的核心思想是两次深度优先搜索。</p>
+      <p>第一次DFS在原图上，记录每个顶点的完成时间。第二次DFS在反向图上，按完成时间降序访问顶点。</p>
+      <p>为什么要反向图？关键洞察是：在反向图中，强连通分量内部的连接性不变。</p>
+      <p>而且，如果原图中从SCC1可以到达SCC2，反向后就是从SCC2可以到达SCC1。这样第二次DFS就能正确地识别出每个强连通分量。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>Kosaraju演示<span class="tc">3:38</span></h2>
+      <p>现在演示Kosaraju算法的完整过程。有八个顶点的有向图，我们要找出所有强连通分量。</p>
+      <p>第一步，在原图上进行DFS。从顶点0开始，访问0、1、2。</p>
+      <p>顶点2没有未访问的邻居，完成时间是1。回到1，访问3、4、5。</p>
+      <p>顶点5完成，时间是2。顶点4完成，时间是3。</p>
+      <p>顶点3完成，时间是4。回到1，完成时间是5。</p>
+      <p>回到0，完成时间是6。继续从未访问的顶点6开始，6完成时间是7。</p>
+      <p>最后顶点7，完成时间是8。第一次DFS结束，记录了所有顶点的完成时间。</p>
+      <p>第二步，构建反向图。把所有边的方向反过来。</p>
+      <p>第三步，在反向图上按完成时间降序进行DFS。完成时间最大的是7，从7开始。</p>
+      <p>7没有邻居，形成一个SCC。接下来是6，6也独立，形成一个SCC。</p>
+      <p>然后是0，访问0、1、2。这三个顶点在反向图中互相可达，形成一个SCC。</p>
+      <p>最后从3开始，访问3、4、5。这三个顶点也互相可达，形成一个SCC。</p>
+      <p>Kosaraju算法完成！找到了四个强连通分量：{7}、{6}、{0,1,2}、{3,4,5}。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>Kosaraju实现<span class="tc">5:51</span></h2>
+      <p>Kosaraju算法的实现很简洁。第一步，在原图上DFS，记录完成时间。</p>
+      <p>用一个栈来保存顶点，完成时就压入栈。这样栈顶就是完成时间最大的顶点。</p>
+      <p>第二步，构建反向图。遍历所有边，把方向反过来存储。</p>
+      <p>第三步，在反向图上DFS，按栈中顺序访问顶点。每次从栈中弹出一个顶点，如果未访问，就开始新的DFS。</p>
+      <p>这次DFS访问到的所有顶点，就属于同一个强连通分量。时间复杂度是O(V+E)。</p>
+      <p>第一次DFS是O(V+E)，构建反向图是O(E)，第二次DFS又是O(V+E)。总时间复杂度是线性的，非常高效。</p>
+      <p>空间复杂度是O(V)，需要存储栈和访问标记。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>Tarjan概述<span class="tc">7:04</span></h2>
+      <p>Tarjan算法更加精妙，只需要一次DFS。它的核心思想是维护一个栈，记录当前DFS路径上的顶点。</p>
+      <p>每个顶点有两个属性：DFS序号和low值。DFS序号是访问顺序，low值是从当前顶点出发能到达的最小DFS序号。</p>
+      <p>当一个顶点的low值等于它的DFS序号时，说明这个顶点是一个SCC的根。此时，栈中从这个顶点到栈顶的所有顶点，就是一个完整的强连通分量。</p>
+      <p>Tarjan算法的巧妙之处在于，它用一次DFS就完成了Kosaraju两次DFS的工作。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>Tarjan演示<span class="tc">8:03</span></h2>
+      <p>现在演示Tarjan算法的完整过程。同样是八个顶点的有向图。</p>
+      <p>从顶点0开始DFS，DFS序号是0，low值也是0。0压入栈。</p>
+      <p>访问邻居1，DFS序号是1，low值是1。1压入栈。</p>
+      <p>访问邻居2，DFS序号是2，low值是2。2压入栈。</p>
+      <p>访问邻居0，0已经在栈中，更新2的low值为0。回到2，low值是0，不等于DFS序号2，不是根。</p>
+      <p>回到1，更新low值为0。访问1的另一个邻居3，DFS序号是3，low值是3。</p>
+      <p>3压入栈。访问邻居4，DFS序号是4，low值是4。</p>
+      <p>4压入栈。访问邻居5，DFS序号是5，low值是5。</p>
+      <p>5压入栈。访问邻居3，3已经在栈中，更新5的low值为3。</p>
+      <p>回到5，low值是3，不等于DFS序号5，不是根。回到4，更新low值为3。</p>
+      <p>回到3，low值是3，等于DFS序号3，是SCC的根！弹出栈，直到3，得到SCC：{3,4,5}。</p>
+      <p>回到1，更新low值为0。回到0，low值是0，等于DFS序号0，是SCC的根！</p>
+      <p>弹出栈，直到0，得到SCC：{0,1,2}。继续从未访问的顶点6开始，6的low值等于DFS序号，得到SCC：{6}。</p>
+      <p>最后顶点7，得到SCC：{7}。Tarjan算法完成！</p>
+      <p>找到了四个强连通分量。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>Tarjan实现<span class="tc">10:33</span></h2>
+      <p>Tarjan算法的实现比Kosaraju稍复杂。需要维护三个数组：DFS序号、low值和是否在栈中。</p>
+      <p>还需要一个栈来保存当前路径上的顶点。DFS访问每个顶点时，分配一个递增的序号。</p>
+      <p>初始化low值为DFS序号。访问每个邻居时，有两种情况。</p>
+      <p>如果邻居未访问，递归DFS，然后用邻居的low值更新当前顶点的low值。如果邻居已访问且在栈中，用邻居的DFS序号更新当前顶点的low值。</p>
+      <p>为什么要检查是否在栈中？因为如果邻居不在栈中，说明它已经属于另一个SCC，不能形成环。</p>
+      <p>DFS返回时，如果low值等于DFS序号，就找到了一个SCC的根。弹出栈中的顶点，直到当前顶点，这些就是一个SCC。</p>
+      <p>时间复杂度同样是O(V+E)，只需要一次DFS。空间复杂度是O(V)，需要存储数组和栈。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>算法对比<span class="tc">12:04</span></h2>
+      <p>对比两种算法。Kosaraju算法简单易懂，分成两个独立的步骤。</p>
+      <p>第一次DFS求完成时间，第二次DFS识别SCC。它需要构建反向图，空间开销稍大。</p>
+      <p>但实现起来很直观，容易调试。Tarjan算法更加高效，只需要一次DFS。</p>
+      <p>不需要反向图，空间效率更高。但实现稍复杂，需要维护low值和栈。</p>
+      <p>两种算法的时间复杂度都是O(V+E)，理论上效率相同。实践中，Tarjan稍快一些，因为只遍历一次。</p>
+      <p>选择哪种算法取决于需求。如果追求简单清晰，用Kosaraju。</p>
+      <p>如果追求效率和空间，用Tarjan。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>应用场景<span class="tc">13:07</span></h2>
+      <p>强连通分量有广泛的应用。编译器优化：检测代码中的循环依赖。</p>
+      <p>如果模块A依赖B，B依赖C，C又依赖A，就形成了循环。编译器需要识别这些循环，要么报错，要么一起编译。</p>
+      <p>电路设计：找出电路中的反馈环路。反馈环路可能导致振荡或不稳定。</p>
+      <p>社交网络分析：识别紧密连接的社区。如果一群用户互相关注，他们可能有共同兴趣。</p>
+      <p>网页排名：Google的PageRank算法用SCC来处理陷阱结构。如果一组网页互相链接但不链接外部，就是陷阱。</p>
+      <p>垃圾回收：识别对象之间的循环引用。如果对象A引用B，B引用C，C引用A，它们形成循环。</p>
+      <p>垃圾回收器需要特殊处理这些循环。</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>缩点与DAG<span class="tc">14:17</span></h2>
+      <p>最后讲缩点，这是SCC的重要应用。缩点的思想是：把每个强连通分量缩成一个点。</p>
+      <p>新图中，如果原图中从SCC1可以到达SCC2，就在新图中加一条边。缩点后的图有什么性质？</p>
+      <p>它一定是有向无环图，DAG！为什么？</p>
+      <p>假设有环，比如SCC1到SCC2，SCC2到SCC3，SCC3到SCC1。那么SCC1、SCC2、SCC3中的所有顶点都互相可达。</p>
+      <p>它们应该合并成一个更大的强连通分量，矛盾！所以缩点后一定是DAG。</p>
+      <p>DAG有很多优良性质：可以拓扑排序，没有死锁，容易分析依赖关系。缩点把复杂的有向图简化成简单的DAG，是图算法中的重要技巧。</p>
+      <p>总结一下，强连通分量用Kosaraju或Tarjan算法在线性时间内求解。它们是图论中的基础工具，应用广泛。</p>
+      <p>掌握SCC算法，你就掌握了有向图分析的核心。</p>
+    </section>
+
+  <footer>
+    <a href="../ch22/transcript.html">← 第 22 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch24/transcript.html">第 24 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

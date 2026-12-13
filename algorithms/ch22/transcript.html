@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第二十二章 霍夫曼编码（Huffman Coding） · 文字稿</title>
+<meta name="description" content="第二十二章 霍夫曼编码（Huffman Coding） 的完整旁白文字稿，共 12 段，约 9 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch22/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第二十二章 霍夫曼编码（Huffman Coding）</h1>
+  <p class="meta">文字稿 · 共 12 段 · 约 9 分钟 · 1924 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>问题引入<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>固定长度编码<span class="tc">0:38</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>变长编码<span class="tc">1:18</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>前缀编码<span class="tc">1:47</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>构建霍夫曼树（核心动画）<span class="tc">2:18</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>从树到编码<span class="tc">3:25</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>编码解码演示（核心动画）<span class="tc">4:07</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>算法实现<span class="tc">5:13</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>复杂度分析<span class="tc">5:59</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>最优性证明<span class="tc">6:46</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>应用场景<span class="tc">7:38</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>局限性与总结<span class="tc">8:21</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>问题引入<span class="tc">0:00</span></h2>
+      <p>霍夫曼编码，是数据压缩领域最经典的算法之一。每当你用 WinZip 压缩文件，或者发送一张 JPEG 图片，背后都有霍夫曼编码的身影。</p>
+      <p>它的核心思想很简单：高频字符用短编码，低频字符用长编码。就像摩尔斯电码，常用的字母 E 用一个点表示，不常用的字母 Q 用四个符号。</p>
+      <p>通过这种方式，霍夫曼编码能把文本压缩到原来的百分之四十到百分之九十。今天我们要学会如何构建霍夫曼树，如何编码和解码，以及为什么它是最优的前缀编码。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>固定长度编码<span class="tc">0:38</span></h2>
+      <p>先看传统的固定长度编码。假设我们有六个字符：A、B、C、D、E、F。</p>
+      <p>用固定长度编码，每个字符需要三位二进制。A 是 000，B 是 001，C 是 010，以此类推。</p>
+      <p>这样的编码很简单，但问题是浪费空间。如果 A 出现 45 次，B 出现 13 次，C 出现 12 次，那么频繁出现的 A 和不常见的 F 用的编码长度一样。</p>
+      <p>这显然不合理。如果能让 A 用更短的编码，总体长度就能大幅减少。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>变长编码<span class="tc">1:18</span></h2>
+      <p>变长编码就是为了解决这个问题。核心思想是：高频字符用短编码，低频字符用长编码。</p>
+      <p>比如 A 用 0，B 用 10，C 用 110。这样 A 只需要一位，而不是三位。</p>
+      <p>但变长编码有个致命问题：歧义。比如收到 01，可能是 A 和 B，也可能是其他组合。</p>
+      <p>如何避免歧义？答案是前缀编码。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>前缀编码<span class="tc">1:47</span></h2>
+      <p>前缀编码的定义是：任何一个编码都不是另一个编码的前缀。比如如果 A 是 0，那么就不能有编码是 01、00 这样以 0 开头的。</p>
+      <p>前缀编码的好处是，解码时不需要分隔符，也不会有歧义。从左到右扫描二进制串，遇到一个完整的编码就输出对应的字符。</p>
+      <p>霍夫曼编码就是一种前缀编码。而且，它是最优的前缀编码，能达到最短的平均编码长度。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>构建霍夫曼树（核心动画）<span class="tc">2:18</span></h2>
+      <p>现在演示如何构建霍夫曼树。我们有六个字符和它们的频率：A 出现 45 次，B 13 次，C 12 次，D 16 次，E 9 次，F 5 次。</p>
+      <p>霍夫曼算法是贪心的：每次选择频率最小的两个节点合并。首先，把所有字符放入优先队列。</p>
+      <p>第一步，选出 F（5）和 E（9），合并成一个新节点，频率是 14。新节点放回队列。</p>
+      <p>第二步，选出 C（12）和 B（13），合并成频率为 25 的节点。第三步，选出 F-E（14）和 D（16），合并成频率为 30 的节点。</p>
+      <p>第四步，选出 C-B（25）和 F-E-D（30），合并成频率为 55 的节点。最后，选出 A（45）和 C-B-F-E-D（55），合并成根节点，频率是 100。</p>
+      <p>霍夫曼树构建完成！这棵树就是最优前缀编码的基础。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>从树到编码<span class="tc">3:25</span></h2>
+      <p>有了霍夫曼树，编码就很简单了。规则是：左子树标记为 0，右子树标记为 1。</p>
+      <p>从根到叶子的路径，就是这个字符的编码。比如 A 是根的左孩子，编码是 0。</p>
+      <p>F 在最深的位置，需要走左、左、左，编码是 000。E 的编码是 001，D 是 01，C 是 100，B 是 101。</p>
+      <p>可以看到，高频的 A 只用一位，低频的 F 和 E 用三位。这就是霍夫曼编码的精髓：频率越高，编码越短。</p>
+      <p>而且，因为是树结构，任何编码都不会是另一个的前缀。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>编码解码演示（核心动画）<span class="tc">4:07</span></h2>
+      <p>现在演示编码和解码的过程。假设我们要编码文本：A-A-B-D-A-C。</p>
+      <p>查霍夫曼编码表：A 是 0，B 是 101，D 是 01，C 是 100。编码结果是：0、0、101、01、0、100。</p>
+      <p>拼接起来就是：00101010100。总共 11 位。</p>
+      <p>如果用固定长度编码，需要 6 乘 3 等于 18 位。节省了将近百分之四十！</p>
+      <p>解码过程是反向的。从左到右扫描二进制串，从根开始走树。</p>
+      <p>遇到 0 就往左，遇到 1 就往右。到达叶子节点，就输出字符，然后回到根继续。</p>
+      <p>第一个 0，到达 A，输出 A。第二个 0，又是 A。</p>
+      <p>接下来 101，依次走右、左、右，到达 B。01 到达 D，0 到达 A，100 到达 C。</p>
+      <p>最终解码出：A-A-B-D-A-C，和原文本一致。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>算法实现<span class="tc">5:13</span></h2>
+      <p>霍夫曼编码的实现主要分三步。第一步，统计每个字符的频率。</p>
+      <p>遍历输入文本，用哈希表记录每个字符出现的次数。第二步，构建霍夫曼树。</p>
+      <p>把所有字符和频率放入最小堆。每次取出频率最小的两个节点，合并成一个新节点，频率是两者之和。</p>
+      <p>新节点放回堆，重复这个过程，直到堆中只剩一个节点，就是根。第三步，生成编码表。</p>
+      <p>从根开始深度优先遍历，遇到左孩子就在路径上加 0，遇到右孩子就加 1。到达叶子节点，路径就是编码。</p>
+      <p>有了编码表，编码和解码就很简单了。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>复杂度分析<span class="tc">5:59</span></h2>
+      <p>霍夫曼编码的复杂度分析。构建霍夫曼树的时间复杂度是 O(n log n)。</p>
+      <p>其中 n 是不同字符的数量。统计频率需要 O(m)，m 是文本长度。</p>
+      <p>构建最小堆需要 O(n)。每次合并需要两次堆操作，取最小和插入，总共 O(log n)。</p>
+      <p>要合并 n 减 1 次，所以总复杂度是 O(n log n)。生成编码表需要遍历树，O(n)。</p>
+      <p>编码过程是查表，每个字符 O(1)，总共 O(m)。解码过程需要遍历二进制串，O(m)。</p>
+      <p>空间复杂度是 O(n)，需要存储树和编码表。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>最优性证明<span class="tc">6:46</span></h2>
+      <p>为什么霍夫曼编码是最优的？这里有个严格的数学证明。</p>
+      <p>首先，平均编码长度等于所有字符的频率乘以编码长度之和。霍夫曼树的特点是，频率越高的字符，深度越浅。</p>
+      <p>关键性质：任何最优前缀编码对应的树，频率最低的两个字符一定是兄弟节点。为什么？</p>
+      <p>如果不是，我们可以交换节点，让低频字符下沉，高频字符上浮，总长度会更短。霍夫曼算法的贪心策略就是基于这个性质。</p>
+      <p>每次合并最小的两个节点，保证了低频字符在深层，高频字符在浅层。通过归纳法可以证明，霍夫曼编码是所有前缀编码中平均长度最短的。</p>
+      <p>这就是它的最优性。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>应用场景<span class="tc">7:38</span></h2>
+      <p>霍夫曼编码在实际中有广泛应用。文件压缩：ZIP、GZIP、BZIP2 都使用霍夫曼编码或它的变种。</p>
+      <p>图像压缩：JPEG 的最后一步就是霍夫曼编码。音频压缩：MP3 用改进的霍夫曼编码来压缩频域数据。</p>
+      <p>视频压缩：H.264、H.265 等视频编码标准都有霍夫曼编码的身影。传输协议：HTTP/2 的头部压缩算法 HPACK 也用到霍夫曼编码。</p>
+      <p>甚至在传真机、条形码、二维码中，都能看到类似的思想。可以说，霍夫曼编码是数据压缩的基石。</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>局限性与总结<span class="tc">8:21</span></h2>
+      <p>但霍夫曼编码也有局限性。第一，需要两遍扫描。</p>
+      <p>第一遍统计频率，第二遍才能编码。不适合流式数据。</p>
+      <p>第二，需要传输频率表或霍夫曼树。对于小文件，这个开销可能比压缩节省的空间还大。</p>
+      <p>第三，如果字符分布均匀，压缩效果很差。比如六个字符频率都差不多，霍夫曼编码和固定长度编码差别不大。</p>
+      <p>第四，霍夫曼编码是逐字符编码，不如算术编码精确。算术编码能突破整数位限制，达到接近熵的压缩率。</p>
+      <p>但霍夫曼编码足够简单高效，至今仍是主流。总结一下，霍夫曼编码通过贪心构建最优前缀树，实现了高效的数据压缩。</p>
+      <p>它是算法设计中贪心思想的经典案例，也是信息论在工程中的完美应用。掌握霍夫曼编码，你就掌握了数据压缩的精髓。</p>
+    </section>
+
+  <footer>
+    <a href="../ch21/transcript.html">← 第 21 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch23/transcript.html">第 23 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

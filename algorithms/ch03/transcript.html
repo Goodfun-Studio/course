@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第三章 编辑距离：动态规划入门 · 文字稿</title>
+<meta name="description" content="第三章 编辑距离：动态规划入门 的完整旁白文字稿，共 11 段，约 10 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch03/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第三章 编辑距离：动态规划入门</h1>
+  <p class="meta">文字稿 · 共 11 段 · 约 10 分钟 · 683 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>问题呈现<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>具体示例<span class="tc">0:42</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>三种操作<span class="tc">1:26</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>暴力递归的困境<span class="tc">2:28</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>重复子问题<span class="tc">3:16</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>构建DP表格<span class="tc">4:08</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>基础情况<span class="tc">4:56</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>填充表格规则<span class="tc">5:33</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>回溯找路径<span class="tc">6:59</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>复杂度分析<span class="tc">7:53</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>总结与应用<span class="tc">8:43</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>问题呈现<span class="tc">0:00</span></h2>
+      <p>编辑距离：动态规划入门如何衡量两个字符串的相似度？编辑距离：将一个字符串转换成另一个字符串所需的最少编辑操作次数, 550, 620, 45); tw(ex1, { o: 1 }, 13.0, 0.6); const exArrow = drawArrow(p, 820, 607, 900, 607); // N 右缘 x≈803，S 左缘 x=920；</p>
+      <p>y=607 为大写字母竖向中线 tw(exArrow, { o: 1 }, 14.0, 0.4); const ex2 = drawString(p,, 500, 250); tw(str1, { o: 1 }, 0.8, 0.5); const arrow = drawArrow(p, 650, 278, 650, 330); // 含 ±2px 摆动仍不碰上下高亮框 tw(arrow, { o: 1 }, 1.5, 0.4); const arrowBaseY = 305; const str2 = drawString(p,</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>具体示例<span class="tc">0:42</span></h2>
+      <p>, 450, 380); tw(str2, { o: 1 }, 2.0, 0.5); // 10.7s: 高亮开头S和结尾DAY相同 const highlight1 = mk(每种操作的代价都是 1, o: 0 }); tw(cost, { o: 1 }, 35.0, 0.5); // 51.6s: 不许替换则代价变2 const compare = T(p,, o: 0 }); tw(compare, { o: 1 }, 51.6, 0.7); // 57.4s: 操作集合不同，距离也不同 const outro = T(p,每个位置三种选择：插入、删除、替换</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>三种操作<span class="tc">1:26</span></h2>
+      <p>, o: 0 }); tw(idea, { o: 1 }, 1.0, 0.5); // 递归树逐层生长 const tree = G(p, { x: 800, y: 350, o: 0 }); // 根节点 const root = mk(指数级的时间复杂度：O(3ⁿ), o: 0 }); tw(problem, { o: 1 }, 38.0, 0.7); // 43.9s: 让暴力递归根本跑不动 const cant = T(p,观察：大量重复计算同样的子问题被计算了多次！</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>暴力递归的困境<span class="tc">2:28</span></h2>
+      <p>类比：每次都重背九九乘法表, o: 0 }); tw(analogy, { o: 1 }, 20.0, 0.6); // 32.6s: 先删后插 vs 先插后删 → 同一状态 const seq1 = T(p,, { x: 400, y: 630, size: 28, fill: DELETE, o: 0 }); tw(seq1, { o: 1 }, 32.6, 0.5); const convergArrow = drawArrow(p, 525, 650, 985, 650, MATCH); // 先删后插右缘 x=512，先插后删左缘 x=1000 tw(convergArrow, { o: 1 }, 33.5, 0.4); const seq2 = T(p,解决方案：记录已经计算过的结果, weight: 600, o: 0 }); tw(memo, { o: 1 }, 47.1, 0.7); clockRun(t =&gt; { if (t &gt; 4 &amp;&amp; t &lt; 43.6) { // 保持 insight 微呼吸，避免 t=3.6→20s 长时间静止 const pulse = 0.9 + Math.sin(t * 1.2) * 0.1; put(insight, { o: pulse }); } if (t &gt; 43.6) { const glow = 0.8 + Math.sin(t * 2) * 0.2; put(solution, { o: glow }); } }, dur, { tail: true }); }], // beat 5: dp_idea [</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>重复子问题<span class="tc">3:16</span></h2>
+      <p>dp[i][j] = 前 i 个字符转换到前 j 个字符的最小代价i 和 j 从 0 开始（0 表示空串）从更小的子问题推导当前问题删除源[i] / 插入目标[j] / 替换[i]→[j]空串 → 空串：距离 0 ｜ 空串 ↔ 非空串：全插入/全删除</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>构建DP表格<span class="tc">4:08</span></h2>
+      <p>用表格存储 → 指数时间降为多项式时间, o: 0 }); tw(formula, { o: 1 }, 18.2, 0.6); // 36.6s: 右下角是答案 - 用箭头指示 const answerBox = highlightCell(table, 3, 3, 60, HIGHLIGHT); tw(answerBox, { o: 0.8 }, 36.6, 0.6); const answerLabel = T(p,每格存一个子问题的最优解, o: 0 }); tw(explain, { o: 1 }, 23.2, 0.6); // 41.7s: 右下角对应整个源串变成整个目标串 const whyCorner = T(p,, o: 0 }); tw(whyCorner, { o: 1 }, 41.7, 0.7); // 持续闪烁+时间计数器 const timer = T(p,</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>基础情况<span class="tc">4:56</span></h2>
+      <p>, o: 0 }); tw(timer, { o: 0.7 }, 42.0, 0.5); clockRun(t =&gt; { if (t &gt; 37) { const blink = t % 1.2 &lt; 0.6 ? 0.8 : 0.3; put(answerBox, { o: blink }); } if (t &gt; 42) { timer.textContent = `填表完成后，从右下角读取答案 (${(dur - t).toFixed(0)}s)`; } }, dur, { tail: true }); }], // beat 7: base [}); }); const table = drawTable(p, str1.length + 1, str2.length + 1, 60, 400, 200); put(table, { o: 1 }); // 7.6s: 第一行逐个填充 0,1,2,3 // 高亮框只做一个、跟着走格子。原先每格各画一个、亮 0.4s 就灭：太快读不到， // 而且峰值 opacity 只到 0.5（看着等于没亮）。</p>
+      <p> const cur = highlightCell(table, 0, 0, 60, INSERT); put(cur, { o: 0 }); tw(cur, { o: 0.85 }, 7.6, 0.3); for (let j = 0; j &lt;= str2.length; j++) { const val = setCellValue(table, 0, j, j, 60); tw(val, { o: 1 }, 7.6 + j * 1.5, 0.4); tw(cur, { x: j * 60, y: 0 }, 7.6 + j * 1.5, 0.3); } // 18.5s: 第一列逐个填充（同一光标接着往下走，颜色换成「删除」） tw(cur, { c_stroke: DELETE }, 18.5, 0.3); for (let i = 1; i &lt;= str1.length; i++) { const val = setCellValue(table, i, 0, i, 60); tw(val, { o: 1 }, 18.5 + i * 1.5, 0.4); tw(cur, { x: 0, y: i * 60 }, 18.5 + i * 1.5, 0.3); } tw(cur, { o: 0 }, 30.5, 0.6); // 讲“地基”时收掉 const explain1 = T(p,第一列：SUN → 空串，需要删除 0/1/2/3 个字符⚠️ 边界是地基，错了则全错}); }); const table = drawTable(p, str1.length + 1, str2.length + 1, 50, 200, 160); put(table, { o: 1 }); // 初始化边界 for (let j = 0; j &lt;= str2.length; j++) { const val = setCellValue(table, 0, j, j, 50); put(val, { o: 1 }); } for (let i = 1; i &lt;= str1.length; i++) { const val = setCellValue(table, i, 0, i, 50); put(val, { o: 1 }); } // DP计算 const dp = Array(str1.length + 1).fill(0).map(() =&gt; Array(str2.length + 1).fill(0)); for (let i = 0; i &lt;= str1.length; i++) dp[i][0] = i; for (let j = 0; j &lt;= str2.length; j++) dp[0][j] = j; // 右侧说明区 const ruleTitle = T(p,</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>填充表格规则<span class="tc">5:33</span></h2>
+      <p>, { x: 550, y: 200, size: 24, fill: PRIMARY, weight: 600, o: 0 }); tw(ruleTitle, { o: 1 }, 1.0, 0.5); // 7.6s: 三个邻居箭头（右侧说明区，箭头指示来源方向） const neighborG = G(p, { x: 650, y: 260, o: 0 }); // 13.8s: 上方=删除（箭头向下，表示从上方来） const upArrow = drawArrow(neighborG, 20, 0, 20, 40, DELETE); const upLabel = T(neighborG,, { x: 50, y: 20, size: 20, fill: DELETE }); tw(upArrow, { o: 1 }, 13.8, 0.5); tw(upLabel, { o: 1 }, 14.0, 0.5); // 21.6s: 左方=插入（箭头向右，表示从左方来） const leftArrow = drawArrow(neighborG, 0, 80, 40, 80, INSERT); const leftLabel = T(neighborG,, { x: 50, y: 70, size: 20, fill: INSERT }); tw(leftArrow, { o: 1 }, 21.6, 0.5); tw(leftLabel, { o: 1 }, 21.8, 0.5); // 29.4s: 左上方=匹配/替换（对角箭头） const diagArrow = drawArrow(neighborG, 0, 120, 40, 160, MATCH); const diagLabel = T(neighborG,, o: 0 }); tw(compLabel, { o: 1 }, fillTime + 0.2, 0.5); tw(compLabel, { o: 0 }, 73.6, 0.5); // 停在“取最小值”那句再收走，别闪一下就没了 } fillTime += 3.2; } } // 75.8s: 右下角是二 const finalBox = highlightCell(table, 3, 3, 50, HIGHLIGHT); tw(finalBox, { o: 1 }, 75.8, 0.6); tw(cursor, { o: 0 }, 75.8, 0.8); // 光标交棒给答案框 const finalLabel = T(p,, { x: 550, y: 630, size: 26, fill: HIGHLIGHT, weight: 700, o: 0 }); tw(finalLabel, { o: 1 }, 76.5, 0.7); // 80.8s: 局部最优→全局最优 const conclusion = T(p,</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>回溯找路径<span class="tc">6:59</span></h2>
+      <p>, { x: 550, y: 715, size: 18, fill: COL.dim, o: 0 }); tw(status, { o: 0.6 }, 81.0, 0.4); // 持续闪烁最终答案+状态更新 clockRun(t =&gt; { if (t &gt; 76) { const pulse = 0.7 + Math.sin(t * 2.5) * 0.3; put(finalBox, { o: pulse }); } if (t &gt; 81) { status.textContent = `填表算法完成 (${Math.ceil(dur - t)}s)`; } }, dur, { tail: true }); }], // beat 9: traceback [时间与空间复杂度, o: 0 }); tw(space, { o: 1 }, 11.3, 0.6); // 30.8s: 滚动数组优化 - 画两行 const scrollTitle = T(p,常见的空间优化技巧, o: 0 }); tw(progress, { o: 0.6 }, 47.0, 0.4); // 滚动动画+进度显示 clockRun(t =&gt; { if (t &gt; 36) { const offset = (t - 36) * 3; put(row1, { y: -offset % 50 }); put(row2, { y: 50 - offset % 50 }); } if (t &gt; 47) { progress.textContent = `优化技巧演示中... ${Math.floor(dur - t)}s`; } }, dur, { tail: true }); }], // beat 11: finish [</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>复杂度分析<span class="tc">7:53</span></h2>
+      <p>, o: 0 }); tw(title, { o: 1 }, 0.1, 0.6); // 应用图标逐个出现 const app1 = G(p, { x: 250, y: 220, o: 0 }); T(app1,, fill: PRIMARY }); tw(app5, { o: 1 }, 33.3, 0.5); // 41.2s 起：整章回顾逐项出现 const reviewTitle = T(p,① 暴力递归：指数时间掌握这三步，你就入门了动态规划！</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>总结与应用<span class="tc">8:43</span></h2>
+      <p>（本节为画面演示，旁白文本见上方播放页。）</p>
+    </section>
+
+  <footer>
+    <a href="../ch02/transcript.html">← 第 2 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch04/transcript.html">第 4 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

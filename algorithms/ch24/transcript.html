@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第二十四章 最大流（Ford-Fulkerson） · 文字稿</title>
+<meta name="description" content="第二十四章 最大流（Ford-Fulkerson） 的完整旁白文字稿，共 12 段，约 3 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch24/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第二十四章 最大流（Ford-Fulkerson）</h1>
+  <p class="meta">文字稿 · 共 12 段 · 约 3 分钟 · 676 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>问题引入<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>流网络定义<span class="tc">0:13</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>最大流问题<span class="tc">0:26</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>残余网络<span class="tc">0:36</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>增广路径<span class="tc">0:50</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>Ford-Fulkerson演示<span class="tc">1:04</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>算法实现<span class="tc">1:48</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>复杂度分析<span class="tc">2:04</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>最大流最小割<span class="tc">2:21</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>应用场景<span class="tc">2:36</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>变体问题<span class="tc">2:51</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>总结<span class="tc">3:07</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>问题引入<span class="tc">0:00</span></h2>
+      <p>今天我们学习最大流算法 想象一个水管网络 从源头到终点能流多少水 或者网络传输的最大带宽 这就是最大流问题</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>流网络定义<span class="tc">0:13</span></h2>
+      <p>先看流网络的定义 每条边有一个容量上限 流量不能超过容量 除了源点和汇点 其他节点满足流量守恒 流入等于流出</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>最大流问题<span class="tc">0:26</span></h2>
+      <p>最大流问题很直观 从源点到汇点 最多能传输多少流量 这是一个优化问题 我们要找最大值</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>残余网络<span class="tc">0:36</span></h2>
+      <p>残余网络是关键概念 对于每条边 剩余容量是容量减流量 同时添加反向边 流量就是反向容量 这样可以撤销决策</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>增广路径<span class="tc">0:50</span></h2>
+      <p>增广路径是核心思想 在残余网络中 找一条从源到汇的路径 路径上所有边都有剩余容量 沿路径增加流量 直到找不到为止</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>Ford-Fulkerson演示<span class="tc">1:04</span></h2>
+      <p>来看完整的演示 初始流量全部为零 第一次增广 找到路径S到A到D到T 瓶颈容量是三 沿路径增加流量三 更新残余网络 第二次增广 找到路径S到B到D到T 瓶颈容量是二 增加流量二 第三次增广 找到路径S到A到C到T 瓶颈是四 增加流量四 第四次增广 找到路径S到B到C到T 瓶颈是一 增加流量一 现在找不到增广路径了 算法结束 总流量是十</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>算法实现<span class="tc">1:48</span></h2>
+      <p>实现用Edmonds-Karp算法 用BFS查找增广路径 保证找到最短路径 记录每个节点的前驱 回溯找到瓶颈容量 更新残余网络 重复直到找不到路径</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>复杂度分析<span class="tc">2:04</span></h2>
+      <p>复杂度分析很重要 每次增广至少增加一单位流量 最多V乘E次增广 每次BFS是O(E) 总复杂度O(VE平方) 对于整数容量是多项式时间</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>最大流最小割<span class="tc">2:21</span></h2>
+      <p>最大流最小割定理 是流网络的深刻结论 最大流等于最小割 割是将源汇分开的边集 割的容量是边容量之和 这个定理保证了算法正确性</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>应用场景<span class="tc">2:36</span></h2>
+      <p>最大流应用很广泛 网络规划和带宽分配 任务分配和匹配问题 图像分割和计算机视觉 供应链和物流优化 项目调度和资源管理</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>变体问题<span class="tc">2:51</span></h2>
+      <p>还有很多变体问题 最小费用最大流 每条边有费用 在最大流前提下最小化费用 多源多汇问题 添加超级源和超级汇 转化为单源单汇</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>总结<span class="tc">3:07</span></h2>
+      <p>总结一下 最大流解决流网络优化 Ford-Fulkerson用增广路径 Edmonds-Karp用BFS实现 复杂度O(VE平方) 最大流最小割定理很重要 应用广泛值得掌握</p>
+    </section>
+
+  <footer>
+    <a href="../ch23/transcript.html">← 第 23 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch25/transcript.html">第 25 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第二十五章 线段树 · 文字稿</title>
+<meta name="description" content="第二十五章 线段树 的完整旁白文字稿，共 15 段，约 6 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch25/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第二十五章 线段树</h1>
+  <p class="meta">文字稿 · 共 15 段 · 约 6 分钟 · 1151 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>引入<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>问题场景<span class="tc">0:22</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>线段树结构<span class="tc">0:45</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>第 4 段<span class="tc">1:05</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>第 5 段<span class="tc">1:25</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>第 6 段<span class="tc">1:55</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>第 7 段<span class="tc">2:15</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>第 8 段<span class="tc">2:47</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>第 9 段<span class="tc">3:07</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>第 10 段<span class="tc">3:30</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>算法实现<span class="tc">3:55</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>复杂度分析<span class="tc">4:20</span></a></li>
+      <li><a href="#b13"><span class="no">13</span>应用场景<span class="tc">4:47</span></a></li>
+      <li><a href="#b14"><span class="no">14</span>第 14 段<span class="tc">5:12</span></a></li>
+      <li><a href="#b15"><span class="no">15</span>总结<span class="tc">5:41</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>引入<span class="tc">0:00</span></h2>
+      <p>数组的区间操作是经典问题！ 区间求和、区间最值、区间更新， 朴素方法要么查询O(n)，要么更新O(n)。</p>
+      <p> 线段树Segment Tree应运而生！ 用树形结构维护区间信息，查询和更新都能达到O(log n)！</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>问题场景<span class="tc">0:22</span></h2>
+      <p>问题场景： 给定数组，支持两种操作： 区间查询：求某个区间的和或最值。 单点或区间更新：修改某个或某些元素。</p>
+      <p> 朴素方法的困境： 数组直接存储查询快O(1)但更新慢O(n)， 前缀和查询快但更新慢。 需要平衡！</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>线段树结构<span class="tc">0:45</span></h2>
+      <p>线段树是完全二叉树！ 每个节点存储一个区间的信息。</p>
+      <p> 根节点存储整个数组的信息， 每个节点的左右儿子平分父节点的区间。 叶子节点对应单个元素。</p>
+      <p> 树的高度是log n， 所以操作复杂度都是O(log n)！</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>第 4 段<span class="tc">1:05</span></h2>
+      <p>构建线段树的过程： 使用数组[1, 3, 5, 7, 9, 11]演示。 采用自底向上的方法， 从叶子节点开始构建！</p>
+      <p> 每个节点存储区间和， 父节点等于左右子节点之和。 看动画演示！</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>第 5 段<span class="tc">1:25</span></h2>
+      <p>构建动画开始！ 先创建叶子层：每个元素一个节点。</p>
+      <p> 节点显示[start, end, sum]。 然后向上合并：两两配对生成父节点。</p>
+      <p> 父节点的区间是左右子节点区间的并集， 和值是左右子节点和的相加。 节点逐层出现，连线从下到上建立！</p>
+      <p> 最终根节点存储[0, 5, 36]，表示整个数组的和。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>第 6 段<span class="tc">1:55</span></h2>
+      <p>区间查询的策略： 要查询区间[2, 5]的和。 从根节点开始递归： 如果当前节点区间完全包含在目标区间内，直接返回该节点的值。</p>
+      <p> 否则递归访问左右子节点， 合并左右子树的结果！ 巧妙地分解区间！</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>第 7 段<span class="tc">2:15</span></h2>
+      <p>查询动画开始！ 查询[2, 5]的和。</p>
+      <p> 从根节点[0, 5]开始，部分重叠，递归左右。 左子树[0, 2]，部分重叠，继续递归。</p>
+      <p> 右子树[3, 5]，完全包含，返回27！ 左子树最终找到节点[2, 2]返回5。</p>
+      <p> 路径高亮显示， 结果累加：5加27等于32！ 只访问log n个节点。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>第 8 段<span class="tc">2:47</span></h2>
+      <p>单点更新很简单！ 要修改位置i的值， 从根节点开始向下找到对应叶子， 修改叶子节点的值， 然后向上回溯更新所有祖先节点！</p>
+      <p> 时间复杂度O(log n)， 只需更新从叶子到根的路径上的节点。 非常高效！</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>第 9 段<span class="tc">3:07</span></h2>
+      <p>区间更新的挑战： 如果要给区间[l, r]的所有元素都加上x， 朴素方法需要更新O(n)个叶子节点。 懒惰标记Lazy Propagation的思想： 在内部节点打上「延迟更新」标记， 暂时不下传到子节点， 等到真正需要访问子节点时再下推！</p>
+      <p> 延迟执行！</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>第 10 段<span class="tc">3:30</span></h2>
+      <p>懒惰标记示例： 给区间[1, 4]的元素都加2。 找到覆盖[1, 4]的最少节点集合。</p>
+      <p> 在这些节点上打标记lazy=2， 并立即更新它们存储的区间和。 子节点暂时不动！</p>
+      <p> 后续查询或更新经过这些节点时， 再把标记下推给子节点。 均摊复杂度O(log n)！</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>算法实现<span class="tc">3:55</span></h2>
+      <p>算法实现技巧： 用数组模拟完全二叉树。 节点i的左儿子是2i加1，右儿子是2i加2。</p>
+      <p> 需要4n大小的数组空间。 递归实现build、query、update函数。</p>
+      <p> 懒惰标记需要额外的lazy数组， 和pushDown函数处理标记下传。 代码量适中，逻辑清晰！</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>复杂度分析<span class="tc">4:20</span></h2>
+      <p>复杂度分析总结： 构建：O(n)时间，自底向上一次遍历。 查询：O(log n)，最多访问4倍log n个节点。</p>
+      <p> 单点更新：O(log n)，只更新一条路径。 区间更新：O(log n)，懒惰标记均摊。</p>
+      <p> 空间复杂度：O(n)，树的节点数。 性能优秀！</p>
+    </section>
+    <section id="b13">
+      <h2><span class="no">13</span>应用场景<span class="tc">4:47</span></h2>
+      <p>应用场景非常广泛！ 动态RMQ：Range Minimum/Maximum Query， 在线算法：实时处理查询和更新。</p>
+      <p> 区间统计：区间和、区间最值、区间GCD。 扫描线算法：矩形面积并、天际线问题。</p>
+      <p> 只要涉及「动态区间操作」， 线段树都是首选数据结构！</p>
+    </section>
+    <section id="b14">
+      <h2><span class="no">14</span>第 14 段<span class="tc">5:12</span></h2>
+      <p>线段树 vs 树状数组： 功能：线段树更强大，支持任意区间操作和懒惰标记。 树状数组只能处理前缀和类问题。</p>
+      <p> 效率：树状数组常数更小，代码更短。 空间：树状数组更省，只需n空间。</p>
+      <p> 实现难度：树状数组更简洁。 选择建议：能用树状数组就用，否则上线段树！</p>
+    </section>
+    <section id="b15">
+      <h2><span class="no">15</span>总结<span class="tc">5:41</span></h2>
+      <p>总结线段树Segment Tree： 完全二叉树维护区间信息。 构建O(n)，查询更新O(log n)。</p>
+      <p> 懒惰标记处理区间更新。 应用广泛：动态RMQ、在线算法、区间统计。</p>
+      <p> 平衡了查询和更新效率， 是算法竞赛和实际工程的利器！ 下一章我们学习更多高级数据结构。</p>
+    </section>
+
+  <footer>
+    <a href="../ch24/transcript.html">← 第 24 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch26/transcript.html">第 26 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

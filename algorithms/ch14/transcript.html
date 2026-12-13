@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>背包问题：动态规划经典 · 文字稿</title>
+<meta name="description" content="背包问题：动态规划经典 的完整旁白文字稿，共 14 段，约 4 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch14/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>背包问题：动态规划经典</h1>
+  <p class="meta">文字稿 · 共 14 段 · 约 4 分钟 · 636 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>问题引入<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>问题定义<span class="tc">0:13</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>贪心方法的失败<span class="tc">0:27</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>动态规划思想<span class="tc">0:43</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>状态转移方程<span class="tc">0:57</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>DP表格填充演示<span class="tc">1:14</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>算法实现<span class="tc">1:31</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>空间优化<span class="tc">1:45</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>回溯路径<span class="tc">2:01</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>完全背包对比<span class="tc">2:18</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>变体问题<span class="tc">2:34</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>应用场景<span class="tc">2:48</span></a></li>
+      <li><a href="#b13"><span class="no">13</span>伪多项式时间<span class="tc">3:00</span></a></li>
+      <li><a href="#b14"><span class="no">14</span>课程总结<span class="tc">3:17</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>问题引入<span class="tc">0:00</span></h2>
+      <p>背包问题：旅行打包时，行李空间有限，怎样选择最有价值的物品？资源分配时，预算有限，怎样获得最大收益？</p>
+      <p>这是组合优化的经典难题。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>问题定义<span class="tc">0:13</span></h2>
+      <p>问题很清楚：n 个物品，每个有重量和价值。背包容量 W。</p>
+      <p>每个物品只能选一次。目标是让总价值最大，同时总重量不超过容量。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>贪心方法的失败<span class="tc">0:27</span></h2>
+      <p>能用贪心吗？按价值排序选最大的？</p>
+      <p>不行。按重量选最轻的？</p>
+      <p>也不行。按性价比排序？</p>
+      <p>还是不行。总能找到反例。</p>
+      <p>贪心对零一背包失效。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>动态规划思想<span class="tc">0:43</span></h2>
+      <p>动态规划才是正解。定义状态：dp[i][w] 表示前 i 个物品、容量 w 时的最大价值。</p>
+      <p>每个物品两种选择：选或不选。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>状态转移方程<span class="tc">0:57</span></h2>
+      <p>状态转移很自然。不选第 i 个物品，价值是 dp[i-1][w]。</p>
+      <p>选的话，需要先留出重量，价值是 dp[i-1][w-weight[i]] 加上 value[i]。取两者最大值。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>DP表格填充演示<span class="tc">1:14</span></h2>
+      <p>看实际填表过程。四个物品，容量是七。</p>
+      <p>逐行逐列填充。每个格子都要判断：选还是不选。</p>
+      <p>橙色是当前格子，蓝色是依赖的格子。绿色表示已填充。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>算法实现<span class="tc">1:31</span></h2>
+      <p>代码很简洁。两层循环，外层遍历物品，内层遍历容量。</p>
+      <p>状态转移就一个公式。时间复杂度 O(n·W)，空间也是 O(n·W)。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>空间优化<span class="tc">1:45</span></h2>
+      <p>空间可以优化。观察发现 dp[i] 只依赖 dp[i-1]。</p>
+      <p>用滚动数组，空间降到 O(W)。关键是内层循环必须逆序，从大到小遍历容量。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>回溯路径<span class="tc">2:01</span></h2>
+      <p>怎么知道选了哪些物品？从 dp[n][W] 开始回溯。</p>
+      <p>如果 dp[i][w] 不等于 dp[i-1][w]，说明选了第 i 个物品。然后容量减去重量，继续往前。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>完全背包对比<span class="tc">2:18</span></h2>
+      <p>完全背包不同。每个物品可以选无限次。</p>
+      <p>状态转移变成 dp[i][w-weight] 而非 dp[i-1][w-weight]。空间优化时正序遍历，不是逆序。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>变体问题<span class="tc">2:34</span></h2>
+      <p>变体很多。恰好装满背包，初始化改成负无穷。</p>
+      <p>多重背包有数量限制。二维费用考虑重量和体积。</p>
+      <p>分组背包每组只能选一个。</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>应用场景<span class="tc">2:48</span></h2>
+      <p>应用广泛。投资组合优化、任务调度、广告投放、资源分配、切割问题。</p>
+      <p>只要是有限资源下的最优选择，都能建模成背包。</p>
+    </section>
+    <section id="b13">
+      <h2><span class="no">13</span>伪多项式时间<span class="tc">3:00</span></h2>
+      <p>为什么叫伪多项式时间？O(n·W) 看起来是多项式，但 W 是数值大小，不是输入规模。</p>
+      <p>W 等于二的 k 次方时，复杂度是指数级。这是 NP 完全问题的特征。</p>
+    </section>
+    <section id="b14">
+      <h2><span class="no">14</span>课程总结<span class="tc">3:17</span></h2>
+      <p>恭喜完成！你已经掌握了零一背包的动态规划解法。</p>
+      <p>记住核心：定义状态、推导转移、填表计算、回溯路径。这是 DP 的通用套路。</p>
+    </section>
+
+  <footer>
+    <a href="../ch13/transcript.html">← 第 13 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch15/transcript.html">第 15 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

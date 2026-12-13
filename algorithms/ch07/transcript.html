@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>最小生成树：三种经典算法 · 文字稿</title>
+<meta name="description" content="最小生成树：三种经典算法 的完整旁白文字稿，共 12 段，约 2 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch07/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>最小生成树：三种经典算法</h1>
+  <p class="meta">文字稿 · 共 12 段 · 约 2 分钟 · 452 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>问题呈现<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>定义与性质<span class="tc">0:10</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>应用场景<span class="tc">0:22</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>Borůvka 算法<span class="tc">0:32</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>Borůvka 演示<span class="tc">0:43</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>Prim 算法<span class="tc">0:54</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>Prim 演示<span class="tc">1:06</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>Kruskal 算法<span class="tc">1:15</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>Kruskal 动画演示<span class="tc">1:24</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>三种算法比较<span class="tc">1:34</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>复杂度分析<span class="tc">1:44</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>课程总结<span class="tc">1:54</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>问题呈现<span class="tc">0:00</span></h2>
+      <p>最小生成树：给定一个加权无向图，找一棵树连接所有顶点，让边的权重之和最小。这是网络设计的核心问题。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>定义与性质<span class="tc">0:10</span></h2>
+      <p>生成树是连接所有顶点的无环子图。最小生成树让总权重最小。</p>
+      <p>性质很关键：n 个顶点的树恰好有 n 减一条边。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>应用场景<span class="tc">0:22</span></h2>
+      <p>应用无处不在：铺设电缆、设计道路网、构建通信网络。目标都一样——用最小代价连接所有节点。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>Borůvka 算法<span class="tc">0:32</span></h2>
+      <p>一九二六年，博鲁夫卡提出第一个算法。思路很简单：每个连通分量同时选出最轻的边。</p>
+      <p>这是并行策略。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>Borůvka 演示<span class="tc">0:43</span></h2>
+      <p>看实际运行。初始时每个顶点是一个分量。</p>
+      <p>每轮每个分量选最轻的出边。合并分量。</p>
+      <p>重复直到只剩一个。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>Prim 算法<span class="tc">0:54</span></h2>
+      <p>一九三零年，雅尼克提出另一种思路：从单点开始，逐步扩展。普里姆在一九五七年重新发现。</p>
+      <p>这是贪心策略。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>Prim 演示<span class="tc">1:06</span></h2>
+      <p>从任意顶点出发。每次选连接树和非树顶点的最轻边。</p>
+      <p>一步步长大，直到覆盖所有顶点。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>Kruskal 算法<span class="tc">1:15</span></h2>
+      <p>一九五六年，克鲁斯卡尔提出最经典算法。按边的权重从小到大排序，依次尝试加入。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>Kruskal 动画演示<span class="tc">1:24</span></h2>
+      <p>核心是避免环。用并查集维护连通性。</p>
+      <p>边的两端在同一集合就拒绝，否则就接受。看完整过程。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>三种算法比较<span class="tc">1:34</span></h2>
+      <p>三种算法各有特点。博鲁夫卡适合并行。</p>
+      <p>普里姆适合稠密图。克鲁斯卡尔最直观，适合稀疏图。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>复杂度分析<span class="tc">1:44</span></h2>
+      <p>用堆优化，普里姆是 O(m log n)。克鲁斯卡尔排序需要 O(m log m)。</p>
+      <p>并查集几乎是常数时间。</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>课程总结<span class="tc">1:54</span></h2>
+      <p>恭喜完成！你已经掌握了三种经典的最小生成树算法。</p>
+      <p>它们是图算法的基础工具。</p>
+    </section>
+
+  <footer>
+    <a href="../ch06/transcript.html">← 第 6 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch08/transcript.html">第 8 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

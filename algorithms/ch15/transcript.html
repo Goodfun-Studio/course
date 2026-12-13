@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>广度优先搜索：BFS · 文字稿</title>
+<meta name="description" content="广度优先搜索：BFS 的完整旁白文字稿，共 12 段，约 8 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch15/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>广度优先搜索：BFS</h1>
+  <p class="meta">文字稿 · 共 12 段 · 约 8 分钟 · 1663 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>问题引入<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>BFS 核心思想<span class="tc">0:26</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>队列：先进先出<span class="tc">0:58</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>算法步骤<span class="tc">1:27</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>BFS 演示动画<span class="tc">2:01</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>最短路径应用<span class="tc">3:23</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>BFS vs DFS<span class="tc">4:03</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>树的层序遍历<span class="tc">4:55</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>应用场景<span class="tc">5:31</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>BFS 变体<span class="tc">6:22</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>复杂度分析<span class="tc">7:04</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>总结<span class="tc">7:43</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>问题引入<span class="tc">0:00</span></h2>
+      <p>广度优先搜索，BFS，Breadth-First Search。 一种最基础也最重要的图遍历算法。</p>
+      <p> 在社交网络中找到你的二度好友。 在地图中找到最短路径。</p>
+      <p> 在游戏中走迷宫的最少步数。 核心问题是：如何逐层遍历图或树的节点？</p>
+      <p>今天我们深入探索 BFS 的原理、实现和应用。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>BFS 核心思想<span class="tc">0:26</span></h2>
+      <p>BFS 的核心思想是层级遍历。 想象往水里扔一块石头，水波一圈圈向外扩散。</p>
+      <p>BFS 就像水波一样，从起点开始，一层一层地访问节点。 先访问起点的所有邻居，这是第一层。</p>
+      <p> 再访问邻居的邻居，这是第二层。 然后是第三层、第四层，依次类推。</p>
+      <p> 同一层的节点，距离起点的步数相同。这个性质非常重要，是 BFS 能找到最短路径的原因。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>队列：先进先出<span class="tc">0:58</span></h2>
+      <p>BFS 的关键数据结构是队列。 Queue，先进先出，First In First Out。</p>
+      <p> 为什么用队列？因为我们要按发现的顺序访问节点。</p>
+      <p> 先发现的节点先处理，这样才能保证层级顺序。 新发现的节点放到队列尾部。</p>
+      <p> 从队列头部取出节点来处理。 这样就形成了按层遍历的顺序。</p>
+      <p>与深度优先搜索用栈不同，BFS 用队列。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>算法步骤<span class="tc">1:27</span></h2>
+      <p>算法步骤很直观。 第一步，把起点加入队列，标记为已访问。</p>
+      <p> 第二步，当队列不为空时，循环执行。 第三步，从队列头部取出一个节点。</p>
+      <p> 第四步，处理这个节点，比如记录它。 第五步，访问它的所有邻居节点。</p>
+      <p> 第六步，对每个邻居，如果还没访问过，就标记为已访问，并加入队列。 重复这个过程，直到队列为空。</p>
+      <p> 队列为空意味着所有可达节点都访问完了。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>BFS 演示动画<span class="tc">2:01</span></h2>
+      <p>现在看一个具体例子。 这是一个树形结构，7 个节点。</p>
+      <p>节点 A 是根节点。它有两个子节点：B 和 C。</p>
+      <p>B 有两个子节点：D 和 E。C 有两个子节点：F 和 G。</p>
+      <p> 从 A 开始。A 入队，标记为已访问。</p>
+      <p>队列：A。 取出 A，处理它。</p>
+      <p>访问 A 的邻居 B 和 C。 B 和 C 入队。</p>
+      <p>队列变成：B、C。第一层完成。</p>
+      <p> 取出 B，处理它。访问 B 的邻居 D 和 E。</p>
+      <p> D 和 E 入队。队列变成：C、D、E。</p>
+      <p> 取出 C，处理它。访问 C 的邻居 F 和 G。</p>
+      <p> F 和 G 入队。队列变成：D、E、F、G。</p>
+      <p>第二层完成。 取出 D，处理它。</p>
+      <p>D 没有子节点。 取出 E，处理它。</p>
+      <p>E 没有子节点。 取出 F，处理它。</p>
+      <p>F 没有子节点。 取出 G，处理它。</p>
+      <p>G 没有子节点。 队列为空，遍历完成。</p>
+      <p> 遍历顺序：A、B、C、D、E、F、G。这就是按层级的顺序。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>最短路径应用<span class="tc">3:23</span></h2>
+      <p>BFS 在无权图中可以找到最短路径。 为什么？</p>
+      <p>因为 BFS 按层遍历。第一次访问到目标节点时，经过的步数就是最少的。</p>
+      <p> 如何记录路径？用一个 parent 数组。</p>
+      <p> 对每个节点，记录它是从哪个节点访问到的。 找到目标后，从目标节点开始，沿着 parent 数组回溯。</p>
+      <p> 一直回溯到起点，就得到了完整路径。 把路径反转，就是从起点到目标的最短路径。</p>
+      <p> 注意，这只对无权图有效。如果边有不同的权重，需要用 Dijkstra 算法。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>BFS vs DFS<span class="tc">4:03</span></h2>
+      <p>对比 BFS 和 DFS。 数据结构不同。</p>
+      <p>BFS 用队列，DFS 用栈或递归。 遍历方式不同。</p>
+      <p>BFS 是横向的层级遍历，DFS 是纵向的深度优先。 空间复杂度不同。</p>
+      <p>BFS 需要存储一整层的节点，空间是图的宽度。DFS 的空间是图的深度。</p>
+      <p> 最短路径不同。BFS 能找到无权图的最短路径，DFS 不能。</p>
+      <p> 什么时候用 BFS？需要最短路径时，需要层序遍历时，图比较宽但不深时。</p>
+      <p> 什么时候用 DFS？需要遍历所有路径时，检测环时，图比较深但不宽时。</p>
+      <p> 两者时间复杂度都是 O(V + E)。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>树的层序遍历<span class="tc">4:55</span></h2>
+      <p>树的层序遍历是 BFS 的特例。 二叉树的层序遍历，就是一层一层输出节点。</p>
+      <p> 如何把每一层的节点分组？关键技巧是记录当前层的节点数。</p>
+      <p> 在处理每一层之前，先记录队列的长度。这就是当前层有多少个节点。</p>
+      <p> 然后处理这么多个节点，它们属于同一层。 处理过程中，下一层的节点会入队。</p>
+      <p> 重复这个过程，每次处理一层。 每层的结果单独输出，就得到了按层分组的结果。</p>
+      <p>这在很多算法题中非常有用。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>应用场景<span class="tc">5:31</span></h2>
+      <p>BFS 的应用场景非常广泛。 第一，最短路径问题。</p>
+      <p>在无权图中找两点之间的最短距离。这是 Dijkstra 算法的基础。</p>
+      <p> 第二，社交网络。找到你的 N 度好友。</p>
+      <p>计算两个人之间的社交距离。 第三，网络爬虫。</p>
+      <p>按深度爬取网页，先爬完第一层链接，再爬第二层。 第四，走迷宫。</p>
+      <p>找到从起点到终点的最短步数。 第五，岛屿问题。</p>
+      <p>用 BFS 标记连通区域，计算岛屿数量。 第六，拓扑排序。</p>
+      <p>Kahn 算法就是基于 BFS 实现的。 第七，游戏 AI。</p>
+      <p>寻路算法，比如 A-star 算法的基础就是 BFS。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>BFS 变体<span class="tc">6:22</span></h2>
+      <p>BFS 有一些变体。 双向 BFS。</p>
+      <p>从起点和终点同时开始搜索。两边相遇时就找到了路径。</p>
+      <p>在某些情况下能大幅减少搜索空间。 多源 BFS。</p>
+      <p>从多个起点同时开始搜索。比如矩阵中的多个点同时向外扩散。</p>
+      <p> 带权图的最短路径。BFS 不适用，需要用 Dijkstra 算法。</p>
+      <p>Dijkstra 算法可以看作是 BFS 的加权版本。 零一 BFS。</p>
+      <p>边的权重只有 0 和 1 时的优化版本。用双端队列实现，比 Dijkstra 更快。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>复杂度分析<span class="tc">7:04</span></h2>
+      <p>分析算法复杂度。 假设图有 V 个节点和 E 条边。</p>
+      <p> 时间复杂度是 O(V + E)。每个节点最多入队出队一次，每条边最多检查一次。</p>
+      <p> 这是线性复杂度，非常高效。 空间复杂度是 O(V)。</p>
+      <p>需要存储访问标记，需要队列存储待访问的节点。 最坏情况下，队列里可能有接近 V 个节点。</p>
+      <p>比如一个星形图，中心节点的所有邻居同时在队列里。 实际应用中，BFS 的性能通常很好。</p>
+      <p>对于稀疏图，时间和空间都很节省。</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>总结<span class="tc">7:43</span></h2>
+      <p>总结一下 BFS。 核心思想是层级遍历，像水波一样一圈圈扩散。</p>
+      <p> 关键数据结构是队列，保证先进先出的顺序。 最大优势是能找到无权图的最短路径。</p>
+      <p> 时间复杂度 O(V + E)，空间复杂度 O(V)，线性且高效。 与 DFS 相比，BFS 横向扩展，DFS 纵向深入。</p>
+      <p> 应用极其广泛：最短路径、层序遍历、社交网络、网络爬虫。 掌握 BFS，就掌握了图算法的基础。</p>
+      <p>这是每个程序员都应该熟练掌握的算法。谢谢观看！</p>
+    </section>
+
+  <footer>
+    <a href="../ch14/transcript.html">← 第 14 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch16/transcript.html">第 16 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

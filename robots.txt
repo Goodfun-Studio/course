@@ -1,0 +1,23 @@
+# course.goodfun.studio
+User-agent: *
+Allow: /
+# 仓库里会被静态托管、但不属于课程内容的开发文件
+Disallow: /scripts/
+Disallow: /tests/
+Disallow: /test-results/
+Disallow: /package.json
+Disallow: /package-lock.json
+Disallow: /README.md
+Disallow: /verify_ch.js
+Disallow: /fix_
+Disallow: /algorithms/scripts/
+Disallow: /algorithms/audit/
+
+# Google 广告检索器需要能抓取全站（上面那条 * 的 Disallow 不作用于它们）
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: AdsBot-Google
+Allow: /
+
+Sitemap: https://course.goodfun.studio/sitemap.xml

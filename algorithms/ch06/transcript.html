@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>快速排序：分治法的杰作 · 文字稿</title>
+<meta name="description" content="快速排序：分治法的杰作 的完整旁白文字稿，共 12 段，约 18 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch06/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>快速排序：分治法的杰作</h1>
+  <p class="meta">文字稿 · 共 12 段 · 约 18 分钟 · 3727 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>问题呈现<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>第 2 段<span class="tc">0:49</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>Partition：分区操作<span class="tc">1:44</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>第 4 段<span class="tc">2:35</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>第 5 段<span class="tc">3:42</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>递归调用<span class="tc">5:44</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>第 7 段<span class="tc">7:19</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>第 8 段<span class="tc">8:52</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>第 9 段<span class="tc">10:38</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>第 10 段<span class="tc">12:14</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>稳定性<span class="tc">13:53</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>总结<span class="tc">15:51</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>问题呈现<span class="tc">0:00</span></h2>
+      <p>排序是计算机科学中最基础的问题之一。 从搜索引擎的结果排序，到电商网站的价格排序，再到数据库的索引构建，排序无处不在。</p>
+      <p> 今天我们学习快速排序，QuickSort，由图灵奖得主托尼·霍尔在1960年发明。 有趣的是，霍尔只用了二十分钟就构思出了这个算法。</p>
+      <p> 它为什么叫快速排序？因为实际运行中，它通常是最快的排序算法。</p>
+      <p> 在现代操作系统和编程语言中，QuickSort是默认排序算法的首选。 C语言的qsort、Java的Arrays.sort、Python早期的sort，底层都用了快速排序或它的变种。</p>
+      <p> 让我们来看看它的魔力，理解为什么它如此高效。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>第 2 段<span class="tc">0:49</span></h2>
+      <p>快速排序的核心思想是分治法。 分治是算法设计中最重要的思想之一，把大问题分解成小问题。</p>
+      <p> 分治三步走：第一步分解，把问题拆成子问题；第二步递归，递归解决每个子问题；</p>
+      <p>第三步合并，把子问题的解组合起来。 但快速排序有个聪明的地方：它把工作放在分解阶段，完成分区后，不需要合并！</p>
+      <p> 分好区的数组，左边已经都比pivot小，右边都比pivot大，直接连起来就是有序的。 这和归并排序正好相反。</p>
+      <p>归并排序分解很简单，从中间切一刀就行，但合并很复杂，需要额外的O(n)空间。 快速排序的分解很复杂，但合并是免费的。</p>
+      <p> 这种设计让快速排序在实践中更快，因为避免了频繁的内存分配。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>Partition：分区操作<span class="tc">1:44</span></h2>
+      <p>关键操作叫做分区，英文是Partition。 这是快速排序的核心，理解了分区，就理解了快速排序的本质。</p>
+      <p> 分区要做的事情很简单：选一个基准值，叫pivot，把数组分成两部分。 左边都比pivot小或等于pivot，右边都比pivot大。</p>
+      <p> 注意这里说的是小于等于，相等的元素可以放任意一边。 这一步完成后，pivot就在它最终的位置上了。</p>
+      <p> 为什么？因为左边没有比它大的，右边没有比它小的，所以pivot已经到了正确位置，不会再动了。</p>
+      <p> 接下来只需要递归地处理左右两部分，不用管pivot。 这就是分治的力量：一次分区解决一个元素的位置，然后问题规模就缩小了。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>第 4 段<span class="tc">2:35</span></h2>
+      <p>看一个具体例子，数组是4、2、9、1、7、3、8、5、6。 选最右边的数6作为pivot。</p>
+      <p> 为什么选最后一个？因为实现简单，不用特殊处理。</p>
+      <p> 用两个指针i和j来扫描数组。 i指向小于pivot区域的末尾，j从头开始扫描。</p>
+      <p> j向右走，碰到比6小的数，就和i的下一个位置交换，然后i右移。 比如j走到4，4小于6，交换到i的位置。</p>
+      <p> j继续走到2，2小于6，交换。走到9，9大于6，不交换，j继续。</p>
+      <p> 走到1，1小于6，交换到i的位置。 就这样一路扫描，所有小于6的数都被换到左边。</p>
+      <p> 最后把pivot也就是6换到中间，i加1的位置。 分区完成，6左边都比它小，右边都比它大。</p>
+      <p> 这个过程叫做Lomuto分区法，是最容易理解的分区算法。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>第 5 段<span class="tc">3:42</span></h2>
+      <p>pivot怎么选很重要，直接影响算法性能。 我们来详细对比四种主流策略。</p>
+      <p> 最简单的是选第一个或最后一个元素。 代码只有一行，arr[0]或arr[n-1]，实现起来非常容易。</p>
+      <p> 但有个致命问题：如果数组已经有序或接近有序，每次只能分出一个元素，性能退化成O(n²)。 想象一个已排序的数组1、2、3、4、5，如果每次选第一个做pivot，第一次分区，1左边是空的，右边是2到5。</p>
+      <p> 第二次分区，2左边是空的，右边是3到5。每次只减少一个元素，需要n次分区，每次分区扫描n个元素，总共O(n²)。</p>
+      <p> 这在实际系统中是灾难性的，因为很多数据本身就有一定顺序。 随机选pivot可以避免最坏情况。</p>
+      <p> 用随机数生成器选一个位置，和最后一个交换，然后照常分区。 随机化让最坏情况的概率变得极低，实践中很有效。</p>
+      <p> 数学证明表明，随机快排的期望时间是O(n log n)，不依赖于输入分布。 更高级的方法是三数取中：比较首、尾、中间三个数，选中位数作pivot。</p>
+      <p> 比如数组是5、1、9、3、7，首5、中9、尾7，中位数是7，用7做pivot。 三数取中在实际中效果很好，既避免了最坏情况，又不需要随机数生成器的开销。</p>
+      <p> C++的std::sort就用了这个策略。 对于小数组，比如长度小于10，有些实现会直接切换到插入排序，因为快速排序的递归开销在小数组上不划算。</p>
+      <p> 这种混合策略叫做Introsort，是工业级实现的标准做法。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>递归调用<span class="tc">5:44</span></h2>
+      <p>分区完成后，pivot左边和右边分别递归排序。 递归是快速排序的第二个核心，分治的治就体现在这里。</p>
+      <p> 每次都把问题规模减半，或者至少减少一个元素，这就是分治的威力。 让我们用递归调用栈来可视化这个过程。</p>
+      <p> 最顶层调用处理整个数组，比如8个元素。 第一次分区后，pivot到了位置4，左边3个元素，右边4个元素。</p>
+      <p> 栈上现在有两个待处理的子问题：左边的3个和右边的4个。 递归会先处理左边，再处理右边，这叫深度优先。</p>
+      <p> 左边的3个继续分区，可能分成1、pivot、1，再递归下去。 递归会一直往下走，直到碰到边界条件。</p>
+      <p> 递归边界是什么？当子数组只有0个或1个元素时，已经有序，直接返回，不用做任何事情。</p>
+      <p> 0个元素是空数组，当然有序；1个元素也是有序的，没有别的元素可以比。</p>
+      <p> 这就是递归的停止条件，也是递归能够终止的保证。 递归树的形状决定了性能。</p>
+      <p> 如果每次都对半分，递归树是平衡的，高度是log n。 如果每次只分出一个元素，递归树退化成链表，高度是n。</p>
+      <p> 树的高度乘以每层的工作量，就是总时间复杂度。 这也是为什么pivot选择如此重要：好的pivot让树平衡，差的pivot让树倾斜。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>第 7 段<span class="tc">7:19</span></h2>
+      <p>最好情况：每次pivot都是中位数，把数组完美对半分。 让我们用具体数字走一遍。</p>
+      <p> 假设数组有16个元素，第一次选到中位数8做pivot，分成左边7个、右边8个。 左边的7个，再选到中位数4做pivot，分成3个和3个。</p>
+      <p> 右边的8个，选到12做pivot，分成4个和3个。 就这样一路对半分下去，每次都是完美平衡。</p>
+      <p> 递归树是完美平衡的二叉树，高度是log n。 为什么是log n？</p>
+      <p>因为每次除以2，16要除log2(16)=4次才到1。 每层要处理n个元素，所有分区操作加起来，每层的总工作量都是O(n)。</p>
+      <p> 第一层处理16个，第二层左边7个右边8个加起来还是15个，第三层加起来还是接近16个。 有log n层，每层O(n)，总时间是O(n log n)。</p>
+      <p> 这和归并排序一样快，都是O(n log n)。 但快速排序的常数因子更小，实际跑得更快。</p>
+      <p> 为什么常数因子小？因为快速排序是原地操作，没有额外的内存分配和拷贝开销。</p>
+      <p> 而且现代CPU的缓存对连续内存访问很友好，快速排序的数据局部性很好。 在实际测试中，最好情况下快速排序比归并排序快20%到30%。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>第 8 段<span class="tc">8:52</span></h2>
+      <p>最坏情况：每次pivot都是最小或最大值，只能分出一个元素。 用具体例子来看。</p>
+      <p> 数组是1、2、3、4、5，已经有序，每次选第一个做pivot。 第一次选1做pivot，分区后，左边是空的，右边是2、3、4、5，4个元素。</p>
+      <p> 第二次选2做pivot，左边还是空的，右边是3、4、5，3个元素。 第三次选3做pivot，左边空，右边2个。</p>
+      <p>第四次选4，左边空，右边1个。 每次只减少一个元素，需要n-1次分区。</p>
+      <p> 递归树退化成一条链，每层只有一个节点，高度变成n。 每层还是要扫描剩余所有元素，第一层扫描5个，第二层4个，第三层3个，加起来是5+4+3+2+1=15。</p>
+      <p> 这是1到n的求和，公式是n×(n+1)/2，也就是O(n²)。 总时间爆炸到O(n²)。</p>
+      <p> O(n²)有多慢？n等于1000时，O(n log n)大约是10000次操作，O(n²)是100万次操作，差了100倍！</p>
+      <p> n等于10000时，差距是1000倍，完全不可接受。 这就是为什么要随机化或者用三数取中：避开这种最坏情况。</p>
+      <p> 实际系统中，遇到最坏情况的概率很低，但一旦遇到，性能就会突然崩溃。 所以工业级实现通常会加一个深度限制：如果递归太深，切换到堆排序，保证O(n log n)的下界。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>第 9 段<span class="tc">10:38</span></h2>
+      <p>平均情况才是关键，因为最坏情况可以通过随机化避免。 即使pivot不是完美中位数，只要不总是极端值，性能就很好。</p>
+      <p> 让我们做个数学分析。 假设每次分区的比例是3比7，不是完美的5比5。</p>
+      <p> 那递归树的高度是多少？ 每次问题规模乘以0.7，需要log_{1/0.7}(n)次才到1，大约是1.8 log n。</p>
+      <p> 虽然比完美平衡的log n大，但还是O(log n)。 每层的工作量还是O(n)，所以总时间还是O(n log n)。</p>
+      <p> 只不过常数因子从1变成1.8，在大O记号下都是O(n log n)。 数学分析表明，即使分区比例是2比8或者1比9，只要有个常数下界，时间复杂度还是O(n log n)。</p>
+      <p> 实际测试表明，随机选择的pivot，平均情况下的分区比例大约是4比6或者3比7，很接近平衡。 而且快速排序的常数因子小，实际中跑得比归并快。</p>
+      <p> 这就是为什么它叫快速排序，不是因为最好情况快，而是平均情况快。 在随机数据上，快速排序比归并排序快20%到50%，这个优势在大数据量下很明显。</p>
+      <p> 所以现代编程语言都把快速排序作为默认排序算法的基础。 Java的Arrays.sort、Python 2的sort、C的qsort，底层都是快速排序的变种。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>第 10 段<span class="tc">12:14</span></h2>
+      <p>快速排序的另一个优点：原地排序，In-place sorting。 什么是原地排序？</p>
+      <p>就是不需要额外的O(n)空间来存储临时数据。 快速排序只用递归栈的O(log n)空间，递归深度就是栈深度。</p>
+      <p> 最好情况下，递归深度是log n，栈空间是O(log n)。 最坏情况下，递归深度是n，栈空间是O(n)，但可以通过尾递归优化避免。</p>
+      <p> 怎么优化？ 先递归较小的一半，然后用循环处理较大的一半，这样栈深度永远不超过log n。</p>
+      <p> 归并排序需要额外数组做合并，空间复杂度是O(n)。 想象一下，归并排序要把左半边和右半边合并，需要一个临时数组存放结果，大小和原数组一样。</p>
+      <p> 快速排序直接在原数组上交换元素，不需要额外空间。 这在内存受限的环境中很重要，比如嵌入式系统或者移动设备。</p>
+      <p> 对于超大数据集，比如几十GB的数据，内存可能放不下两份数据，原地排序就成了唯一选择。 这也是为什么Linux内核的排序函数用了堆排序而不是归并排序，因为堆排序也是原地的。</p>
+      <p> 在数据库系统中，外部排序也优先使用不需要额外空间的算法。 原地排序还有个隐藏的好处：缓存友好。</p>
+      <p> 因为不需要在两个数组之间拷贝数据，所有操作都在同一块内存上，CPU缓存的命中率更高。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>稳定性<span class="tc">13:53</span></h2>
+      <p>但快速排序不是稳定排序。 什么是稳定性？</p>
+      <p>如果两个元素相等，排序后它们的相对顺序不变，就叫稳定。 快速排序不稳定，因为交换可能打乱相等元素的顺序。</p>
+      <p> 比如有两个3，分别记为3a和3b，原始顺序是3a在前，3b在后。 分区过程中，如果pivot也是3，3a可能被交换到pivot右边，3b被交换到pivot左边，顺序就反了。</p>
+      <p> 即使pivot不是3，长距离的交换也可能打乱3a和3b的顺序。 什么时候需要稳定性？</p>
+      <p> 多关键字排序时需要。 比如先按年龄排序，再按姓名排序，如果姓名排序不稳定，年龄的顺序就乱了。</p>
+      <p> 具体例子：张三20岁、李四20岁、王五18岁。先按年龄排序，变成王五、张三、李四。</p>
+      <p> 再按姓名排序，如果不稳定，可能变成李四、王五、张三，年龄顺序乱了。 UI列表排序也需要稳定性。</p>
+      <p> 用户点击列标题排序，期望之前的次序在相等元素间保留，这样才符合直觉。 如果需要稳定性，要用归并排序或者改进的快速排序版本。</p>
+      <p> 改进方法是用三路分区：把小于、等于、大于pivot的元素分成三组，等于的不动。 但三路分区实现更复杂，也更慢。</p>
+      <p> 不过对于数字排序或者不关心相等元素顺序的场景，快速排序的不稳定性不是问题。 Java的Arrays.sort对基本类型用快速排序，对对象类型用归并排序，就是考虑到稳定性需求。</p>
+      <p> Python 3改用Timsort，一个稳定的混合排序算法，牺牲了一点速度换来稳定性。</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>总结<span class="tc">15:51</span></h2>
+      <p>总结快速排序的精髓。 核心思想是分治策略：选pivot，分区，递归。</p>
+      <p> 分区是关键，理解了Lomuto分区法或者Hoare分区法，就掌握了快速排序的核心。 Lomuto分区法简单易懂，用单指针扫描；</p>
+      <p>Hoare分区法更高效，用双指针从两端向中间逼近。 时间复杂度：平均O(n log n)，最坏O(n²)，但可以通过随机化避免。</p>
+      <p> 空间复杂度：O(log n)递归栈，是原地排序。 不是稳定排序，相等元素的顺序可能改变。</p>
+      <p> 实际应用中通常是首选，因为跑得真的快。 C语言的qsort函数，名字就来自QuickSort。</p>
+      <p> Java的Arrays.sort对基本类型用的是双轴快速排序，一个改进版本。 Python 2的sort底层也是快速排序，Python 3改用了Timsort。</p>
+      <p> 现代实现通常会混合使用：大数组用快速排序，小数组切换到插入排序，递归太深时切换到堆排序。 这种混合策略叫做Introsort，是David Musser在1997年发明的，结合了快速排序、堆排序、插入排序的优点。</p>
+      <p> C++的std::sort就是用Introsort实现的。 掌握快速排序，你就掌握了排序算法的精髓，也理解了分治思想在实践中的威力。</p>
+      <p> 它不仅是一个排序算法，更是算法设计思想的典范：简单、优雅、高效。 从1960年到现在，快速排序已经服役超过60年，依然是最常用的排序算法，这本身就说明了它的经典地位。</p>
+    </section>
+
+  <footer>
+    <a href="../ch05/transcript.html">← 第 5 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch07/transcript.html">第 7 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第五十二章 线性规划与单纯形法 · 文字稿</title>
+<meta name="description" content="第五十二章 线性规划与单纯形法 的完整旁白文字稿，共 11 段，约 6 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch52/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第五十二章 线性规划与单纯形法</h1>
+  <p class="meta">文字稿 · 共 11 段 · 约 6 分钟 · 1580 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>最通用的优化工具<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>标准形<span class="tc">0:30</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>可行域：一块凸多边形<span class="tc">1:04</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>最优解一定在顶点<span class="tc">1:34</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>标准化：松弛变量<span class="tc">2:07</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>单纯形：沿顶点往上爬<span class="tc">2:41</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>为什么一定停<span class="tc">3:16</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>对偶：最优性证书<span class="tc">3:46</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>影子价格<span class="tc">4:27</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>反直觉：实用极快，最坏指数<span class="tc">5:00</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>回顾：三件事<span class="tc">5:43</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>最通用的优化工具<span class="tc">0:00</span></h2>
+      <p>这一章讲线性规划——到目前为止课程里最「通用」的一个工具。它的形式很简单：在一个线性目标上求最大或最小，同时满足一组线性约束。</p>
+      <p>看起来平淡，但它的适用范围极广。排班、配货、路径、切料、投资组合、网络流——全都能写成线性规划。</p>
+      <p>网络流其实是它的一个特例，这一章讲完你会明白为什么。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>标准形<span class="tc">0:30</span></h2>
+      <p>先看标准形。变量全部非负，约束全部是不等式，目标是最大化。</p>
+      <p>写成矩阵就是：最大化 c 转置乘 x，满足 A x 小于等于 b，并且 x 大于等于 0。三个要素：目标方向 c，约束矩阵 A，右端常数 b。</p>
+      <p>这里每个约束就像一个「预算」：A 的一行乘 x 不能超过 b 的那一项。所以线性规划本质上是在一堆预算之间分配有限资源，让收益最大。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>可行域：一块凸多边形<span class="tc">1:04</span></h2>
+      <p>把两个变量画在平面上，就有几何直觉了。每个不等式对应半平面，所有半平面取交集，得到一块凸多边形——叫可行域。</p>
+      <p>如果可行域是空的，问题无解；如果它是无界的、而且目标方向朝着无界那一边，最优值就是无穷。</p>
+      <p>否则，目标函数是一族平行的直线，我们让这条线朝 c 的方向平移，最后离开可行域的那一点就是最优解。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>最优解一定在顶点<span class="tc">1:34</span></h2>
+      <p>关键观察是：最后离开的那一点，一定落在顶点上。为什么？</p>
+      <p>因为可行域是多边形，边界由直线段组成。沿一条边移动时，目标函数的取值是线性的，所以它在一条边上的最大值只能出现在两个端点之一。</p>
+      <p>既然整块区域的每个点都在某条边上，全局最优就一定在某个顶点取到。所以问题从「连续无穷多个点」缩小到「有限的几个顶点」。</p>
+      <p>这就是单纯形法的出发点。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>标准化：松弛变量<span class="tc">2:07</span></h2>
+      <p>实际写下来的约束常常不是标准形。比如「大于等于」的约束、等式约束、以及变量可以为负。</p>
+      <p>标准化有两个常用手段。第一，加松弛变量：把「小于等于」变成等式，多出来的那一项代表「用掉了多少预算里剩下的余量」。</p>
+      <p>第二，变量若可为负，拆成两个非负变量相减。做完这两步，所有问题都能写成同一副标准形。</p>
+      <p>这也是为什么求解器只实现一种形式。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>单纯形：沿顶点往上爬<span class="tc">2:41</span></h2>
+      <p>单纯形法就是「沿着顶点往上爬」。从一个可行顶点出发。</p>
+      <p>每一步做两件事：先选一个能让目标变好的方向，这叫进基；再算「沿着这条边走多远就撞到别的约束」，这叫出基。</p>
+      <p>撞到的那条约束决定谁离开基，步长由比值检验选出——取所有候选比值中最小的那个。走出这一步，落在一个相邻的顶点上，而且目标值一定不降。</p>
+      <p>重复，直到没有任何方向能改进——这时就最优了。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>为什么一定停<span class="tc">3:16</span></h2>
+      <p>为什么这样走一定能停在最优？因为每一步目标值都不下降。</p>
+      <p>顶点是有限的，所以只要不来回绕圈，就一定在有限步内停住。来回绕圈只发生在一种情况：退化的顶点，也就是多个约束同时取等号，导致某一步的步长是零。</p>
+      <p>这时可能原地打转。工程上的处理是加一条规则，比如按 Bland 法则，永远选下标最小的候选——这样可以证明不会循环。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>对偶：最优性证书<span class="tc">3:46</span></h2>
+      <p>线性规划最漂亮的部分是它的对偶。原来的问题叫原问题，可以机械地写出另一个问题：把目标换成 c 和 b 互换，把「小于等于」翻成「大于等于」，最大化换成最小化。</p>
+      <p>这两个问题的最优值是相等的——这叫强对偶。而任意可行解都给出一条不等式：对偶的任何一个可行解，都是原问题最优值的一个上界。</p>
+      <p>这就是「弱对偶」。所以对偶解本身就是一张最优性证书：找到一个原问题解和一个对偶解，两者目标值相等，你就证明了它是最优的，不用再算。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>影子价格<span class="tc">4:27</span></h2>
+      <p>对偶还有一个非常实用的解释：影子价格。对偶变量 y 的每一分量，对应原问题的一条约束。</p>
+      <p>它的大小说明：那条约束的右端常数增加一个单位，最优目标值会涨多少。换句话说，它告诉你「多一单位这种资源值多少钱」。</p>
+      <p>这就是为什么在生产排产里，影子价格直接就是「这个车间多加班一小时该付多少」的定价依据。也解释了对偶为什么必然有解：每一项资源都有一个边际价值。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>反直觉：实用极快，最坏指数<span class="tc">5:00</span></h2>
+      <p>最后说复杂度，这里有个反直觉的事实。单纯形法在实践中极其快，几乎总是多项式级别的步数。</p>
+      <p>但它的最坏情况是指数的。有一个构造叫 Klee-Minty 立方体，按最常用的选方向规则，单纯形会走遍所有顶点，也就是 2 的 n 次方那么多步。</p>
+      <p>这不是理论上的极端例子——它说明单纯形本身没有多项式时间保证。后来有了多项式算法：椭球法，以及更实用的内点法。</p>
+      <p>工程上的现状是：内点法给你多项式保证，单纯形法在中小规模上通常更快，求解器两个都实现，先试再选。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>回顾：三件事<span class="tc">5:43</span></h2>
+      <p>收一下。第一：线性规划 = 线性目标 + 线性约束，可行域是凸多面体，最优解在顶点。</p>
+      <p>第二：单纯形沿顶点爬，每步不降，退化时要防循环。第三：对偶给出最优性证书和影子价格，这两个是它在工程上被大量使用的原因。</p>
+      <p>至于复杂度：单纯形最坏指数，实用极快；多项式保证要内点法。</p>
+      <p>到这里，教材的几条主线——数据结构、图、字符串、动态规划、难解性、近似与随机化、线性代数方法——就都走到了。</p>
+    </section>
+
+  <footer>
+    <a href="../ch51/transcript.html">← 第 51 章</a>
+    <a href="../index.html">课程目录</a>
+
+  </footer>
+</div>
+</body>
+</html>

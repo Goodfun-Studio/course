@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第二十一章 字典树（Trie） · 文字稿</title>
+<meta name="description" content="第二十一章 字典树（Trie） 的完整旁白文字稿，共 14 段，约 10 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch21/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第二十一章 字典树（Trie）</h1>
+  <p class="meta">文字稿 · 共 14 段 · 约 10 分钟 · 2189 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>问题引入<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>字典树结构<span class="tc">0:31</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>三个核心操作<span class="tc">1:13</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>插入操作演示<span class="tc">2:00</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>搜索操作演示<span class="tc">3:08</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>代码实现<span class="tc">4:00</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>复杂度分析<span class="tc">5:00</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>空间优化<span class="tc">5:44</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>应用：自动补全<span class="tc">6:31</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>应用：拼写检查<span class="tc">7:09</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>更多应用场景<span class="tc">7:52</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>Trie vs 哈希表<span class="tc">8:22</span></a></li>
+      <li><a href="#b13"><span class="no">13</span>高级变体<span class="tc">9:03</span></a></li>
+      <li><a href="#b14"><span class="no">14</span>总结<span class="tc">9:39</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>问题引入<span class="tc">0:00</span></h2>
+      <p>字典树，英文叫 Trie，是一种专门用于字符串处理的树形数据结构。想象你在用搜索引擎，刚输入几个字母，下面就弹出一堆补全建议。</p>
+      <p>或者你打错了单词，系统立刻提示可能的正确拼写。这背后就是字典树在工作。</p>
+      <p>字典树特别擅长处理字符串的前缀匹配问题。今天我们要学会字典树的结构、三个核心操作，以及它的实际应用。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>字典树结构<span class="tc">0:31</span></h2>
+      <p>字典树是一棵多叉树，每条边代表一个字符。从根到某个节点的路径，拼起来就是一个字符串。</p>
+      <p>每个节点有两个属性：一个是子节点的映射，一个是标记是否是单词结尾。比如我们要存 apple 这个单词。</p>
+      <p>从根节点出发，依次走 a、p、p、l、e 这五条边。到达最后的 e 节点时，标记它是单词结尾。</p>
+      <p>如果我们再存 app，会复用前面的 a、p、p 路径。然后在第二个 p 节点标记为单词结尾。</p>
+      <p>这样相同前缀的单词会共享路径，节省空间。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>三个核心操作<span class="tc">1:13</span></h2>
+      <p>字典树支持三个核心操作。第一个是 insert(word)，插入一个单词。</p>
+      <p>从根节点开始，逐个字符往下走，没有路径就创建新节点。最后在结尾节点标记 isEnd 为 true。</p>
+      <p>第二个是 search(word)，查找单词是否存在。同样从根节点开始，逐个字符往下走。</p>
+      <p>如果中途走不通，说明单词不存在。如果走到最后，检查 isEnd 标记，是 true 才算找到。</p>
+      <p>第三个是 startsWith(prefix)，判断是否有单词以某前缀开头。和 search 类似，但只要能走通整个前缀就返回 true。</p>
+      <p>不需要检查 isEnd 标记。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>插入操作演示<span class="tc">2:00</span></h2>
+      <p>看插入操作的动画演示。我们依次插入五个单词：apple、app、application、apply、banana。</p>
+      <p>先插入 apple，从根节点开始，创建 a → p → p → l → e 五个节点。每个节点存储对应的字符，最后在 e 节点标记单词结尾。</p>
+      <p>再插入 app，前面的 a、p、p 已经存在，直接复用。只需要在第二个 p 节点标记单词结尾。</p>
+      <p>插入 application，前三个字符 a、p、p 复用。然后创建 l、i、c、a、t、i、o、n 八个新节点，在 n 节点标记结尾。</p>
+      <p>插入 apply，前两个字符 a、p 复用。然后创建第二个 p、l、y 三个节点，在 y 节点标记结尾。</p>
+      <p>最后插入 banana，第一个字符 b 是新的分支。创建 b → a → n → a → n → a 六个节点，在最后的 a 节点标记结尾。</p>
+      <p>你看，相同前缀的单词共享路径，树的结构很紧凑。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>搜索操作演示<span class="tc">3:08</span></h2>
+      <p>看搜索操作的动画演示。先搜索 apple，从根节点开始，依次走 a → p → p → l → e。</p>
+      <p>每一步都成功，到达 e 节点，检查 isEnd 为 true，找到了。再搜索 app，走 a → p → p，到达第二个 p 节点。</p>
+      <p>检查 isEnd 为 true，也找到了。搜索 appl，走 a → p → p → l，到达 l 节点。</p>
+      <p>检查 isEnd 为 false，虽然路径存在，但不是完整单词，返回 false。搜索 orange，第一个字符 o 就走不通，根节点没有 o 这条边。</p>
+      <p>直接返回 false，单词不存在。搜索前缀 app，走 a → p → p，路径存在，返回 true。</p>
+      <p>不需要检查 isEnd，只要路径通就行。字典树的搜索路径清晰，逻辑简单。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>代码实现<span class="tc">4:00</span></h2>
+      <p>看代码实现。先定义节点类，每个节点有一个 children 映射，存储子节点。</p>
+      <p>还有一个 isEnd 布尔值，标记是否是单词结尾。字典树类有一个根节点。</p>
+      <p>插入操作：从根节点开始，遍历单词的每个字符。如果当前节点没有这个字符的子节点，就创建一个新节点。</p>
+      <p>然后移动到子节点，继续下一个字符。遍历完所有字符后，标记当前节点为单词结尾。</p>
+      <p>搜索操作：从根节点开始，遍历单词的每个字符。如果当前节点没有这个字符的子节点，返回 false。</p>
+      <p>否则移动到子节点，继续下一个字符。遍历完后，返回当前节点的 isEnd 值。</p>
+      <p>前缀搜索操作：和搜索类似，但不检查 isEnd。只要能走完整个前缀，就返回 true。</p>
+      <p>代码不到 40 行，逻辑清晰易懂。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>复杂度分析<span class="tc">5:00</span></h2>
+      <p>分析一下时间复杂度。插入操作需要遍历单词的每个字符，时间是 O(m)，m 是单词长度。</p>
+      <p>每个字符只要检查子节点是否存在，常数时间。搜索操作也是 O(m)，遍历单词的每个字符。</p>
+      <p>前缀搜索同样是 O(m)，m 是前缀长度。空间复杂度取决于存储的单词数和长度。</p>
+      <p>最坏情况下，n 个单词没有公共前缀，需要 O(n × m) 空间。最好情况下，所有单词共享前缀，空间大大减少。</p>
+      <p>实际应用中，字典树的空间效率还是很高的。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>空间优化<span class="tc">5:44</span></h2>
+      <p>字典树有一些优化技巧。普通字典树每个节点可能有很多空指针，浪费空间。</p>
+      <p>压缩字典树，也叫基数树或 Radix Tree，可以压缩只有一个子节点的路径。比如 apple 这个单词，如果没有其他以 a 开头的单词。</p>
+      <p>可以把整个 apple 压缩成一条边，而不是五个节点。这样节省了空间，但实现稍微复杂一些。</p>
+      <p>另一个优化是用数组代替哈希表存储子节点。如果字符集很小，比如只有小写字母，用长度 26 的数组。</p>
+      <p>访问速度更快，但每个节点都要分配固定空间。选择哪种方式取决于字符集大小和空间限制。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>应用：自动补全<span class="tc">6:31</span></h2>
+      <p>字典树最常见的应用是自动补全。用户输入前缀，系统返回所有以这个前缀开头的单词。</p>
+      <p>算法很简单：先用 startsWith 找到前缀对应的节点。然后从这个节点开始，深度优先搜索所有子树。</p>
+      <p>遇到 isEnd 为 true 的节点，就把路径拼成单词加入结果。时间复杂度是 O(m + k)，m 是前缀长度，k 是结果数量。</p>
+      <p>搜索引擎、IDE 代码补全、输入法都用这个技术。给用户流畅的输入体验。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>应用：拼写检查<span class="tc">7:09</span></h2>
+      <p>字典树的第二个应用是拼写检查。用户输入一个单词，系统提示可能的正确拼写。</p>
+      <p>基本思路是在字典树中搜索与输入单词相似的单词。可以用编辑距离衡量相似度，允许插入、删除、替换字符。</p>
+      <p>从根节点开始深度优先搜索，记录当前的编辑距离。如果编辑距离超过阈值，剪枝不再往下搜。</p>
+      <p>找到 isEnd 为 true 且编辑距离在阈值内的单词，加入结果。时间复杂度取决于树的大小和编辑距离阈值。</p>
+      <p>Word、浏览器、邮件客户端都用这个技术纠错。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>更多应用场景<span class="tc">7:52</span></h2>
+      <p>字典树还有很多其他应用。IP 路由表用压缩字典树存储 IP 地址前缀，快速查找路由。</p>
+      <p>词频统计时，用字典树存储单词，每个节点记录出现次数。敏感词过滤用字典树存储敏感词库，在文本中快速匹配。</p>
+      <p>DNA 序列分析用字典树存储基因序列，查找特定模式。这些场景都利用了字典树的前缀匹配特性。</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>Trie vs 哈希表<span class="tc">8:22</span></h2>
+      <p>字典树和哈希表都能存储字符串，有什么区别？哈希表的插入和查找都是 O(1) 平均时间，但不支持前缀操作。</p>
+      <p>字典树的操作是 O(m)，m 是字符串长度，但支持前缀搜索和排序。哈希表需要存储完整的字符串，可能有哈希冲突。</p>
+      <p>字典树共享公共前缀，节省空间，没有冲突。如果只需要精确查找，用哈希表更快。</p>
+      <p>如果需要前缀匹配、自动补全、排序，用字典树更合适。选择数据结构要根据具体需求。</p>
+    </section>
+    <section id="b13">
+      <h2><span class="no">13</span>高级变体<span class="tc">9:03</span></h2>
+      <p>字典树还有一些高级变体。后缀树可以在 O(m) 时间内查找任意子串。</p>
+      <p>它存储一个字符串的所有后缀，在字符串匹配中很有用。三向字典树结合了二叉树和字典树的特点。</p>
+      <p>每个节点最多三个子节点，比普通字典树省空间。AC 自动机是字典树加上失败指针。</p>
+      <p>可以在 O(n) 时间内匹配多个模式串，用于多模式匹配。这些高级数据结构在字符串处理中都很强大。</p>
+    </section>
+    <section id="b14">
+      <h2><span class="no">14</span>总结<span class="tc">9:39</span></h2>
+      <p>字典树是处理字符串的强大工具。它用树形结构存储字符串，共享公共前缀。</p>
+      <p>支持插入、搜索、前缀匹配三个核心操作，时间都是 O(m)。在自动补全、拼写检查、IP 路由、词频统计中都有应用。</p>
+      <p>相比哈希表，字典树支持前缀操作，但操作时间稍长。掌握了字典树，你就掌握了解决字符串前缀问题的利器。</p>
+      <p>记住核心思想：树形结构，共享前缀，逐字符匹配。三个操作 insert、search、startsWith，解决所有前缀相关问题。</p>
+    </section>
+
+  <footer>
+    <a href="../ch20/transcript.html">← 第 20 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch22/transcript.html">第 22 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

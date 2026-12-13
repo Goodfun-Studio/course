@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双向BFS：Bidirectional BFS · 文字稿</title>
+<meta name="description" content="双向BFS：Bidirectional BFS 的完整旁白文字稿，共 12 段，约 10 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch29/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>双向BFS：Bidirectional BFS</h1>
+  <p class="meta">文字稿 · 共 12 段 · 约 10 分钟 · 2095 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>问题引入<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>单向BFS的瓶颈<span class="tc">0:48</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>双向搜索思想<span class="tc">1:35</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>复杂度优化<span class="tc">2:10</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>双向BFS动画<span class="tc">2:56</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>算法实现<span class="tc">4:11</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>相遇检测<span class="tc">5:11</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>路径重建<span class="tc">6:01</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>优化技巧<span class="tc">6:52</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>应用场景<span class="tc">7:32</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>对比分析<span class="tc">8:30</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>总结<span class="tc">9:32</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>问题引入<span class="tc">0:00</span></h2>
+      <p>双向广度优先搜索，Bidirectional BFS。 一种强大的搜索优化技术。</p>
+      <p> 当我们要在一个大规模图中找到从起点到终点的最短路径时，普通的 BFS 可能需要搜索大量节点。 在地图导航中，从北京搜索到上海。</p>
+      <p> 在社交网络中，找两个陌生人之间的关系链。 在游戏 AI 中，寻找从起点到终点的路径。</p>
+      <p> 双向 BFS 给出了一个聪明的解决方案：从两端同时搜索，在中间相遇。这能极大地减少搜索空间。</p>
+      <p>今天我们深入探索双向 BFS 的原理和应用。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>单向BFS的瓶颈<span class="tc">0:48</span></h2>
+      <p>先看看单向 BFS 的性能瓶颈。 BFS 的时间复杂度是 O(b^d)。</p>
+      <p>b 是分支因子，每个节点平均有多少个邻居。d 是深度，从起点到终点的距离。</p>
+      <p> 这是指数级增长！ 假设 b 等于 10，d 等于 6。</p>
+      <p> 单向 BFS 需要搜索 10 的 6 次方，也就是 100 万个节点。 搜索空间呈圆形扩散。</p>
+      <p>离起点越远，需要搜索的节点越多。 当图很大、距离很远时，单向 BFS 的效率会急剧下降。</p>
+      <p> 我们需要一种更聪明的方法。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>双向搜索思想<span class="tc">1:35</span></h2>
+      <p>双向搜索的核心思想很直观。 既然要从 A 到 B，为什么不从 A 和 B 同时开始搜索？</p>
+      <p> 两个搜索波相向而行，最终会在中间某处相遇。 当它们相遇时，就找到了一条从 A 到 B 的路径。</p>
+      <p> 这个想法很聪明，因为搜索空间大大减少了。 每个方向只需要搜索大约一半的距离。</p>
+      <p> 但神奇的是，搜索空间不是减半，而是以指数级减少！让我们看看为什么。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>复杂度优化<span class="tc">2:10</span></h2>
+      <p>双向搜索的复杂度优化非常显著。 双向 BFS 的复杂度是 O(2 × b^(d/2))。</p>
+      <p> 两个方向，每个方向搜索深度 d/2。 还是刚才的例子，b 等于 10，d 等于 6。</p>
+      <p> 单向：10^6 等于 100 万。 双向：2 × 10^3 等于 2000。</p>
+      <p> 从 100 万降到 2000，差距 500 倍！ 为什么这么大的差距？</p>
+      <p>因为圆形面积与半径的平方成正比。 半径减半，面积变成四分之一。</p>
+      <p>但我们有两个圆，所以是二分之一。不过由于是指数关系，优势远超线性比例。</p>
+      <p> 这就是双向搜索的威力。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>双向BFS动画<span class="tc">2:56</span></h2>
+      <p>现在看双向 BFS 的动画演示。 这是一个网格地图，有起点和终点。</p>
+      <p>起点在左上角，标记为 A。终点在右下角，标记为 B。</p>
+      <p> 初始化：两个队列，一个从 A 开始，一个从 B 开始。两个访问集合，记录各自访问过的节点。</p>
+      <p> 蓝色波纹从 A 开始扩散。这是前向搜索，从起点出发。</p>
+      <p> 红色波纹从 B 开始扩散。这是后向搜索，从终点出发。</p>
+      <p> 两个搜索交替进行。先扩展蓝色一层。</p>
+      <p>再扩展红色一层。 蓝色波纹继续扩散，覆盖更多节点。</p>
+      <p>红色波纹也在扩散，向 A 的方向推进。 关键时刻！</p>
+      <p>蓝色和红色波纹相遇了。相遇点标记为绿色。</p>
+      <p> 找到路径！从 A 到相遇点的蓝色路径，加上从相遇点到 B 的红色路径。</p>
+      <p> 搜索完成，相遇点连接了两个方向的搜索。整个过程中，搜索的节点数远少于单向 BFS。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>算法实现<span class="tc">4:11</span></h2>
+      <p>实现双向 BFS 的关键步骤。 维护两个队列：前向队列和后向队列。</p>
+      <p> 维护两个访问集合：前向已访问和后向已访问。 初始化：起点加入前向队列和前向集合，终点加入后向队列和后向集合。</p>
+      <p> 交替扩展：选择较小的队列优先扩展，这样能保持平衡。 扩展一层：从队列取出节点，访问它的所有邻居。</p>
+      <p> 对每个邻居，先检查是否在自己的已访问集合中。如果已访问，跳过。</p>
+      <p> 关键：检查邻居是否在对方的已访问集合中。 如果在对方集合中，说明两个搜索相遇了！</p>
+      <p> 找到路径，算法结束。 如果不在对方集合中，把邻居加入队列和已访问集合。</p>
+      <p> 重复这个过程，直到找到路径或队列为空。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>相遇检测<span class="tc">5:11</span></h2>
+      <p>相遇检测是算法的关键。 我们有两个已访问集合：forward_visited 和 backward_visited。</p>
+      <p> 什么时候算相遇？当前向搜索访问到一个节点，这个节点已经在后向已访问集合中。</p>
+      <p>或者反过来。 这个节点就是相遇点，meeting point。</p>
+      <p> 为什么这样判断？因为如果一个节点被两个方向都访问到了，说明存在一条路径：起点到这个节点，这个节点到终点。</p>
+      <p> 可能有多个相遇点。我们需要找到第一个相遇点，也就是让总路径最短的那个。</p>
+      <p> 检测时机：每次把新节点加入队列时，就检查它是否在对方集合中。这样能第一时间发现相遇。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>路径重建<span class="tc">6:01</span></h2>
+      <p>找到相遇点后，如何重建完整路径？ 路径分为两部分：起点到相遇点，相遇点到终点。</p>
+      <p> 用两个 parent 数组记录路径。forward_parent 记录前向搜索的父节点。</p>
+      <p>backward_parent 记录后向搜索的父节点。 从相遇点开始，沿着 forward_parent 回溯到起点。</p>
+      <p>得到前半段路径。 把前半段路径反转，变成从起点到相遇点。</p>
+      <p> 从相遇点开始，沿着 backward_parent 回溯到终点。得到后半段路径。</p>
+      <p> 连接两段路径：前半段加后半段。 这就是完整的从起点到终点的最短路径。</p>
+      <p>注意，相遇点在两段路径中都出现了，需要避免重复。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>优化技巧<span class="tc">6:52</span></h2>
+      <p>一个重要的优化技巧：总是扩展较小的一边。 为什么？</p>
+      <p>为了保持两个搜索的平衡。 如果不平衡，一边搜索得很深，一边很浅，就失去了双向搜索的优势。</p>
+      <p> 理想情况下，两个搜索应该在中间相遇。 如何实现？</p>
+      <p>每次扩展前，比较两个队列的大小。 选择较小的队列进行扩展。</p>
+      <p> 这样能让两个搜索波大小接近，搜索空间最小化。 实现很简单，但效果显著。</p>
+      <p>在实际应用中，这个优化能明显提升性能。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>应用场景<span class="tc">7:32</span></h2>
+      <p>双向 BFS 的应用场景。 第一，地图导航。</p>
+      <p>在大规模路网中查找最短路径。从起点和终点同时搜索，能快速找到路径。</p>
+      <p> 第二，社交网络距离计算。计算两个用户之间的最短关系链。</p>
+      <p>LinkedIn 的「你和某某相隔几度」就用这个技术。 第三，游戏 AI 寻路。</p>
+      <p>在游戏地图中，角色从当前位置移动到目标位置。双向搜索能减少计算量，提高帧率。</p>
+      <p> 第四，益智游戏求解。比如数字华容道、魔方等。</p>
+      <p>从初始状态和目标状态同时搜索，能更快找到解。 第五，编译器优化。</p>
+      <p>在程序分析中，前向和后向数据流分析可以相遇。 第六，网络路由。</p>
+      <p>在网络拓扑中找到两个节点之间的最优路径。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>对比分析<span class="tc">8:30</span></h2>
+      <p>双向 BFS 与单向 BFS 的对比。 时间优势：在大规模图中，双向 BFS 可以快几百倍甚至几千倍。</p>
+      <p> 空间复杂度：两个方向都需要存储已访问节点，空间使用是两倍。但相比时间节省，这通常是值得的。</p>
+      <p> 代码复杂度：双向 BFS 的代码比单向复杂一些。需要维护两个队列和两个集合。</p>
+      <p> 什么时候用双向 BFS？图很大，搜索深度很深。</p>
+      <p>起点和终点都已知。搜索空间是对称的。</p>
+      <p> 什么时候不用？图很小，搜索很快。</p>
+      <p>只知道起点，不知道终点。搜索空间高度不对称。</p>
+      <p> 双向 BFS 是一种用空间换时间的优化。在合适的场景下，效果极其显著。</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>总结<span class="tc">9:32</span></h2>
+      <p>总结一下双向 BFS。 核心思想：从起点和终点同时搜索，在中间相遇。</p>
+      <p> 复杂度优化：从 O(b^d) 降到 O(2 × b^(d/2))，指数级提升。 关键技术：两个队列、两个已访问集合、相遇检测、路径重建。</p>
+      <p> 优化技巧：总是扩展较小的一边，保持搜索平衡。 应用广泛：地图导航、社交网络、游戏 AI、益智游戏求解。</p>
+      <p> 权衡：用两倍空间换取几百倍的时间节省，在大规模搜索中非常值得。 双向 BFS 是一个简单但极其强大的优化技术。</p>
+      <p>掌握它，能让你的搜索算法性能飞跃。谢谢观看！</p>
+    </section>
+
+  <footer>
+    <a href="../ch28/transcript.html">← 第 28 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch30/transcript.html">第 30 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

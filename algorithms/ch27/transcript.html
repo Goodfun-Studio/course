@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第二十七章 A* 启发式搜索 · 文字稿</title>
+<meta name="description" content="第二十七章 A* 启发式搜索 的完整旁白文字稿，共 12 段，约 12 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch27/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第二十七章 A* 启发式搜索</h1>
+  <p class="meta">文字稿 · 共 12 段 · 约 12 分钟 · 2203 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>问题引入<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>BFS 的局限<span class="tc">0:43</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>启发式搜索<span class="tc">1:31</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>A* 搜索动画<span class="tc">2:29</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>曼哈顿距离<span class="tc">4:30</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>可接纳性<span class="tc">5:23</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>算法实现<span class="tc">6:28</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>A* vs Dijkstra<span class="tc">7:52</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>应用场景<span class="tc">8:40</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>算法优化<span class="tc">9:29</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>算法对比<span class="tc">10:20</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>总结<span class="tc">11:07</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>问题引入<span class="tc">0:00</span></h2>
+      <p>A 星搜索，英文叫 A-Star Search，是一种智能的路径搜索算法。想象你在玩游戏，角色要从起点走到终点。</p>
+      <p>地图上有墙壁、障碍物，怎么找到最短路径？或者你用地图导航，从家到公司有很多条路。</p>
+      <p>哪条路最快？这就是路径规划问题。</p>
+      <p>普通的搜索算法像无头苍蝇，四处乱找。A 星搜索很聪明，它知道目标在哪，朝着目标方向优先搜索。</p>
+      <p>今天我们要学会 A 星算法的原理、启发函数的设计，以及它在游戏 AI 中的应用。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>BFS 的局限<span class="tc">0:43</span></h2>
+      <p>先看普通的广度优先搜索。BFS 从起点开始，像水波一样向四周均匀扩散。</p>
+      <p>它会访问所有距离相同的节点，不管目标在哪个方向。假设起点在左上角，终点在右下角。</p>
+      <p>BFS 会向上、向下、向左、向右四个方向同时扩展。明明终点在右下方，它还要往左上方搜索，浪费时间。</p>
+      <p>BFS 能保证找到最短路径，但效率不高。它不知道目标在哪，只能盲目搜索。</p>
+      <p>如果能利用目标位置的信息，引导搜索方向就好了。这就是启发式搜索的核心思想。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>启发式搜索<span class="tc">1:31</span></h2>
+      <p>什么是启发式搜索？启发式就是一种经验规则，用来估计某个节点离目标有多近。</p>
+      <p>比如在地图上，我们可以用直线距离估计还要走多远。虽然不是精确值，但能给出一个大致的方向。</p>
+      <p>A 星算法就是利用这个启发信息来优先搜索最有希望的路径。它维护一个优先队列，每次取出最有希望到达终点的节点。</p>
+      <p>怎么判断哪个节点最有希望？用一个评估函数 f(n)。</p>
+      <p>f(n) 等于 g(n) 加 h(n)。g(n) 是从起点到节点 n 的实际代价。</p>
+      <p>h(n) 是从节点 n 到终点的估计代价，这就是启发函数。f(n) 越小，说明这个节点越有希望通向最短路径。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>A* 搜索动画<span class="tc">2:29</span></h2>
+      <p>看 A 星搜索的动画演示。我们有一个八乘八的网格地图，左上角是起点，右下角是终点。</p>
+      <p>中间有一些障碍物，灰色的格子不能走。A 星算法用优先队列存储待访问的节点。</p>
+      <p>每个节点显示三个值：g 值、h 值、f 值。g 是从起点到这里的实际步数。</p>
+      <p>h 是到终点的曼哈顿距离，就是横向距离加纵向距离。f 是 g 加 h，表示经过这个节点的总估计代价。</p>
+      <p>算法开始，起点入队，g 等于 0，h 等于起点到终点的曼哈顿距离。从队列取出 f 值最小的节点，就是起点。</p>
+      <p>标记为已访问，用蓝色表示。扩展起点的四个邻居：上下左右。</p>
+      <p>对每个邻居，计算 g 值等于当前节点的 g 加 1。计算 h 值等于这个邻居到终点的曼哈顿距离。</p>
+      <p>f 等于 g 加 h，把邻居加入优先队列。用黄色表示待访问的节点。</p>
+      <p>继续从队列取出 f 值最小的节点。你看，它优先选择靠近终点方向的节点。</p>
+      <p>不会像 BFS 那样向所有方向均匀扩展。遇到障碍物就绕过去，寻找其他路径。</p>
+      <p>每次都选 f 值最小的节点扩展，逐渐逼近终点。当终点从队列中取出时，搜索结束。</p>
+      <p>从终点回溯父节点，就能得到最短路径。用红色高亮显示最优路径。</p>
+      <p>你看，A 星只访问了一部分节点，比 BFS 高效多了。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>曼哈顿距离<span class="tc">4:30</span></h2>
+      <p>启发函数的设计很关键。最常用的是曼哈顿距离。</p>
+      <p>在网格地图中，只能上下左右移动，不能斜走。曼哈顿距离就是横向格子数加纵向格子数。</p>
+      <p>比如从 (1, 1) 到 (4, 5)，横向差 3 格，纵向差 4 格。曼哈顿距离等于 3 加 4 等于 7。</p>
+      <p>这是一个下界估计，实际路径至少要走 7 步。如果地图是平面，可以斜走，就用欧几里得距离。</p>
+      <p>就是两点之间的直线距离，勾股定理算出来。如果允许斜走但对角线代价不同，可以用对角距离。</p>
+      <p>根据移动规则选择合适的启发函数。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>可接纳性<span class="tc">5:23</span></h2>
+      <p>启发函数有一个重要性质：可接纳性。可接纳性是指 h(n) 永远不会高估实际代价。</p>
+      <p>换句话说，h(n) 小于等于从 n 到终点的真实最短距离。为什么这个性质重要？</p>
+      <p>因为它保证 A 星能找到最优解。如果 h(n) 高估了，可能会错过最优路径。</p>
+      <p>比如真实距离是 5，但 h(n) 估计是 10。f(n) 就会偏大，这个节点被延迟访问。</p>
+      <p>可能会先走其他次优路径。曼哈顿距离是可接纳的，因为直线距离是最短的。</p>
+      <p>实际路径可能要绕路，只会更长不会更短。设计启发函数时，宁可低估也不要高估。</p>
+      <p>低估会多搜索一些节点，但保证找到最优解。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>算法实现<span class="tc">6:28</span></h2>
+      <p>看代码实现。A 星算法需要一个优先队列，按 f 值排序。</p>
+      <p>还需要一个集合记录已访问的节点。每个节点存储 g 值、h 值、f 值和父节点指针。</p>
+      <p>算法开始，起点的 g 等于 0，h 等于启发函数估计值。起点入队。</p>
+      <p>循环：从队列取出 f 值最小的节点。如果是终点，回溯父节点得到路径，返回。</p>
+      <p>标记当前节点为已访问。遍历当前节点的所有邻居。</p>
+      <p>如果邻居已访问或是障碍物，跳过。计算邻居的 g 值，等于当前 g 加移动代价，一般是 1。</p>
+      <p>计算邻居的 h 值，用启发函数。f 值等于 g 加 h。</p>
+      <p>如果邻居不在队列中，加入队列。如果已在队列中，但新路径的 g 值更小，更新它。</p>
+      <p>设置邻居的父节点为当前节点。循环直到队列为空或找到终点。</p>
+      <p>代码逻辑清晰，关键是优先队列和启发函数。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>A* vs Dijkstra<span class="tc">7:52</span></h2>
+      <p>A 星和 Dijkstra 算法有什么区别？Dijkstra 也用优先队列，但只考虑 g(n)，不用启发函数。</p>
+      <p>它按从起点出发的实际代价排序。Dijkstra 保证找到最短路径，但要访问很多节点。</p>
+      <p>A 星加入了 h(n)，用目标信息引导搜索。在有明确目标的场景下，A 星比 Dijkstra 快很多。</p>
+      <p>如果 h(n) 恒等于 0，A 星就退化成 Dijkstra。如果 h(n) 是可接纳的，A 星和 Dijkstra 一样保证最优解。</p>
+      <p>可以说 A 星是 Dijkstra 的智能版本。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>应用场景<span class="tc">8:40</span></h2>
+      <p>A 星算法应用非常广泛。游戏 AI 寻路是最常见的场景。</p>
+      <p>从 NPC 移动、怪物追击到 RTS 游戏的单位寻路。GPS 导航系统用 A 星规划路线。</p>
+      <p>启发函数用直线距离，实际代价考虑路况、限速。机器人路径规划用 A 星避开障碍物。</p>
+      <p>无人机、自动驾驶汽车都要用到。网络路由用 A 星寻找最短路径。</p>
+      <p>拼图游戏求解，把状态看作节点，用 A 星搜索。A 星是最经典的启发式搜索算法，实用性很强。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>算法优化<span class="tc">9:29</span></h2>
+      <p>A 星还有一些优化技巧。Jump Point Search 是 A 星的加速版本。</p>
+      <p>它在网格地图上跳过对称路径，减少节点扩展。速度可以提升 10 倍以上。</p>
+      <p>双向 A 星从起点和终点同时搜索。两个搜索相遇时，路径就找到了。</p>
+      <p>搜索空间减半，速度更快。Hierarchical A 星先在粗粒度地图上规划大致路线。</p>
+      <p>再在细粒度地图上规划详细路径。适合大规模地图。</p>
+      <p>预计算 Landmark 启发函数，用三角不等式提高估计精度。这些优化让 A 星在实际应用中更加高效。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>算法对比<span class="tc">10:20</span></h2>
+      <p>总结一下几种搜索算法的对比。BFS 完整搜索，保证最短路径，但不利用目标信息，效率低。</p>
+      <p>Dijkstra 按实际代价搜索，保证最优解，比 BFS 快，但仍然盲目。A 星加入启发函数，朝目标方向搜索，效率最高，可接纳启发函数保证最优解。</p>
+      <p>贪心最佳优先只用 h(n)，速度快但不保证最优。选择哪种算法要根据场景需求。</p>
+      <p>有明确目标用 A 星。只求可行解用贪心。</p>
+      <p>需要遍历所有节点用 BFS 或 Dijkstra。</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>总结<span class="tc">11:07</span></h2>
+      <p>A 星搜索是路径规划的强大工具。它结合了实际代价和启发估计，智能地朝目标方向搜索。</p>
+      <p>核心公式 f(n) 等于 g(n) 加 h(n)。g(n) 是起点到 n 的实际代价，h(n) 是 n 到终点的估计代价。</p>
+      <p>启发函数设计要保证可接纳性，才能找到最优解。曼哈顿距离、欧几里得距离是常用的启发函数。</p>
+      <p>A 星在游戏 AI、导航、机器人、网络路由中都有应用。掌握了 A 星，你就掌握了解决路径规划问题的利器。</p>
+      <p>记住核心思想：用目标信息引导搜索，平衡实际代价和估计代价。</p>
+    </section>
+
+  <footer>
+    <a href="../ch26/transcript.html">← 第 26 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch28/transcript.html">第 28 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第四十一章 线性时间排序（计数排序与基数排序） · 文字稿</title>
+<meta name="description" content="第四十一章 线性时间排序（计数排序与基数排序） 的完整旁白文字稿，共 11 段，约 9 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch41/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第四十一章 线性时间排序（计数排序与基数排序）</h1>
+  <p class="meta">文字稿 · 共 11 段 · 约 9 分钟 · 1358 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>引入：比较排序的下界<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>第 2 段<span class="tc">0:30</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>第 3 段<span class="tc">1:09</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>第 4 段<span class="tc">1:40</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>第 5 段<span class="tc">3:41</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>第 6 段<span class="tc">4:17</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>第 7 段<span class="tc">5:00</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>第 8 段<span class="tc">6:20</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>第 9 段<span class="tc">7:02</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>第 10 段<span class="tc">7:34</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>第 11 段<span class="tc">8:18</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>引入：比较排序的下界<span class="tc">0:00</span></h2>
+      <p>今天学线性时间排序。我们知道，快速排序、归并排序的复杂度都是 O(n log n)。</p>
+      <p>这是否是排序的极限？可以证明，基于比较的排序，最坏情况下至少要 Ω(n log n) 次比较。</p>
+      <p>这是信息论下界，不可逾越。但如果我们不用比较，能跑多快？</p>
+      <p>非比较排序利用元素值域的信息，可以达到 O(n) 时间。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>第 2 段<span class="tc">0:30</span></h2>
+      <p>比较排序和非比较排序有什么区别？比较排序的每一步只问「a 比 b 大还是小」，所有决策构成一棵决策树。</p>
+      <p>对 n 个元素排序，决策树有 n! 个叶子，高度至少 log₂(n!)，约等于 n log n。非比较排序不问大小，而是直接用元素的值。</p>
+      <p>它要求值域有限，通常是整数或可编码的值。计数排序：要求值域 [0,k] 较小。</p>
+      <p>基数排序：按位分组多次稳定排序。桶排序：均匀分布时，放进桶再局部排序。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>第 3 段<span class="tc">1:09</span></h2>
+      <p>先看计数排序。输入数组是 [4,2,2,8,3,3,1]，值域是 [1,8]。</p>
+      <p>计数排序分三步。第一步：统计每个值出现几次。</p>
+      <p>第二步：把计数数组做前缀和，变成「位置信息」。第三步：从右到左遍历输入，稳定地回写到输出数组。</p>
+      <p>关键是稳定性——相同元素的相对顺序不变。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>第 4 段<span class="tc">1:40</span></h2>
+      <p>动态演示计数排序。输入：[4,2,2,8,3,3,1]，共 7 个元素。</p>
+      <p>第一步，建立计数数组 C，下标对应值 1 到 8。遍历输入，遇到 4 就给 C[4] 加一。</p>
+      <p>遇到 2，C[2] 加一；再遇到 2，C[2] 变成 2。</p>
+      <p>遇到 8，C[8] 加一；遇到 3，3，C[3] 变成 2。</p>
+      <p>遇到 1，C[1] 变成 1。计数完成：C = [0,1,2,2,1,0,0,0,1]。</p>
+      <p>第二步，计算前缀和。C[2] 加上 C[1]，C[3] 加上 C[2]，依此类推。</p>
+      <p>前缀和完成：C = [0,1,3,5,6,6,6,6,7]。C[i] 现在表示：值 ≤ i 的元素共有几个，也就是 i 应该放在位置 C[i]。</p>
+      <p>第三步，从右向左遍历输入，取最后一个元素 1。C[1] = 1，所以 1 放到输出位置 1。</p>
+      <p>C[1] 减一变成 0。取 3，C[3] = 5，放到位置 5，C[3] 减一。</p>
+      <p>取 3，C[3] = 4，放到位置 4，C[3] 减一。取 8，C[8] = 7，放到位置 7。</p>
+      <p>取 2，C[2] = 3，放到位置 3。取 2，C[2] = 2，放到位置 2。</p>
+      <p>取 4，C[4] = 6，放到位置 6。排序完成：[1,2,2,3,3,4,8]！</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>第 5 段<span class="tc">3:41</span></h2>
+      <p>分析计数排序的时间和空间复杂度。时间：遍历输入 O(n)，建计数数组 O(k)，做前缀和 O(k)，回写 O(n)，总共 O(n+k)。</p>
+      <p>当 k = O(n) 时，整体是线性 O(n)。空间：需要额外的计数数组 O(k) 和输出数组 O(n)。</p>
+      <p>优点：稳定排序，实现简单。局限：值域 k 不能太大，整数或可编码为整数。</p>
+      <p>如果 k 远大于 n，就不如用比较排序。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>第 6 段<span class="tc">4:17</span></h2>
+      <p>接下来看基数排序。基数排序处理多位整数，思路是按位排序。</p>
+      <p>以 [170, 45, 75, 90, 802, 24, 2, 66] 为例，共 8 个三位数。LSD 基数排序：从最低位（个位）开始，依次到最高位（百位）。</p>
+      <p>每一轮都用稳定排序，保证前面排好的不被破坏。为什么要稳定？</p>
+      <p>如果个位排好后，十位排序不稳定，相同十位的元素个位顺序就乱了。经过 d 轮排序，每轮 O(n+k)，总时间 O(d·(n+k))。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>第 7 段<span class="tc">5:00</span></h2>
+      <p>动态演示基数排序三轮过程。初始数组：[170, 45, 75, 90, 802, 24, 2, 66]。</p>
+      <p>第一轮：按个位排序。个位依次是：0,5,5,0,2,4,2,6。</p>
+      <p>用计数排序按个位分组，相同个位的按原顺序（稳定）。第一轮结果：[170, 90, 802, 2, 24, 45, 75, 66]。</p>
+      <p>第二轮：按十位排序。十位依次是：7,9,0,0,2,4,7,6。</p>
+      <p>802 和 2 的十位都是 0，原顺序保留。第二轮结果：[802, 2, 24, 45, 66, 170, 75, 90]。</p>
+      <p>第三轮：按百位排序。百位：8,0,0,0,0,1,0,0，大部分是 0。</p>
+      <p>第三轮结果：[2, 24, 45, 66, 75, 90, 170, 802]。排序完成！</p>
+      <p>三轮稳定排序，得到有序结果。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>第 8 段<span class="tc">6:20</span></h2>
+      <p>分析基数排序和 LSD 与 MSD 的区别。LSD：从低位到高位，每轮稳定排序。</p>
+      <p>适合定长数字，实现简单，常用。MSD：从高位到低位，可以提前终止，支持变长字符串。</p>
+      <p>MSD 实现更复杂，需要递归或栈。为什么 LSD 必须稳定？</p>
+      <p>低位排好后，高位排序如果不稳，低位的相对顺序就乱了。时间复杂度：O(d·(n+k))，d 是位数，k 是每位的值域。</p>
+      <p>当 d 是常数，k = O(n)，退化为 O(n)。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>第 9 段<span class="tc">7:02</span></h2>
+      <p>简单介绍桶排序。桶排序假设输入均匀分布在 [0,1) 区间。</p>
+      <p>把区间等分成 n 个桶，每个元素放入对应的桶。每个桶内单独排序，最后合并。</p>
+      <p>平均时间 O(n)，因为每个桶期望只有常数个元素。最坏情况 O(n²)，当所有元素都落入同一个桶。</p>
+      <p>适合均匀分布的浮点数，比如随机生成的数据。不适合分布不均匀的数据。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>第 10 段<span class="tc">7:34</span></h2>
+      <p>三种线性排序的对比与应用。计数排序：O(n+k)，要求整数值域小。</p>
+      <p>适合：年龄排序、成绩排名、字符统计。基数排序：O(d·(n+k))，支持多位整数或字符串。</p>
+      <p>适合：手机号、IP 地址、后缀数组构造的 SA-IS 算法。桶排序：均匀分布时 O(n)，适合浮点数。</p>
+      <p>适合：随机生成的浮点数，外排序的初步分组。选择哪种？</p>
+      <p>看数据类型和分布。整数且值域小用计数，多位数用基数，均匀浮点用桶。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>第 11 段<span class="tc">8:18</span></h2>
+      <p>线性排序的局限与总结。额外空间：三种都需要 O(n) 或 O(n+k) 额外空间，不是原地排序。</p>
+      <p>依赖值域：必须知道或估计数据的范围。不能处理任意对象的比较排序任务。</p>
+      <p>线性时间的本质：我们用了元素的「值」信息，而不仅仅是大小关系。打破 Ω(n log n) 下界：不是违反了规律，而是放弃了比较这个限制。</p>
+      <p>记住这个核心思想：信息利用得越充分，算法可以越快。谢谢观看，掌握这三种排序，你就能应对很多实际场景中的线性时间需求。</p>
+    </section>
+
+  <footer>
+    <a href="../ch40/transcript.html">← 第 40 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch42/transcript.html">第 42 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

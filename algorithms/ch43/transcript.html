@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第四十三章 红黑树 · 文字稿</title>
+<meta name="description" content="第四十三章 红黑树 的完整旁白文字稿，共 13 段，约 13 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch43/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第四十三章 红黑树</h1>
+  <p class="meta">文字稿 · 共 13 段 · 约 13 分钟 · 2863 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>引入：用一点高度换常数次调整<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>五条性质<span class="tc">0:53</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>黑高与高度上界<span class="tc">1:46</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>插入修复：三种情况<span class="tc">2:52</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>情况一：叔叔红<span class="tc">3:47</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>左旋与右旋<span class="tc">4:49</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>情况二：叔叔黑 · 折线<span class="tc">5:51</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>情况三：叔叔黑 · 直线<span class="tc">6:51</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>插入全流程演示<span class="tc">7:51</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>删除：四种情况概要<span class="tc">9:25</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>红黑树 vs AVL 树<span class="tc">10:27</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>它藏在哪些地方<span class="tc">11:31</span></a></li>
+      <li><a href="#b13"><span class="no">13</span>回顾<span class="tc">12:27</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>引入：用一点高度换常数次调整<span class="tc">0:00</span></h2>
+      <p>这一章，我们讲红黑树。上一章的 AVL 树，靠严格的高度平衡，把查找压到 O(log n)。</p>
+      <p>但严格是有代价的。每次插入或者删除，可能一路向上旋转，最坏要做 O(log n) 次结构调整。</p>
+      <p>红黑树换了一个思路：它不追求绝对平衡，只要求从根到叶子的路径上，黑节点一样多。这样允许树稍微歪一点，最坏高度放宽到两倍对数，换来的是插入最多两次旋转，删除最多三次。</p>
+      <p>结构调整从 O(log n) 降到 O(1)。写操作越频繁，这个差距越明显，这就是工程里红黑树比 AVL 用得多的原因。</p>
+      <p>这一章两个目标：看懂五条性质，看懂插入修复的三种情况。我们开始。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>五条性质<span class="tc">0:53</span></h2>
+      <p>先看五条性质。红黑树后面所有的结论，都从这五句话里长出来。</p>
+      <p>第一，每个节点要么红，要么黑，只有这两种颜色。第二，根节点必须是黑色。</p>
+      <p>第三，所有叶子都是黑色的空节点，也就是 NIL，它们不存数据，只是方便计数。第四，红节点的两个孩子必须都是黑色。</p>
+      <p>换句话说，树里不允许出现连续两个红色节点，父亲红了孩子就必须黑。第五，从任意一个节点出发，走到它下面每一个叶子，路径上的黑节点个数完全相同。</p>
+      <p>这个数有个名字，叫黑高。前四条管颜色，第五条管平衡。</p>
+      <p>单独看都很朴素，五条合起来就把树高锁死了。下面我们看看它们是怎么锁住的。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>黑高与高度上界<span class="tc">1:46</span></h2>
+      <p>第三条性质引出的黑高，是红黑树真正的平衡杠杆。记 bh(x) 表示从节点 x 往下走到叶子的黑节点个数，不算 x 自己，叶子 NIL 的黑高记为零。</p>
+      <p>它凭什么能管住高度？看第四条：红节点不能连续，所以一条路径上，红色节点的个数最多和黑色节点一样多。</p>
+      <p>路径长度等于红黑节点总数，最多就是黑高的两倍。红色不带来高度惩罚，是因为它不能扎堆。</p>
+      <p>再看节点数量。一个黑高为 h 的子树，至少包含 2 的 h 次方减一个内部节点，因为每一层至少塞进去一个黑节点。</p>
+      <p>把节点数 n 代进去，取对数就得到黑高的上界：h 不超过 log₂(n+1)。路径长度不超过两倍黑高，于是树高不超过 2log₂(n+1)。</p>
+      <p>结论：查找、插入、删除全部是 O(log n)，只是常数比 AVL 大一点。这个上界是红黑树一切操作的底气，记住它。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>插入修复：三种情况<span class="tc">2:52</span></h2>
+      <p>现在是本章的重点：插入之后怎么修。第一步，和普通二叉搜索树一模一样。</p>
+      <p>按大小从根往下走，走到空位，把新节点挂上去。第二步，把新节点染成红色。</p>
+      <p>为什么不染黑？因为染红最多只违反第四条，就是可能出现红红相邻。</p>
+      <p>要是染黑，从根到这片叶子的黑高就变了，第五条全线崩溃，得改一整棵树。染完以后分两种情况。</p>
+      <p>父亲是黑的，什么冲突都没有，收工。父亲是红的，红红相邻，必须修复。</p>
+      <p>修复只有三种情况，判断依据是父亲的兄弟，也就是叔叔的颜色。叔叔红一种，叔叔黑两种情况，一共三种。</p>
+      <p>注意，所有修复都不改变二叉搜索树的顺序，只改变颜色和形状。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>情况一：叔叔红<span class="tc">3:47</span></h2>
+      <p>第一种情况：叔叔是红色。看这棵树。</p>
+      <p>祖父 20 是黑的，父亲 10 是红的，叔叔 30 也是红的，新节点 5 挂在父亲左边。现在 5 和 10 红红相邻，违反了第四条。</p>
+      <p>叔叔是红的，说明祖父下面这一层黑节点已经够用了，不需要动形状。做法是重新分配颜色：父亲变黑，叔叔变黑，祖父变红。</p>
+      <p>验证一下黑高。原来从祖父往下的两条路径，各有一个黑节点，就是祖父自己。</p>
+      <p>改完之后，祖父变红，两条路径上各有一个黑节点，就是父亲和叔叔，总数没变。但还有个隐患：祖父变红了，它和它的父亲可能又冲突。</p>
+      <p>所以做法是把祖父当作新的问题节点，往上走两层，重新判断。情况一的本质是变色加递归上移。</p>
+      <p>最坏一路走到根，根强制染黑，一定收敛。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>左旋与右旋<span class="tc">4:49</span></h2>
+      <p>在讲第二种情况之前，先把旋转这个动作看清楚。红黑树所有的形状调整，最后都落在左旋和右旋两个动作上。</p>
+      <p>先定义左旋：以节点 x 为轴，把它的右孩子 y 提上来，x 降下去当 y 的左孩子。动作分三步。</p>
+      <p>第一步，y 原来的左子树 β，改挂到 x 的右边。第二步，x 变成 y 的左孩子。</p>
+      <p>第三步，y 接替 x 原来的位置，挂到 x 的老父亲下面。看这幅图从左边变成右边，三条指针就换完了。</p>
+      <p>关键：中序遍历的顺序完全没变，α、x、β、y、γ 还是这个次序。旋转只改形状，不改顺序，二叉搜索树的性质还在。</p>
+      <p>右旋就是镜像：把左孩子提上来，左孩子原来的右子树挂到根的左边。旋转的开销是 O(1)，只动三条指针，不碰其他节点。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>情况二：叔叔黑 · 折线<span class="tc">5:51</span></h2>
+      <p>第二种情况：叔叔是黑色，而且新节点和父亲拐了个弯，形成之字形。看这棵树。</p>
+      <p>祖父 20 黑，父亲 10 红，新节点 15 挂在父亲的右边，叔叔是 NIL，黑的。这是左-右型：父亲是祖父的左孩子，新节点是父亲的右孩子。</p>
+      <p>为什么不直接染色再右旋？因为右旋之后，15 会被推到祖父的左边，还是红的，什么都没解决。</p>
+      <p>正确做法是分两步。第一步，对父亲 10 做一次左旋，把折线拉直。</p>
+      <p>左旋之后，15 变成这个小三角的根，10 变成 15 的左孩子，形状从之字形变成了左-左。第二步，问题退化成了第三种情况，按第三种处理就行。</p>
+      <p>这里有个口诀：折线先旋转，直线再染色加旋转。四种对称的情况都是这个套路。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>情况三：叔叔黑 · 直线<span class="tc">6:51</span></h2>
+      <p>第三种情况：叔叔黑，而且新节点和父亲在同一个方向，形成一条直线。祖父 20 黑，父亲 10 红，新节点 5 在父亲左边，这是左-左型。</p>
+      <p>镜像的右-右型完全对称。做法三步。</p>
+      <p>第一步，父亲 10 变黑。第二步，祖父 20 变红。</p>
+      <p>第三步，对祖父做一次右旋，让父亲升上来，当这个子树的新根。看结果：10 变黑当了根，5 和 20 分列两边，都是红的，下面各自接黑孩子。</p>
+      <p>检查两条要求。没有连续红节点，满足第四条。</p>
+      <p>两条路径各经过一个黑节点，就是 10，黑高没变，满足第五条。修复完成，而且只花了一次旋转。</p>
+      <p>右-右型把右旋换成左旋，颜色规则完全一样。到这里，插入的三种情况就齐了。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>插入全流程演示<span class="tc">7:51</span></h2>
+      <p>把三种情况串起来，完整跑一次插入过程。初始树：20 是黑根，左右各挂 10 和 30，都是黑色，下面都是 NIL 叶。</p>
+      <p>现在插入 25。按搜索树走：25 比 20 大往右，比 30 小往左，挂到 30 的左边。</p>
+      <p>染红。父亲 30 是黑的，不违规，一次都不用修，直接收工。</p>
+      <p>接着插入 22。比 25 小，走到 25 左边挂上，染红。</p>
+      <p>这次父亲 25 是红的，冲突了。看叔叔：25 的兄弟是 NIL，黑的。</p>
+      <p>22 在父亲左边，父亲在祖父左边，是左-左，第三种情况。父亲 25 变黑，祖父 30 变红，然后对祖父右旋。</p>
+      <p>25 升到原来 30 的位置，22 和 30 分列两边，一红一黑，25 是黑的，合规。再插入 27。</p>
+      <p>比 25 大往右，比 30 小往左，挂到 30 左边，染红。父亲 30 现在是红的，又冲突了。</p>
+      <p>叔叔是 22，红色的，这是第一种情况。父亲 30 变黑，叔叔 22 变黑，祖父 25 变红。</p>
+      <p>25 变红以后，它的父亲 20 是黑的，不冲突，停。四次插入，真正动结构的只有两次：一次变色，一次旋转。</p>
+      <p>这就是红黑树的效率。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>删除：四种情况概要<span class="tc">9:25</span></h2>
+      <p>删除比插入复杂，这一节只给结论，不展开推导。删除分两步。</p>
+      <p>第一步，按普通二叉搜索树的方式把节点摘掉，用后继或者前驱填补。第二步，看被真正摘掉的那个节点是什么颜色。</p>
+      <p>如果摘掉的是红色节点，什么也不用做，因为路径上的黑节点数量没变。如果摘掉的是黑色节点，那条路径的黑高就少了一个，必须补回来，这时候要分四种情况。</p>
+      <p>四种情况按兄弟的颜色分类：兄弟红，或者兄弟黑。兄弟黑再按兄弟孩子的颜色细分，两个孩子都黑、近侄子红、远侄子红。</p>
+      <p>四种情况看起来吓人，处理手段还是那几招：变色、旋转、往上递归。和插入一样，颜色调整可能一路传到根，但旋转最多三次，均摊 O(1)。</p>
+      <p>所以删除虽然分支多，但代价一样可控。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>红黑树 vs AVL 树<span class="tc">10:27</span></h2>
+      <p>把 AVL 和红黑树摆在一起，对比四个维度。第一看高度。</p>
+      <p>AVL 最坏 1.44 倍对数，红黑树最坏 2 倍对数。AVL 更矮，所以纯查找 AVL 略快。</p>
+      <p>第二看旋转次数。插入：AVL 最坏要做 O(log n) 次旋转，红黑树最多两次。</p>
+      <p>删除：AVL 同样可能 O(log n) 次，红黑树最多三次。第三看实现难度。</p>
+      <p>AVL 要维护高度或者平衡因子；红黑树要记颜色。</p>
+      <p>旋转的代码量差不多，但红黑树的删除分支更多，写错不容易发现。第四看适用场景。</p>
+      <p>读远多于写的，比如内存数据库索引，用 AVL。读写混合、写操作很频繁的，用红黑树。</p>
+      <p>一句话总结：AVL 把高度压到极致，红黑树把调整次数压到常数。工程上，可预测的写代价通常更值钱。</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>它藏在哪些地方<span class="tc">11:31</span></h2>
+      <p>红黑树是工程里最常见的平衡树，看看它藏在哪儿。Java 的 TreeMap 和 TreeSet，底层就是红黑树，迭代器还要靠后继指针维持顺序。</p>
+      <p>C++ 标准库的 map、set、multimap，主流实现也是红黑树。Linux 内核里有一个通用的红黑树实现，进程调度、内存管理里的虚拟内存区域都靠它组织。</p>
+      <p>epoll 用红黑树管理所有被监听的描述符，保证每次增删查是 O(log n)。Nginx 用它管理定时器，O(log n) 找到最早到期的那个。</p>
+      <p>为什么都选它？因为它承诺的是两件事：最坏 O(log n) 的查找，最坏常数次的结构调整。</p>
+      <p>行为稳定，可以预测，适合写进系统底层。你写的每一行 Java 或者 C++ 代码，背后可能都在这棵树上走。</p>
+    </section>
+    <section id="b13">
+      <h2><span class="no">13</span>回顾<span class="tc">12:27</span></h2>
+      <p>最后收一下。第一步，红黑树用五条颜色性质，换来了 2log₂(n+1) 的高度上界。</p>
+      <p>第二步，插入修复只看叔叔的颜色，三种情况：叔叔红就变色上移，折线先旋转拉直，直线染色再旋转。第三步，插入最多两次旋转，删除最多三次，结构调整均摊 O(1)。</p>
+      <p>它比 AVL 高一点点，但写代价稳定可预测，所以标准库和操作系统内层都选它。再往后看 B 树和 B+ 树，你会发现同样的思路：局部小幅调整，全局维持不变量。</p>
+      <p>这一章就到这里。</p>
+    </section>
+
+  <footer>
+    <a href="../ch42/transcript.html">← 第 42 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch44/transcript.html">第 44 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>最小费用最大流 · 文字稿</title>
+<meta name="description" content="最小费用最大流 的完整旁白文字稿，共 13 段，约 13 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch35/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>最小费用最大流</h1>
+  <p class="meta">文字稿 · 共 13 段 · 约 13 分钟 · 3105 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>问题引入<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>最大流回顾<span class="tc">0:47</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>最小费用流定义<span class="tc">1:49</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>费用网络<span class="tc">2:13</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>最小费用流演示<span class="tc">2:37</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>SPFA算法<span class="tc">4:58</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>算法实现<span class="tc">6:24</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>复杂度分析<span class="tc">8:04</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>最大费用流<span class="tc">8:34</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>应用场景<span class="tc">8:58</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>带下界的最小费用流<span class="tc">10:36</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>实践技巧<span class="tc">11:06</span></a></li>
+      <li><a href="#b13"><span class="no">13</span>总结<span class="tc">11:39</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>问题引入<span class="tc">0:00</span></h2>
+      <p>今天我们来学习最小费用最大流算法，这是网络流理论中的经典问题。想象一个物流配送问题，从多个仓库运货到多个门店。</p>
+      <p>我们既要满足最大运输量，又要让总成本最低。比如从上海和北京的仓库，向广州、深圳、成都的门店送货。</p>
+      <p>每条运输路线有容量限制，也有单位运输成本。这就是最小费用最大流问题。</p>
+      <p>在满足最大流的前提下，找到费用最小的方案。这个问题广泛应用于物流优化、任务分配、网络规划、资源调度等领域。</p>
+      <p>在运筹学和算法竞赛中都非常重要。让我们看看如何用算法解决这个优化问题。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>最大流回顾<span class="tc">0:47</span></h2>
+      <p>先回顾一下最大流问题。Ford-Fulkerson算法是解决最大流的经典方法。</p>
+      <p>核心思想是不断寻找增广路径。什么是增广路径？</p>
+      <p>就是从源点到汇点还有剩余容量的路径。我们沿着这条路径增加流量，增加的量等于路径上最小的剩余容量。</p>
+      <p>然后继续找下一条增广路径。不断重复这个过程，直到找不到增广路径为止。</p>
+      <p>此时网络达到最大流，无法再增加更多流量。但是这里有个问题。</p>
+      <p>实现最大流的方案可能有很多种。不同的增广路径选择顺序，会产生不同的流量分布。</p>
+      <p>虽然总流量相同，但是经过每条边的流量可能不同。如果每条边有不同的单位成本，那么不同方案的总费用就不同了。</p>
+      <p>问题来了，在所有实现最大流的方案中，哪一种总费用最小？这就是我们今天要研究的最小费用最大流问题。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>最小费用流定义<span class="tc">1:49</span></h2>
+      <p>最小费用流的定义。在容量网络中，每条边有两个属性。</p>
+      <p>一是容量，表示最大流量。二是单位费用，表示流过一单位的成本。</p>
+      <p>目标是在满足最大流的前提下，让总费用最小。总费用等于每条边的流量乘以单位费用之和。</p>
+      <p>这是一个带约束的优化问题。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>费用网络<span class="tc">2:13</span></h2>
+      <p>费用网络的表示。每条边标注容量和费用。</p>
+      <p>例如边u到v，容量十，费用二。表示最多流十单位，每单位成本二。</p>
+      <p>残余网络也要维护费用。正向边费用是原费用，反向边费用是负的原费用。</p>
+      <p>为什么是负的？因为退流相当于省钱。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>最小费用流演示<span class="tc">2:37</span></h2>
+      <p>看最小费用流演示。我们有六个节点的网络，S是源点代表仓库，T是汇点代表目的地。</p>
+      <p>中间有A、B、C、D四个中转节点。边上标注容量斜杠流量，括号内是单位费用。</p>
+      <p>初始状态，所有边的流量都是零。现在开始第一轮增广。</p>
+      <p>我们用SPFA算法找最短路径。在残余网络中，最短路是S到A到C到T。</p>
+      <p>让我们计算费用，S到A费用一，A到C费用二，C到T费用一，总费用是四。这条路径的瓶颈容量是二。</p>
+      <p>所以我们沿这条路径增广流量二。更新后，S到A流量变成二，A到C流量变成二，C到T流量变成二。</p>
+      <p>总流量是二，总费用等于二乘四等于八。第二轮增广开始。</p>
+      <p>继续用SPFA找最短路径。这次找到的是S到B到D到T。</p>
+      <p>S到B费用二，B到D费用一，D到T费用二，总费用是五。瓶颈容量是三。</p>
+      <p>沿路径增广流量三。更新后，S到B流量三，B到D流量三，D到T流量三。</p>
+      <p>累计流量是五，新增费用三乘五等于十五，总费用等于八加十五等于二十三。第三轮增广。</p>
+      <p>继续找最短路径。这次路径是S到A到B到D到T。</p>
+      <p>让我们算费用，S到A还有一单位容量，费用一。A到B费用一，但现在要用B到D，D到T还有一单位容量。</p>
+      <p>总路径费用是六。增广流量一。</p>
+      <p>更新各边流量，S到A满了变成三，A到B流量一。累计流量是六，新增费用一乘六等于六，总费用等于二十三加六等于二十九。</p>
+      <p>第四轮，我们尝试继续找增广路径。但是检查残余网络，已经找不到从S到T的路径了。</p>
+      <p>所有可能的路径都被堵住了。算法终止。</p>
+      <p>最终结果，最大流是六，最小总费用是二十九。这就是最优解。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>SPFA算法<span class="tc">4:58</span></h2>
+      <p>SPFA算法用于寻找最短路径。全称是Shortest Path Faster Algorithm，最短路径更快算法。</p>
+      <p>它是经典Bellman-Ford算法的队列优化版本。SPFA可以处理负权边，这对我们的问题非常重要。</p>
+      <p>因为残余网络中的反向边费用是负的。算法流程是这样的。</p>
+      <p>第一步，初始化距离数组，所有节点距离设为无穷大，只有源点距离设为零。第二步，维护一个队列，初始时源点入队。</p>
+      <p>第三步，当队列不为空时，取出队首节点u。第四步，遍历u的所有出边。</p>
+      <p>对每条边u到v，如果距离d[v]大于d[u]加上边的费用cost[u][v]，就说明找到了更短的路径。更新d[v]等于d[u]加cost[u][v]，并且如果v不在队列中，就把v入队。</p>
+      <p>第五步，重复直到队列为空。这时我们就得到了从源点到所有节点的最短路径。</p>
+      <p>找到到汇点的最短路径后，我们沿这条路径增广。增广的流量等于路径上最小的残余容量，也就是瓶颈容量。</p>
+      <p>这样保证不会超过任何一条边的容量限制。SPFA的时间复杂度通常是O VE，在稀疏图上表现很好。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>算法实现<span class="tc">6:24</span></h2>
+      <p>现在看看完整的算法实现。整个算法分三个主要步骤。</p>
+      <p>第一步是建图。我们需要构建带费用的流网络。</p>
+      <p>使用邻接表存储图结构。对每条原始边，我们要存储四个信息。</p>
+      <p>一是目标节点编号，二是当前剩余容量，三是单位费用，四是反向边的索引位置。为什么要存反向边索引？</p>
+      <p>因为我们需要快速找到对应的反向边来更新流量。添加一条边u到v时，同时添加反向边v到u，反向边的费用是负的原费用，初始容量为零。</p>
+      <p>第二步是用SPFA算法找最短增广路径。这里的最短是指费用最小的路径。</p>
+      <p>我们在残余网络上运行SPFA，残余网络包括所有还有剩余容量的边。SPFA是Bellman-Ford算法的队列优化版本，可以正确处理负权边。</p>
+      <p>这很重要，因为反向边的费用是负数。找到最短路径后，我们还要记录路径上的每条边，方便后面增广。</p>
+      <p>第三步是沿路径增广并更新费用。首先计算增广流量，等于路径上最小的剩余容量。</p>
+      <p>然后沿路径更新每条边。对正向边，流量增加，剩余容量减少。</p>
+      <p>对应的反向边，流量减少，剩余容量增加。同时累加总费用，等于增广流量乘以路径的总费用。</p>
+      <p>重复以上三步，直到SPFA找不到从源点到汇点的路径为止。此时算法终止，得到最小费用最大流。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>复杂度分析<span class="tc">8:04</span></h2>
+      <p>复杂度分析。设最大流为f，V是节点数，E是边数。</p>
+      <p>每次增广需要O VE的SPFA时间。最多增广f次。</p>
+      <p>总复杂度是O f乘VE。对于单位容量网络，f等于O VE，总复杂度O V方E方。</p>
+      <p>实际中常用更快的算法，比如连续最短路或费用缩放。但基础版本已经够用了。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>最大费用流<span class="tc">8:34</span></h2>
+      <p>对偶问题是最大费用最大流。只需把所有费用取反，跑最小费用流算法。</p>
+      <p>最后总费用再取反。实现非常简单。</p>
+      <p>应用场景比如最优利润分配。每条路径有收益而非成本。</p>
+      <p>目标是最大化总收益。本质上是同一个算法，换个符号而已。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>应用场景<span class="tc">8:58</span></h2>
+      <p>最小费用最大流的应用场景非常广泛，在实际工程中随处可见。第一个应用是物流配送优化。</p>
+      <p>假设某公司有多个仓库和多个门店，需要从仓库向门店配送货物。每条运输路线有容量限制和单位运输成本。</p>
+      <p>目标是在满足所有门店需求的前提下，最小化总运输成本。第二个应用是最优任务分配。</p>
+      <p>有一批任务要分配给一组工人。每个工人完成不同任务的时间和成本不同。</p>
+      <p>要求每个任务恰好分给一个工人，每个工人最多完成一定数量的任务。目标是最小化总完成时间或总成本。</p>
+      <p>第三个应用是二分图最优匹配。二分图的每条匹配边有一个权重，可能代表距离、成本或其他指标。</p>
+      <p>要求找到一个完美匹配，使得总权重最小。这在配对问题中非常常见。</p>
+      <p>第四个应用是网络流量调度。在通信网络中，要将数据从源节点传输到目标节点。</p>
+      <p>每条链路有带宽限制和传输延迟。目标是在满足带宽约束下，最小化总延迟。</p>
+      <p>第五个应用是项目资源分配。有多个项目需要各种资源，每种资源有限。</p>
+      <p>不同资源分配方案带来不同收益。要在资源约束下最大化总收益。</p>
+      <p>这些问题在运筹学中都属于核心问题，最小费用最大流提供了统一的解决框架。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>带下界的最小费用流<span class="tc">10:36</span></h2>
+      <p>变体问题，带下界的最小费用流。每条边除了容量上界，还有流量下界。</p>
+      <p>必须满足下界约束。转化方法是拆边建图。</p>
+      <p>对每条有下界l的边，先强制流l单位。然后在残余网络上跑原算法。</p>
+      <p>最后加回强制流量。这样保证满足下界。</p>
+      <p>工程中经常遇到最小流量需求。比如管道必须保持最小流速。</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>实践技巧<span class="tc">11:06</span></h2>
+      <p>实践技巧分享。防止溢出，费用和流量都可能很大，注意用长整型。</p>
+      <p>处理负环，如果网络有负环，说明无解或答案负无穷。SPFA可以检测负环。</p>
+      <p>优化建图，合理建图可以减少节点和边数，加快运算。调试技巧，先测小规模数据，手算验证。</p>
+      <p>用可视化工具检查路径。渐进增加规模找bug。</p>
+      <p>多组测试保证正确性。</p>
+    </section>
+    <section id="b13">
+      <h2><span class="no">13</span>总结<span class="tc">11:39</span></h2>
+      <p>总结一下今天学习的内容。最小费用最大流是网络流理论中的经典优化问题。</p>
+      <p>它在满足最大流约束的前提下，最小化总费用。费用网络中每条边有两个属性，一是容量表示最大流量，二是单位费用表示流过一单位的成本。</p>
+      <p>算法的核心是用SPFA算法找最短增广路径。这里的最短是指费用最小的路径。</p>
+      <p>找到路径后沿路径增广，增加流量并更新残余网络。迭代这个过程直到无路可走，此时达到最优解。</p>
+      <p>算法的时间复杂度是O f乘V乘E，其中f是最大流，V是节点数，E是边数。对于单位容量网络，复杂度是O V平方E平方。</p>
+      <p>虽然理论复杂度较高，但实际中表现往往很好。对偶问题是最大费用最大流，实现非常简单，只需把所有费用取反即可。</p>
+      <p>应用场景包括物流配送、任务分配、二分图匹配、网络调度、资源分配等。在运筹学和算法竞赛中都非常重要。</p>
+      <p>变体问题比如带下界的最小费用流，可以通过拆边转化求解。实践中要注意防止溢出，检测负环，优化建图，以及充分测试验证正确性。</p>
+      <p>这个算法是网络流优化的核心工具，掌握它可以解决大量实际的资源分配和成本优化问题。在现代运筹学、供应链管理、云计算资源调度等领域都有广泛应用。</p>
+      <p>希望大家能够深入理解算法原理，灵活运用到实际问题中！</p>
+    </section>
+
+  <footer>
+    <a href="../ch34/transcript.html">← 第 34 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch36/transcript.html">第 36 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第十六章 深度优先搜索（DFS） · 文字稿</title>
+<meta name="description" content="第十六章 深度优先搜索（DFS） 的完整旁白文字稿，共 13 段，约 9 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch16/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第十六章 深度优先搜索（DFS）</h1>
+  <p class="meta">文字稿 · 共 13 段 · 约 9 分钟 · 1830 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>问题引入<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>DFS 基本思想<span class="tc">0:37</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>递归实现<span class="tc">1:15</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>迭代实现<span class="tc">1:50</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>DFS 遍历演示<span class="tc">2:31</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>DFS vs BFS<span class="tc">3:31</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>应用：路径查找<span class="tc">4:15</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>应用：环检测<span class="tc">4:51</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>应用：连通分量<span class="tc">5:32</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>DFS 时间戳<span class="tc">6:03</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>树的遍历<span class="tc">6:41</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>实现技巧<span class="tc">7:14</span></a></li>
+      <li><a href="#b13"><span class="no">13</span>总结<span class="tc">7:53</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>问题引入<span class="tc">0:00</span></h2>
+      <p>深度优先搜索，简称 DFS，是图论中最基础的遍历算法之一。它的核心思想很直观：从起点出发，沿着一条路径尽可能深入。</p>
+      <p>走到头了，就回溯，尝试其他分支。就像走迷宫，一条路走到底，不行就原路返回，换一条路继续。</p>
+      <p>DFS 在生活中无处不在：文件系统的深度遍历、游戏 AI 的决策树、数独求解的回溯。今天我们要学会用递归和栈两种方式实现它，并理解它的应用场景。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>DFS 基本思想<span class="tc">0:37</span></h2>
+      <p>DFS 有三个关键特征。第一，深度优先。</p>
+      <p>它不像广度优先搜索那样一层一层走，而是一条路走到黑。第二，回溯。</p>
+      <p>当前路径走不通了，就退回上一个节点，尝试其他分支。第三，后进先出。</p>
+      <p>DFS 使用栈来管理待访问的节点，或者用递归，让系统帮你管理栈。整个过程就是：访问一个节点，标记为已访问，然后递归访问它的所有未访问邻居。</p>
+      <p>等所有邻居都访问完了，就回溯到上一层。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>递归实现<span class="tc">1:15</span></h2>
+      <p>先看递归实现。代码非常简洁：定义一个函数，接收图、当前节点和已访问集合。</p>
+      <p>首先把当前节点标记为已访问，然后处理这个节点。接下来遍历所有邻居，如果邻居还没访问过，就递归调用自己。</p>
+      <p>递归的优雅之处在于，回溯是自动的。当递归调用返回时，就自然回到了上一层，不需要手动管理栈。</p>
+      <p>这是 DFS 最常见的写法，简单直观，适合大多数场景。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>迭代实现<span class="tc">1:50</span></h2>
+      <p>如果不想用递归，可以用显式的栈来实现。初始化一个栈，把起点放进去。</p>
+      <p>然后进入循环：每次从栈顶弹出一个节点。如果这个节点还没访问过，就标记为已访问，并把它的所有未访问邻居压入栈。</p>
+      <p>注意，邻居的入栈顺序很重要。为了保证遍历顺序和递归版本一致，我们需要反向遍历邻居列表。</p>
+      <p>迭代版本的好处是更灵活，可以随时中断、恢复，或者限制栈的深度。时间复杂度是 O(V + E)，空间复杂度是 O(V)，和递归版本一样。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>DFS 遍历演示<span class="tc">2:31</span></h2>
+      <p>现在用一个具体例子来演示 DFS 的遍历过程。我们有一棵树，七个节点：A 是根，B 和 C 是 A 的孩子，D 和 E 是 B 的孩子，F 和 G 是 C 的孩子。</p>
+      <p>从 A 开始，标记为已访问，压入调用栈。然后访问 A 的第一个邻居 B，递归进入。</p>
+      <p>B 入栈，继续访问 B 的第一个邻居 D。D 入栈，D 没有未访问的邻居了，回溯到 B。</p>
+      <p>D 出栈，继续访问 B 的第二个邻居 E。E 入栈，E 也没有未访问的邻居，回溯到 B。</p>
+      <p>E 出栈，B 的邻居都访问完了，回溯到 A。B 出栈，访问 A 的第二个邻居 C。</p>
+      <p>C 入栈，访问 C 的邻居 F，然后是 G。最后回溯到 A，遍历结束。</p>
+      <p>最终的遍历顺序是：A、B、D、E、C、F、G。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>DFS vs BFS<span class="tc">3:31</span></h2>
+      <p>DFS 和 BFS 是图遍历的两大基本算法，各有千秋。数据结构上，DFS 用栈，BFS 用队列。</p>
+      <p>遍历方式上，DFS 是深度优先，BFS 是层级遍历。空间复杂度上，DFS 取决于深度，BFS 取决于宽度。</p>
+      <p>如果图很深但很窄，DFS 更省空间。如果图很宽但很浅，BFS 更省空间。</p>
+      <p>功能上，BFS 能找到无权图的最短路径，DFS 不行。但 DFS 在拓扑排序、环检测、路径搜索这些场景下更合适。</p>
+      <p>选择哪个，取决于你要解决的问题。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>应用：路径查找<span class="tc">4:15</span></h2>
+      <p>DFS 的第一个应用是路径查找。给定起点和终点，找到一条连接它们的路径。</p>
+      <p>实现很简单：在 DFS 过程中，用一个列表记录当前路径。每访问一个节点，就把它加入路径。</p>
+      <p>如果到达目标，就返回这条路径。如果走到死胡同，就回溯，尝试其他分支。</p>
+      <p>注意，为了避免环，需要检查邻居是否已经在当前路径中。这个算法找到的路径不一定是最短的，但保证是一条可行路径。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>应用：环检测<span class="tc">4:51</span></h2>
+      <p>DFS 的第二个应用是环检测。判断一个有向图中是否存在环。</p>
+      <p>关键技巧是用两个集合：visited 和 rec_stack。visited 记录所有访问过的节点，rec_stack 记录当前递归路径上的节点。</p>
+      <p>每次进入一个节点，就把它加入两个集合。遍历邻居时，如果邻居还没访问过，就递归访问。</p>
+      <p>如果邻居在 rec_stack 中，说明形成了环。递归返回前，把当前节点从 rec_stack 中移除。</p>
+      <p>这样就能准确检测有向图中的环。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>应用：连通分量<span class="tc">5:32</span></h2>
+      <p>DFS 的第三个应用是统计连通分量。对于无向图，连通分量是指互相可达的节点集合。</p>
+      <p>算法很简单：遍历所有节点，如果某个节点还没访问过，就从它开始 DFS。每次 DFS 会访问完一个连通分量的所有节点。</p>
+      <p>统计 DFS 的次数，就是连通分量的数量。这个算法的时间复杂度是 O(V + E)，非常高效。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>DFS 时间戳<span class="tc">6:03</span></h2>
+      <p>DFS 还有一个重要概念：时间戳。在遍历过程中，我们可以给每个节点记录两个时间。</p>
+      <p>发现时间：第一次访问这个节点的时间。完成时间：这个节点的所有邻居都访问完的时间。</p>
+      <p>时间戳有很多用途。比如拓扑排序，就是把所有节点按完成时间降序排列。</p>
+      <p>再比如强连通分量算法，也需要用到完成时间。时间戳还能用来分类边：树边、后向边、前向边、交叉边。</p>
+      <p>这些概念在高级算法中非常重要。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>树的遍历<span class="tc">6:41</span></h2>
+      <p>DFS 在树上有三种经典的遍历方式。前序遍历：先访问根，再访问左子树，最后访问右子树。</p>
+      <p>中序遍历：先访问左子树，再访问根，最后访问右子树。后序遍历：先访问左子树，再访问右子树，最后访问根。</p>
+      <p>前序遍历就是 DFS 的标准顺序。后序遍历对应的是 DFS 的完成时间顺序。</p>
+      <p>这三种遍历在树的处理中非常常见。</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>实现技巧<span class="tc">7:14</span></h2>
+      <p>实现 DFS 时，有几个技巧需要注意。第一，递归和迭代各有优缺点。</p>
+      <p>递归代码简洁，但可能栈溢出。迭代更灵活，但代码稍复杂。</p>
+      <p>第二，一定要用 visited 集合避免重复访问，否则会陷入死循环。第三，检测环时，需要用递归栈 rec_stack，而不仅仅是 visited。</p>
+      <p>第四，如果要记录路径，可以传递 path 参数，或者用 parent 字典。第五，如果图很深，可以限制递归深度，防止栈溢出。</p>
+    </section>
+    <section id="b13">
+      <h2><span class="no">13</span>总结<span class="tc">7:53</span></h2>
+      <p>DFS 是一个简单而强大的算法。它在很多经典问题中都有应用。</p>
+      <p>岛屿数量问题，用 DFS 标记连通区域。数独求解，用回溯法，就是 DFS 加剪枝。</p>
+      <p>N 皇后问题，也是回溯法的经典应用。括号生成，用 DFS 枚举所有有效组合。</p>
+      <p>拓扑排序，用 DFS 的后序遍历逆序。强连通分量，用 Kosaraju 算法，也是基于 DFS。</p>
+      <p>回顾一下，DFS 的核心思想是：深入探索，遇到死路就回溯。用递归或栈来管理待访问的节点，用 visited 避免重复。</p>
+      <p>时间复杂度 O(V + E)，空间复杂度 O(V)。掌握了 DFS，你就掌握了图算法的基础。</p>
+    </section>
+
+  <footer>
+    <a href="../ch15/transcript.html">← 第 15 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch17/transcript.html">第 17 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第四十六章 NP 完全性（上）：多项式时间与归约 · 文字稿</title>
+<meta name="description" content="第四十六章 NP 完全性（上）：多项式时间与归约 的完整旁白文字稿，共 13 段，约 9 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch46/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第四十六章 NP 完全性（上）：多项式时间与归约</h1>
+  <p class="meta">文字稿 · 共 13 段 · 约 9 分钟 · 1973 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>一直更快，然后撞上墙<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>第一步：全部改写成「是/否」<span class="tc">0:36</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>第二个度量：多项式时间<span class="tc">1:12</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>武器：归约<span class="tc">1:56</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>把直觉写成数学<span class="tc">2:31</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>第一个难问题：3-SAT<span class="tc">3:05</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>核心构造：3-SAT → 独立集<span class="tc">3:56</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>顺流而下：独立集 → 顶点覆盖<span class="tc">5:18</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>NP：不是「不会解」，是「能验证」<span class="tc">5:53</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>NP 完全：给最难的那批发证<span class="tc">6:29</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>接起来，就是这一章的分量<span class="tc">7:08</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>工程上的三条路<span class="tc">7:46</span></a></li>
+      <li><a href="#b13"><span class="no">13</span>回顾：四件事<span class="tc">8:23</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>一直更快，然后撞上墙<span class="tc">0:00</span></h2>
+      <p>到第四十五章为止，我们的课一直在比谁更快。排序是 n log n，最短路接近线性，仿佛只要设计得够好，一切问题都算得动。</p>
+      <p>但有一类问题是个例外。它们同样是正经的算法题：输入明确，答案清楚，人人都会题面。</p>
+      <p>可是几十年来，没有任何人找到过多项式算法。这不是我们不够聪明，而是可以被严格证明的事实：有些问题就是难。</p>
+      <p>这一章，我们来看看这堵墙到底长什么样。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>第一步：全部改写成「是/否」<span class="tc">0:36</span></h2>
+      <p>先做第一件事：把所有问题改写成「是或否」。求两个点间的最短路，是优化问题：答案是那条路径的长度。</p>
+      <p>存在长度不超过十的路吗？这是判定问题：答案只有是和否。</p>
+      <p>理论分析偏爱判定问题，因为答案只有两种，难度容易排座次。而且优化问题通常不比它的判定版本容易多少。</p>
+      <p>把阈值二分一下，判定就够用了。所以本章所有问题，我们都先写成是或否的形式。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>第二个度量：多项式时间<span class="tc">1:12</span></h2>
+      <p>接下来立第二个度量：多项式时间。一个问题是 P 类的，意思是它有多项式时间的算法。</p>
+      <p>多项式时间，就是运行时间正比于 n 的某个常数次方：n、n log n、n 的平方、n 的立方。我们这门课的大半内容，其实都住在 P 类里。</p>
+      <p>排序是 n log n，最短路和最大流都是多项式。把它们摆在一起看：n 等于一百时，n 的平方是一万，一眨眼就算完。</p>
+      <p>n 的立方是一百万，已经开始吃力。但二的 n 次方是多少？</p>
+      <p>四百亿亿，普通电脑按亿年计。多项式和超多项式的分水岭就在这里。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>武器：归约<span class="tc">1:56</span></h2>
+      <p>遇到难问题，算法学家有一件有力的武器：归约。直觉特别简单：如果我已经有办法解 A，能不能借用它去解 B？</p>
+      <p>办法是：把 B 的输入转换成 A 的输入，喂给 A 的解法，再收拾一下输出。这样一来，B 就不会比 A 难多少：A 能解，B 就能解。</p>
+      <p>反过来更有意思：如果 A 是个难题，而 A 能化到 B，那 B 至少和 A 一样难。要证明一个新问题难，就往已知难的问题上化。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>把直觉写成数学<span class="tc">2:31</span></h2>
+      <p>把直觉写成数学。A 多项式时间归约到 B，记作 A 小于等于下标 p，B。</p>
+      <p>它说的是一个转换过程：输入是 A 的实例，输出是 B 的实例。两条硬性要求：转换本身必须是多项式时间的。</p>
+      <p>而且 A 的答案是，当且仅当 B 的答案也是。注意箭头方向：从 A 指向 B。</p>
+      <p>读法记住一句：会解右边，就会解左边；左边难，右边至少一样难。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>第一个难问题：3-SAT<span class="tc">3:05</span></h2>
+      <p>现在看第一个被严格证明过的难问题：3-SAT，三维满足性问题。它问的是：能不能给每个变量分配真或假，让所有子句都成立。</p>
+      <p>每个子句恰好三个文字；文字就是一个变量，或者它的取反。</p>
+      <p>子句内部用「或」连接，子句之间用「且」连接。举个小例子：三个变量，x、y、z，三个子句。</p>
+      <p>C1 是 x 或 y 或 z。C2 是 x 或非 y 或非 z。</p>
+      <p>C3 是非 x 或非 y 或 z。别小看这个格式：任何逻辑公式都能改写成三文字形式，一点信息都不丢。</p>
+      <p>暴力枚举要试二的 n 次方种赋值，n 到一百就没人算得动了。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>核心构造：3-SAT → 独立集<span class="tc">3:56</span></h2>
+      <p>接下来是全章最重要的构造：把 3-SAT 归约到独立集。独立集问题：在图里挑一堆点，任意两点之间没有边，就叫独立集。</p>
+      <p>现在问：有没有大小为六的独立集？构造分三步。</p>
+      <p>第一步，每个变量画一组两个点，一个真一个假，两点之间连一条边。第二步，每个子句画一个三角形，三个顶点就是它的三个文字，组内全连上。</p>
+      <p>第三步，连矛盾边：子句里的文字点，连到同一变量的反面点上。你选了 x 为真，就不能再选非 x 当见证，这条边把矛盾挡在外面。</p>
+      <p>现在看图能不能选出六个点：每个变量组一个，每个子句三角形一个，互相之间没有边。变量组里选 x、非 y、非 z，对应赋值 x 真、y 假、z 假。</p>
+      <p>再补上子句的见证点：C1 的 x，C2 的 x，C3 的非 y。检查一遍：每个组恰好一个点，组内没边，矛盾边一条都没踩。</p>
+      <p>这六个点就是一个独立集。反过来，任何可行赋值也都能这样选出六个点。</p>
+      <p>所以：公式可满足，当且仅当存在大小为六的独立集。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>顺流而下：独立集 → 顶点覆盖<span class="tc">5:18</span></h2>
+      <p>独立集还能量给下一个问题：顶点覆盖。顶点覆盖问的是：选最少的点，让每条边至少碰到一个端点。</p>
+      <p>这两个问题是互补的：一堆点构成独立集，当且仅当剩下的点构成顶点覆盖。道理很直白：一条边两端都在 S 里，S 就不独立；</p>
+      <p>每条边都被 S 的补集接住，S 才独立。所以归约快到极致：图不动，参数从 k 换成 n 减 k。</p>
+      <p>于是独立集难，顶点覆盖也难。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>NP：不是「不会解」，是「能验证」<span class="tc">5:53</span></h2>
+      <p>有了归约这个概念，就能定义 NP 了。NP 说的是这样一类问题：答案对不对，可以在多项式时间里被验证。</p>
+      <p>注意是验证，不是求解。找独立集很难，但别人递给你一个候选解，你逐条检查有没有边相连，很快。</p>
+      <p>比如刚才那个六点的选择，检查它只看十来条边。排序、最短路这些 P 类问题当然也能快速验证，所以 P 类整个包含在 NP 里。</p>
+      <p>图上画出来：大圈是 NP，里面嵌着小圈 P。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>NP 完全：给最难的那批发证<span class="tc">6:29</span></h2>
+      <p>现在可以给最难的那批问题发证了。一个问题如果属于 NP，而且 NP 里所有问题都能归约到它，那它就是 NP 完全问题。</p>
+      <p>NP 完全，等于 NP 交集 NP 难：既能快速验证，又是所有 NP 问题的归约终点。三维 SAT 是第一个被严格证明的 NP 完全问题，这一步叫 Cook 定理。</p>
+      <p>独立集、顶点覆盖、团，这些我们亲手化过的，也都在名单上。这张名单越来越长，而且互相之间全部可以互化。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>接起来，就是这一章的分量<span class="tc">7:08</span></h2>
+      <p>把几件事接起来，就是这一章的分量。第一件：所有 NP 问题都能归约到 3-SAT。</p>
+      <p>第二件：3-SAT 又能归约到独立集、顶点覆盖。所以只要有人给出任何一个 NP 完全问题的多项式算法，沿着归约箭头倒着走，所有 NP 问题就都有了多项式算法。</p>
+      <p>这就是著名的 P 对 NP 问题：P 到底等不等于 NP？今天没有人证明相等，也没有人证明不等。</p>
+      <p>我们能做的，是把难度的地图画清楚，然后绕着走。</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>工程上的三条路<span class="tc">7:46</span></h2>
+      <p>工程上遇到 NP 完全问题，只有三条路。第一条：小规模精确解。</p>
+      <p>变量少的时候，暴力枚举或者专门的精确算法还能扛；规模一大就顶不住了。</p>
+      <p>第二条：近似算法。不保证最优，但给出有证明的质量保证，比如误差不超过某个倍数。</p>
+      <p>第三条：启发式。局部搜索、模拟退火，快，但没有保证，能不能碰到好解看运气和调参。</p>
+      <p>选哪条，取决于问题规模和你对答案质量的要求。</p>
+    </section>
+    <section id="b13">
+      <h2><span class="no">13</span>回顾：四件事<span class="tc">8:23</span></h2>
+      <p>收一下这一章。第一件事：把问题写成判定形式，用多项式时间做统一的度量。</p>
+      <p>第二件事：归约。A 化到 B，会解 B 就会解 A，A 难则 B 难。</p>
+      <p>第三件事：3-SAT 是第一个 NP 完全问题，独立集和顶点覆盖都归到了它身上。NP 是完全问题里能快速验证的那一半；</p>
+      <p>P 对 NP 是千禧年难题，至今没解。下一章，我们把镜头对准那扇还没打开的门：P 到底等不等于 NP。</p>
+    </section>
+
+  <footer>
+    <a href="../ch45/transcript.html">← 第 45 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch47/transcript.html">第 47 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

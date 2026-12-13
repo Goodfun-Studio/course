@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第四十九章 Treap 与跳表 · 文字稿</title>
+<meta name="description" content="第四十九章 Treap 与跳表 的完整旁白文字稿，共 11 段，约 7 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch49/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第四十九章 Treap 与跳表</h1>
+  <p class="meta">文字稿 · 共 11 段 · 约 7 分钟 · 1626 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>散列表丢了顺序<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>Treap = Tree + Heap<span class="tc">0:37</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>为什么随机优先级就够了<span class="tc">1:15</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>插入：BST 插入 + 上浮旋转<span class="tc">1:56</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>split 与 merge：Treap 的核心<span class="tc">2:32</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>删除与复杂度边界<span class="tc">3:20</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>跳表：多层链表<span class="tc">4:01</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>查找：能往右就往右<span class="tc">4:39</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>插入与删除，以及它为什么被采用<span class="tc">5:14</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>三个结构怎么选<span class="tc">5:53</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>回顾：三件事<span class="tc">6:38</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>散列表丢了顺序<span class="tc">0:00</span></h2>
+      <p>上一章我们看到，散列表把查找做到了平均 O(1)，但它丢掉了一样东西：顺序。一旦需要范围查询、前驱后继、按序遍历，散列表就没法用了。</p>
+      <p>这时我们得回到会排序的结构。第 40 章的红黑树能满足要求，但它难写：旋转、颜色、五种情形的分类讨论。</p>
+      <p>这一章讲两条更轻的路。它们都能做到期望 O(log n)，都保留有序性，而实现难度低得多。</p>
+      <p>一条叫 Treap，一条叫跳表。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>Treap = Tree + Heap<span class="tc">0:37</span></h2>
+      <p>先说 Treap。这个名字是两个词的拼接：tree 和 heap。</p>
+      <p>它同时是一棵二叉搜索树，又是一个堆。每个节点带两样东西：一个键，和一个随机的优先级。</p>
+      <p>键满足搜索树性质：左子树全部小于根，右子树全部大于根。优先级满足堆性质：任何一个节点的优先级，都大于它两个孩子的优先级。</p>
+      <p>关键在于：键是使用者给的，优先级是随机的。所以这一棵树是「按 key 排好序、按随机优先级堆起来」的产物。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>为什么随机优先级就够了<span class="tc">1:15</span></h2>
+      <p>为什么这种组合有用？看树的形状。</p>
+      <p>二叉搜索树的形状完全由插入顺序决定。顺序有序，就退化成一条链，深度 n；</p>
+      <p>顺序随机，深度就是期望 log n。Treap 的优先级是随机的，所以按优先级看，这棵树等价于「把节点按随机顺序插入」得到的那棵 BST。</p>
+      <p>这是一个漂亮的等价：随机优先级的 Treap，和随机插入的 BST，形状分布完全一样。而随机 BST 的期望深度是 O(log n)。</p>
+      <p>所以 Treap 不需要任何平衡操作去「纠正」形状，随机性已经把形状管住了。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>插入：BST 插入 + 上浮旋转<span class="tc">1:56</span></h2>
+      <p>插入怎么做？分两步。</p>
+      <p>第一步：完全按普通二叉搜索树插入，先把它挂成一片叶子。这时候搜索树性质保住了，但堆性质可能被破坏——新节点的优先级可能比它父亲还大。</p>
+      <p>第二步：旋转。只要新节点的优先级比父亲大，就绕父亲转上去一格。</p>
+      <p>一直转到优先级比父亲小，或者已经到根为止。这个过程叫上浮，和堆里的 sift-up 一模一样。</p>
+      <p>转完之后，两棵树的性质都还是对的。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>split 与 merge：Treap 的核心<span class="tc">2:32</span></h2>
+      <p>Treap 真正优雅的地方，是它有两个基本操作：split 和 merge。split 把一棵树按一个键 k 切成两棵：一棵全部小于 k，一棵全部大于等于 k。</p>
+      <p>做法是比根：如果根小于 k，根和它的左子树整个属于左边，只需要把右子树递归切一刀，然后把左半边接回根的右边。如果根大于等于 k，就反过来。</p>
+      <p>你会注意到，这里完全没有旋转、没有颜色、没有情形分类，就是一次递归下降。merge 也一样：给两棵树，左边所有键都小于右边所有键，按优先级挑根，剩下的递归合并。</p>
+      <p>而插入，其实就是把树切一刀、建一个叶子、再合起来。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>删除与复杂度边界<span class="tc">3:20</span></h2>
+      <p>删除也一样简单。一种做法是旋转下沉：不断把这个节点和优先级更大的那个孩子交换，直到它变成叶子，直接摘掉。</p>
+      <p>另一种更干净：把它的左右子树 split 成两棵，然后 merge 起来——因为左子树全部小于右子树，merge 的条件天然满足。所以 Treap 的三个操作可以全部用 split 和 merge 写出来，代码量比红黑树少一个数量级。</p>
+      <p>代价是：这些复杂度都是期望意义下的。如果随机数不好，理论上可以退化成链；</p>
+      <p>实践中用一个像样的 PRNG 就够了。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>跳表：多层链表<span class="tc">4:01</span></h2>
+      <p>第二条路是跳表，1989 年由 Pugh 提出。它连树都不用，就一条链表——不过是有好几层的链表。</p>
+      <p>最底层是一条包含所有元素的有序链表，就是我们熟悉的那种。往上一层，只保留一部分元素，比如每两个留一个。</p>
+      <p>再往上一层，再留一半。一直到最顶层只剩一两个。</p>
+      <p>每个元素在哪几层出现，是随机的：每往上加一层的概率是二分之一，这叫抛硬币。所以层数是随机的，但期望只有 log n 层。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>查找：能往右就往右<span class="tc">4:39</span></h2>
+      <p>查找怎么走？从最顶层的头节点开始。</p>
+      <p>当前位置的右边如果还有节点，而且它的键不大于目标，就往右走一格。如果右边没有，或者键已经超了，就往下一层。</p>
+      <p>就这样「能往右就往右，不能就往下一层」，一直走到最底层。在底层如果找到就返回，找不到就说明不存在。</p>
+      <p>为什么快？因为每上一层，你跨过的元素数量就翻倍。</p>
+      <p>所以总共走的步数大约是两倍的层数，期望 O(log n)。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>插入与删除，以及它为什么被采用<span class="tc">5:14</span></h2>
+      <p>插入和删除也就顺理成章。插入：先按查找的路径走到最底层，记下每一层「最后一个比它小的节点」的位置。</p>
+      <p>然后抛硬币决定它在几层出现，把这些层的新节点接进链表就行。删除更简单：在每一层找到它，摘掉指针。</p>
+      <p>注意整个过程里，不需要任何平衡操作。这就是跳表最大的卖点：**实现简单**。</p>
+      <p>它被用在 Redis 的有序集合、LevelDB 的内存表里，就是因为好写、好调、好加锁。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>三个结构怎么选<span class="tc">5:53</span></h2>
+      <p>把三个结构摆在一起看。红黑树：最坏 O(log n)，这是硬保证；</p>
+      <p>但实现复杂，要处理颜色和五种旋转情形。Treap：期望 O(log n)，代码极短；</p>
+      <p>但依赖随机数，而且要做旋转。跳表：期望 O(log n)，代码更短，连旋转都没有；</p>
+      <p>代价是空间要 1.5 到 2 倍，因为多了层指针。所以选型很清楚。</p>
+      <p>要硬保证、要极致的常数，用红黑树；要平衡写起来快和维护简单，用 Treap 或跳表。</p>
+      <p>三个都能范围查询、都能前驱后继，这是它们相对散列表的共同优势。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>回顾：三件事<span class="tc">6:38</span></h2>
+      <p>收一下。第一：散列表丢掉顺序，需要有序就用树或跳表。</p>
+      <p>第二：Treap 用随机优先级代替平衡操作，期望 O(log n)，核心是 split 和 merge。第三：跳表用多层链表加抛硬币，同样期望 O(log n)，实现最简单。</p>
+      <p>这一路讲下来，你会发现：随机性可以替代精心设计的平衡规则。这也是随机化算法最深的一条思路：与其和坏输入硬碰，不如让对手猜不到你的结构。</p>
+    </section>
+
+  <footer>
+    <a href="../ch48/transcript.html">← 第 48 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch50/transcript.html">第 50 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

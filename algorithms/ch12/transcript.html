@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第十二章 堆排序：保证性能的原地排序 · 文字稿</title>
+<meta name="description" content="第十二章 堆排序：保证性能的原地排序 的完整旁白文字稿，共 13 段，约 8 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch12/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第十二章 堆排序：保证性能的原地排序</h1>
+  <p class="meta">文字稿 · 共 13 段 · 约 8 分钟 · 1555 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>堆排序简介<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>为什么需要堆排序<span class="tc">0:11</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>什么是堆<span class="tc">0:35</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>堆的数组表示<span class="tc">1:01</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>堆化操作<span class="tc">1:24</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>构建堆<span class="tc">1:48</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>堆排序演示<span class="tc">2:21</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>算法步骤<span class="tc">3:47</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>复杂度分析<span class="tc">4:23</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>排序算法对比<span class="tc">5:10</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>堆的应用<span class="tc">5:57</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>为什么实际很少用<span class="tc">6:42</span></a></li>
+      <li><a href="#b13"><span class="no">13</span>总结<span class="tc">7:33</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>堆排序简介<span class="tc">0:00</span></h2>
+      <p>堆排序，Heap Sort。 一个兼具稳定性能和高效空间的经典排序算法。</p>
+      <p>今天我们深入探索它的原理和实现。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>为什么需要堆排序<span class="tc">0:11</span></h2>
+      <p>回顾已学的排序算法。 快速排序平均时间 O(n log n)，实际最快，但最坏情况退化到 O(n²)。</p>
+      <p> 归并排序保证 O(n log n)，但需要 O(n) 额外空间，不是原地排序。 能否做到：既保证 O(n log n)，又是原地排序？</p>
+      <p> 答案就是堆排序。</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>什么是堆<span class="tc">0:35</span></h2>
+      <p>首先认识堆这种数据结构。 堆是一种完全二叉树。</p>
+      <p>除最后一层外都是满的，最后一层从左到右填充。 最大堆中，每个父节点都大于等于子节点。</p>
+      <p>用于升序排序。 最小堆则相反，父节点小于等于子节点。</p>
+      <p>用于降序排序。 注意，堆不要求左右子节点的大小关系。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>堆的数组表示<span class="tc">1:01</span></h2>
+      <p>堆用数组表示非常高效。 不需要指针，紧凑存储。</p>
+      <p> 节点 i 的左子节点在位置 2i+1。 右子节点在位置 2i+2。</p>
+      <p> 反过来，节点 i 的父节点在 (i-1) 除以 2。 比如索引 5 的父节点是索引 2，左子节点是 11，右子节点是 12。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>堆化操作<span class="tc">1:24</span></h2>
+      <p>堆化操作是核心。 也叫下沉操作，sift down。</p>
+      <p> 从某个节点开始向下调整。 与左右子节点比较，找出三者中的最大值。</p>
+      <p> 如果子节点更大，就交换。 递归执行这个过程，直到满足堆性质。</p>
+      <p> 时间复杂度是 O(log n)，因为树的高度是 log n。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>构建堆<span class="tc">1:48</span></h2>
+      <p>如何构建一个堆？ 朴素方法是逐个插入，时间 O(n log n)。</p>
+      <p> 但有更聪明的方法，时间只要 O(n)。 从最后一个非叶子节点开始，也就是索引 n/2 - 1。</p>
+      <p> 为什么从后往前？因为叶子节点本身就满足堆性质。</p>
+      <p> 逐个向前，对每个节点执行堆化。 神奇的是，这样时间复杂度是 O(n)，而不是 O(n log n)。</p>
+      <p> 因为大部分节点在底层，下沉距离短。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>堆排序演示<span class="tc">2:21</span></h2>
+      <p>看一个完整例子。 无序数组：4, 10, 3, 5, 1, 8, 2，共 7 个元素。</p>
+      <p> 第一阶段：构建最大堆。 最后一个非叶子节点是索引 2，值是 3。</p>
+      <p> 从索引 2 开始堆化。3 与子节点 8 比较，交换。</p>
+      <p> 继续索引 1，值是 10。10 与子节点 5 和 1 比较，10 最大，不交换。</p>
+      <p> 最后索引 0，值是 4。4 与子节点 10 和 8 比较，10 最大，交换。</p>
+      <p> 4 下沉到索引 1，再与 5 和 1 比较，5 更大，交换。 最大堆构建完成：10, 5, 8, 4, 1, 3, 2。</p>
+      <p>根节点 10 是最大值。 第二阶段：排序过程。</p>
+      <p> 交换根节点 10 和最后元素 2。2 移到根，10 归位。</p>
+      <p> 对根节点 2 堆化。堆大小缩减为 6。</p>
+      <p> 再次交换根节点 8 和末尾元素 2。8 归位。</p>
+      <p> 堆化根节点，堆大小缩减为 5。 继续交换根节点 5 和末尾。</p>
+      <p>5 归位。 堆化，堆大小为 4。</p>
+      <p> 重复这个过程。 最终得到有序数组：1, 2, 3, 4, 5, 8, 10。</p>
+      <p>排序完成！</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>算法步骤<span class="tc">3:47</span></h2>
+      <p>总结算法步骤。 第一步：构建最大堆。</p>
+      <p>从最后一个非叶子节点开始，逐个向前堆化。时间 O(n)。</p>
+      <p> 第二步：逐个取出最大元素。 交换根节点和最后一个元素。</p>
+      <p>根节点是当前最大值。 缩小堆的大小，排除已排序元素。</p>
+      <p> 对新根节点执行堆化，恢复堆性质。 重复这个过程 n-1 次。</p>
+      <p>每次堆化 O(log n)，总共 O(n log n)。 两步相加，总时间 O(n log n)。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>复杂度分析<span class="tc">4:23</span></h2>
+      <p>详细的复杂度分析。 构建堆的时间是 O(n)。</p>
+      <p>虽然有 n/2 个节点要堆化，但大部分节点在底层，下沉距离短。 精确计算是 n 减去树高，约等于 O(n)。</p>
+      <p> n-1 次取出最大值，每次堆化 O(log n)，这部分是 O(n log n)。 总时间复杂度：O(n) 加 O(n log n)，等于 O(n log n)。</p>
+      <p> 最好、平均、最坏情况都是 O(n log n)。这是堆排序的优势，性能有保证。</p>
+      <p> 空间复杂度 O(1)，只用常数额外空间，是原地排序。 缺点是不稳定。</p>
+      <p>交换操作可能改变相等元素的相对顺序。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>排序算法对比<span class="tc">5:10</span></h2>
+      <p>对比三大 O(n log n) 排序算法。 快速排序：平均 O(n log n)，最坏 O(n²)。</p>
+      <p>原地排序，实际性能最快，缓存友好。 归并排序：保证 O(n log n)，稳定排序，但需要 O(n) 额外空间。</p>
+      <p> 堆排序：保证 O(n log n)，原地排序，但常数因子大。 关键差异在缓存性能。</p>
+      <p>快速排序和归并排序都是顺序访问，缓存友好。 堆排序是跳跃式访问，父子节点在数组中距离较远，缓存不友好。</p>
+      <p> 实践中，快速排序通常最快。堆排序理论优美，但实际性能受缓存影响。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>堆的应用<span class="tc">5:57</span></h2>
+      <p>堆的应用非常广泛。 第一，优先队列。</p>
+      <p>插入元素和取出最大值，都是 O(log n)。操作系统的任务调度就用优先队列。</p>
+      <p> 第二，Top K 问题。找出 n 个元素中最大的 k 个。</p>
+      <p>维护大小为 k 的最小堆，遍历所有元素，如果比堆顶大就替换。时间 O(n log k)。</p>
+      <p> 第三，任务调度。按优先级执行任务，高优先级先执行。</p>
+      <p> 第四，维护动态中位数。用两个堆，一个最大堆存较小的一半，一个最小堆存较大的一半。</p>
+      <p>中位数就是两个堆顶的平均值或其中之一。</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>为什么实际很少用<span class="tc">6:42</span></h2>
+      <p>既然堆排序这么好，为什么实际很少用？ 从理论上看，O(n log n) 时间加 O(1) 空间，完美。</p>
+      <p> 但实际性能受常数因子影响。堆化操作比快速排序的分区操作复杂。</p>
+      <p> 更重要的是缓存性能。堆排序跳跃式访问内存，缓存命中率低。</p>
+      <p>现代 CPU 的缓存对性能影响巨大。 快速排序虽然最坏 O(n²)，但实际很少发生。</p>
+      <p>随机化或三数取中可以避免。而且缓存友好，实际最快。</p>
+      <p> 堆排序适合什么场景？严格的内存限制，必须原地排序。</p>
+      <p>同时需要最坏情况的性能保证。或者本身就需要堆这种数据结构，比如优先队列。</p>
+    </section>
+    <section id="b13">
+      <h2><span class="no">13</span>总结<span class="tc">7:33</span></h2>
+      <p>总结一下堆排序。 保证 O(n log n) 时间复杂度和 O(1) 空间复杂度。</p>
+      <p> 利用堆这种完全二叉树结构，用数组紧凑存储。 算法分两阶段：先构建堆，再逐个取出最大值。</p>
+      <p> 核心操作是堆化，时间 O(log n)。 理论性能优美，但实践中要考虑缓存性能。</p>
+      <p> 选择排序算法要根据实际需求。需要稳定性用归并，追求速度用快速，内存受限用堆排序。</p>
+      <p> 理解堆排序，也就理解了算法设计中的权衡之道。谢谢观看！</p>
+    </section>
+
+  <footer>
+    <a href="../ch11/transcript.html">← 第 11 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch13/transcript.html">第 13 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第二十八章 矩阵链乘法 · 文字稿</title>
+<meta name="description" content="第二十八章 矩阵链乘法 的完整旁白文字稿，共 14 段，约 11 分钟。可配合动画与配音一起看。">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/ch28/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ 看动画版</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../../index.html">全部课程</a>
+  </div>
+
+  <h1>第二十八章 矩阵链乘法</h1>
+  <p class="meta">文字稿 · 共 14 段 · 约 11 分钟 · 1039 字</p>
+  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
+  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+
+  <h2 class="toc">目录</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>问题引入<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>具体示例<span class="tc">0:30</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>问题定义<span class="tc">1:42</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>DP状态定义<span class="tc">2:23</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>状态转移<span class="tc">2:58</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>DP表格结构<span class="tc">3:39</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>DP表格填充演示<span class="tc">4:13</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>代码实现<span class="tc">7:54</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>回溯括号方案<span class="tc">8:20</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>实际应用<span class="tc">8:51</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>与其他DP对比<span class="tc">9:16</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>优化策略<span class="tc">9:49</span></a></li>
+      <li><a href="#b13"><span class="no">13</span>问题变体<span class="tc">10:16</span></a></li>
+      <li><a href="#b14"><span class="no">14</span>总结<span class="tc">10:42</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>问题引入<span class="tc">0:00</span></h2>
+      <p>矩阵链乘法，是动态规划中的经典问题。计算多个矩阵相乘，比如 A × B × C × D。</p>
+      <p>矩阵乘法满足结合律，但不同括号方式，计算代价天差地别。比如 (A×B)×C 和 A×(B×C)，乘法次数可能相差几十倍。</p>
+      <p>今天学会用动态规划，找到最优括号方案。</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>具体示例<span class="tc">0:30</span></h2>
+      <p>看一个具体例子。三个矩阵：A 是 10×30，B 是 30×5，C 是 5×60。</p>
+      <p>矩阵相乘，维度 (p×q) × (q×r) 结果是 p×r，需要 p × q × r 次乘法。计算 A × B × C，有两种括号方式。</p>
+      <p>第一种 (A×B)×C：先算 A×B 需要 10×30×5 = 1500 次。再算结果乘 C 需要 10×5×60 = 3000 次。</p>
+      <p>总共 4500 次。第二种 A×(B×C)：先算 B×C 需要 30×5×60 = 9000 次。</p>
+      <p>再算 A 乘结果需要 10×30×60 = 18000 次。总共 27000 次。</p>
+      <p>第一种只要 4500 次，第二种要 27000 次，效率差 6 倍！</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>问题定义<span class="tc">1:42</span></h2>
+      <p>正式定义问题。给定 n 个矩阵，矩阵 Aᵢ 的维度是 pᵢ₋₁ × pᵢ。</p>
+      <p>用数组 p[0..n] 表示所有维度。比如 p = [10, 30, 5, 60]，表示 A₁ 是 10×30，A₂ 是 30×5，A₃ 是 5×60。</p>
+      <p>目标是找到最优括号方案，使总乘法次数最少。暴力枚举是指数级时间，太慢。</p>
+      <p>我们用动态规划，O(n³) 时间解决。</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>DP状态定义<span class="tc">2:23</span></h2>
+      <p>动态规划的关键是定义状态。用 dp[i][j] 表示计算矩阵 Aᵢ 到 Aⱼ 的最小乘法次数。</p>
+      <p>比如 dp[1][3] 表示 A₁ × A₂ × A₃ 的最小代价。基本情况：dp[i][i] = 0，单个矩阵不需要乘法。</p>
+      <p>如何计算 dp[i][j]？核心思想：枚举最后一次乘法的分割点。</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>状态转移<span class="tc">2:58</span></h2>
+      <p>看状态转移方程。计算 Aᵢ 到 Aⱼ，枚举分割点 k。</p>
+      <p>分成两部分：左边代价 dp[i][k]，右边代价 dp[k+1][j]。两个结果相乘需要 pᵢ₋₁ × pₖ × pⱼ 次乘法。</p>
+      <p>总代价是 dp[i][k] + dp[k+1][j] + pᵢ₋₁ × pₖ × pⱼ。枚举所有 k 从 i 到 j-1，取最小值。</p>
+      <p>这就是状态转移方程。</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>DP表格结构<span class="tc">3:39</span></h2>
+      <p>看 DP 表格填充过程。例子：4 个矩阵，p = [10, 20, 30, 40, 50]。</p>
+      <p>表格是 4×4，对角线都是 0。填充顺序很关键：按链长度递增。</p>
+      <p>先填长度 2，再填长度 3，最后长度 4。因为 dp[i][j] 依赖更短的子链，所以必须先算短链。</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>DP表格填充演示<span class="tc">4:13</span></h2>
+      <p>看表格填充的动画演示。先填长度 2 的链。</p>
+      <p>计算 dp[1][2]，分割点只有 k=1。dp[1][1] + dp[2][2] + p[0]×p[1]×p[2] = 0 + 0 + 10×20×30 = 6000。</p>
+      <p>dp[1][2] = 6000。计算 dp[2][3]，k=2，代价是 0 + 0 + 20×30×40 = 24000。</p>
+      <p>dp[2][3] = 24000。计算 dp[3][4]，k=3，代价是 0 + 0 + 30×40×50 = 60000。</p>
+      <p>dp[3][4] = 60000。长度 2 填完，进入长度 3。</p>
+      <p>计算 dp[1][3]，枚举 k=1 和 k=2。k=1：dp[1][1] + dp[2][3] + 10×20×40 = 0 + 24000 + 8000 = 32000。</p>
+      <p>k=2：dp[1][2] + dp[3][3] + 10×30×40 = 6000 + 0 + 12000 = 18000。取最小值，dp[1][3] = 18000，最优分割点是 k=2。</p>
+      <p>计算 dp[2][4]，枚举 k=2 和 k=3。k=2：dp[2][2] + dp[3][4] + 20×30×50 = 0 + 60000 + 30000 = 90000。</p>
+      <p>k=3：dp[2][3] + dp[4][4] + 20×40×50 = 24000 + 0 + 40000 = 64000。取最小值，dp[2][4] = 64000，最优分割点是 k=3。</p>
+      <p>长度 3 填完，最后填 dp[1][4]。枚举 k=1, 2, 3 三个分割点。</p>
+      <p>k=1：dp[1][1] + dp[2][4] + 10×20×50 = 0 + 64000 + 10000 = 74000。k=2：dp[1][2] + dp[3][4] + 10×30×50 = 6000 + 60000 + 15000 = 81000。</p>
+      <p>k=3：dp[1][3] + dp[4][4] + 10×40×50 = 18000 + 0 + 20000 = 38000。取最小值，dp[1][4] = 38000，最优分割点是 k=3。</p>
+      <p>整个表格填充完成，答案是 dp[1][4] = 38000。</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>代码实现<span class="tc">7:54</span></h2>
+      <p>看代码实现。外层循环链长度，内层循环起点，最内层枚举分割点。</p>
+      <p>计算代价并更新最小值，同时记录分割点用于回溯。三层循环，时间复杂度 O(n³)，空间复杂度 O(n²)。</p>
+      <p>代码不到 20 行，简洁清晰。</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>回溯括号方案<span class="tc">8:20</span></h2>
+      <p>如何重建最优括号方案？用分割点表 s[i][j] 回溯。</p>
+      <p>递归函数：如果 i 等于 j，输出 Aᵢ。否则递归左右两部分，用括号括起来。</p>
+      <p>比如 s[1][4] = 3，最终输出 ((A₁×A₂)×A₃)×A₄。回溯时间 O(n)。</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>实际应用<span class="tc">8:51</span></h2>
+      <p>矩阵链乘法在实际中很有用。编译器优化表达式求值，数据库优化多表连接。</p>
+      <p>图计算和科学计算中的矩阵运算。多边形三角剖分、最优二叉搜索树，结构类似。</p>
+      <p>共同特点：区间 DP，枚举分割点。</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>与其他DP对比<span class="tc">9:16</span></h2>
+      <p>矩阵链乘法和其他 DP 有什么不同？背包是一维，考虑选不选。</p>
+      <p>最长公共子序列是二维，考虑匹配。矩阵链乘法是区间 DP，枚举分割点。</p>
+      <p>状态 dp[i][j] 表示区间答案，转移是分成两部分。填表按长度递增。</p>
+      <p>记住：区间状态，分割转移，长度填表。</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>优化策略<span class="tc">9:49</span></h2>
+      <p>有没有优化空间？时间 O(n³) 已是最优，需要枚举所有三元组。</p>
+      <p>空间可以从 O(n²) 优化到 O(n)，但不直观。实践中更重要的是剪枝和并行。</p>
+      <p>超大规模问题用近似算法，牺牲最优性换速度。</p>
+    </section>
+    <section id="b13">
+      <h2><span class="no">13</span>问题变体<span class="tc">10:16</span></h2>
+      <p>矩阵链乘法有一些变体。环形链：枚举断开点。</p>
+      <p>带转置：扩展状态空间。非标准代价：修改代价函数。</p>
+      <p>前 k 优解：维护 top-k 候选。这些变体展示了 DP 的灵活性。</p>
+    </section>
+    <section id="b14">
+      <h2><span class="no">14</span>总结<span class="tc">10:42</span></h2>
+      <p>矩阵链乘法是动态规划的经典问题。核心是区间 DP，枚举分割点。</p>
+      <p>状态 dp[i][j] 表示最小代价，转移枚举 k 分成两部分。按长度递增填表，时间 O(n³)，空间 O(n²)。</p>
+      <p>记住三个关键：区间状态，分割转移，长度填表。掌握了矩阵链乘法，你就掌握了区间 DP 的精髓。</p>
+    </section>
+
+  <footer>
+    <a href="../ch27/transcript.html">← 第 27 章</a>
+    <a href="../index.html">课程目录</a>
+    <a href="../ch29/transcript.html">第 29 章 →</a>
+  </footer>
+</div>
+</body>
+</html>

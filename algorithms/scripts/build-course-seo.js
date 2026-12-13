@@ -58,6 +58,14 @@ for (const ch of chapters) {
   urls.push(`${ORIGIN}/algorithms/${ch}/`);
   urls.push(`${ORIGIN}/algorithms/${ch}/transcript.html`);
 }
+// 英文版（目前只有样板章节；目录页本身也收入）
+const enDir = path.join(ROOT, 'en');
+if (fs.existsSync(enDir)) {
+  if (fs.existsSync(path.join(enDir, 'index.html'))) urls.push(`${ORIGIN}/algorithms/en/`);
+  for (const ch of fs.readdirSync(enDir).filter(d => /^ch\d+$/.test(d)).sort()) {
+    if (fs.existsSync(path.join(enDir, ch, 'index.html'))) urls.push(`${ORIGIN}/algorithms/en/${ch}/`);
+  }
+}
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

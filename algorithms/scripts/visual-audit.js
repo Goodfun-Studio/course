@@ -33,7 +33,7 @@ const STRICT = process.argv.includes('--strict');   // 同行为窄条相交也�
 
 const args = process.argv.slice(2);
 const JSON_OUT = args.includes('--json');
-const only = args.filter(a => /^ch\d+$/.test(a));
+const only = args.filter(a => /^(?:ch\d+|[a-z0-9-]+\/ch\d+)$/i.test(a));   // 也接受 en/ch49 这类路径
 
 async function auditChapter(browser, ch) {
   const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });

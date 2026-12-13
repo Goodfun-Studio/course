@@ -48,7 +48,7 @@ const ratio = (a,b) => { const A=lum(a), B=lum(b); if(A===null||B===null) return
 (async () => {
   const browser = await chromium.launch();
   const rows = [];
-  const ONLY = process.argv.slice(2).filter(a => /^ch\d+$/.test(a));
+  const ONLY = process.argv.slice(2).filter(a => /^(?:ch\d+|[a-z0-9-]+\/ch\d+)$/i.test(a));
   const chapters = ONLY.length ? ONLY : fs.readdirSync(ROOT).filter(d=>/^ch\d+$/.test(d)).sort();
   for (const ch of chapters) {
     const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });

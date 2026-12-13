@@ -20,7 +20,7 @@ const SAMPLES = 10;
 const EVER_VISIBLE = 0.5;   // 曾超过这个值才算“露过面”
 const DEAD_MAX = 0.05;      // 结束时仍低于这个值才可能是“死的”
 
-const only = process.argv.slice(2).filter(a => /^ch\d+$/.test(a));
+const only = process.argv.slice(2).filter(a => /^(?:ch\d+|[a-z0-9-]+\/ch\d+)$/i.test(a));
 const JSON_OUT = process.argv.includes('--json');
 
 async function run(browser, ch) {

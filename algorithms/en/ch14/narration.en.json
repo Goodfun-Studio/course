@@ -1,0 +1,29 @@
+{
+  "intro": "Packing a suitcase with limited space, which items give you the most value? Allocating a budget across projects, which mix returns the most? That is the classic problem of combinatorial optimisation.",
+
+  "definition": "The problem is crisp: n items, each with a weight and a value. A knapsack of capacity W. Each item can be taken at most once. We want maximum total value while the total weight stays within the capacity.",
+
+  "greedy-fail": "Can we be greedy? Sort by value and take the biggest? No. Take the lightest first? No. Sort by value per unit weight? Still no. You can always construct a counter-example. Greedy fails on 0-1 knapsack.",
+
+  "dp-intro": "Dynamic programming is the answer. Define the state: dp of i and w is the best value using the first i items with capacity w. Every item has two choices: take it or leave it.",
+
+  "dp-formula": "The recurrence follows naturally. If we skip item i, the value is dp of i minus one, w. If we take it, we first need room for its weight, so the value is dp of i minus one, w minus weight of i, plus value of i. Take the larger of the two.",
+
+  "dp-demo": "Let's watch the table being filled. Four items, capacity seven. Row by row, column by column. Every cell asks the same question: take it or skip it. Orange is the cell we are filling, blue are the cells it depends on, green are cells already filled.",
+
+  "implementation": "The code is short. Two nested loops, outer over items, inner over capacity. One recurrence inside. Time complexity is O of n times W, and space is the same.",
+
+  "space-opt": "Space can be optimised. Notice that dp of i depends only on dp of i minus one. With a rolling array, space drops to O of W. The catch: the inner loop must run backwards, from large capacity down to small.",
+
+  "backtrack": "How do we know which items were taken? Walk backwards from dp of n and W. If dp of i and w differs from dp of i minus one and w, then item i was taken. Subtract its weight and keep walking back.",
+
+  "complete-knapsack": "Unbounded knapsack is different: each item can be taken any number of times. The recurrence becomes dp of i and w minus weight, instead of i minus one. And for the space optimisation the inner loop runs forwards, not backwards.",
+
+  "variants": "There are many variants. Exact fill changes the initialisation to minus infinity. Bounded knapsack adds a quantity per item. Two-dimensional cost tracks both weight and volume. Grouped knapsack allows at most one item per group.",
+
+  "applications": "The applications are broad: portfolio selection, task scheduling, ad budget allocation, resource distribution, cutting stock. Any optimal choice under limited resources can be modelled as a knapsack.",
+
+  "pseudo-poly": "Why is it called pseudo-polynomial? O of n times W looks polynomial, but W is a magnitude, not the input size. If W is two to the k, the running time is exponential in k. That is the signature of an NP-complete problem.",
+
+  "summary": "Congratulations, you are through. You now have the dynamic programming solution to 0-1 knapsack. Remember the core: define the state, derive the recurrence, fill the table, walk back for the answer. That is the general shape of every DP."
+}

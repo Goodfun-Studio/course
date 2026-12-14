@@ -1,0 +1,25 @@
+{
+  "intro": "We use navigation apps every day. How does the phone find the shortest route?[[route]] Behind it sits a famous algorithm: Dijkstra's.[[dijkstra]] Edsger Dijkstra came up with it in the Netherlands in 1956, and by his own account it took about twenty minutes to design.[[invented]] Let's build it up one step at a time.[[step]]",
+
+  "graph_intro": "Dijkstra works on weighted graphs.[[weighted]] A graph is nodes joined by edges, and each edge carries a weight, a distance or a cost.[[structure]] Our example: six cities connected by roads, with the numbers being kilometres.[[example]] The goal is to start at city A and find the shortest path to every other city.[[goal]]",
+
+  "naive": "The most naive idea is to enumerate every path and take the smallest.[[explore]] But the number of paths explodes, so it gets slower the more cities you add.[[explosion]] Dijkstra's core idea is greedy: always pick the node that currently looks closest.[[greedy]] Why is that greedy choice correct?[[why]]",
+
+  "greedy_proof": "Here is the key insight: with non-negative weights, once a node's shortest distance is settled, it never gets updated again.[[insight]] Because every edge weight is positive, going through more nodes can only make the path longer.[[positive]] It is like driving on a highway, you only get further away, you never come back around to make the trip shorter.[[proof]] That is what makes the greedy strategy correct.[[correct]]",
+
+  "relax": "The core operation is called relaxation.[[relax]] When we reach node v through node u, if dist of u plus the weight of u to v is smaller than dist of v, we update dist of v.[[update]] It is like discovering a closer road and immediately redrawing the map.[[analogy]] Every relaxation has a chance to find a shorter path.[[every]]",
+
+  "priority_queue": "A priority queue is what makes Dijkstra fast.[[pq]] At each step we need the nearest unvisited node, and scanning everything would cost O of n.[[naive_scan]] With a min-heap, pulling out the minimum costs only O of log n.[[heap]] That brings the total down from O of n squared to O of n plus m, times log n.[[bound]]",
+
+  "demo_step": "Let's actually run it.[[run]] Set the start node A to distance zero and every other node to infinity.[[init]] Push A into the priority queue, then loop: pull out the closest node and relax all of its neighbours.[[loop]] Watch the distance labels change one by one.[[watch]]",
+
+  "demo_middle": "From A, the distance to B is four and the distance to C is two.[[first_step]] C is closer, so we handle C first.[[pick_c]] Through C we can update D: two plus eight is ten, so D goes from infinity to ten.[[update_d]] Through C we can also update B: two plus one is three, which beats going directly from A.[[update_b]] So B drops from four to three.[[b_drop]]",
+
+  "demo_end": "Keep going: pull out B at distance three.[[pick_b]] Through B, D drops from ten to eight, because three plus five is eight.[[relax_d]] Pull out D at distance eight, and relax E and F: eight plus two is ten, eight plus six is fourteen.[[pick_d]] Then E pulls F down from fourteen to thirteen, since ten plus three is thirteen.[[relax_f]] In the end every node has its shortest distance settled.[[final]] Settled nodes are marked in green, and the shortest-path tree is right there on the board.[[green]]",
+
+  "complexity": "Time complexity is O of V plus E, times log V, where V is the number of nodes and E the number of edges.[[time]] Space is O of V plus E, for the distance array and the graph itself.[[space]] One caveat: Dijkstra only works when every weight is non-negative.[[constraint]] If there are negative weights, you need Bellman-Ford instead.[[bellman]]",
+
+  "applications": "Dijkstra shows up everywhere.[[apps]] Navigation maps, the OSPF routing protocol, pathfinding in games.[[examples]] It is also the base for many other algorithms, A star is just Dijkstra plus a heuristic.[[astar]] Graph algorithms are essential tools in software engineering.[[essential]]",
+
+  "summary": "Let's summarise Dijkstra's algorithm.[[summary]] Initialise: zero for the start, infinity everywhere else.[[init_summary]] Greedy choice: repeatedly take the nearest unvisited node.[[greedy_summary]] Relaxation: update the neighbours with the shorter distance.[[relax_summary]] Repeat until every node is settled.[[done]] Greedy plus a priority queue, short and efficient.[[short]]"
+}

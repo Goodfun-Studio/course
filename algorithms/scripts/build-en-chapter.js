@@ -1,0 +1,194 @@
+#!/usr/bin/env node
+/**
+ * build-en-chapter.js —— 把中文章节装配成英文版。
+ *
+ * 用法: node algorithms/scripts/build-en-chapter.js ch49 [ch05 ch06 ...]
+ *
+ * 输入:
+ *   algorithms/chNN/index.html          （中文源，只读，绝不修改）
+ *   algorithms/en/chNN/strings.en.json  （中文画面串 → 英文，人工翻译）
+ * 输出:
+ *   algorithms/en/chNN/index.html
+ *
+ * 装配时做四件事：
+ *   1. 按 strings.en.json 替换画面文字（**按长度倒序**，否则短串先替换会把长串拆碎）
+ *   2. 英文里的撇号统一换成 ’，否则会打断 JS 单引号字符串
+ *   3. 相对路径 ../lib → ../../lib、audio/zh → audio/en
+ *   4. 改 CHAPTER（language:'en'）与 <title>
+ *
+ * 最后检查：脚本里不允许残留中文字符串（注释不算），有一条就报错退出。
+ */
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = '/Users/ivywu/course/algorithms';
+const chapters = process.argv.slice(2);
+if (!chapters.length) { console.error('用法: node build-en-chapter.js chNN [...]'); process.exit(2); }
+
+let failed = 0;
+
+for (const ch of chapters) {
+  const src = path.join(ROOT, ch, 'index.html');
+  const mapFile = path.join(ROOT, 'en', ch, 'strings.en.json');
+  if (!fs.existsSync(src)) { console.log(`${ch}  ✗ 缺中文源 ${src}`); failed++; continue; }
+  if (!fs.existsSync(mapFile)) { console.log(`${ch}  ✗ 缺翻译表 en/${ch}/strings.en.json`); failed++; continue; }
+
+  let s = fs.readFileSync(src, 'utf8');
+  const map = JSON.parse(fs.readFileSync(mapFile, 'utf8'));
+
+  // 1) 按长度倒序替换
+  const entries = Object.entries(map).sort((a, b) => b[0].length - a[0].length);
+  let hit = 0;
+  for (const [zh, enRaw] of entries) {
+    if (!s.includes(zh)) continue;
+    const en = String(enRaw).replace(/'/g, '’');
+    s = s.split(zh).join(en);
+    hit++;
+  }
+
+  // 2) 路径
+  s = s.replace('../lib/engine.css', '../../lib/engine.css')
+       .replace('../lib/engine.js', '../../lib/engine.js')
+       .replace('../lib/math.js', '../../lib/math.js')
+       .replace('audio/zh/timings.js', 'audio/en/timings.js')
+       .replace('../analytics-config.js', '../../analytics-config.js')
+       .replace('../analytics.js', '../../analytics.js');
+
+  // 2.5) 绝对秒数按比例缩放：老章节（ch05/ch14 等）的画面里混着 `tw(el, {..}, 17.0, .7)` 这种硬编码秒数，
+  //      英文旁白比中文短时，那些动画会落在 beat 之外、元素永不出现。钳到 dur-0.8 即可，
+  //      中文节奏不变（中文那边本来就够长），英文也不会再有「从没显示过」的元素。
+  s = scaleAbsoluteTimes(s, ch);
+
+  // 3) 章节元信息
+  const num = +ch.slice(2);
+  const zhTitle = (fs.readFileSync(src, 'utf8').match(/<title>([^<]*)</) || [])[1] || ch;
+  const enTitle = (map.__title || '').toString().replace(/'/g, '’');
+  s = s.replace(/const CHAPTER = \{[^}]*\};/,
+    `const CHAPTER = { number: ${num}, title: '${enTitle || enTitleFallback(zhTitle)}', language: 'en', minutes: ${(map.__minutes || 8)} };`);
+  if (enTitle) s = s.replace(/<title>[^<]*<\/title>/, `<title>Chapter ${num} · ${enTitle.replace(/&/g, '&amp;')}</title>`);
+
+  const outDir = path.join(ROOT, 'en', ch);
+  fs.mkdirSync(outDir, { recursive: true });
+  const out = path.join(outDir, 'index.html');
+  fs.writeFileSync(out, s);
+
+  // 4) 残留中文检查（排除注释）
+  const body = s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*/g, '');
+  // 注意：中文也会出现在双引号和模板字面量里（如 `物品${item.id}: w=${...}`），三类都要查
+  const left = [...new Set(
+    (body.match(/'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g) || [])
+      .map(q => q.slice(1, -1))
+      .filter(x => /[\u4e00-\u9fff]/.test(x))
+  )];
+  const missing = entries.filter(([zh]) => !map.__title || !s.includes(String(map[zh]))).length;
+
+  if (left.length) {
+    failed++;
+    console.log(`${ch}  ✗ 替换 ${hit}/${entries.length} 条，仍残留中文 ${left.length} 条：`);
+    left.slice(0, 6).forEach(x => console.log('      · ' + x));
+  } else {
+    console.log(`${ch}  ✓ 替换 ${hit} 条，无残留中文 → en/${ch}/index.html`);
+  }
+}
+
+/**
+ * 老章节（ch05/ch14 等）的画面里混着 `tw(el, {..}, 17.0, .7)` 这种硬编码秒数。
+ * 英文旁白长度与中文不同，必须按 beat 等比缩放，再钳到 dur-0.8，否则：
+ *   · 英文比中文短 → 后面的动画落在 beat 之外，元素「从未显示」
+ *   · 英文比中文长 → 动画提前演完，后半段画面静止
+ * mark 驱动的 tw（第三个参数是 m('...')）不动 —— 它们已经按英文音频对齐了。
+ */
+function scaleAbsoluteTimes(src, ch) {
+  const zhT = loadTimings(path.join(ROOT, ch, 'audio/zh/timings.js'));
+  const enT = loadTimings(path.join(ROOT, 'en', ch, 'audio/en/timings.js'));
+  const durOf = (T, id) => (T && T[id] && T[id].dur) || 0;
+
+  const re = /\[\s*'([a-z0-9_-]+)'\s*,\s*'[^']*'\s*,\s*\(/g;
+  const idx = [];
+  let m;
+  while ((m = re.exec(src))) idx.push({ id: m[1], at: m.index });
+
+  const TW_RE = /(\btw\(\s*[A-Za-z_$][\w$.]*\s*,\s*\{[^{}]*\}\s*,\s*)(\d+(?:\.\d+)?)(\s*,)/g;
+
+  let scaled = 0;
+  const pieces = idx.length ? [src.slice(0, idx[0].at)] : [src];
+
+  for (let i = 0; i < idx.length; i++) {
+    const from = idx[i].at;
+    const to = i + 1 < idx.length ? idx[i + 1].at : src.length;
+    let block = src.slice(from, to);
+    const zhDur = durOf(zhT, idx[i].id), enDur = durOf(enT, idx[i].id);
+
+    // 有些老章节自己声明了 `const factor = 1.462;`，时间写成 `8 * factor`。
+    // 这种情况直接按「最晚的 N * factor 落在 0.9×dur」重算 factor 即可。
+    const ownFactor = block.match(/const factor = (\d+(?:\.\d+)?);/);
+    if (ownFactor && enDur) {
+      const mults = [...block.matchAll(/\b(\d+(?:\.\d+)?)\s*\*\s*factor\b/g)].map(x => parseFloat(x[1]));
+      const maxN = mults.length ? Math.max(...mults) : 0;
+      if (maxN > 0) {
+        const nf = +(0.9 * enDur / maxN).toFixed(3);
+        block = block.replace(/const factor = \d+(?:\.\d+)?;/, `const factor = ${nf};`);
+        scaled++;
+        pieces.push(block);
+        continue;
+      }
+    }
+
+
+    // 先摸清这一节里所有「纯数字」的时间点
+    const nums = [...block.matchAll(TW_RE)].map(x => parseFloat(x[2])).filter(v => v > 0.4);
+    const maxT = nums.length ? Math.max(...nums) : 0;
+
+    let factor = (zhDur && enDur) ? enDur / zhDur : 1;
+
+    // 如果按比例缩放后，最晚的动画仍然明显早于旁白结束（老章节常见），
+    // 就把整节等比拉长，让最晚的动画落在 0.9 × dur —— 否则后半段画面静止，比值不合格。
+    if (maxT > 0 && enDur && maxT * factor < 0.85 * enDur) {
+      const target = 0.9 * enDur;
+      factor = target / maxT;
+    }
+
+    // mark 偏移量也要钳位：m('reading') + 3.2 在更短的英文 beat 里会落到 dur 之外，
+    // 那一行字就永远不会出现（dead-elements 会报出来）。
+    if (enDur) {
+      const cap = Math.max(0.5, enDur - 0.8).toFixed(2);
+      block = block.replace(
+        /(\bm\('[a-z0-9_-]+'\)\s*\+\s*)(\d+(?:\.\d+)?)/g,
+        (full, pre, num) => `Math.min(${pre}${num}, ${cap})`);   // 钳的是「和」，不是偏移量
+    }
+
+    if (Math.abs(factor - 1) > 0.01 || maxT > 0) {
+      block = block.replace(TW_RE, (full, pre, num, tail) => {
+        const v = parseFloat(num);
+        if (!(v > 0.4)) return full;
+        scaled++;
+        const nv = +(v * factor).toFixed(2);
+        // 不依赖 beat 是否声明了 dur 参数：直接写构建期已知的上限
+        const cap = enDur ? Math.max(0.5, enDur - 0.8) : null;
+        const val = cap ? `Math.min(${nv}, ${cap.toFixed(2)})` : `${nv}`;
+        return `${pre}${val}${tail}`;
+      });
+    }
+    pieces.push(block);
+  }
+  if (scaled) console.log(`      绝对秒数重排 ${scaled} 处（按 beat 比例 + 收尾拉伸）`);
+  return pieces.join('');
+}
+
+function loadTimings(file) {
+  if (!fs.existsSync(file)) return null;
+  try {
+    const src = fs.readFileSync(file, 'utf8');
+    const eq = src.indexOf('{');
+    let d = 0, end = -1;
+    for (let i = eq; i < src.length; i++) {
+      if (src[i] === '{') d++;
+      else if (src[i] === '}') { d--; if (!d) { end = i; break; } }
+    }
+    return JSON.parse(src.slice(eq, end + 1));
+  } catch { return null; }
+}
+
+function enTitleFallback(zh) { return zh.replace(/^第[^章]*章\s*/, ''); }
+
+process.exit(failed ? 1 : 0);

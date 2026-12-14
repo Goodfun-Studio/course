@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 5 · Dijkstra’s Shortest Path</title>
+<link rel="stylesheet" href="../../lib/engine.css">
+<link rel="expect" href="#table" blocking="render">
+</head>
+<body>
+<script src="../../lib/engine.js"></script>
+<script src="../../lib/math.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 5, title: 'Dijkstra’s Shortest Path', language: 'en', minutes: 5 };
+
+/* ---------- 颜色方案 ---------- */
+const PRIMARY = '#667eea';
+const SECONDARY = '#764ba2';
+const UNVISITED = '#95a5a6';
+const CURRENT = '#3498db';
+const VISITED = '#2ecc71';
+const EDGE_DEFAULT = '#7f8c8d';
+const EDGE_ACTIVE = '#e74c3c';
+const INF_COLOR = '#c0392b';
+
+/* ---------- 辅助函数：绘制图 ---------- */
+// 节点位置（6个节点，圆形布局）
+const NODES = {
+  A: { x: 400, y: 400, label: 'A' },
+  B: { x: 650, y: 250, label: 'B' },
+  C: { x: 850, y: 350, label: 'C' },
+  D: { x: 850, y: 550, label: 'D' },
+  E: { x: 650, y: 650, label: 'E' },
+  F: { x: 450, y: 600, label: 'F' }
+};
+
+// 边（an undirected one）
+const EDGES = [
+  { from: 'A', to: 'B', weight: 4 },
+  { from: 'A', to: 'C', weight: 2 },
+  { from: 'B', to: 'C', weight: 1 },
+  { from: 'B', to: 'D', weight: 5 },
+  { from: 'C', to: 'D', weight: 8 },
+  { from: 'C', to: 'E', weight: 10 },
+  { from: 'D', to: 'E', weight: 2 },
+  { from: 'D', to: 'F', weight: 6 },
+  { from: 'E', to: 'F', weight: 3 }
+];
+
+// 法线偏移：将权重标签沿边的法线方向偏移，避免与距离徽章重叠
+function edgeLabelOffset(from, to, offsetDist = 18) {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const len = Math.sqrt(dx * dx + dy * dy);
+  // 法线方向（逆时针旋转 90°）
+  return { ox: -dy / len * offsetDist, oy: dx / len * offsetDist };
+}
+
+function drawGraph(parent, showWeights = true) {
+  const g = G(parent, { o: 0 });
+  
+  // 先画边（背景层）
+  const edgeGroup = G(g);
+  EDGES.forEach(edge => {
+    const from = NODES[edge.from];
+    const to = NODES[edge.to];
+    
+    // 边的线
+    const line = mk('line', {
+      x1: from.x, y1: from.y,
+      x2: to.x, y2: to.y,
+      stroke: EDGE_DEFAULT,
+      'stroke-width': 3,
+      opacity: 0.6
+    }, edgeGroup);
+    line.dataset.from = edge.from;
+    line.dataset.to = edge.to;
+    
+    // 权重标签（沿法线偏移，避免与距离徽章重叠）
+    if (showWeights) {
+      const mx = (from.x + to.x) / 2;
+      const my = (from.y + to.y) / 2;
+      const { ox, oy } = edgeLabelOffset(from, to, 18);
+      T(edgeGroup, String(edge.weight), {
+        x: mx + ox, y: my + oy,
+        size: 20,
+        fill: COL.dim,          // 深色板上的权重标签要用浅色
+        weight: 600,
+        anchor: 'middle'
+      });
+    }
+  });
+  
+  // 再画节点（前景层）
+  const nodeGroup = G(g);
+  Object.entries(NODES).forEach(([key, node]) => {
+    const nodeG = G(nodeGroup, { x: node.x, y: node.y });
+    nodeG.dataset.node = key;
+    
+    // 节点圆圈
+    mk('circle', {
+      r: 35,
+      fill: UNVISITED,
+      stroke: '#2c3e50',
+      'stroke-width': 3
+    }, nodeG);
+    
+    // 节点标签
+    T(nodeG, node.label, {
+      x: 0, y: 5,
+      size: 28,
+      fill: '#fff',
+      weight: 700,
+      anchor: 'middle'
+    });
+  });
+  
+  g._edges = edgeGroup;
+  g._nodes = nodeGroup;
+  
+  return g;
+}
+
+function drawDistanceLabels(parent) {
+  const g = G(parent, { o: 0 });
+  
+  Object.entries(NODES).forEach(([key, node]) => {
+    const label = G(g, { x: node.x, y: node.y - 60 });
+    label.dataset.node = key;
+    
+    // 背景框
+    mk('rect', {
+      x: -30, y: -15,
+      width: 60, height: 30,
+      fill: '#ecf0f1',
+      stroke: '#bdc3c7',
+      'stroke-width': 2,
+      rx: 5
+    }, label);
+    
+    // 距离文字
+    const text = T(label, '∞', {
+      x: 0, y: 5,
+      size: 20,
+      fill: INF_COLOR,
+      weight: 600,
+      anchor: 'middle'
+    });
+    
+    label._text = text;
+  });
+  
+  return g;
+}
+
+function updateNodeColor(nodeGroup, nodeKey, color, t0) {
+  const node = nodeGroup.querySelector(`[data-node="${nodeKey}"]`);
+  if (node) {
+    const circle = node.querySelector('circle');
+    tw(circle, { c_fill: color }, t0, 0.5, out);
+  }
+}
+
+function updateDistance(labelGroup, nodeKey, distance, t0) {
+  const label = labelGroup.querySelector(`[data-node="${nodeKey}"]`);
+  if (label && label._text) {
+    const text = label._text;
+    const displayText = distance === Infinity ? '∞' : String(distance);
+    const color = distance === Infinity ? INF_COLOR : PRIMARY;
+    
+    // 用 prog() 在引擎时钟驱动下更新文字（seek/pause 安全）
+    // 在 t0 时刻瞬间（dur=0.001）触发文字更新，与缩放动画同步
+    prog(q => {
+      if (q >= 1) {
+        text.textContent = displayText;
+        text.setAttribute('fill', color);
+      }
+    }, t0, 0.001);
+    
+    // 缩放动画（文字更新后执行弹跳效果）
+    tw(text, { s: 1.3 }, t0, 0.2, out);
+    tw(text, { s: 1 }, t0 + 0.2, 0.3, io);
+  }
+}
+
+function highlightEdge(edgeGroup, from, to, color, t0) {
+  const edges = edgeGroup.querySelectorAll('line');
+  for (const edge of edges) {
+    const ef = edge.dataset.from;
+    const et = edge.dataset.to;
+    if ((ef === from && et === to) || (ef === to && et === from)) {
+      tw(edge, { c_stroke: color, 'stroke-width': 5, o: 1 }, t0, 0.4, out);
+    }
+  }
+}
+
+/* ---------- Beats ---------- */
+let BEATS = [
+
+// beat 0: intro
+['intro', 'Introduction', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Dijkstra’s Shortest Path', { x: 800, y: 150, size: 56, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6, out);
+  
+  const subtitle = T(p, 'Dijkstra\'s Shortest Path Algorithm', 
+    { x: 800, y: 220, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(subtitle, { o: 1 }, Math.min(0.67, 17.19), 0.5);
+  
+  // 地图图标（旁白 S1「每天我们都在用Navigation」窗口内，不等 mark）
+  const mapIcon = T(p, '🗺️', { x: 650, y: 380, size: 80, anchor: 'middle', o: 0 });
+  tw(mapIcon, { o: 1 }, Math.min(1.35, 17.19), 0.6);
+  
+  const routeIcon = T(p, '📍→🎯', { x: 950, y: 380, size: 60, anchor: 'middle', o: 0 });
+  tw(routeIcon, { o: 1 }, m('route'), 0.6);
+  
+  // 发明者信息（dijkstra mark：「由荷兰计算机科学家狄克斯特拉在1956年发明」）
+  const inventor = T(p, 'Edsger W. Dijkstra (1956)', 
+    { x: 800, y: 520, size: 30, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
+  tw(inventor, { o: 1 }, m('dijkstra'), 0.7);
+  
+  const time = T(p, 'the classic he sketched in twenty minutes', 
+    { x: 800, y: 580, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(time, { o: 1 }, Math.min(16.19, 17.19), 0.6);
+  
+  clockRun(t => {
+    if (t > 5) {
+      const phase = Math.sin(t * 0.5) * 0.05 + 1;
+      put(title, { s: phase });
+    }
+    // 旁白为纯叙述（「今天我们一步步来理解它」），给发明者信息一个轻量呼吸提示
+    if (t > m('invented')) {
+      const ph2 = Math.sin(t * 0.8) * 0.04 + 1;
+      put(inventor, { s: ph2 });
+    }
+  }, dur, { tail: true });
+}],
+
+// beat 1: graph_intro
+['graph_intro', 'The graph', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Weighted graph', { x: 800, y: 80, size: 44, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.5);
+  
+  // 绘制图（weighted mark：「图由节点和边组成，每条边有一个权重」）
+  const graph = drawGraph(p);
+  tw(graph, { o: 1 }, m('weighted'), 0.8);
+  
+  // 说明文字
+  const desc1 = T(p, 'node = city', 
+    { x: 200, y: 200, size: 26, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
+  tw(desc1, { o: 1 }, Math.min(m('weighted') + 1.5, 17.38), 0.5);
+  
+  const desc2 = T(p, 'edge = road', 
+    { x: 200, y: 250, size: 26, fill: SECONDARY, anchor: 'middle', o: 0, weight: 600 });
+  tw(desc2, { o: 1 }, Math.min(m('weighted') + 3.0, 17.38), 0.5);
+  
+  const desc3 = T(p, 'weight = distance', 
+    { x: 200, y: 300, size: 26, fill: '#e74c3c', anchor: 'middle', o: 0, weight: 600 });
+  tw(desc3, { o: 1 }, Math.min(m('weighted') + 4.5, 17.38), 0.5);
+  
+  // structure mark：「我们的例子：六个城市，用道路相连，数字是路程公里数」
+  const eg = T(p, '6 cities, edge numbers = km', 
+    { x: 260, y: 370, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(eg, { o: 1 }, m('structure'), 0.5);
+  
+  // 目标说明（example mark：「目标是从城市A出发，找到到达每个城市的最短路径」）
+  const goal = T(p, 'start at A, find the shortest path to every city', 
+    { x: 800, y: 750, size: 28, fill: VISITED, anchor: 'middle', o: 0, weight: 600 });
+  tw(goal, { o: 1 }, m('example'), 0.7);
+  
+  // 旁白尾段为纯叙述，给目标一个轻量呼吸提示（tail 补间保证比值 ≥ 0.8）
+  clockRun(t => {
+    if (t > m('example')) {
+      const phase = Math.sin(t * 0.7) * 0.03 + 1;
+      put(goal, { s: phase });
+    }
+  }, dur, { tail: true });
+}],
+
+// beat 2: naive
+['naive', 'Naive approach', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Naive: enumerate everything', { x: 800, y: 100, size: 44, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.5);
+  
+  const idea = T(p, 'list every possible path', 
+    { x: 800, y: 250, size: 34, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
+  tw(idea, { o: 1 }, Math.min(15.2, 16.09), 0.6);
+  
+  // 路径数量爆炸（旁白 S1「穷举所有路径」窗口内逐条列出）
+  const paths = [
+    'A → B → C → D → E',
+    'A → C → B → D → E',
+    'A → C → D → E',
+    'A → C → E',
+    '...'
+  ];
+  
+  let t = 3.5;
+  paths.forEach((path, i) => {
+    const text = T(p, path, 
+      { x: 800, y: 350 + i * 50, size: 24, fill: COL.dim, anchor: 'middle', o: 0 });
+    tw(text, { o: 1 }, t, 0.4);
+    t += 0.25;
+  });
+  
+  // 问题（explore mark 落在「但路径数量会爆炸式增长，城市越多越慢」句首）
+  const problem = T(p, 'the path count explodes!', 
+    { x: 800, y: 650, size: 36, fill: '#e74c3c', anchor: 'middle', o: 0, weight: 700 });
+  tw(problem, { o: 1 }, m('explore'), 0.7);
+  
+  // 解决方案（explosion mark 落在「Dijkstra的核心思想是贪心」句首）
+  const solution = T(p, 'Dijkstra: greedy + priority queue', 
+    { x: 800, y: 730, size: 32, fill: VISITED, anchor: 'middle', o: 0, weight: 600 });
+  tw(solution, { o: 1 }, m('explosion'), 0.7);
+  
+  // greedy mark 落在「这个The greedy choice为什么正确？」句首 —— 给出指向下一节的指针
+  const question = T(p, 'why is greedy correct? proof next', 
+    { x: 800, y: 800, size: 26, fill: SECONDARY, anchor: 'middle', o: 0 });
+  tw(question, { o: 1 }, m('greedy'), 0.7);
+}],
+
+// beat 3: greedy_proof
+['greedy_proof', 'Why greedy works', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'The greedy choice', { x: 800, y: 100, size: 48, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.5);
+  
+  const strategy = T(p, 'always take the nearest node so far', 
+    { x: 800, y: 220, size: 34, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
+  tw(strategy, { o: 1 }, m('insight') - 3.0, 0.6);
+  
+  // Key insight
+  const insight = T(p, 'Key insight', 
+    { x: 800, y: 320, size: 30, fill: SECONDARY, anchor: 'middle', o: 0, weight: 600 });
+  tw(insight, { o: 1 }, m('insight'), 0.5);
+  
+  const proof1 = T(p, 'with non-negative weights', 
+    { x: 800, y: 390, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(proof1, { o: 1 }, m('positive') - 1.0, 0.5);
+  
+  const proof2 = T(p, 'a settled distance is never updated again', 
+    { x: 800, y: 440, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(proof2, { o: 1 }, m('positive'), 0.5);
+  
+  const proof3 = T(p, 'because every edge weight is positive', 
+    { x: 800, y: 490, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(proof3, { o: 1 }, Math.min(m('positive') + 1.0, 20.46), 0.5);
+  
+  // 类比
+  const analogy = T(p, 'like a highway: you only get further away', 
+    { x: 800, y: 600, size: 32, fill: VISITED, anchor: 'middle', o: 0, weight: 600 });
+  tw(analogy, { o: 1 }, m('proof'), 0.7);
+}],
+
+// beat 4: relax
+['relax', 'Relaxation', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Relaxation', { x: 800, y: 100, size: 48, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.5);
+  
+  const def = T(p, 'the core step: update the shortest distance', 
+    { x: 800, y: 200, size: 30, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
+  tw(def, { o: 1 }, m('relax'), 0.6);
+  
+  // 公式
+  const formula = T(p, 'if  dist[u] + weight(u,v) < dist[v]:', 
+    { x: 800, y: 320, size: 28, fill: '#ece8dc', anchor: 'middle', o: 0, weight: 500 });
+  tw(formula, { o: 1 }, Math.min(9.84, 18.61), 0.6);
+  
+  const update = T(p, 'dist[v] = dist[u] + weight(u,v)', 
+    { x: 850, y: 380, size: 28, fill: SECONDARY, anchor: 'middle', o: 0, weight: 600 });
+  tw(update, { o: 1 }, Math.min(12.3, 18.61), 0.6);
+  
+  // 示例
+  const exampleG = G(p, { x: 400, y: 520, o: 0 });
+  mk('circle', { cx: 0, cy: 0, r: 30, fill: CURRENT, stroke: '#2c3e50', 'stroke-width': 2 }, exampleG);
+  T(exampleG, 'u', { x: 0, y: 5, size: 24, fill: '#fff', weight: 600, anchor: 'middle' });
+  T(exampleG, '5', { x: 0, y: -50, size: 20, fill: PRIMARY, weight: 600, anchor: 'middle' });
+  tw(exampleG, { o: 1 }, Math.min(15.99, 18.61), 0.5);
+  
+  const arrow = mk('line', { x1: 430, y1: 520, x2: 570, y2: 520, 
+    stroke: EDGE_ACTIVE, 'stroke-width': 3, opacity: 0 }, p);
+  tw(arrow, { o: 1 }, Math.min(17.22, 18.61), 0.4);
+  /* 这两个节点是**独立的小例子**，与本章那张六城图无关（图上没有权重 3 的边，
+     所以别把这个 3 当作某条边的引用）。小例子内部自洽：dist[u]=5、w(u,v)=3、dist[v]=9，
+     5 + 3 = 8 < 9 所以 v 被松弛成 8，就是右边那个数字变色的动作。 */
+  const w3 = T(p, '3', { x: 500, y: 500, size: 18, fill: '#e74c3c', weight: 600, anchor: 'middle', o: 0 });
+  tw(w3, { o: 1 }, Math.min(17.47, 18.61), 0.4);
+  
+  const exampleV = G(p, { x: 600, y: 520, o: 0 });
+  mk('circle', { cx: 0, cy: 0, r: 30, fill: UNVISITED, stroke: '#2c3e50', 'stroke-width': 2 }, exampleV);
+  T(exampleV, 'v', { x: 0, y: 5, size: 24, fill: '#fff', weight: 600, anchor: 'middle' });
+  const vDist = T(exampleV, '9', { x: 0, y: -50, size: 20, fill: INF_COLOR, weight: 600, anchor: 'middle' });
+  tw(exampleV, { o: 1 }, Math.min(16.61, 18.61), 0.5);
+  
+  // 更新：用 prog() 替代 setTimeout，与引擎时钟同步
+  // update mark 落在「这就像发现了一条更近的路，立刻更新地图」句首 —— vDist 变色动作跟着它走
+  prog(q => {
+    if (q >= 1) {
+      vDist.textContent = '8';
+      vDist.setAttribute('fill', PRIMARY);
+    }
+  }, m('update'), 0.001);
+  tw(vDist, { s: 1.4 }, m('update'), 0.3, out);
+  tw(vDist, { s: 1 }, Math.min(m('update') + 0.3, 18.61), 0.4, io);
+  
+  const result = T(p, 'found a shorter road!', 
+    { x: 800, y: 650, size: 32, fill: VISITED, anchor: 'middle', o: 0, weight: 600 });
+  tw(result, { o: 1 }, m('analogy'), 0.7);
+}],
+
+// beat 5: priority_queue
+['priority_queue', 'Priority queue', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Priority queue', { x: 800, y: 100, size: 48, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.5);
+  
+  const purpose = T(p, 'the accelerator: grab the nearest node fast', 
+    { x: 800, y: 200, size: 30, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
+  tw(purpose, { o: 1 }, Math.min(15.79, 16.74), 0.6);
+  
+  // 对比（pq mark 落在「每次要选距离最近的未访问节点…暴力扫描O(n)」句首）
+  const naive = T(p, 'linear scan: O(n)', 
+    { x: 400, y: 320, size: 28, fill: '#e74c3c', anchor: 'middle', o: 0, weight: 600 });
+  tw(naive, { o: 1 }, m('pq'), 0.5);
+  
+  // naive_scan mark 落在「用最小堆实现…只需O(log n)」句首
+  const heap = T(p, 'min-heap: O(log n)', 
+    { x: 1200, y: 320, size: 28, fill: VISITED, anchor: 'middle', o: 0, weight: 600 });
+  tw(heap, { o: 1 }, m('naive_scan'), 0.5);
+  
+  // 最小堆可视化
+  const heapG = G(p, { x: 800, y: 450, o: 0 });
+  
+  // 堆的三层结构
+  const nodes = [
+    { x: 0, y: 0, val: '3' },
+    { x: -80, y: 80, val: '5' },
+    { x: 80, y: 80, val: '7' },
+    { x: -120, y: 160, val: '8' },
+    { x: -40, y: 160, val: '9' },
+  ];
+  
+  nodes.forEach((node, i) => {
+    const g = G(heapG, { x: node.x, y: node.y });
+    mk('circle', { r: 25, fill: i === 0 ? CURRENT : UNVISITED, 
+      stroke: '#2c3e50', 'stroke-width': 2 }, g);
+    T(g, node.val, { x: 0, y: 5, size: 20, fill: '#fff', weight: 600, anchor: 'middle' });
+  });
+  
+  tw(heapG, { o: 1 }, Math.min(m('naive_scan') + 1.0, 16.74), 0.7);
+  
+  // complexity（heap mark 落在「这把总Time从O(n²)降到了O((n+m)log n)」句首）
+  const complexity = T(p, 'total: O(n²) → O((n+m) log n)', 
+    { x: 800, y: 680, size: 32, fill: SECONDARY, anchor: 'middle', o: 0, weight: 600 });
+  tw(complexity, { o: 1 }, m('heap'), 0.7);
+  
+  clockRun(t => {
+    if (t > m('heap')) {
+      const phase = Math.sin(t * 0.6) * 0.03 + 1;
+      put(complexity, { s: phase });
+    }
+  }, dur, { tail: true });
+}],
+
+// beat 6: demo_step
+['demo_step', 'Demo: initialise', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Running it', { x: 800, y: 60, size: 40, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, m('run') - 1.0, 0.5);
+  
+  // 绘制图
+  const graph = drawGraph(p);
+  tw(graph, { o: 1 }, m('run'), 0.5);
+  
+  // 距离标签
+  const labels = drawDistanceLabels(p);
+  tw(labels, { o: 1 }, Math.min(m('run') + 0.5, 14.38), 0.5);
+  
+  // 初始化
+  updateDistance(labels, 'A', 0, m('init'));
+  updateNodeColor(graph._nodes, 'A', CURRENT, Math.min(m('init') + 0.5, 14.38));
+  
+  // 三句提示原先挤在 y=720 / 750 / 770（行高约 36px，节距仅 20~30px），
+  // 末两句重叠 3810px²。图的内容到 y≈665 为止，下面 665…900 有整块空地，
+  // 改为按出现顺序自上而下撑开成 45px 节距。
+  const step = T(p, 'step 1: A = 0, everyone else = ∞', 
+    { x: 800, y: 700, size: 26, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
+  tw(step, { o: 1 }, Math.min(m('init') + 1.0, 14.38), 0.6);
+  
+  // 循环提示
+  const loop = T(p, 'loop: pop the min → relax → update', 
+    { x: 800, y: 745, size: 26, fill: SECONDARY, anchor: 'middle', o: 0, weight: 600 });
+  tw(loop, { o: 1 }, m('loop'), 0.6);
+  
+  const watch = T(p, 'watch the labels change one by one', 
+    { x: 800, y: 790, size: 24, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(watch, { o: 1 }, Math.min(m('loop') + 1.0, 14.38), 0.6);
+}],
+
+// beat 7: demo_middle
+['demo_middle', 'Demo: relaxing', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Relax the neighbours', { x: 800, y: 60, size: 40, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, m('first_step') - 2.0, 0.5);
+  
+  const graph = drawGraph(p);
+  tw(graph, { o: 1 }, m('first_step') - 1.5, 0.3);
+  
+  const labels = drawDistanceLabels(p);
+  tw(labels, { o: 1 }, m('first_step') - 1.5, 0.3);
+  
+  // 恢复状态
+  updateDistance(labels, 'A', 0, m('first_step') - 1.0);
+  updateNodeColor(graph._nodes, 'A', CURRENT, m('first_step') - 1.0);
+  
+  // A 的邻居：B(4), C(2)
+  highlightEdge(graph._edges, 'A', 'B', EDGE_ACTIVE, m('first_step'));
+  updateDistance(labels, 'B', 4, Math.min(m('first_step') + 0.5, 20.12));
+  
+  highlightEdge(graph._edges, 'A', 'C', EDGE_ACTIVE, Math.min(m('first_step') + 1.5, 20.12));
+  updateDistance(labels, 'C', 2, Math.min(m('first_step') + 2.0, 20.12));
+  
+  // 选择 C（距离最小）
+  updateNodeColor(graph._nodes, 'A', VISITED, m('pick_c'));
+  updateNodeColor(graph._nodes, 'C', CURRENT, Math.min(m('pick_c') + 0.5, 20.12));
+  
+  // C 的邻居。
+  // 旧版这里写的是 updateDistance(labels, 'D', 7, m('update_d'))，旁白也念「2加5等于7」。
+  // 两个数都不对：经 C 走 C-D 的边权是 8（2+8=10），而 D 最终的真值是 8（A-C-B-D = 2+1+5）。
+  // 7 既不是松弛值也不是最终值 —— 学生记住的是这道错的算式。真值用 demo-truth.js 算过。
+  highlightEdge(graph._edges, 'C', 'D', EDGE_ACTIVE, m('update_d') - 0.5);
+  const noteD = T(p, 'D: ∞ → 10 (via C: 2 + 8)', {
+    x: 800, y: 700, size: 26, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
+  tw(noteD, { o: 1 }, m('update_d'), 0.5);
+  updateDistance(labels, 'D', 10, m('update_d'));
+  
+  highlightEdge(graph._edges, 'C', 'B', EDGE_ACTIVE, m('update_b') - 0.5);
+  updateDistance(labels, 'B', 3, m('update_b'));
+  
+  const note = T(p, 'B: 4 → 3 (via C is closer)', 
+    { x: 800, y: 750, size: 26, fill: VISITED, anchor: 'middle', o: 0, weight: 600 });
+  tw(note, { o: 1 }, Math.min(m('update_b') + 0.5, 20.12), 0.7);
+}],
+
+// beat 8: demo_end
+['demo_end', 'Demo: done', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Keep going', { x: 800, y: 60, size: 40, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.5);
+  
+  const graph = drawGraph(p);
+  tw(graph, { o: 1 }, 0.3, 0.3);
+  
+  const labels = drawDistanceLabels(p);
+  tw(labels, { o: 1 }, 0.3, 0.3);
+  
+  // 上一步（处理完 C）的状态：A=0 C=2 B=3，D 经 C 松弛为 2+8=10。
+  // 旧版写 D=7 —— 既不是松弛值 10，也不是最终值 8（A-C-B-D = 2+1+5）；
+  // 随后 E=9 / F=13 也跟着错：D 的真值是 8，E=8+2=10，F=8+6=14，再由 E 招低到 10+3=13。
+  updateDistance(labels, 'A', 0, 0.5);
+  updateDistance(labels, 'B', 3, 0.5);
+  updateDistance(labels, 'C', 2, 0.5);
+  updateDistance(labels, 'D', 10, 0.5);
+  
+  updateNodeColor(graph._nodes, 'A', VISITED, 0.5);
+  updateNodeColor(graph._nodes, 'C', VISITED, 0.5);
+  updateNodeColor(graph._nodes, 'B', CURRENT, 0.5);
+  
+  // 取出 B（距离 3）：松弛 B-D，3+5=8 比 10 更近
+  const note = T(p, 'D: 10 → 8 (via B: 3 + 5)', {
+    x: 800, y: 700, size: 26, fill: VISITED, anchor: 'middle', o: 0, weight: 600 });
+  updateNodeColor(graph._nodes, 'B', VISITED, m('pick_b'));
+  highlightEdge(graph._edges, 'B', 'D', EDGE_ACTIVE, Math.min(m('pick_b') + 0.4, 27.18));
+  tw(note, { o: 1 }, m('relax_d'), 0.4);
+  updateDistance(labels, 'D', 8, Math.min(m('relax_d') + 0.3, 27.18));
+  
+  // 取出 D（距离 8）：松弛 E、8+2=10；松弛 F、8+6=14
+  updateNodeColor(graph._nodes, 'D', CURRENT, m('pick_d'));
+  highlightEdge(graph._edges, 'D', 'E', EDGE_ACTIVE, Math.min(m('pick_d') + 0.3, 27.18));
+  updateDistance(labels, 'E', 10, Math.min(m('pick_d') + 0.7, 27.18));
+  highlightEdge(graph._edges, 'D', 'F', EDGE_ACTIVE, Math.min(m('pick_d') + 1.4, 27.18));
+  updateDistance(labels, 'F', 14, Math.min(m('pick_d') + 1.8, 27.18));
+  updateNodeColor(graph._nodes, 'D', VISITED, Math.min(m('pick_d') + 2.4, 27.18));
+  
+  // 取出 E（距离 10）：再把 F 从 14 松弛到 10+3=13
+  updateNodeColor(graph._nodes, 'E', CURRENT, m('relax_f'));
+  highlightEdge(graph._edges, 'E', 'F', EDGE_ACTIVE, Math.min(m('relax_f') + 0.2, 27.18));
+  tw(note, { _text: 'F: 14 → 13 (via E: 10 + 3)' }, Math.min(m('relax_f') + 0.4, 27.18), 0.2);
+  updateDistance(labels, 'F', 13, Math.min(m('relax_f') + 0.7, 27.18));
+  
+  // 最终结果
+  updateNodeColor(graph._nodes, 'E', VISITED, m('final') - 0.6);
+  updateNodeColor(graph._nodes, 'F', VISITED, m('final') - 0.2);
+  tw(note, { o: 0 }, m('final'), 0.3);
+  
+  const result = T(p, 'every node settled!', 
+    { x: 800, y: 750, size: 30, fill: VISITED, anchor: 'middle', o: 0, weight: 700 });
+  tw(result, { o: 1 }, Math.min(m('final') + 0.2, 27.18), 0.7);
+}],
+
+// beat 9: complexity
+['complexity', 'Complexity', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Complexity', { x: 800, y: 100, size: 48, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.5);
+  
+  // Time
+  const timeTitle = T(p, 'Time', 
+    { x: 800, y: 220, size: 36, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
+  tw(timeTitle, { o: 1 }, Math.min(9.24, 19.40), 0.5);
+  
+  const timeFormula = T(p, 'O((V + E) log V)', 
+    { x: 800, y: 280, size: 40, fill: SECONDARY, anchor: 'middle', o: 0, weight: 700 });
+  tw(timeFormula, { o: 1 }, Math.min(15.41, 19.40), 0.6);
+  
+  const timeExplain = T(p, 'V nodes, E edges', 
+    { x: 800, y: 340, size: 24, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(timeExplain, { o: 1 }, Math.min(18.18, 19.40), 0.5);
+  
+  // Space（time mark 落在「Space：O(V+E)，存储距离数组和图」句首）
+  const spaceTitle = T(p, 'Space', 
+    { x: 800, y: 440, size: 36, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
+  tw(spaceTitle, { o: 1 }, m('time'), 0.5);
+  
+  const spaceFormula = T(p, 'O(V + E)', 
+    { x: 800, y: 500, size: 40, fill: SECONDARY, anchor: 'middle', o: 0, weight: 700 });
+  tw(spaceFormula, { o: 1 }, Math.min(m('time') + 2.2, 19.40), 0.6);
+  
+  // 限制（space mark 落在「注意：Dijkstra只适用于非负权重的图」句首）
+  const constraint = T(p, 'caveat: non-negative weights only', 
+    { x: 800, y: 620, size: 30, fill: '#e74c3c', anchor: 'middle', o: 0, weight: 600 });
+  tw(constraint, { o: 1 }, m('space'), 0.7);
+  
+  // alternative（constraint mark 落在「如果有负权重，要用Bellman-Ford算法」句首）
+  const alternative = T(p, 'negative weights? use Bellman-Ford', 
+    { x: 800, y: 680, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(alternative, { o: 1 }, m('constraint'), 0.5);
+}],
+
+// beat 10: applications
+['applications', 'Where it is used', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Where Dijkstra runs', { x: 800, y: 100, size: 48, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.5);
+  
+  const apps = [
+    { icon: '🗺️', name: 'Navigation', desc: 'Google Maps / Apple Maps', y: 240, t: m('apps') },
+    { icon: '🌐', name: 'Network routing', desc: 'OSPF', y: 340, t: m('examples') },
+    { icon: '🎮', name: 'Game AI', desc: 'pathfinding', y: 440, t: Math.min(m('examples') + 2.2, 16.02) }
+  ];
+  
+  apps.forEach(app => {
+    const g = G(p, { x: 400, y: app.y, o: 0 });
+    T(g, app.icon, { x: 0, y: 0, size: 48, anchor: 'middle' });
+    T(g, app.name, { x: 100, y: -10, size: 32, fill: PRIMARY, weight: 600 });
+    T(g, app.desc, { x: 100, y: 25, size: 24, fill: COL.dim });
+    tw(g, { o: 1 }, app.t, 0.6);
+  });
+  
+  // A* 算法（astar mark：「A*算法就是在Dijkstra上加了启发函数」）
+  const astar = T(p, 'A* = Dijkstra + a heuristic', 
+    { x: 800, y: 600, size: 32, fill: SECONDARY, anchor: 'middle', o: 0, weight: 600 });
+  tw(astar, { o: 1 }, m('astar'), 0.7);
+  
+  const summary = T(p, 'graph algorithms: essential tools', 
+    { x: 800, y: 680, size: 30, fill: VISITED, anchor: 'middle', o: 0, weight: 600 });
+  tw(summary, { o: 1 }, Math.min(15.49, 16.02), 0.7);
+}],
+
+// beat 11: summary
+['summary', 'Recap', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'The steps', { x: 800, y: 100, size: 48, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.5);
+  
+  // summary mark：「总结一下Dijkstra算法」—— 先给出回顾指针
+  const lead = T(p, 'Dijkstra in five steps', 
+    { x: 800, y: 160, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(lead, { o: 1 }, m('summary'), 0.6);
+  
+  const steps = [
+    '1. init: start = 0, rest = ∞',
+    '2. greedy: take the nearest unvisited node',
+    '3. relax: update the neighbours',
+    '4. mark it visited',
+    '5. repeat 2-4 until nothing is left'
+  ];
+  
+  // 将步骤按 marks 对齐：step1 在 summary 窗口（lead 之后错开 1s），step2-5 各落各的句首
+  const stepMarks = [Math.min(m('summary') + 1.0, 19.30), m('init_summary'), m('greedy_summary'), Math.min(m('greedy_summary') + 1.8, 19.30), m('relax_summary')];
+  steps.forEach((step, i) => {
+    const text = T(p, step, 
+      { x: 350, y: 220 + i * 70, size: 28, fill: PRIMARY, o: 0, weight: 500 });
+    tw(text, { o: 1 }, stepMarks[i], 0.6);
+  });
+  
+  const key = T(p, 'the essence: greedy + a heap', 
+    { x: 800, y: 650, size: 36, fill: SECONDARY, anchor: 'middle', o: 0, weight: 700 });
+  tw(key, { o: 1 }, m('done'), 0.7);
+  
+  const beauty = T(p, 'short, fast, useful', 
+    { x: 800, y: 720, size: 32, fill: VISITED, anchor: 'middle', o: 0, weight: 600 });
+  tw(beauty, { o: 1 }, Math.min(m('done') + 1.6, 19.30), 0.7);
+  
+  clockRun(t => {
+    if (t > m('done')) {
+      const phase = Math.sin(t * 0.6) * 0.03 + 1;
+      put(title, { s: phase });
+    }
+  }, dur, { tail: true });
+}]
+
+];
+
+// 练习题
+let QUIZ = [
+  {
+    q: 'With a min-heap, Dijkstra’s time complexity is?',
+    a: ['O((V+E) log V)', 'O(V²)', 'O(E log V)', 'O(V log E)']
+  },
+  {
+    q: 'Which graph can Dijkstra not handle?',
+    a: ['one with negative edge weights', 'one with cycles', 'an undirected one', 'a dense one']
+  },
+  {
+    q: 'In Dijkstra, what does relaxation do?',
+    a: ['updates a node’s shortest distance', 'deletes redundant edges', 'merges adjacent nodes', 'detects cycles']
+  }
+];
+
+BEATS = BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+window.BEATS = BEATS;
+boot();
+
+if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS, QUIZ };
+</script>
+<script src="../../analytics-config.js"></script>
+<script src="../../analytics.js"></script>
+</body>
+</html>

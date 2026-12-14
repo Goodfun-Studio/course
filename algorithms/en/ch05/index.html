@@ -253,15 +253,15 @@ let BEATS = [
   // 说明文字
   const desc1 = T(p, 'node = city', 
     { x: 200, y: 200, size: 26, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
-  tw(desc1, { o: 1 }, Math.min(m('weighted') + 1.5, 17.38), 0.5);
+  tw(desc1, { o: 1 }, m('weighted') + 1.50, 0.5);
   
   const desc2 = T(p, 'edge = road', 
     { x: 200, y: 250, size: 26, fill: SECONDARY, anchor: 'middle', o: 0, weight: 600 });
-  tw(desc2, { o: 1 }, Math.min(m('weighted') + 3.0, 17.38), 0.5);
+  tw(desc2, { o: 1 }, m('weighted') + 3.00, 0.5);
   
   const desc3 = T(p, 'weight = distance', 
     { x: 200, y: 300, size: 26, fill: '#e74c3c', anchor: 'middle', o: 0, weight: 600 });
-  tw(desc3, { o: 1 }, Math.min(m('weighted') + 4.5, 17.38), 0.5);
+  tw(desc3, { o: 1 }, m('weighted') + 4.50, 0.5);
   
   // structure mark：「我们的例子：六个城市，用道路相连，数字是路程公里数」
   const eg = T(p, '6 cities, edge numbers = km', 
@@ -352,7 +352,7 @@ let BEATS = [
   
   const proof3 = T(p, 'because every edge weight is positive', 
     { x: 800, y: 490, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
-  tw(proof3, { o: 1 }, Math.min(m('positive') + 1.0, 20.46), 0.5);
+  tw(proof3, { o: 1 }, m('positive') + 1.00, 0.5);
   
   // 类比
   const analogy = T(p, 'like a highway: you only get further away', 
@@ -411,7 +411,7 @@ let BEATS = [
     }
   }, m('update'), 0.001);
   tw(vDist, { s: 1.4 }, m('update'), 0.3, out);
-  tw(vDist, { s: 1 }, Math.min(m('update') + 0.3, 18.61), 0.4, io);
+  tw(vDist, { s: 1 }, m('update') + 0.30, 0.4, io);
   
   const result = T(p, 'found a shorter road!', 
     { x: 800, y: 650, size: 32, fill: VISITED, anchor: 'middle', o: 0, weight: 600 });
@@ -458,7 +458,7 @@ let BEATS = [
     T(g, node.val, { x: 0, y: 5, size: 20, fill: '#fff', weight: 600, anchor: 'middle' });
   });
   
-  tw(heapG, { o: 1 }, Math.min(m('naive_scan') + 1.0, 16.74), 0.7);
+  tw(heapG, { o: 1 }, m('naive_scan') + 1.00, 0.7);
   
   // complexity（heap mark 落在「这把总Time从O(n²)降到了O((n+m)log n)」句首）
   const complexity = T(p, 'total: O(n²) → O((n+m) log n)', 
@@ -486,18 +486,18 @@ let BEATS = [
   
   // 距离标签
   const labels = drawDistanceLabels(p);
-  tw(labels, { o: 1 }, Math.min(m('run') + 0.5, 14.38), 0.5);
+  tw(labels, { o: 1 }, m('run') + 0.50, 0.5);
   
   // 初始化
   updateDistance(labels, 'A', 0, m('init'));
-  updateNodeColor(graph._nodes, 'A', CURRENT, Math.min(m('init') + 0.5, 14.38));
+  updateNodeColor(graph._nodes, 'A', CURRENT, m('init') + 0.50);
   
   // 三句提示原先挤在 y=720 / 750 / 770（行高约 36px，节距仅 20~30px），
   // 末两句重叠 3810px²。图的内容到 y≈665 为止，下面 665…900 有整块空地，
   // 改为按出现顺序自上而下撑开成 45px 节距。
   const step = T(p, 'step 1: A = 0, everyone else = ∞', 
     { x: 800, y: 700, size: 26, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
-  tw(step, { o: 1 }, Math.min(m('init') + 1.0, 14.38), 0.6);
+  tw(step, { o: 1 }, m('init') + 1.00, 0.6);
   
   // 循环提示
   const loop = T(p, 'loop: pop the min → relax → update', 
@@ -506,7 +506,7 @@ let BEATS = [
   
   const watch = T(p, 'watch the labels change one by one', 
     { x: 800, y: 790, size: 24, fill: COL.dim, anchor: 'middle', o: 0 });
-  tw(watch, { o: 1 }, Math.min(m('loop') + 1.0, 14.38), 0.6);
+  tw(watch, { o: 1 }, m('loop') + 1.00, 0.6);
 }],
 
 // beat 7: demo_middle
@@ -528,14 +528,14 @@ let BEATS = [
   
   // A 的邻居：B(4), C(2)
   highlightEdge(graph._edges, 'A', 'B', EDGE_ACTIVE, m('first_step'));
-  updateDistance(labels, 'B', 4, Math.min(m('first_step') + 0.5, 20.12));
+  updateDistance(labels, 'B', 4, m('first_step') + 0.50);
   
-  highlightEdge(graph._edges, 'A', 'C', EDGE_ACTIVE, Math.min(m('first_step') + 1.5, 20.12));
-  updateDistance(labels, 'C', 2, Math.min(m('first_step') + 2.0, 20.12));
+  highlightEdge(graph._edges, 'A', 'C', EDGE_ACTIVE, m('first_step') + 1.50);
+  updateDistance(labels, 'C', 2, m('first_step') + 2.00);
   
   // 选择 C（距离最小）
   updateNodeColor(graph._nodes, 'A', VISITED, m('pick_c'));
-  updateNodeColor(graph._nodes, 'C', CURRENT, Math.min(m('pick_c') + 0.5, 20.12));
+  updateNodeColor(graph._nodes, 'C', CURRENT, m('pick_c') + 0.50);
   
   // C 的邻居。
   // 旧版这里写的是 updateDistance(labels, 'D', 7, m('update_d'))，旁白也念「2加5等于7」。
@@ -552,7 +552,7 @@ let BEATS = [
   
   const note = T(p, 'B: 4 → 3 (via C is closer)', 
     { x: 800, y: 750, size: 26, fill: VISITED, anchor: 'middle', o: 0, weight: 600 });
-  tw(note, { o: 1 }, Math.min(m('update_b') + 0.5, 20.12), 0.7);
+  tw(note, { o: 1 }, m('update_b') + 0.45, 0.7);
 }],
 
 // beat 8: demo_end
@@ -584,23 +584,23 @@ let BEATS = [
   const note = T(p, 'D: 10 → 8 (via B: 3 + 5)', {
     x: 800, y: 700, size: 26, fill: VISITED, anchor: 'middle', o: 0, weight: 600 });
   updateNodeColor(graph._nodes, 'B', VISITED, m('pick_b'));
-  highlightEdge(graph._edges, 'B', 'D', EDGE_ACTIVE, Math.min(m('pick_b') + 0.4, 27.18));
+  highlightEdge(graph._edges, 'B', 'D', EDGE_ACTIVE, m('pick_b') + 0.40);
   tw(note, { o: 1 }, m('relax_d'), 0.4);
-  updateDistance(labels, 'D', 8, Math.min(m('relax_d') + 0.3, 27.18));
+  updateDistance(labels, 'D', 8, m('relax_d') + 0.30);
   
   // 取出 D（距离 8）：松弛 E、8+2=10；松弛 F、8+6=14
   updateNodeColor(graph._nodes, 'D', CURRENT, m('pick_d'));
-  highlightEdge(graph._edges, 'D', 'E', EDGE_ACTIVE, Math.min(m('pick_d') + 0.3, 27.18));
-  updateDistance(labels, 'E', 10, Math.min(m('pick_d') + 0.7, 27.18));
-  highlightEdge(graph._edges, 'D', 'F', EDGE_ACTIVE, Math.min(m('pick_d') + 1.4, 27.18));
-  updateDistance(labels, 'F', 14, Math.min(m('pick_d') + 1.8, 27.18));
-  updateNodeColor(graph._nodes, 'D', VISITED, Math.min(m('pick_d') + 2.4, 27.18));
+  highlightEdge(graph._edges, 'D', 'E', EDGE_ACTIVE, m('pick_d') + 0.30);
+  updateDistance(labels, 'E', 10, m('pick_d') + 0.70);
+  highlightEdge(graph._edges, 'D', 'F', EDGE_ACTIVE, m('pick_d') + 1.40);
+  updateDistance(labels, 'F', 14, m('pick_d') + 1.80);
+  updateNodeColor(graph._nodes, 'D', VISITED, m('pick_d') + 2.40);
   
   // 取出 E（距离 10）：再把 F 从 14 松弛到 10+3=13
   updateNodeColor(graph._nodes, 'E', CURRENT, m('relax_f'));
-  highlightEdge(graph._edges, 'E', 'F', EDGE_ACTIVE, Math.min(m('relax_f') + 0.2, 27.18));
-  tw(note, { _text: 'F: 14 → 13 (via E: 10 + 3)' }, Math.min(m('relax_f') + 0.4, 27.18), 0.2);
-  updateDistance(labels, 'F', 13, Math.min(m('relax_f') + 0.7, 27.18));
+  highlightEdge(graph._edges, 'E', 'F', EDGE_ACTIVE, m('relax_f') + 0.20);
+  tw(note, { _text: 'F: 14 → 13 (via E: 10 + 3)' }, m('relax_f') + 0.40, 0.2);
+  updateDistance(labels, 'F', 13, m('relax_f') + 0.70);
   
   // 最终结果
   updateNodeColor(graph._nodes, 'E', VISITED, m('final') - 0.6);
@@ -609,7 +609,7 @@ let BEATS = [
   
   const result = T(p, 'every node settled!', 
     { x: 800, y: 750, size: 30, fill: VISITED, anchor: 'middle', o: 0, weight: 700 });
-  tw(result, { o: 1 }, Math.min(m('final') + 0.2, 27.18), 0.7);
+  tw(result, { o: 1 }, m('final') + 0.20, 0.7);
 }],
 
 // beat 9: complexity
@@ -639,7 +639,7 @@ let BEATS = [
   
   const spaceFormula = T(p, 'O(V + E)', 
     { x: 800, y: 500, size: 40, fill: SECONDARY, anchor: 'middle', o: 0, weight: 700 });
-  tw(spaceFormula, { o: 1 }, Math.min(m('time') + 2.2, 19.40), 0.6);
+  tw(spaceFormula, { o: 1 }, m('time') + 2.20, 0.6);
   
   // 限制（space mark 落在「注意：Dijkstra只适用于非负权重的图」句首）
   const constraint = T(p, 'caveat: non-negative weights only', 
@@ -662,7 +662,7 @@ let BEATS = [
   const apps = [
     { icon: '🗺️', name: 'Navigation', desc: 'Google Maps / Apple Maps', y: 240, t: m('apps') },
     { icon: '🌐', name: 'Network routing', desc: 'OSPF', y: 340, t: m('examples') },
-    { icon: '🎮', name: 'Game AI', desc: 'pathfinding', y: 440, t: Math.min(m('examples') + 2.2, 16.02) }
+    { icon: '🎮', name: 'Game AI', desc: 'pathfinding', y: 440, t: m('examples') + 2.20 }
   ];
   
   apps.forEach(app => {
@@ -704,7 +704,7 @@ let BEATS = [
   ];
   
   // 将步骤按 marks 对齐：step1 在 summary 窗口（lead 之后错开 1s），step2-5 各落各的句首
-  const stepMarks = [Math.min(m('summary') + 1.0, 19.30), m('init_summary'), m('greedy_summary'), Math.min(m('greedy_summary') + 1.8, 19.30), m('relax_summary')];
+  const stepMarks = [m('summary') + 1.00, m('init_summary'), m('greedy_summary'), m('greedy_summary') + 1.80, m('relax_summary')];
   steps.forEach((step, i) => {
     const text = T(p, step, 
       { x: 350, y: 220 + i * 70, size: 28, fill: PRIMARY, o: 0, weight: 500 });
@@ -717,7 +717,7 @@ let BEATS = [
   
   const beauty = T(p, 'short, fast, useful', 
     { x: 800, y: 720, size: 32, fill: VISITED, anchor: 'middle', o: 0, weight: 600 });
-  tw(beauty, { o: 1 }, Math.min(m('done') + 1.6, 19.30), 0.7);
+  tw(beauty, { o: 1 }, m('done') + 1.60, 0.7);
   
   clockRun(t => {
     if (t > m('done')) {

@@ -117,7 +117,7 @@ let BEATS = [
     const g = card(p, c.x, 250, 400, 110, GREEN, m('fast') + i * .5);
     cen(T(g, c.t, { x: 0, y: 0, size: 25, fill: GREEN, anchor: 'middle', weight: 700 }));
   });
-  notes(p, 'as if good design could solve anything', 350, Math.min(m('fast') + 1.6, 33.82), DIM);
+  notes(p, 'as if good design could solve anything', 350, m('fast') + 1.60, DIM);
 
   // problem：三个"题面很简单"的例外
   const probs = ['TSP: visit every city, return, how short?',
@@ -243,8 +243,8 @@ let BEATS = [
     });
   });
   arw(p, 560, 660, 470, CYAN, m('how') + .3);
-  arw(p, 810, 900, 470, CYAN, Math.min(m('how') + 1.1, 32.26));
-  arw(p, 1050, 1140, 470, CYAN, Math.min(m('how') + 1.9, 32.26));
+  arw(p, 810, 900, 470, CYAN, m('how') + 1.10);
+  arw(p, 1050, 1140, 470, CYAN, m('how') + 1.90);
 
   // claim：A 能解 ⇒ B 就能解
   const cl = card(p, 800, 640, 1000, 70, GREEN, m('claim'));
@@ -288,7 +288,7 @@ let BEATS = [
 
   // 收尾一句（同时把本 beat 的动画尾拉到接近 dur，否则比值只有 0.78）
   const tail = T(p, 'remember the direction: hard flows toward the easy side', { x: 800, y: 848, size: 24, fill: GOLD, anchor: 'middle', weight: 600, o: 0 });
-  tw(tail, { o: 1 }, Math.min(m('reading') + 3.2, 31.40), .6);
+  tw(tail, { o: 1 }, m('reading') + 0.20, .6);
 }],
 
 /* ---- 6 ---- */
@@ -418,7 +418,7 @@ let BEATS = [
 
   // proof：一句证明
   notes(p, 'proof: both ends in S ⟺ S is not independent', 430, m('proof'), CYAN);
-  notes(p, 'every edge caught by V∖S ⟺ V∖S is a cover', 490, Math.min(m('proof') + 1.2, 35.29), CYAN);
+  notes(p, 'every edge caught by V∖S ⟺ V∖S is a cover', 490, m('proof') + 1.20, CYAN);
 
   // how：所以归约是"取补"
   const hw = card(p, 800, 610, 900, 74, PURPLE, m('how'));
@@ -487,7 +487,7 @@ let BEATS = [
 
   const nx = G(p, { o: 0 });
   mk('ellipse', { cx: 800, cy: 420, rx: 110, ry: 120, fill: 'rgba(255,107,107,.18)', stroke: RED, 'stroke-width': 3 }, nx);
-  tw(nx, { o: 1 }, Math.min(m('intersect') + 1.0, 30.39), .5);
+  tw(nx, { o: 1 }, m('intersect') + 1.00, .5);
   T(nx, 'NP-complete', { x: 800, y: 420, size: 22, fill: RED, anchor: 'middle', weight: 700 });
 
   // first：3-SAT 是第一个
@@ -521,7 +521,7 @@ let BEATS = [
     cen(T(g, n.s, { x: 0, y: 0, size: 25, fill: n.c, anchor: 'middle', weight: 700 }));
     if (i > 0) arw(p, nodes[i - 1].x + 140, n.x - 140, 320, GOLD, m('pieces') + i * .5 - .2);
   });
-  notes(p, 'all NP → 3-SAT → independent set → vertex cover …', 410, Math.min(m('pieces') + 2.0, 33.20), DIM);
+  notes(p, 'all NP → 3-SAT → independent set → vertex cover …', 410, m('pieces') + 2.00, DIM);
 
   // consequence：反着走的意义
   const cs = card(p, 800, 530, 1160, 84, RED, m('consequence'));

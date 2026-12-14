@@ -143,19 +143,38 @@ function scaleAbsoluteTimes(src, ch) {
 
     // 如果按比例缩放后，最晚的动画仍然明显早于旁白结束（老章节常见），
     // 就把整节等比拉长，让最晚的动画落在 0.9 × dur —— 否则后半段画面静止，比值不合格。
-    if (maxT > 0 && enDur && maxT * factor < 0.85 * enDur) {
+    // 只有「纯绝对时间」的节才能用拉伸：如果这一节里还有 m('...') 驱动的动画，
+    // 字面时间的最大值就不是最后一处动画（ch06 best_case：最大字面 8.0，但 mark 到 97 秒），
+    // 拉伸会把整节乘成 11 倍，动画全跑到结尾去。
+    const hasMarks = /\bm\(\s*'[a-z0-9_-]+'\s*\)/.test(block);
+    if (!hasMarks && maxT > 0 && enDur && maxT * factor < 0.85 * enDur) {
       const target = 0.9 * enDur;
       factor = target / maxT;
     }
 
     // mark 偏移量也要钳位：m('reading') + 3.2 在更短的英文 beat 里会落到 dur 之外，
     // 那一行字就永远不会出现（dead-elements 会报出来）。
+    // m('x') + K：不能简单钳到 dur-0.8 —— 那样收尾元素只在最后 0.8 秒闪一下，
+    // 比值虽然漂亮（≈0.98）但人看不见。按「落在本 beat 的 88% 处」重算偏移量。
     if (enDur) {
-      const cap = Math.max(0.5, enDur - 0.8).toFixed(2);
+      const marks = (enT && enT[idx[i].id] && enT[idx[i].id].marks) || {};
       block = block.replace(
-        /(\bm\('[a-z0-9_-]+'\)\s*\+\s*)(\d+(?:\.\d+)?)/g,
-        (full, pre, num) => `Math.min(${pre}${num}, ${cap})`);   // 钳的是「和」，不是偏移量
+        /\bm\('([a-z0-9_-]+)'\)\s*\+\s*(\d+(?:\.\d+)?)/g,
+        (full, name, num) => {
+          const t = marks[name];
+          if (t === undefined) return full;
+          const want = 0.88 * enDur - t;                 // 想让收尾落在 88% 处需要的偏移
+          const k = Math.max(0.2, Math.min(parseFloat(num), want));
+          return `m('${name}') + ${k.toFixed(2)}`;
+        });
     }
+
+    // 「最后一个 mark 之后还剩多少时间」算出来的时长，英文里可能变成负数或接近零
+    // （ch06：m('benchmark') 落在 99%，dur - m - 1.5 = -0.5 → 那个 tween 永不完成、元素永不显示）。
+    // 给它一个下限，保住那句画面文字。
+    block = block.replace(
+      /dur\s*-\s*m\('[a-z0-9_-]+'\)(?:\s*-\s*[\d.]+)?/g,
+      expr => `Math.max(0.2, ${expr})`);
 
     if (Math.abs(factor - 1) > 0.01 || maxT > 0) {
       block = block.replace(TW_RE, (full, pre, num, tail) => {

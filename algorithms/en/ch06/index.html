@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 6 · QuickSort</title>
+<link rel="stylesheet" href="../../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../../lib/engine.js"></script>
+<script src="../../lib/math.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 6, title: 'QuickSort', language: 'en', minutes: 18 };
+
+/* ---------- 颜色 ---------- */
+const UNSORTED = '#8a8f98';
+const PIVOT = '#f5a623';
+const COMPARING = '#4facfe';
+const LESS = '#43e97b';
+const GREATER = '#f093fb';
+const SORTED = '#43e97b';
+const SWAP = '#f5576c';
+
+/* ============================================================
+   2026-12 重建说明（mark 全量接线版）
+   - 音频重合成：edge-tts + WordBoundary 真词边界 → marks.json
+   - timings：dur = ffprobe 实测 + 全章统一 tail 1.00s
+   - 本文件把旁白里的每一个 [[mark]] 都接到画面上：
+     有实质内容的 mark 给真有信息量的变化；纯叙述 mark 只加轻提示并注释。
+   - 数学推导类 mark（math / formula / calc / height）用公式逐项出现。
+   - 密 beat（pivot_choice / recursion）用场景分组 + hide() 换场，不堆成一团。
+   ============================================================ */
+
+/* ---------- 数组柱状图 ---------- */
+// 返回 { g, bars }：g 是整组图（可整组淡入/淡出），bars 是每根柱子（可单独变色）。
+function drawBars(parent, arr, { x = 300, y = 550, w = 1000, maxH = 350, colors = null, labels = true, size = 18 } = {}) {
+  const g = G(parent, { o: 0 });
+  const n = arr.length;
+  const barW = w / n;
+  const maxVal = Math.max(...arr);
+  const bars = [];
+
+  arr.forEach((val, i) => {
+    const h = (val / maxVal) * maxH;
+    const bx = x + i * barW;
+    const by = y - h;
+    const bar = mk('rect', { x: bx + 2, y: by, width: barW - 4, height: h, fill: colors ? colors[i] : UNSORTED, rx: 3 }, g);
+    bars.push(bar);
+    if (labels) {
+      T(g, String(val), { x: bx + barW / 2, y: by - 8, size, fill: COL.chalk, anchor: 'middle' });
+    }
+  });
+  return { g, bars };
+}
+
+/* ---------- 递归树节点（圆角框 + 等宽文字） ---------- */
+function nodeBox(parent, x, y, w, label, color, size = 16) {
+  const g = G(parent, { o: 0 });
+  mk('rect', { x: x - w / 2, y: y - 25, width: w, height: 50, rx: 8, fill: mix(color, COL.board, 0.3), stroke: color, 'stroke-width': 2 }, g);
+  T(g, label, { x, y: y + 6, size, fill: COL.chalk, anchor: 'middle', font: 'ui-monospace, Menlo, monospace' });
+  return g;
+}
+function edge(parent, x1, y1, x2, y2) {
+  const l = path(parent, `M${x1} ${y1} L${x2} ${y2}`, { stroke: COL.dim, 'stroke-width': 2 }, { o: 0 });
+  return l;
+}
+
+/* ---------- Beats ---------- */
+const BEATS = [
+
+/* ================= intro ================= */
+['intro', 'The Problem', (m, dur) => {
+  const p = panel(0);
+
+  const title = T(p, 'QuickSort', { x: 800, y: 100, size: 54, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1, y: 92 }, 0, 0.8, out);
+
+  // sort：旁白第一句「排序是最基础的问题之一」
+  const sub = T(p, 'Sorting: one of the most fundamental problems in computer science', { x: 800, y: 165, size: 30, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(sub, { o: 1 }, m('sort'), 0.6);
+
+  // 无序数组：旁白读数字时就逐根冒出来（1.0s 起，随读随现）
+  const arr = [7, 2, 9, 4, 1, 6, 8, 3, 5];
+  const chart = drawBars(p, arr, { x: 350, y: 560, w: 900, maxH: 260 });
+  tw(chart.g, { o: 1 }, Math.min(0.91, 43.62), 1.2, out);
+
+  // everywhere：排序无处不在（场景举例）
+  const apps = T(p, 'Search ranking, e-commerce pricing, database indexes — everywhere', { x: 800, y: 232, size: 26, fill: COMPARING, anchor: 'middle', o: 0 });
+  tw(apps, { o: 1 }, m('everywhere'), 0.6);
+
+  // inventor：图灵奖得主 Tony Hoare
+  const inventor = T(p, 'Tony Hoare · invented in 1960', { x: 800, y: 630, size: 26, fill: PIVOT, anchor: 'middle', o: 0 });
+  tw(inventor, { o: 1 }, m('inventor'), 0.6);
+
+  // twenty_min：二十分钟构思出算法（轻提示：数字强调）
+  const twenty = T(p, 'Hoare conceived it in just twenty minutes', { x: 800, y: 688, size: 24, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(twenty, { o: 1 }, m('twenty_min'), 0.6);
+
+  // fast：为什么叫「快速」
+  const fast = T(p, 'Why "quick"? Usually the fastest in practice', { x: 800, y: 745, size: 24, fill: LESS, anchor: 'middle', o: 0 });
+  tw(fast, { o: 1 }, m('fast'), 0.6);
+
+  // default：默认排序算法的First选
+  const def = T(p, 'Modern systems: QuickSort is the default sort of choice', { x: 800, y: 800, size: 22, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(def, { o: 1 }, m('default'), 0.6);
+
+  // real_use：标准库都在用
+  const realUse = T(p, 'qsort · Arrays.sort · early Python sort', { x: 800, y: 850, size: 20, fill: COL.dim, anchor: 'middle', font: 'ui-monospace, Menlo, monospace', o: 0 });
+  tw(realUse, { o: 1 }, m('real_use'), 0.6);
+
+  // magic（纯叙述收Last）：轻提示——柱子依次扫绿 + 标题脉冲，不新增元素
+  chart.bars.forEach((b, i) => tw(b, { c_fill: LESS }, m('magic') + 0.20 + i * 0.1, 0.3));
+  pulse(title, m('magic') + 0.20);
+}],
+
+/* ================= divide_conquer ================= */
+['divide_conquer', 'Divide & Conquer Strategy', (m, dur) => {
+  const p = panel(0);
+
+  const head = T(p, 'Three Steps of Divide & Conquer', { x: 800, y: 95, size: 46, weight: 600, anchor: 'middle', o: 0 });
+  tw(head, { o: 1 }, 0, 0.6, out);
+
+  // divide：核心思想是分治法
+  const r0 = T(p, 'Core idea: Divide & Conquer', { x: 800, y: 158, size: 28, fill: COMPARING, anchor: 'middle', o: 0 });
+  tw(r0, { o: 1 }, m('divide'), 0.6);
+
+  // philosophy：最重要的思想之一，大问题分解成小问题
+  const r1 = T(p, 'One of the most important ideas in algorithm design: big problem → small problems', { x: 800, y: 218, size: 25, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(r1, { o: 1 }, m('philosophy'), 0.6);
+
+  // three_steps：三步走在同一窗口内错开出现
+  const stepTexts = [
+    '① Divide: split the problem into subproblems',
+    '② Conquer: solve each subproblem recursively',
+    '③ Combine: merge the subproblem solutions'
+  ];
+  stepTexts.forEach((s, i) => {
+    const t = T(p, s, { x: 800, y: 300 + i * 65, size: 27, fill: i === 0 ? COMPARING : (i === 1 ? LESS : GREATER), anchor: 'middle', o: 0 });
+    tw(t, { o: 1 }, m('three_steps') + i * 1.6, 0.6);
+  });
+
+  // no_merge：快排把工作放在分解阶段，不需要合并
+  const r2 = T(p, 'QuickSort’s cleverness: all work in the divide step — no merge needed!', { x: 800, y: 520, size: 27, fill: LESS, anchor: 'middle', o: 0 });
+  tw(r2, { o: 1 }, m('no_merge'), 0.6);
+
+  // direct：分好区直接连起来就是有序的
+  const r3 = T(p, 'After partition: left ≤ pivot, right ≥ pivot — concatenation is sorted', { x: 800, y: 585, size: 25, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(r3, { o: 1 }, m('direct'), 0.6);
+
+  // compare_merge：归并排序正好相反
+  const r4 = T(p, 'Merge sort is the opposite: easy divide (cut in half), complex merge (extra O(n))', { x: 800, y: 650, size: 25, fill: SWAP, anchor: 'middle', o: 0 });
+  tw(r4, { o: 1 }, m('compare_merge'), 0.6);
+
+  // free_combine：快排分解复杂，合并免费
+  const r5 = T(p, 'QuickSort: hard partition, free combine', { x: 800, y: 715, size: 27, fill: LESS, anchor: 'middle', o: 0 });
+  tw(r5, { o: 1 }, m('free_combine'), 0.6);
+
+  // practical：Fewer memory allocations → faster in practice
+  const r6 = T(p, 'Fewer memory allocations → faster in practice', { x: 800, y: 790, size: 28, fill: PIVOT, anchor: 'middle', weight: 600, o: 0 });
+  tw(r6, { o: 1, s: 1.05 }, m('practical'), Math.max(0.2, dur - m('practical')), out);
+}],
+
+/* ================= partition ================= */
+['partition', 'Partition: the partitioning operation', (m, dur) => {
+  const p = panel(0);
+
+  const head = T(p, 'The core: Partition', { x: 800, y: 90, size: 46, weight: 600, anchor: 'middle', o: 0 });
+  tw(head, { o: 1 }, 0, 0.6, out);
+
+  // partition：展示待分区的数组
+  const arr = [4, 2, 7, 1, 9, 3, 8, 5, 6];
+  const chart = drawBars(p, arr, { x: 300, y: 400, w: 1000, maxH: 160 });
+  tw(chart.g, { o: 1 }, m('partition'), 0.7);
+
+  // core：理解分区 = 理解快排本质
+  const r0 = T(p, 'Understand partition, and you understand QuickSort', { x: 800, y: 478, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(r0, { o: 1 }, m('core'), 0.6);
+
+  // pivot：选一个基准值（第 5 根柱子，值 9）
+  const pivotBar = chart.bars[4];
+  const pivotLab = T(p, 'pivot = 9', { x: 300 + 4 * (1000 / 9) + (1000 / 9) / 2, y: 435, size: 22, fill: PIVOT, anchor: 'middle', weight: 600, o: 0 });
+  tw(pivotBar, { c_fill: PIVOT }, m('pivot'), 0.4);
+  tw(pivotLab, { o: 1 }, m('pivot') + 0.30, 0.5);
+
+  // split：小的放左边，大的放右边
+  const r1 = T(p, 'Rearrange: ≤ pivot goes left, > pivot goes right', { x: 800, y: 540, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(r1, { o: 1 }, m('split'), 0.6);
+
+  // equal：相等的元素可以放任意一边
+  const r2 = T(p, 'Note "less than or equal": equal elements may go either side', { x: 800, y: 600, size: 25, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(r2, { o: 1 }, m('equal'), 0.6);
+
+  // final_pos：pivot 就在最终位置（脉冲强调）
+  const r3 = T(p, 'When done, the pivot is in its final position', { x: 800, y: 660, size: 26, fill: PIVOT, anchor: 'middle', o: 0 });
+  tw(r3, { o: 1 }, m('final_pos'), 0.6);
+  pulse(pivotBar, m('final_pos') + 0.60);
+
+  // why：为什么位置不会再变
+  const r4 = T(p, 'Why? Nothing larger on the left, nothing smaller on the right → position never changes again', { x: 800, y: 725, size: 25, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(r4, { o: 1 }, m('why'), 0.6);
+
+  // recurse：递归处理左右两区
+  const r5 = T(p, 'Next: just recurse on the left and right regions', { x: 800, y: 785, size: 26, fill: LESS, anchor: 'middle', o: 0 });
+  tw(r5, { o: 1 }, m('recurse'), 0.6);
+
+  // power：一次分区锁定一个元素
+  const r6 = T(p, 'Power of divide & conquer: one partition fixes one element, size shrinks', { x: 800, y: 845, size: 27, fill: PIVOT, anchor: 'middle', weight: 600, o: 0 });
+  tw(r6, { o: 1, s: 1.04 }, m('power'), Math.max(0.2, dur - m('power')), out);
+}],
+
+/* ================= partition_demo ================= */
+['partition_demo', 'Partition Demo', (m, dur) => {
+  const p = panel(0);
+
+  const head = T(p, 'Partition Demo: two-pointer scan', { x: 800, y: 70, size: 40, weight: 600, anchor: 'middle', o: 0 });
+  tw(head, { o: 1 }, 0, 0.6, out);
+
+  const arr0 = [4, 2, 9, 1, 7, 3, 8, 5, 6];
+  const n = arr0.length;
+  const x0 = 245, y0 = 430, barW = 112, hUnit = 30;
+  const px = i => x0 + i * barW + 6;
+
+  // 柱子与数值标签：旁白读数字时逐根出现（1.0s 起）
+  const bars = [], labs = [];
+  arr0.forEach((v, i) => {
+    const h = v * hUnit;
+    const bar = mk('rect', { x: 0, y: y0 - h, width: barW - 12, height: h, fill: UNSORTED, rx: 3 }, p);
+    put(bar, { x: px(i), o: 0 });
+    const lab = T(p, String(v), { x: 0, y: y0 - h - 10, size: 20, fill: COL.chalk, anchor: 'middle', o: 0 });
+    put(lab, { x: px(i) + (barW - 12) / 2, o: 0 });
+    tw(bar, { o: 1 }, 1.0 + i * 0.7, 0.4);
+    tw(lab, { o: 1 }, 1.0 + i * 0.7, 0.4);
+    bars.push(bar); labs.push(lab);
+  });
+
+  // 当前每个值所在的索引（交换时更新）
+  const cur = arr0.map((_, i) => i);
+  const idxOf = v => cur[arr0.indexOf(v)];
+
+  // 交换 a、b 两个值的位置（柱子和标签一起平移）；bars/labs 按原始索引存，先换算
+  function swapVals(a, b, t0) {
+    const ia = idxOf(a), ib = idxOf(b);
+    const ea = arr0.indexOf(a), eb = arr0.indexOf(b);
+    tw(bars[ea], { x: px(ib) }, t0, 0.6, io);
+    tw(bars[eb], { x: px(ia) }, t0, 0.6, io);
+    tw(labs[ea], { x: px(ib) + (barW - 12) / 2 }, t0, 0.6, io);
+    tw(labs[eb], { x: px(ia) + (barW - 12) / 2 }, t0, 0.6, io);
+    cur[arr0.indexOf(a)] = ib;
+    cur[arr0.indexOf(b)] = ia;
+  }
+  // 颜色闪烁：扫到该值时先红/绿闪一下再落定
+  const flash = (bar, color, t0) => {
+    tw(bar, { c_fill: color }, t0, 0.25);
+    tw(bar, { c_fill: LESS }, t0 + 0.5, 0.3);
+  };
+
+  // demo：索引刻度
+  for (let i = 0; i < n; i++) {
+    const tick = T(p, String(i), { x: px(i) + (barW - 12) / 2, y: 458, size: 16, fill: COL.dim, anchor: 'middle', o: 0 });
+    tw(tick, { o: 1 }, m('demo') + i * 0.08, 0.3);
+  }
+
+  // choose：选最右边的 6 做 pivot
+  tw(bars[8], { c_fill: PIVOT }, m('choose'), 0.5);
+  const pivotLab = T(p, 'pivot = 6', { x: 1400, y: 330, size: 22, fill: PIVOT, anchor: 'end', weight: 600, o: 0 });
+  tw(pivotLab, { o: 1 }, m('choose') + 0.40, 0.5);
+
+  // why_last：为什么选最后一个
+  const whyLast = T(p, 'Why the last element? Simple to implement, no special cases', { x: 800, y: 615, size: 25, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(whyLast, { o: 1 }, m('why_last'), 0.6);
+
+  // pointers：i / j 指针图例
+  const legend = T(p, 'i: end of the small region　　j: scanning pointer', { x: 800, y: 668, size: 24, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(legend, { o: 1 }, m('pointers'), 0.6);
+
+  // 指针：竖线 + 字母，可在柱子间移动
+  const mkPtr = (color, yTop, yBot, ly, label) => {
+    const line = path(p, `M0 ${yBot} L0 ${yTop}`, { stroke: color, 'stroke-width': 3 }, { o: 0 });
+    const lab = T(p, label, { x: 0, y: ly, size: 22, fill: color, anchor: 'middle', weight: 600, o: 0 });
+    return {
+      moveTo(idx, t0) {
+        const x = idx < 0 ? x0 - 40 : px(idx) + (barW - 12) / 2;
+        tw(line, { x, o: 1 }, t0, 0.4);
+        tw(lab, { x, o: 1 }, t0, 0.4);
+      }
+    };
+  };
+  const iPtr = mkPtr(LESS, 490, 468, 512, 'i');
+  const jPtr = mkPtr(COMPARING, 545, 523, 567, 'j');
+
+  // init：i 指向小于区末Last（初始为空），j 从头开始
+  iPtr.moveTo(-1, m('init'));
+  jPtr.moveTo(0, m('init') + 1.00);
+
+  // swap：扫描规则
+  const rule = T(p, 'Rule: arr[j] < pivot → swap with arr[i+1], i moves right', { x: 800, y: 721, size: 23, fill: COMPARING, anchor: 'middle', o: 0 });
+  tw(rule, { o: 1 }, m('swap'), 0.6);
+
+  // example：j 走到 4，4 < 6，换到 i 的位置（自己 → 变色即锁定）
+  jPtr.moveTo(0, m('example') + 0.50);
+  flash(bars[0], SWAP, m('example') + 1.50);
+  iPtr.moveTo(0, m('example') + 3.00);
+
+  // continue：j 走到 2（换），走到 9（不换，跳过）
+  jPtr.moveTo(1, m('continue') + 0.30);
+  flash(bars[1], SWAP, m('continue') + 0.90);
+  iPtr.moveTo(1, m('continue') + 1.70);
+  jPtr.moveTo(2, m('continue') + 2.30);
+  tw(bars[2], { c_fill: SWAP }, m('continue') + 2.90, 0.25);
+  tw(bars[2], { c_fill: UNSORTED }, m('continue') + 3.40, 0.25);
+
+  // step：j 走到 1，1 < 6，交换到 i 的位置（9 和 1 互换位置）
+  jPtr.moveTo(3, m('step') + 0.30);
+  flash(bars[3], SWAP, m('step') + 0.90);
+  swapVals(9, 1, m('step') + 1.40);
+  iPtr.moveTo(2, m('step') + 2.60);
+
+  // scan：一路扫描——j 走到 3（9↔3 换）、j 走到 5（7↔5 换），7/8 跳过
+  jPtr.moveTo(4, m('scan') + 0.30);
+  tw(bars[4], { c_fill: SWAP }, m('scan') + 0.70, 0.2);
+  tw(bars[4], { c_fill: UNSORTED }, m('scan') + 1.10, 0.2);
+  jPtr.moveTo(5, m('scan') + 1.30);
+  swapVals(9, 3, m('scan') + 1.60);
+  iPtr.moveTo(3, m('scan') + 2.40);
+  jPtr.moveTo(7, m('scan') + 2.70);
+  swapVals(7, 5, m('scan') + 3.00);
+  iPtr.moveTo(4, m('scan') + 3.80);
+
+  // final_swap：把 pivot 6 换到 i+1 的位置
+  const fsText = T(p, 'Finally: swap pivot 6 into i+1 = position 5', { x: 800, y: 774, size: 23, fill: PIVOT, anchor: 'middle', o: 0 });
+  tw(fsText, { o: 1 }, m('final_swap'), 0.5);
+  swapVals(9, 6, m('final_swap') + 0.60);
+  tw(bars[8], { c_fill: SORTED }, m('final_swap') + 1.80, 0.4);
+
+  // done：分区完成
+  const done = T(p, 'Partition done: everything left of 6 is smaller, everything right is larger', { x: 800, y: 827, size: 26, fill: LESS, anchor: 'middle', weight: 600, o: 0 });
+  tw(done, { o: 1 }, m('done'), 0.6);
+
+  // lomuto：这个名字的来历
+  const lomuto = T(p, 'Lomuto partition: the easiest partition scheme to understand', { x: 800, y: 872, size: 23, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(lomuto, { o: 1, s: 1.04 }, m('lomuto'), Math.max(0.2, dur - m('lomuto')), out);
+}],
+
+/* ================= pivot_choice ================= */
+['pivot_choice', 'Pivot Selection Strategies', (m, dur) => {
+  const p = panel(0);
+
+  const head = T(p, 'How to choose the pivot?', { x: 800, y: 95, size: 46, weight: 600, anchor: 'middle', o: 0 });
+  tw(head, { o: 1 }, 0, 0.6, out);
+
+  // important：选择直接影响性能
+  const important = T(p, 'The choice directly affects algorithm performance', { x: 800, y: 160, size: 27, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(important, { o: 1 }, m('important'), 0.6);
+
+  // compare：四种主流策略 chips（左列，常驻）
+  const chips = [
+    ['① First element  arr[0]', SWAP],
+    ['② Last element  arr[n-1]', SWAP],
+    ['③ Random  random', LESS],
+    ['④ Median-of-three  median3', COMPARING]
+  ];
+  const chipG = chips.map(([name, color], i) => {
+    const g = G(p, { o: 0 });
+    const rect = mk('rect', { x: 130, y: 218 + i * 65, width: 430, height: 52, rx: 10, fill: 'none', stroke: color, 'stroke-width': 2 }, g);
+    T(g, name, { x: 160, y: 252 + i * 65, size: 24, fill: color, weight: 600 });
+    tw(g, { o: 1 }, m('compare') + i * 0.7, 0.5);
+    return { g, rect };
+  });
+
+  // —— 场景 1：First/Last元素（simple / easy）——
+  const gS1 = G(p);
+  const s1a = T(gS1, 'arr[0] or arr[n-1]: the code is just one line', { x: 660, y: 250, size: 26, fill: COL.chalk, o: 0 });
+  tw(s1a, { o: 1 }, m('simple'), 0.6);
+  tw(chipG[0].rect, { a_stroke_width: 5 }, m('simple'), 0.4);
+  tw(chipG[1].rect, { a_stroke_width: 5 }, m('simple') + 0.30, 0.4);
+  const s1b = T(gS1, 'Very easy to implement — but it has a fatal flaw', { x: 660, y: 315, size: 26, fill: PIVOT, o: 0 });
+  tw(s1b, { o: 1 }, m('easy'), 0.6);
+
+  // —— 场景 2：有序数组的退化（worst / example / analysis / disaster）——
+  const gS2 = G(p);
+  hide(gS1, m('worst'));
+  const s2a = T(gS2, 'Already-sorted array: only one element split off each time → O(n²)', { x: 660, y: 250, size: 26, fill: SWAP, o: 0 });
+  tw(s2a, { o: 1 }, m('worst'), 0.6);
+  // 已排序的 [1..5]，pivot=1 标红
+  const sortedBars = [1, 2, 3, 4, 5].map((v, i) => {
+    const h = v * 30;
+    const bar = mk('rect', { x: 0, y: 0, width: 98, height: h, fill: v === 1 ? SWAP : UNSORTED, rx: 3 }, gS2);
+    put(bar, { x: 730 + i * 110, y: 470 - h, o: 0 });
+    tw(bar, { o: 1 }, m('worst') + 0.80 + i * 0.25, 0.4);
+    const lab = T(gS2, String(v), { x: 0, y: 0, size: 18, fill: COL.chalk, anchor: 'middle', o: 0 });
+    put(lab, { x: 730 + i * 110 + 49, y: 470 - h - 8, o: 0 });
+    tw(lab, { o: 1 }, m('worst') + 0.80 + i * 0.25, 0.4);
+    return bar;
+  });
+  const s2p = T(gS2, 'pivot=1', { x: 779, y: 500, size: 20, fill: SWAP, anchor: 'middle', weight: 600, o: 0 });
+  tw(s2p, { o: 1 }, m('example'), 0.5);
+  const s2b = T(gS2, 'pivot=1: left empty, right [2,3,4,5]', { x: 660, y: 555, size: 25, fill: COL.chalk, o: 0 });
+  tw(s2b, { o: 1 }, m('example') + 0.80, 0.6);
+  const s2c = T(gS2, 'Only 1 fewer each pass: n partitions × scanning n each time', { x: 660, y: 620, size: 25, fill: COL.chalk, o: 0 });
+  tw(s2c, { o: 1 }, m('analysis'), 0.6);
+  const s2d = T(gS2, '→ total time O(n²)', { x: 660, y: 680, size: 26, fill: SWAP, o: 0 });
+  tw(s2d, { o: 1 }, m('analysis') + 1.60, 0.6);
+  const s2e = T(gS2, 'A disaster in real systems: much data is already ordered', { x: 660, y: 750, size: 25, fill: SWAP, weight: 600, o: 0 });
+  tw(s2e, { o: 1 }, m('disaster'), 0.6);
+
+  // —— 场景 3：随机 pivot（random / how / effective / math）——
+  const gS3 = G(p);
+  hide(gS2, m('random'));
+  const s3a = T(gS3, 'Random pivot: avoids the worst case', { x: 660, y: 250, size: 26, fill: LESS, o: 0 });
+  tw(s3a, { o: 1 }, m('random'), 0.6);
+  tw(chipG[2].rect, { a_stroke_width: 5 }, m('random'), 0.4);
+  const s3b = T(gS3, 'Pick a random position → swap with the last element → partition as usual', { x: 660, y: 315, size: 25, fill: COL.chalk, o: 0 });
+  tw(s3b, { o: 1 }, m('how'), 0.6);
+  const s3c = T(gS3, 'Worst case is extremely unlikely — very effective in practice', { x: 660, y: 380, size: 25, fill: COL.chalk, o: 0 });
+  tw(s3c, { o: 1 }, m('effective'), 0.6);
+  // math：期望公式逐项出现
+  const f1 = T(gS3, 'E[T(n)]', { x: 700, y: 460, size: 28, fill: LESS, font: 'ui-monospace, Menlo, monospace', o: 0 });
+  tw(f1, { o: 1 }, m('math'), 0.5);
+  const f2 = T(gS3, '= O(n log n)', { x: 830, y: 460, size: 28, fill: LESS, font: 'ui-monospace, Menlo, monospace', o: 0 });
+  tw(f2, { o: 1 }, m('math') + 1.40, 0.5);
+  const f3 = T(gS3, '(independent of the input distribution)', { x: 700, y: 525, size: 23, fill: COL.dim, o: 0 });
+  tw(f3, { o: 1 }, m('math') + 3.00, 0.5);
+
+  // —— 场景 4：三数取Mid（median3 / demo / good / cpp）——
+  const gS4 = G(p);
+  hide(gS3, m('median3'));
+  const s4a = T(gS4, 'Median-of-three: compare first, last, middle; take the median', { x: 660, y: 250, size: 26, fill: COMPARING, o: 0 });
+  tw(s4a, { o: 1 }, m('median3'), 0.6);
+  tw(chipG[3].rect, { a_stroke_width: 5 }, m('median3'), 0.4);
+  // demo：[5,1,9,3,7]，First5 Mid9 Last7，Mid位数 7 做 pivot
+  const demoArr = [5, 1, 9, 3, 7];
+  const demoBars = demoArr.map((v, i) => {
+    const h = v * 26;
+    const bar = mk('rect', { x: 0, y: 0, width: 98, height: h, fill: v === 7 ? PIVOT : UNSORTED, rx: 3 }, gS4);
+    put(bar, { x: 730 + i * 110, y: 560 - h, o: 0 });
+    tw(bar, { o: 1 }, m('demo') + i * 0.4, 0.4);
+    const lab = T(gS4, String(v), { x: 0, y: 0, size: 18, fill: COL.chalk, anchor: 'middle', o: 0 });
+    put(lab, { x: 730 + i * 110 + 49, y: 560 - h - 8, o: 0 });
+    tw(lab, { o: 1 }, m('demo') + i * 0.4, 0.4);
+    return bar;
+  });
+  ['First', 'Mid', 'Last'].forEach((w, k) => {
+    const i = [0, 2, 4][k];
+    const t = T(gS4, w, { x: 730 + i * 110 + 49, y: 590, size: 20, fill: COL.dim, anchor: 'middle', o: 0 });
+    tw(t, { o: 1 }, m('demo') + 2.20 + k * 0.3, 0.4);
+  });
+  const s4p = T(gS4, 'pivot=7', { x: 730 + 4 * 110 + 49, y: 400, size: 20, fill: PIVOT, anchor: 'middle', weight: 600, o: 0 });
+  tw(s4p, { o: 1 }, m('demo') + 3.40, 0.5);
+  const s4b = T(gS4, 'Works well: avoids the worst case, with no random-number overhead', { x: 660, y: 645, size: 25, fill: LESS, o: 0 });
+  tw(s4b, { o: 1 }, m('good'), 0.6);
+  const s4c = T(gS4, 'C++ std::sort uses median-of-three', { x: 660, y: 705, size: 25, fill: COL.chalk, o: 0 });
+  tw(s4c, { o: 1 }, m('cpp'), 0.6);
+
+  // small：小数组切插入排序（收掉所有策略讨论和 chips）
+  const s5a = T(p, 'Small arrays (length < 10): recursion overhead not worth it → switch to insertion sort', { x: 800, y: 260, size: 27, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(s5a, { o: 1 }, m('small'), 0.6);
+  hide(gS1, m('small')); hide(gS2, m('small')); hide(gS3, m('small')); hide(gS4, m('small'));
+  chipG.forEach(c => hide(c.g, m('small')));
+
+  // introsort：混合策略 = Introsort
+  const s5b = T(p, 'Hybrid strategy = Introsort: the standard in production implementations', { x: 800, y: 345, size: 28, fill: PIVOT, anchor: 'middle', weight: 600, o: 0 });
+  tw(s5b, { o: 1, s: 1.05 }, m('introsort'), Math.max(0.2, dur - m('introsort')), out);
+}],
+
+/* ================= recursion ================= */
+['recursion', 'Recursive Calls', (m, dur) => {
+  const p = panel(0);
+
+  const head = T(p, 'Recursively sort the left and right subarrays', { x: 800, y: 95, size: 46, weight: 600, anchor: 'middle', o: 0 });
+  tw(head, { o: 1 }, 0, 0.6, out);
+
+  const gLines = G(p);
+  const l1 = T(gLines, 'After partitioning, sort the left and right regions recursively', { x: 800, y: 162, size: 27, fill: COL.chalk, o: 0 });
+  tw(l1, { o: 1 }, m('recursion'), 0.6);
+  const l2 = T(gLines, 'The "conquer" of divide & conquer lives in the recursion', { x: 800, y: 226, size: 26, fill: COMPARING, o: 0 });
+  tw(l2, { o: 1 }, m('conquer'), 0.6);
+  const l3 = T(gLines, 'Each pass halves the size — the power of divide & conquer', { x: 800, y: 290, size: 26, fill: LESS, o: 0 });
+  tw(l3, { o: 1 }, m('divide_power'), 0.6);
+
+  // visualize：切到递归树 + Call Stack可视化（收掉上文三行）
+  hide(gLines, m('visualize'));
+
+  // 递归树：root → 两个子问题 → 孙节点
+  const gTree = G(p);
+  const root = nodeBox(gTree, 500, 400, 250, '[7,2,9,4,1,6,8,3,5]', COMPARING, 15);
+  tw(root, { o: 1 }, m('top'), 0.5);
+  const eL = edge(gTree, 460, 425, 370, 505);
+  const eR = edge(gTree, 540, 425, 700, 505);
+  const cL = nodeBox(gTree, 350, 530, 140, '[2,4,1]', LESS);
+  const cR = nodeBox(gTree, 720, 530, 160, '[9,6,8,5]', GREATER);
+  tw(eL, { o: 0.6 }, m('first'), 0.4);
+  tw(eR, { o: 0.6 }, m('first'), 0.4);
+  tw(cL, { o: 1 }, m('first') + 0.50, 0.5);
+  tw(cR, { o: 1 }, m('first') + 0.90, 0.5);
+  // continue：左边继续分区
+  const gL = nodeBox(gTree, 270, 660, 90, '[1]', COL.dim);
+  const gR = nodeBox(gTree, 430, 660, 90, '[2]', COL.dim);
+  const eGL = edge(gTree, 330, 555, 280, 635);
+  const eGR = edge(gTree, 370, 555, 420, 635);
+  tw(eGL, { o: 0.6 }, m('continue'), 0.4);
+  tw(eGR, { o: 0.6 }, m('continue'), 0.4);
+  tw(gL, { o: 1 }, m('continue') + 0.60, 0.5);
+  tw(gR, { o: 1 }, m('continue') + 1.00, 0.5);
+
+  // stack：Call Stack面板
+  const gStack = G(p, { o: 0 });
+  mk('rect', { x: 1050, y: 370, width: 420, height: 230, rx: 12, fill: 'none', stroke: COL.dim, 'stroke-width': 2 }, gStack);
+  T(gStack, 'Call Stack', { x: 1080, y: 412, size: 24, fill: COL.dim, weight: 600 });
+  T(gStack, 'Pending: [2,4,1]', { x: 1080, y: 472, size: 22, fill: LESS, font: 'ui-monospace, Menlo, monospace' });
+  T(gStack, 'Pending: [9,6,8,5]', { x: 1080, y: 532, size: 22, fill: GREATER, font: 'ui-monospace, Menlo, monospace' });
+  tw(gStack, { o: 1 }, m('stack'), 0.6);
+
+  // dfs：深度优先
+  const gDfs = G(p);
+  const dfsT = T(gDfs, 'Left first, then right — depth-first', { x: 800, y: 615, size: 25, fill: COMPARING, anchor: 'middle', o: 0 });
+  tw(dfsT, { o: 1 }, m('dfs'), 0.6);
+
+  // boundary / base / why / stop：边界条件（收掉树和栈）
+  hide(gTree, m('boundary')); hide(gStack, m('boundary')); hide(gDfs, m('boundary'));
+  const b1 = T(p, 'Recurse all the way down until a base case is hit', { x: 800, y: 380, size: 27, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(b1, { o: 1 }, m('boundary'), 0.6);
+  const b2 = T(p, 'Base case: subarray of 0 or 1 element → already sorted, return directly', { x: 800, y: 450, size: 26, fill: LESS, anchor: 'middle', o: 0 });
+  tw(b2, { o: 1 }, m('base'), 0.6);
+  const b3 = T(p, 'An empty array is trivially sorted; one element has nothing to compare', { x: 800, y: 520, size: 25, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(b3, { o: 1 }, m('why'), 0.6);
+  const b4 = T(p, 'This is the stopping condition that guarantees recursion terminates', { x: 800, y: 590, size: 26, fill: PIVOT, anchor: 'middle', o: 0 });
+  tw(b4, { o: 1 }, m('stop'), 0.6);
+
+  // tree：树的形状决定性能（收掉边界四行，画两棵迷你树对比）
+  hide(b1, m('tree')); hide(b2, m('tree')); hide(b3, m('tree')); hide(b4, m('tree'));
+  const t0 = T(p, 'The shape of the recursion tree determines performance', { x: 800, y: 180, size: 30, fill: COL.chalk, anchor: 'middle', weight: 600, o: 0 });
+  tw(t0, { o: 1 }, m('tree'), 0.6);
+
+  // balanced：完美对半的平衡树
+  const balNodes = [[300, 280], [220, 360], [380, 360], [180, 440], [260, 440], [340, 440], [420, 440]];
+  const balEdges = [[300, 295, 228, 345], [300, 295, 372, 345], [220, 375, 188, 425], [220, 375, 252, 425], [380, 375, 348, 425], [380, 375, 412, 425]];
+  balEdges.forEach(([x1, y1, x2, y2], i) => {
+    const l = edge(p, x1, y1, x2, y2);
+    tw(l, { o: 0.6 }, m('balanced') + i * 0.12, 0.3);
+  });
+  balNodes.forEach(([x, y], i) => {
+    const c = mk('circle', { cx: x, cy: y, r: 15, fill: i === 0 ? COMPARING : LESS, opacity: 0 }, p);
+    tw(c, { o: 1 }, m('balanced') + 0.30 + i * 0.15, 0.35);
+  });
+  const balLab = T(p, 'Perfect halves: balanced, height = log n', { x: 300, y: 510, size: 24, fill: LESS, anchor: 'middle', o: 0 });
+  tw(balLab, { o: 1 }, m('balanced') + 1.80, 0.5);
+
+  // chain：退化成链
+  const chainY = [260, 330, 400, 470, 540];
+  chainY.forEach((y, i) => {
+    if (i > 0) {
+      const l = edge(p, 1150, chainY[i - 1] + 15, 1150, y - 15);
+      tw(l, { o: 0.6 }, m('chain') + i * 0.15, 0.3);
+    }
+    const c = mk('circle', { cx: 1150, cy: y, r: 15, fill: SWAP, opacity: 0 }, p);
+    tw(c, { o: 1 }, m('chain') + 0.20 + i * 0.15, 0.35);
+  });
+  const chainLab = T(p, 'Only one split off: skewed into a chain, height = n', { x: 1150, y: 600, size: 24, fill: SWAP, anchor: 'middle', o: 0 });
+  tw(chainLab, { o: 1 }, m('chain') + 0.58, 0.5);
+
+  // total：高度 × 每层工作量
+  const total = T(p, 'Tree height × work per level = total time complexity', { x: 800, y: 680, size: 27, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(total, { o: 1 }, m('total'), 0.6);
+
+  // importance：pivot 选择的重要性
+  const imp = T(p, 'Good pivots keep the tree balanced; bad pivots skew it', { x: 800, y: 760, size: 28, fill: LESS, anchor: 'middle', weight: 600, o: 0 });
+  tw(imp, { o: 1, s: 1.05 }, m('importance'), Math.max(0.2, dur - m('importance')), out);
+}],
+
+/* ================= best_case ================= */
+['best_case', 'Best Case', (m, dur) => {
+  const p = panel(0);
+
+  const head = T(p, 'Best case: perfect halves every time', { x: 800, y: 95, size: 46, weight: 600, anchor: 'middle', o: 0 });
+  tw(head, { o: 1 }, 0, 0.6, out);
+
+  // best：每次 pivot 都是Mid位数
+  const best = T(p, 'The pivot is always the median — the array splits perfectly in half', { x: 800, y: 160, size: 27, fill: LESS, anchor: 'middle', o: 0 });
+  tw(best, { o: 1 }, m('best'), 0.6);
+
+  // numbers：用具体数字走一遍
+  const numbers = T(p, 'Walk through with 16 elements', { x: 800, y: 222, size: 25, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(numbers, { o: 1 }, m('numbers'), 0.6);
+
+  // 递归树（按元素个数）：16 → 7/8 → 3,3 / 4,3
+  const gTree = G(p);
+  const rootNode = G(gTree, { o: 0 });
+  mk('circle', { cx: 800, cy: 330, r: 34, fill: COMPARING }, rootNode);
+  T(rootNode, '16', { x: 800, y: 338, size: 24, fill: COL.board, anchor: 'middle', weight: 600 });
+  tw(rootNode, { o: 1 }, Math.min(8.52, 97.42), 0.5, out);
+  const e1 = edge(gTree, 775, 355, 645, 425);
+  const e2 = edge(gTree, 825, 355, 955, 425);
+  const n7 = G(gTree, { o: 0 });
+  mk('circle', { cx: 620, cy: 450, r: 30, fill: LESS }, n7);
+  T(n7, '7', { x: 620, y: 458, size: 22, fill: COL.board, anchor: 'middle', weight: 600 });
+  const n8 = G(gTree, { o: 0 });
+  mk('circle', { cx: 980, cy: 450, r: 30, fill: LESS }, n8);
+  T(n8, '8', { x: 980, y: 458, size: 22, fill: COL.board, anchor: 'middle', weight: 600 });
+  tw(e1, { o: 0.6 }, m('first'), 0.4);
+  tw(e2, { o: 0.6 }, m('first'), 0.4);
+  tw(n7, { o: 1 }, m('first') + 0.50, 0.5);
+  tw(n8, { o: 1 }, m('first') + 0.90, 0.5);
+  // second：左 7 → 3+3；right：右 8 → 4+3
+  const e3 = edge(gTree, 600, 478, 540, 546);
+  const e4 = edge(gTree, 640, 478, 700, 546);
+  const e5 = edge(gTree, 960, 478, 940, 546);
+  const e6 = edge(gTree, 1000, 478, 1060, 546);
+  const leaf = (cx, label, t0) => {
+    const g = G(gTree, { o: 0 });
+    mk('circle', { cx, cy: 570, r: 24, fill: GREATER }, g);
+    T(g, label, { x: cx, y: 577, size: 18, fill: COL.board, anchor: 'middle', weight: 600 });
+    tw(g, { o: 1 }, t0 + 0.3, 0.4);
+    return g;
+  };
+  tw(e3, { o: 0.6 }, m('second'), 0.3);
+  tw(e4, { o: 0.6 }, m('second') + 0.40, 0.3);
+  tw(e5, { o: 0.6 }, m('right'), 0.3);
+  tw(e6, { o: 0.6 }, m('right') + 0.40, 0.3);
+  leaf(520, '3', m('second'));
+  leaf(700, '3', m('second') + 0.40);
+  leaf(920, '4', m('right'));
+  leaf(1060, '3', m('right') + 0.40);
+
+  // perfect：一路对半分
+  const perfect = T(p, 'Splitting in half all the way: perfect balance every time', { x: 800, y: 655, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(perfect, { o: 1 }, m('perfect'), 0.6);
+
+  // balanced：平衡二叉树，高 = log n
+  const balanced = T(p, 'Balanced binary tree, height = log n', { x: 800, y: 718, size: 26, fill: LESS, anchor: 'middle', o: 0 });
+  tw(balanced, { o: 1 }, m('balanced'), 0.6);
+
+  // why：为什么高是 log n（收掉树，进入推导）
+  hide(gTree, m('why')); hide(perfect, m('why')); hide(balanced, m('why'));
+  const w1 = T(p, 'Why is the height log n? Size ÷2 each time', { x: 800, y: 350, size: 27, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(w1, { o: 1 }, m('why'), 0.6);
+  // 逐项：16 → 8 → 4 → 2 → 1
+  const w2 = T(p, '16 → 8 → 4 → 2 → 1', { x: 800, y: 425, size: 27, fill: COMPARING, anchor: 'middle', font: 'ui-monospace, Menlo, monospace', o: 0 });
+  tw(w2, { o: 1 }, m('why') + 1.60, 0.6);
+  const w3 = T(p, 'log₂16 = 4 levels', { x: 800, y: 490, size: 25, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(w3, { o: 1 }, m('why') + 3.40, 0.5);
+
+  // layer：每层总工作量 O(n)
+  const layer = T(p, 'Total work at each level is O(n)', { x: 800, y: 560, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(layer, { o: 1 }, m('layer'), 0.6);
+
+  // count：各层元素数
+  const count = T(p, 'Elements per level: 16, 15, ≈16 …', { x: 800, y: 625, size: 25, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(count, { o: 1 }, m('count'), 0.6);
+
+  // time：log n 层 × O(n)
+  const time = T(p, 'log n levels × O(n) per level = O(n log n)', { x: 800, y: 695, size: 27, fill: LESS, anchor: 'middle', weight: 600, o: 0 });
+  tw(time, { o: 1 }, m('time'), 0.6);
+
+  // same：和归并一样快（收掉推导）
+  hide(w1, m('same')); hide(w2, m('same')); hide(w3, m('same'));
+  hide(layer, m('same')); hide(count, m('same')); hide(time, m('same'));
+  const same = T(p, 'As fast as merge sort: both O(n log n)', { x: 800, y: 350, size: 27, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(same, { o: 1 }, m('same'), 0.6);
+
+  // faster：但常数因子更小
+  const faster = T(p, 'But the constant factor is smaller — faster in reality', { x: 800, y: 425, size: 27, fill: LESS, anchor: 'middle', o: 0 });
+  tw(faster, { o: 1 }, m('faster'), 0.6);
+
+  // why_faster：原地，无分配拷贝
+  const whyF = T(p, 'In-place: no extra memory allocation or copying', { x: 800, y: 495, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(whyF, { o: 1 }, m('why_faster'), 0.6);
+
+  // cache：缓存友好
+  const cache = T(p, 'Contiguous memory access → CPU-cache friendly', { x: 800, y: 565, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(cache, { o: 1 }, m('cache'), 0.6);
+
+  // benchmark：Measured 20%~30% faster（两根耗时条对比）
+  const bq = mk('rect', { x: 600, y: 0, width: 160, height: 90, fill: LESS, rx: 4 }, p);
+  put(bq, { y: 670, o: 0 });
+  const bm = mk('rect', { x: 900, y: 0, width: 160, height: 118, fill: COL.dim, rx: 4 }, p);
+  put(bm, { y: 642, o: 0 });
+  tw(bq, { o: 1 }, m('benchmark'), 0.5);
+  tw(bm, { o: 1 }, m('benchmark') + 0.20, 0.5);
+  const bl1 = T(p, 'QuickSort 1.0×', { x: 680, y: 655, size: 20, fill: LESS, anchor: 'middle', o: 0 });
+  tw(bl1, { o: 1 }, m('benchmark') + 0.20, 0.4);
+  const bl2 = T(p, 'Merge 1.3×', { x: 980, y: 627, size: 20, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(bl2, { o: 1 }, m('benchmark') + 0.20, 0.4);
+  const bl3 = T(p, 'Measured 20%~30% faster', { x: 1220, y: 700, size: 24, fill: LESS, anchor: 'middle', weight: 600, o: 0 });
+  tw(bl3, { o: 1, s: 1.05 }, m('benchmark') + 0.20, Math.max(0.2, dur - m('benchmark') - 1.5), out);
+}],
+
+/* ================= worst_case ================= */
+['worst_case', 'Worst Case', (m, dur) => {
+  const p = panel(0);
+
+  const head = T(p, 'Worst case: O(n²)', { x: 800, y: 95, size: 46, weight: 600, anchor: 'middle', o: 0 });
+  tw(head, { o: 1 }, 0, 0.6, out);
+
+  const gW1 = G(p);
+  // worst_case：The pivot is always the min or the max
+  const w0 = T(gW1, 'The pivot is always the min or the max', { x: 800, y: 160, size: 27, fill: SWAP, anchor: 'middle', o: 0 });
+  tw(w0, { o: 1 }, m('worst_case'), 0.6);
+  // example：Let’s look at a concrete example
+  const w1 = T(gW1, 'Let’s look at a concrete example', { x: 800, y: 222, size: 25, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(w1, { o: 1 }, m('example'), 0.6);
+
+  // sorted：已有序的 [1..5]，pivot=1 标红
+  const sortedBars = [1, 2, 3, 4, 5].map((v, i) => {
+    const h = v * 34;
+    const bar = mk('rect', { x: 0, y: 0, width: 98, height: h, fill: v === 1 ? SWAP : UNSORTED, rx: 3 }, gW1);
+    put(bar, { x: 560 + i * 110, y: 420 - h, o: 0 });
+    tw(bar, { o: 1 }, m('sorted') + i * 0.3, 0.4);
+    const lab = T(gW1, String(v), { x: 0, y: 0, size: 18, fill: COL.chalk, anchor: 'middle', o: 0 });
+    put(lab, { x: 560 + i * 110 + 49, y: 420 - h - 8, o: 0 });
+    tw(lab, { o: 1 }, m('sorted') + i * 0.3, 0.4);
+    return bar;
+  });
+  const sp = T(gW1, 'pivot=1', { x: 609, y: 452, size: 20, fill: SWAP, anchor: 'middle', weight: 600, o: 0 });
+  tw(sp, { o: 1 }, m('sorted') + 1.80, 0.5);
+
+  // first / second / continue：每次只分出一个
+  const f1 = T(gW1, 'pivot=1 → left empty, right [2,3,4,5]', { x: 800, y: 565, size: 25, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(f1, { o: 1 }, m('first'), 0.6);
+  const f2 = T(gW1, 'pivot=2 → left empty, right [3,4,5]', { x: 800, y: 625, size: 25, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(f2, { o: 1 }, m('second'), 0.6);
+  const f3 = T(gW1, 'pivot=3 → right [4,5]; pivot=4 → right [5]', { x: 800, y: 685, size: 25, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(f3, { o: 1 }, m('continue'), 0.6);
+  // count：需要 n−1 次分区
+  const cnt = T(gW1, 'Only 1 fewer each pass → n−1 partitions needed', { x: 800, y: 745, size: 26, fill: PIVOT, anchor: 'middle', o: 0 });
+  tw(cnt, { o: 1 }, m('count'), 0.6);
+
+  // chain：递归树退化成链（收掉上一个场景）
+  hide(gW1, m('chain'));
+  const chainLab = T(p, 'Recursion tree degenerates into a chain: height = n', { x: 400, y: 250, size: 24, fill: SWAP, anchor: 'middle', o: 0 });
+  tw(chainLab, { o: 1 }, m('chain'), 0.6);
+  const chainY = [310, 400, 490, 580, 670];
+  chainY.forEach((y, i) => {
+    if (i > 0) {
+      const l = edge(p, 400, chainY[i - 1] + 22, 400, y - 22);
+      tw(l, { o: 0.6 }, m('chain') + 0.50 + i * 0.2, 0.3);
+    }
+    const c = mk('circle', { cx: 400, cy: y, r: 22, fill: i === 4 ? COL.dim : SWAP, opacity: 0 }, p);
+    tw(c, { o: 1 }, m('chain') + 0.30 + i * 0.2, 0.4);
+    if (i < 4) {
+      const nl = T(p, ['n', 'n−1', 'n−2', 'n−3'][i], { x: 460, y: y + 7, size: 20, fill: COL.dim, o: 0 });
+      tw(nl, { o: 1 }, m('chain') + 0.40 + i * 0.2, 0.4);
+    }
+  });
+
+  // sum：每层扫描量逐项相加
+  const terms = ['5', ' + 4', ' + 3', ' + 2', ' + 1'];
+  terms.forEach((s, i) => {
+    const t = T(p, s, { x: 750 + i * 95, y: 330, size: 27, fill: COL.chalk, font: 'ui-monospace, Menlo, monospace', o: 0 });
+    tw(t, { o: 1 }, m('sum') + i * 0.9, 0.5);
+  });
+  const sumEq = T(p, '= 15', { x: 1230, y: 330, size: 27, fill: LESS, font: 'ui-monospace, Menlo, monospace', o: 0 });
+  tw(sumEq, { o: 1 }, m('sum') + 4.80, 0.5);
+
+  // formula：求和公式逐项出现
+  const g1 = T(p, 'n×(n+1)/2', { x: 750, y: 420, size: 27, fill: COL.chalk, font: 'ui-monospace, Menlo, monospace', o: 0 });
+  tw(g1, { o: 1 }, m('formula'), 0.5);
+  const g2 = T(p, '=', { x: 920, y: 420, size: 27, fill: COL.chalk, o: 0 });
+  tw(g2, { o: 1 }, m('formula') + 0.90, 0.4);
+  const g3 = T(p, 'O(n²)', { x: 960, y: 420, size: 28, fill: SWAP, font: 'ui-monospace, Menlo, monospace', o: 0 });
+  tw(g3, { o: 1 }, m('formula') + 1.60, 0.5);
+
+  // explosion：总时间爆炸
+  const exp = T(p, 'Total time explodes to O(n²)', { x: 800, y: 500, size: 30, fill: SWAP, anchor: 'middle', weight: 600, o: 0 });
+  tw(exp, { o: 1 }, m('explosion'), 0.6);
+
+  // slow / unacceptable：数量级对比
+  const slow = T(p, 'n=1000: 10⁴ vs 10⁶ ops — a 100× difference', { x: 800, y: 580, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(slow, { o: 1 }, m('slow'), 0.6);
+  const unacc = T(p, 'n=10000: a 1000× difference — completely unacceptable', { x: 800, y: 645, size: 26, fill: SWAP, anchor: 'middle', o: 0 });
+  tw(unacc, { o: 1 }, m('unacceptable'), 0.6);
+
+  // avoid：对策
+  const avoid = T(p, 'Fix: randomization / median-of-three to dodge the worst case', { x: 800, y: 710, size: 26, fill: LESS, anchor: 'middle', o: 0 });
+  tw(avoid, { o: 1 }, m('avoid'), 0.6);
+
+  // crash：一旦遇到性能崩溃
+  const crash = T(p, 'Unlikely, but once you hit it, performance suddenly collapses', { x: 800, y: 775, size: 25, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(crash, { o: 1 }, m('crash'), 0.6);
+
+  // introsort：深度限制兜底
+  const intro = T(p, 'Depth limit → switch to heapsort, preserving O(n log n)', { x: 800, y: 840, size: 27, fill: PIVOT, anchor: 'middle', weight: 600, o: 0 });
+  tw(intro, { o: 1, s: 1.05 }, m('introsort'), Math.max(0.2, dur - m('introsort')), out);
+}],
+
+/* ================= average_case ================= */
+['average_case', 'Average Case', (m, dur) => {
+  const p = panel(0);
+
+  const head = T(p, 'The average case is what matters', { x: 800, y: 95, size: 46, weight: 600, anchor: 'middle', o: 0 });
+  tw(head, { o: 1 }, 0, 0.6, out);
+
+  const gA = G(p);
+  // average：Worst Case可以随机化避免
+  const a0 = T(gA, 'The worst case can be avoided with randomization', { x: 800, y: 160, size: 27, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(a0, { o: 1 }, m('average'), 0.6);
+  // good_enough：不必完美Mid位数
+  const a1 = T(gA, 'It doesn’t have to be the perfect median — just not an extreme value', { x: 800, y: 222, size: 26, fill: LESS, anchor: 'middle', o: 0 });
+  tw(a1, { o: 1 }, m('good_enough'), 0.6);
+
+  // math：进入Math analysis
+  const a2 = T(gA, 'Math analysis', { x: 200, y: 310, size: 24, fill: COL.dim, o: 0 });
+  tw(a2, { o: 1 }, m('math'), 0.5);
+
+  // ratio：3:7 的分割条
+  const r1 = mk('rect', { x: 400, y: 350, width: 300, height: 40, fill: COMPARING, rx: 4 }, gA);
+  put(r1, { o: 0 });
+  const r2 = mk('rect', { x: 700, y: 350, width: 700, height: 40, fill: GREATER, rx: 4 }, gA);
+  put(r2, { o: 0 });
+  tw(r1, { o: 1 }, m('ratio'), 0.5);
+  tw(r2, { o: 1 }, m('ratio') + 0.50, 0.5);
+  const rLab = T(gA, 'Partition ratio 3 : 7 (imperfect is fine)', { x: 800, y: 428, size: 24, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(rLab, { o: 1 }, m('ratio') + 1.20, 0.5);
+
+  // height：树高是多少？（公式逐项）
+  const h1 = T(gA, 'h', { x: 700, y: 495, size: 28, fill: COL.chalk, font: 'ui-monospace, Menlo, monospace', o: 0 });
+  tw(h1, { o: 1 }, m('height'), 0.5);
+  const h2 = T(gA, '=', { x: 730, y: 495, size: 28, fill: COL.chalk, o: 0 });
+  tw(h2, { o: 1 }, m('height') + 0.80, 0.4);
+  const h3 = T(gA, '?', { x: 765, y: 495, size: 28, fill: PIVOT, font: 'ui-monospace, Menlo, monospace', o: 0 });
+  tw(h3, { o: 1 }, m('height') + 1.50, 0.4);
+
+  // calc：每层 ×0.7 → h = log₀.₇ n ≈ 1.8 log n（逐项）
+  const c1 = T(gA, 'Each level: size × 0.7', { x: 400, y: 560, size: 25, fill: COL.chalk, o: 0 });
+  tw(c1, { o: 1 }, m('calc'), 0.5);
+  const c2 = T(gA, 'h = log₀.₇ n', { x: 700, y: 560, size: 25, fill: COMPARING, font: 'ui-monospace, Menlo, monospace', o: 0 });
+  tw(c2, { o: 1 }, m('calc') + 1.40, 0.5);
+  const c3 = T(gA, '≈ 1.8 · log n', { x: 500, y: 625, size: 26, fill: PIVOT, font: 'ui-monospace, Menlo, monospace', o: 0 });
+  tw(c3, { o: 1 }, m('calc') + 2.80, 0.5);
+
+  // still：仍是 O(log n)
+  const st = T(gA, 'A bit more than log n, but still O(log n)', { x: 800, y: 690, size: 26, fill: LESS, anchor: 'middle', o: 0 });
+  tw(st, { o: 1 }, m('still'), 0.6);
+
+  // total：总时间仍 O(n log n)
+  const tot = T(gA, 'O(n) per level → total time still O(n log n)', { x: 800, y: 755, size: 27, fill: LESS, anchor: 'middle', weight: 600, o: 0 });
+  tw(tot, { o: 1 }, m('total'), 0.6);
+
+  // constant：常数因子 1 → 1.8
+  const con = T(gA, 'Constant factor 1 → 1.8 — same class under big-O', { x: 800, y: 818, size: 25, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(con, { o: 1 }, m('constant'), 0.6);
+
+  // general：2:8、1:9 也成立（收掉分析场景）
+  const gB = G(p);
+  const gn = T(gB, 'Even 2:8 or 1:9 — a constant lower bound is enough', { x: 800, y: 300, size: 27, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(gn, { o: 1 }, m('general'), 0.6);
+  hide(gA, m('general'));
+
+  // empirical：实测比例
+  const em = T(gB, 'Measured random pivots: ratio often 4:6 / 3:7', { x: 800, y: 380, size: 26, fill: COMPARING, anchor: 'middle', o: 0 });
+  tw(em, { o: 1 }, m('empirical'), 0.6);
+
+  // fast_constant：常数因子小
+  const fc = T(gB, 'Smaller constant factor → actually faster than merge sort', { x: 800, y: 460, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(fc, { o: 1 }, m('fast_constant'), 0.6);
+
+  // why_fast：叫「快速」的真正原因
+  const wf = T(gB, 'Called "quick" not because the best case is fast, but the average is', { x: 800, y: 540, size: 27, fill: PIVOT, anchor: 'middle', weight: 600, o: 0 });
+  tw(wf, { o: 1 }, m('why_fast'), 0.6);
+
+  // faster：随机数据快 20%~50%
+  const fa = T(gB, '20%~50% faster than merge sort on random data', { x: 800, y: 620, size: 26, fill: LESS, anchor: 'middle', o: 0 });
+  tw(fa, { o: 1 }, m('faster'), 0.6);
+
+  // default：默认排序的基础
+  const df = T(gB, 'The basis of modern default sorting algorithms', { x: 800, y: 700, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(df, { o: 1 }, m('default'), 0.6);
+
+  // real_use：具体实现
+  const ru = T(gB, 'Arrays.sort · Python 2 sort · qsort', { x: 800, y: 780, size: 24, fill: COL.dim, anchor: 'middle', font: 'ui-monospace, Menlo, monospace', o: 0 });
+  tw(ru, { o: 1, s: 1.05 }, m('real_use'), Math.max(0.2, dur - m('real_use')), out);
+}],
+
+/* ================= in_place ================= */
+['in_place', 'In-place Sorting', (m, dur) => {
+  const p = panel(0);
+
+  const head = T(p, 'Space complexity: O(log n)', { x: 800, y: 95, size: 46, weight: 600, anchor: 'middle', o: 0 });
+  tw(head, { o: 1 }, 0, 0.6, out);
+
+  const gA = G(p);
+  // in_place：In-place Sorting
+  const ip = T(gA, 'Another advantage: in-place sorting', { x: 800, y: 170, size: 28, fill: LESS, anchor: 'middle', weight: 600, o: 0 });
+  tw(ip, { o: 1 }, m('in_place'), 0.6);
+  // what：不需要额外 O(n) 空间
+  const wh = T(gA, 'No extra O(n) space needed for temporary data', { x: 800, y: 240, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(wh, { o: 1 }, m('what'), 0.6);
+  // space：只用递归栈
+  const sp = T(gA, 'Only the recursion stack: O(log n) — recursion depth = stack depth', { x: 800, y: 310, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(sp, { o: 1 }, m('space'), 0.6);
+  // best / worst：栈深度两种情形
+  const bs = T(gA, 'Best: depth log n → stack space O(log n)', { x: 800, y: 390, size: 25, fill: LESS, anchor: 'middle', o: 0 });
+  tw(bs, { o: 1 }, m('best'), 0.6);
+  const wo = T(gA, 'Worst: depth n → stack space O(n)', { x: 800, y: 455, size: 25, fill: SWAP, anchor: 'middle', o: 0 });
+  tw(wo, { o: 1 }, m('worst'), 0.6);
+  // how：How to optimize?
+  const hw = T(gA, 'How to optimize?', { x: 800, y: 520, size: 26, fill: COMPARING, anchor: 'middle', o: 0 });
+  tw(hw, { o: 1 }, m('how'), 0.5);
+  // tail：先递归小半，循环处理大半
+  const tl = T(gA, 'Recurse on the smaller half; use a loop for the larger half', { x: 800, y: 585, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(tl, { o: 1 }, m('tail'), 0.6);
+  const tl2 = T(gA, 'Stack depth never exceeds log n', { x: 800, y: 645, size: 25, fill: LESS, anchor: 'middle', o: 0 });
+  tw(tl2, { o: 1 }, m('tail') + 2.00, 0.5);
+
+  // merge：归并需要额外数组（收掉上文）
+  const gB = G(p);
+  const mg = T(gB, 'Merge sort: merging needs an extra array — O(n) space', { x: 800, y: 180, size: 27, fill: SWAP, anchor: 'middle', o: 0 });
+  tw(mg, { o: 1 }, m('merge'), 0.6);
+  hide(gA, m('merge'));
+
+  // visualize：两个半区 → 临时数组
+  const boxA = mk('rect', { x: 320, y: 240, width: 240, height: 60, rx: 8, fill: 'none', stroke: COMPARING, 'stroke-width': 2 }, gB);
+  put(boxA, { o: 0 });
+  const txtA = T(gB, '[3,5,8]', { x: 440, y: 278, size: 24, fill: COL.chalk, anchor: 'middle', font: 'ui-monospace, Menlo, monospace', o: 0 });
+  tw(boxA, { o: 1 }, m('visualize'), 0.5);
+  tw(txtA, { o: 1 }, m('visualize') + 0.20, 0.4);
+  const boxB = mk('rect', { x: 720, y: 240, width: 240, height: 60, rx: 8, fill: 'none', stroke: GREATER, 'stroke-width': 2 }, gB);
+  put(boxB, { o: 0 });
+  const txtB = T(gB, '[1,4,9]', { x: 840, y: 278, size: 24, fill: COL.chalk, anchor: 'middle', font: 'ui-monospace, Menlo, monospace', o: 0 });
+  tw(boxB, { o: 1 }, m('visualize') + 0.60, 0.5);
+  tw(txtB, { o: 1 }, m('visualize') + 0.80, 0.4);
+  const arr1 = path(gB, 'M440 305 L560 375', { stroke: COL.dim, 'stroke-width': 2 }, { o: 0 });
+  const arr2 = path(gB, 'M840 305 L920 375', { stroke: COL.dim, 'stroke-width': 2 }, { o: 0 });
+  tw(arr1, { o: 0.7 }, m('visualize') + 1.40, 0.4);
+  tw(arr2, { o: 0.7 }, m('visualize') + 1.70, 0.4);
+  const boxC = mk('rect', { x: 400, y: 380, width: 760, height: 60, rx: 8, fill: 'none', stroke: SWAP, 'stroke-width': 2 }, gB);
+  put(boxC, { o: 0 });
+  const txtC = T(gB, '[1,3,4,5,8,9]', { x: 780, y: 418, size: 24, fill: COL.chalk, anchor: 'middle', font: 'ui-monospace, Menlo, monospace', o: 0 });
+  tw(boxC, { o: 1 }, m('visualize') + 2.20, 0.5);
+  tw(txtC, { o: 1 }, m('visualize') + 2.50, 0.4);
+  const clab = T(gB, 'Temporary array: same size as the original', { x: 780, y: 490, size: 23, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(clab, { o: 1 }, m('visualize') + 3.20, 0.5);
+
+  // no_extra：快排零额外空间
+  const ne = T(gB, 'QuickSort: swaps directly on the original array — zero extra space', { x: 800, y: 570, size: 27, fill: LESS, anchor: 'middle', weight: 600, o: 0 });
+  tw(ne, { o: 1 }, m('no_extra'), 0.6);
+  // important：内存受限环境
+  const im = T(gB, 'Memory-constrained environments (embedded / mobile) matter a lot', { x: 800, y: 640, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(im, { o: 1 }, m('important'), 0.6);
+  // large：几十 GB 放不下两份
+  const lg = T(gB, 'Tens of GB can’t fit two copies → in-place is the only choice', { x: 800, y: 705, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(lg, { o: 1 }, m('large'), 0.6);
+  // kernel：Linux 内核用堆排序
+  const kn = T(gB, 'Linux kernel sorting uses heapsort (also in-place)', { x: 800, y: 770, size: 25, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(kn, { o: 1 }, m('kernel'), 0.6);
+  // database：外部排序
+  const db = T(gB, 'Database external sorting also prefers no extra space', { x: 800, y: 835, size: 25, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(db, { o: 1 }, m('database'), 0.6);
+
+  // cache / hit：缓存友好（收掉对比场景）
+  hide(gB, m('cache'));
+  const ca = T(p, 'Hidden benefit: cache-friendly', { x: 800, y: 300, size: 30, fill: LESS, anchor: 'middle', weight: 600, o: 0 });
+  tw(ca, { o: 1 }, m('cache'), 0.6);
+  const ht = T(p, 'All operations in one block of memory → higher CPU cache hit rate', { x: 800, y: 390, size: 27, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(ht, { o: 1, s: 1.04 }, m('hit'), Math.max(0.2, dur - m('hit')), out);
+}],
+
+/* ================= stability ================= */
+['stability', 'Stability', (m, dur) => {
+  const p = panel(0);
+
+  const head = T(p, 'QuickSort is unstable', { x: 800, y: 95, size: 46, weight: 600, anchor: 'middle', o: 0 });
+  tw(head, { o: 1 }, 0, 0.6, out);
+
+  // unstable：It is not a stable sort
+  const un = T(p, 'It is not a stable sort', { x: 800, y: 170, size: 28, fill: SWAP, anchor: 'middle', o: 0 });
+  tw(un, { o: 1 }, m('unstable'), 0.6);
+  // what：Stability的定义
+  const wh = T(p, 'Stable = equal elements keep their relative order after sorting', { x: 800, y: 240, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(wh, { o: 1 }, m('what'), 0.6);
+  // why：交换可能打乱顺序
+  const wy = T(p, 'Swaps can scramble the order of equal elements', { x: 800, y: 310, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(wy, { o: 1 }, m('why'), 0.6);
+
+  // example：3ᵃ 5 2 3ᵇ 1 五个元素
+  const gEx = G(p);
+  const chips = ['3ᵃ', '5', '2', '3ᵇ', '1'];
+  chips.forEach((c, i) => {
+    const g = G(gEx, { o: 0 });
+    mk('rect', { x: 380 + i * 170, y: 390, width: 150, height: 56, rx: 10, fill: 'none', stroke: c.startsWith('3') ? PIVOT : COL.dim, 'stroke-width': 2 }, g);
+    T(g, c, { x: 455 + i * 170, y: 426, size: 26, fill: c.startsWith('3') ? PIVOT : COL.chalk, anchor: 'middle', weight: 600 });
+    tw(g, { o: 1 }, m('example') + i * 0.5, 0.4);
+  });
+
+  // swap：pivot 也是 3 时，3ᵃ 可能跑到 3ᵇ 右边
+  const sw = T(gEx, 'Pivot is also 3: 3ᵃ swapped to the right, 3ᵇ stays left — order reversed', { x: 800, y: 520, size: 25, fill: SWAP, anchor: 'middle', o: 0 });
+  tw(sw, { o: 1 }, m('swap'), 0.6);
+  // long：长距离交换同样可能打乱
+  const lg = T(gEx, 'Long-distance swaps can likewise scramble 3ᵃ and 3ᵇ', { x: 800, y: 585, size: 25, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(lg, { o: 1 }, m('long'), 0.6);
+
+  // when：什么时候需要Stability（收掉定义两行与例子）
+  hide(gEx, m('when')); hide(wh, m('when')); hide(wy, m('when'));
+  const wn = T(p, 'When is stability needed?', { x: 800, y: 250, size: 28, fill: COMPARING, anchor: 'middle', weight: 600, o: 0 });
+  tw(wn, { o: 1 }, m('when'), 0.6);
+  // multi：多关键字排序
+  const mu = T(p, 'It’s needed for multi-key sorting', { x: 800, y: 320, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(mu, { o: 1 }, m('multi'), 0.6);
+
+  // age：先按年龄再按姓名 + 三人表格
+  const ag = T(p, 'Sort by age first, then by name', { x: 800, y: 390, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(ag, { o: 1 }, m('age'), 0.6);
+  const gPeople = G(p, { o: 0 });
+  const people = [['Zhang San · age 20', COL.dim], ['Li Si · age 20', COL.dim], ['Wang Wu · age 18', COMPARING]];
+  people.forEach(([name, color], i) => {
+    mk('rect', { x: 550, y: 450 + i * 55, width: 500, height: 44, rx: 8, fill: 'none', stroke: color, 'stroke-width': 2 }, gPeople);
+    T(gPeople, name, { x: 800, y: 480 + i * 55, size: 23, fill: COL.chalk, anchor: 'middle' });
+  });
+  tw(gPeople, { o: 1 }, m('age') + 1.20, 0.6);
+
+  // sort1：按年龄排序的结果
+  const s1 = T(p, 'By age: Wang Wu(18) → Zhang San(20), Li Si(20)', { x: 800, y: 700, size: 25, fill: LESS, anchor: 'middle', o: 0 });
+  tw(s1, { o: 1 }, m('sort1'), 0.6);
+  // sort2：再按姓名排（不稳定）→ 年龄乱了
+  const s2 = T(p, 'Then by name (unstable): Li Si, Wang Wu, Zhang San — ages scrambled', { x: 800, y: 765, size: 25, fill: SWAP, anchor: 'middle', o: 0 });
+  tw(s2, { o: 1 }, m('sort2'), 0.6);
+
+  // ui：UI 列表排序
+  const ui = T(p, 'UI list sorting also needs stability', { x: 800, y: 430, size: 26, fill: COMPARING, anchor: 'middle', o: 0 });
+  tw(ui, { o: 1 }, m('ui'), 0.6);
+  // intuition：符合直觉
+  const it = T(p, 'Equal elements keeping their prior order feels right', { x: 800, y: 500, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(it, { o: 1 }, m('intuition'), 0.6);
+
+  // alternative：需要Stability怎么办（收掉上一场景）
+  const al = T(p, 'Need stability → merge sort / improved variants', { x: 800, y: 250, size: 28, fill: LESS, anchor: 'middle', weight: 600, o: 0 });
+  tw(al, { o: 1 }, m('alternative'), 0.6);
+  hide(wn, m('alternative')); hide(mu, m('alternative')); hide(ag, m('alternative'));
+  hide(gPeople, m('alternative'));
+  hide(ui, m('alternative')); hide(it, m('alternative'));
+  hide(s1, m('alternative')); hide(s2, m('alternative'));
+
+  // three_way：三路分区
+  const tw3 = T(p, 'Three-way partition: < pivot | = pivot | > pivot; equals stay put', { x: 800, y: 330, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(tw3, { o: 1 }, m('three_way'), 0.6);
+  // complex：更复杂更慢
+  const cx = T(p, 'Cost: more complex to implement, and slower', { x: 800, y: 400, size: 25, fill: PIVOT, anchor: 'middle', o: 0 });
+  tw(cx, { o: 1 }, m('complex'), 0.6);
+  // not_issue：不关心顺序就不是问题
+  const ni = T(p, 'Don’t care about equal-element order → instability is no problem', { x: 800, y: 480, size: 26, fill: LESS, anchor: 'middle', o: 0 });
+  tw(ni, { o: 1 }, m('not_issue'), 0.6);
+  // java：Java 的双策略
+  const jv = T(p, 'Java: primitives → quicksort; objects → merge', { x: 800, y: 560, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(jv, { o: 1 }, m('java'), 0.6);
+  // python：Python 3 改用 Timsort
+  const py = T(p, 'Python 3 → Timsort: slightly slower, but stable', { x: 800, y: 640, size: 27, fill: COMPARING, anchor: 'middle', weight: 600, o: 0 });
+  tw(py, { o: 1, s: 1.05 }, m('python'), Math.max(0.2, dur - m('python')), out);
+}],
+
+/* ================= summary ================= */
+['summary', 'Summary', (m, dur) => {
+  const p = panel(0);
+
+  const head = T(p, 'QuickSort: The Masterpiece of Divide & Conquer', { x: 800, y: 100, size: 48, weight: 700, anchor: 'middle', o: 0 });
+  tw(head, { o: 1 }, 0, 0.8, out);
+
+  const gA = G(p);
+  // summary：Summary精髓
+  const sm = T(gA, 'Summing up the essence of QuickSort', { x: 800, y: 165, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(sm, { o: 1 }, m('summary'), 0.6);
+  // strategy：Divide & Conquer Strategy三步
+  const st = T(gA, 'Core idea: pick pivot → partition → recurse', { x: 800, y: 240, size: 27, fill: COMPARING, anchor: 'middle', o: 0 });
+  tw(st, { o: 1 }, m('strategy'), 0.6);
+  // core：Partitioning is the key
+  const co = T(gA, 'Partitioning is the key', { x: 800, y: 305, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(co, { o: 1 }, m('core'), 0.6);
+  // two_methods：Lomuto / Hoare
+  const tm = T(gA, 'Lomuto single-pointer scan　|　Hoare two-pointer approach', { x: 800, y: 370, size: 25, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(tm, { o: 1 }, m('two_methods'), 0.6);
+  // complexity：时间复杂度
+  const cx = T(gA, 'Time: avg O(n log n), worst O(n²) (avoidable via randomization)', { x: 800, y: 450, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(cx, { o: 1 }, m('complexity'), 0.6);
+  // space：空间复杂度
+  const sp = T(gA, 'Space: O(log n) recursion stack, in-place', { x: 800, y: 515, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(sp, { o: 1 }, m('space'), 0.6);
+  // properties：Stability
+  const pr = T(gA, 'Stability: unstable — equal elements may be reordered', { x: 800, y: 580, size: 25, fill: PIVOT, anchor: 'middle', o: 0 });
+  tw(pr, { o: 1 }, m('properties'), 0.6);
+
+  // practical：实际First选（收掉要点清单）
+  const gB = G(p);
+  const pa = T(gB, 'Usually the go-to in practice — genuinely fast', { x: 800, y: 250, size: 28, fill: LESS, anchor: 'middle', weight: 600, o: 0 });
+  tw(pa, { o: 1 }, m('practical'), 0.6);
+  hide(gA, m('practical'));
+  // qsort / java / python：三大语言
+  const qs = T(gB, 'C: qsort — the name comes from QuickSort', { x: 800, y: 330, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(qs, { o: 1 }, m('qsort'), 0.6);
+  const jv = T(gB, 'Java: Arrays.sort uses dual-pivot quicksort for primitives', { x: 800, y: 400, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(jv, { o: 1 }, m('java'), 0.6);
+  const py = T(gB, 'Python 2: sort built on quicksort; Python 3: Timsort', { x: 800, y: 470, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(py, { o: 1 }, m('python'), 0.6);
+  // hybrid：混合策略（同 mark 两行错开）
+  const hy = T(gB, 'Modern implementations mix them:', { x: 800, y: 550, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(hy, { o: 1 }, m('hybrid'), 0.5);
+  const hy2 = T(gB, 'Large arrays→quick · small→insertion · too deep→heapsort', { x: 800, y: 612, size: 25, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(hy2, { o: 1 }, m('hybrid') + 2.50, 0.5);
+  // introsort：Introsort 的来历
+  const ins = T(gB, 'Introsort (Musser, 1997): the best of all three', { x: 800, y: 685, size: 26, fill: PIVOT, anchor: 'middle', o: 0 });
+  tw(ins, { o: 1 }, m('introsort'), 0.6);
+  // cpp：C++ std::sort
+  const cpp = T(gB, 'C++ std::sort is Introsort', { x: 800, y: 750, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(cpp, { o: 1 }, m('cpp'), 0.6);
+
+  // master / elegant / classic：收Last（收掉实现清单）
+  const ms = T(p, 'Master QuickSort, and you’ve mastered the essence of sorting', { x: 800, y: 340, size: 42, fill: COL.chalk, anchor: 'middle', weight: 700, o: 0 });
+  tw(ms, { o: 1 }, m('master'), 0.8, out);
+  hide(gB, m('master'));
+  const el = T(p, 'Simple · Elegant · Efficient', { x: 800, y: 450, size: 34, fill: LESS, anchor: 'middle', weight: 600, o: 0 });
+  tw(el, { o: 1 }, m('elegant'), 0.7);
+  const cl = T(p, '60+ years in service and still the most used — a classic', { x: 800, y: 550, size: 27, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(cl, { o: 1, s: 1.05 }, m('classic'), Math.max(0.2, dur - m('classic')), out);
+}],
+
+].map(([id, title, run]) => ({ id, title, run }));
+
+// 归一化并调用 boot
+window.BEATS = BEATS.map(b => {
+  if (!b.dur && window.TIMINGS && window.TIMINGS[b.id]) {
+    b.dur = window.TIMINGS[b.id].dur;
+  }
+  return b;
+});
+
+boot();
+</script>
+<script src="../../analytics-config.js"></script>
+<script src="../../analytics.js"></script>
+</body>
+</html>

@@ -59,6 +59,9 @@ for (const ch of chapters) {
   //      中文节奏不变（中文那边本来就够长），英文也不会再有「从没显示过」的元素。
   s = scaleAbsoluteTimes(s, ch);
 
+  // 2.8) 界面语言：引擎用 <html lang> 决定封面/按钮/提示的文案（CHAPTER.language 只管音频目录）
+  s = s.replace(/<html\s+lang="[^"]*"/, '<html lang="en"');
+
   // 3) 章节元信息
   const num = +ch.slice(2);
   const zhTitle = (fs.readFileSync(src, 'utf8').match(/<title>([^<]*)</) || [])[1] || ch;

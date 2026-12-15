@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -208,11 +208,11 @@ let BEATS = [
   
   const subtitle = T(p, 'Dijkstra\'s Shortest Path Algorithm', 
     { x: 800, y: 220, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
-  tw(subtitle, { o: 1 }, Math.min(0.67, 17.19), 0.5);
+  tw(subtitle, { o: 1 }, Math.min(0.51, 17.19), 0.5);
   
   // 地图图标（旁白 S1「每天我们都在用Navigation」窗口内，不等 mark）
   const mapIcon = T(p, '🗺️', { x: 650, y: 380, size: 80, anchor: 'middle', o: 0 });
-  tw(mapIcon, { o: 1 }, Math.min(1.35, 17.19), 0.6);
+  tw(mapIcon, { o: 1 }, Math.min(1.02, 17.19), 0.6);
   
   const routeIcon = T(p, '📍→🎯', { x: 950, y: 380, size: 60, anchor: 'middle', o: 0 });
   tw(routeIcon, { o: 1 }, m('route'), 0.6);
@@ -224,7 +224,7 @@ let BEATS = [
   
   const time = T(p, 'the classic he sketched in twenty minutes', 
     { x: 800, y: 580, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
-  tw(time, { o: 1 }, Math.min(16.19, 17.19), 0.6);
+  tw(time, { o: 1 }, Math.min(12.22, 17.19), 0.6);
   
   clockRun(t => {
     if (t > 5) {
@@ -291,7 +291,7 @@ let BEATS = [
   
   const idea = T(p, 'list every possible path', 
     { x: 800, y: 250, size: 34, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
-  tw(idea, { o: 1 }, Math.min(15.2, 16.09), 0.6);
+  tw(idea, { o: 1 }, Math.min(2.99, 16.09), 0.6);
   
   // 路径数量爆炸（旁白 S1「穷举所有路径」窗口内逐条列出）
   const paths = [
@@ -374,33 +374,33 @@ let BEATS = [
   // 公式
   const formula = T(p, 'if  dist[u] + weight(u,v) < dist[v]:', 
     { x: 800, y: 320, size: 28, fill: '#ece8dc', anchor: 'middle', o: 0, weight: 500 });
-  tw(formula, { o: 1 }, Math.min(9.84, 18.61), 0.6);
+  tw(formula, { o: 1 }, Math.min(7.15, 18.61), 0.6);
   
   const update = T(p, 'dist[v] = dist[u] + weight(u,v)', 
     { x: 850, y: 380, size: 28, fill: SECONDARY, anchor: 'middle', o: 0, weight: 600 });
-  tw(update, { o: 1 }, Math.min(12.3, 18.61), 0.6);
+  tw(update, { o: 1 }, Math.min(8.94, 18.61), 0.6);
   
   // 示例
   const exampleG = G(p, { x: 400, y: 520, o: 0 });
   mk('circle', { cx: 0, cy: 0, r: 30, fill: CURRENT, stroke: '#2c3e50', 'stroke-width': 2 }, exampleG);
   T(exampleG, 'u', { x: 0, y: 5, size: 24, fill: '#fff', weight: 600, anchor: 'middle' });
   T(exampleG, '5', { x: 0, y: -50, size: 20, fill: PRIMARY, weight: 600, anchor: 'middle' });
-  tw(exampleG, { o: 1 }, Math.min(15.99, 18.61), 0.5);
+  tw(exampleG, { o: 1 }, Math.min(11.62, 18.61), 0.5);
   
   const arrow = mk('line', { x1: 430, y1: 520, x2: 570, y2: 520, 
     stroke: EDGE_ACTIVE, 'stroke-width': 3, opacity: 0 }, p);
-  tw(arrow, { o: 1 }, Math.min(17.22, 18.61), 0.4);
+  tw(arrow, { o: 1 }, Math.min(12.51, 18.61), 0.4);
   /* 这两个节点是**独立的小例子**，与本章那张六城图无关（图上没有权重 3 的边，
      所以别把这个 3 当作某条边的引用）。小例子内部自洽：dist[u]=5、w(u,v)=3、dist[v]=9，
      5 + 3 = 8 < 9 所以 v 被松弛成 8，就是右边那个数字变色的动作。 */
   const w3 = T(p, '3', { x: 500, y: 500, size: 18, fill: '#e74c3c', weight: 600, anchor: 'middle', o: 0 });
-  tw(w3, { o: 1 }, Math.min(17.47, 18.61), 0.4);
+  tw(w3, { o: 1 }, Math.min(12.69, 18.61), 0.4);
   
   const exampleV = G(p, { x: 600, y: 520, o: 0 });
   mk('circle', { cx: 0, cy: 0, r: 30, fill: UNVISITED, stroke: '#2c3e50', 'stroke-width': 2 }, exampleV);
   T(exampleV, 'v', { x: 0, y: 5, size: 24, fill: '#fff', weight: 600, anchor: 'middle' });
   const vDist = T(exampleV, '9', { x: 0, y: -50, size: 20, fill: INF_COLOR, weight: 600, anchor: 'middle' });
-  tw(exampleV, { o: 1 }, Math.min(16.61, 18.61), 0.5);
+  tw(exampleV, { o: 1 }, Math.min(12.06, 18.61), 0.5);
   
   // 更新：用 prog() 替代 setTimeout，与引擎时钟同步
   // update mark 落在「这就像发现了一条更近的路，立刻更新地图」句首 —— vDist 变色动作跟着它走
@@ -427,7 +427,7 @@ let BEATS = [
   
   const purpose = T(p, 'the accelerator: grab the nearest node fast', 
     { x: 800, y: 200, size: 30, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
-  tw(purpose, { o: 1 }, Math.min(15.79, 16.74), 0.6);
+  tw(purpose, { o: 1 }, Math.min(0.81, 16.74), 0.6);
   
   // 对比（pq mark 落在「每次要选距离最近的未访问节点…暴力扫描O(n)」句首）
   const naive = T(p, 'linear scan: O(n)', 
@@ -622,15 +622,15 @@ let BEATS = [
   // Time
   const timeTitle = T(p, 'Time', 
     { x: 800, y: 220, size: 36, fill: PRIMARY, anchor: 'middle', o: 0, weight: 600 });
-  tw(timeTitle, { o: 1 }, Math.min(9.24, 19.40), 0.5);
+  tw(timeTitle, { o: 1 }, Math.min(3.08, 19.40), 0.5);
   
   const timeFormula = T(p, 'O((V + E) log V)', 
     { x: 800, y: 280, size: 40, fill: SECONDARY, anchor: 'middle', o: 0, weight: 700 });
-  tw(timeFormula, { o: 1 }, Math.min(15.41, 19.40), 0.6);
+  tw(timeFormula, { o: 1 }, Math.min(5.13, 19.40), 0.6);
   
   const timeExplain = T(p, 'V nodes, E edges', 
     { x: 800, y: 340, size: 24, fill: COL.dim, anchor: 'middle', o: 0 });
-  tw(timeExplain, { o: 1 }, Math.min(18.18, 19.40), 0.5);
+  tw(timeExplain, { o: 1 }, Math.min(6.06, 19.40), 0.5);
   
   // Space（time mark 落在「Space：O(V+E)，存储距离数组和图」句首）
   const spaceTitle = T(p, 'Space', 

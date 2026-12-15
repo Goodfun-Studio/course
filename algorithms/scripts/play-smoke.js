@@ -57,10 +57,25 @@ if (!chapters.length) { console.error('usage: node play-smoke.js chNN [...]'); p
           visible: [...document.querySelectorAll('#stage *')]
             .filter(e => +getComputedStyle(e).opacity > 0.05).length,
         }));
-        if (!st.playing) { verdict = 'fail'; detail = '点了播放但 P.playing 仍为 false'; }
+        // 英文版：界面文案（封面/按钮/提示/进度）也必须是英文。
+        // 引擎用 <html lang> 选界面语言，漏改的话画面英文、外壳中文 —— 只有真实播放才看得见。
+        if (/^en\//.test(ch) || ch.startsWith('en/')) {
+          const ui = await page.evaluate(() => [
+            document.getElementById('coverK')?.textContent || '',
+            document.getElementById('coverGo')?.textContent || '',
+            document.getElementById('coverMeta')?.textContent || '',
+            document.querySelector('#cover')?.innerText || '',
+          ].join(' '));
+          const cn = (ui.match(/[\u4e00-\u9fff]/g) || []).length;
+          if (cn > 0) {
+            verdict = 'fail';
+            detail = `界面文案仍是中文（${cn} 个汉字）—— <html lang> 没改成 en：` + ui.replace(/\s+/g, ' ').slice(0, 80);
+          }
+        }
+        if (!st.playing && verdict === 'ok') { verdict = 'fail'; detail = '点了播放但 P.playing 仍为 false'; }
         else if (st.t < 2.5) { verdict = 'fail'; detail = `播放 3.5s 后 P.t 只有 ${st.t}s —— 时钟没走`; }
         else if (st.visible < 3) { verdict = 'fail'; detail = `播放 ${st.t}s 后舞台上可见元素只有 ${st.visible} 个`; }
-        else detail = `播放 3.5s → t=${st.t}s，可见元素 ${st.visible} 个`;
+        else if (verdict === 'ok') detail = `播放 3.5s → t=${st.t}s，可见元素 ${st.visible} 个`;
       }
     } catch (e) {
       verdict = 'fail';

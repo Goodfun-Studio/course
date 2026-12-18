@@ -12,6 +12,12 @@
 <script src="audio/zh/timings.js"></script>
 <script>
 'use strict';
+
+/* recap 是「静默回顾窗口」标记：没有对应旁白句，旧版 timings 里靠手工值撑着。
+   旁白一旦没有这个标记（重合成后就会没有），m() 会抛错把整个 beat 打死。
+   这里统一退回「本节收尾前 3.5 秒」。 */
+function rec(m, dur) { try { return m('recap'); } catch (e) { return Math.max(1, dur - 3.5); } }
+
 const CHAPTER = { number: 41, title: '线性时间排序（计数排序与基数排序）', language: 'zh', minutes: 11 };
 
 /* ---------- 颜色 ---------- */
@@ -199,12 +205,12 @@ window.BEATS = [
   tw(req0, { o: 1 }, mk_('requirement') + 1.2, 0.3);
   tw(reqK, { o: 1 }, mk_('requirement') + 1.2, 0.3);
 
-  // mk_('recap')=36.17 无对应旁白句（末句止于 bucket=31.9），属静默回顾窗口，仅做轻微提示：
+  // rec(mk_, dur)=36.17 无对应旁白句（末句止于 bucket=31.9），属静默回顾窗口，仅做轻微提示：
   // 三个算法 chip 短暂颜色脉冲（描边 → HIGHLIGHT → 弹回），不新增信息
   [[algo1, COUNTING_CLR], [algo2, RADIX_CLR], [algo3, BUCKET_CLR]].forEach(([g, clr], i) => {
     const r = g.children[0];
-    tw(r, { c_stroke: HIGHLIGHT }, mk_('recap') + i * 0.25, 0.3);
-    tw(r, { c_stroke: clr }, mk_('recap') + 0.6 + i * 0.25, 0.3);
+    tw(r, { c_stroke: HIGHLIGHT }, rec(mk_, dur) + i * 0.25, 0.3);
+    tw(r, { c_stroke: clr }, rec(mk_, dur) + 0.6 + i * 0.25, 0.3);
   });
 
 }, { audio: 'comparison_vs_noncomparison' }],
@@ -251,7 +257,7 @@ window.BEATS = [
   tw(stableNote, { o: 1 }, mk_('stable'), 0.7);
 
   const recapNote = T(p, '三步流程缺一不可，每步各有其作用', { x: 800, y: 720, size: 18, fill: DIM, anchor: 'middle', o: 0 });
-  tw(recapNote, { o: 1 }, mk_('recap'), 0.6);
+  tw(recapNote, { o: 1 }, rec(mk_, dur), 0.6);
 
   // mk_('steps')=7.87 → 旁白"计数排序分三步"：三步预告条，
   // 下方三个步骤框从 step1=10.49 起会依次展开每一步
@@ -452,10 +458,10 @@ window.BEATS = [
   const sortedLbl = T(p, '排序完成！[1, 2, 2, 3, 3, 4, 8] ✓', { x: 800, y: 670, size: 26, fill: SUCCESS, weight: 700, anchor: 'middle', o: 0 });
   tw(sortedLbl, { o: 1 }, mk_('sorted'), 0.8);
 
-  // mk_('recap')=115.36 无对应旁白句（末句止于 sorted=109.18），属静默回顾窗口，仅做轻微提示：
+  // rec(mk_, dur)=115.36 无对应旁白句（末句止于 sorted=109.18），属静默回顾窗口，仅做轻微提示：
   // sortedLbl 一次颜色脉冲（SUCCESS → HIGHLIGHT → 弹回），不新增信息
-  tw(sortedLbl, { c_fill: HIGHLIGHT }, mk_('recap'), 0.35);
-  tw(sortedLbl, { c_fill: SUCCESS }, mk_('recap') + 0.7, 0.35);
+  tw(sortedLbl, { c_fill: HIGHLIGHT }, rec(mk_, dur), 0.35);
+  tw(sortedLbl, { c_fill: SUCCESS }, rec(mk_, dur) + 0.7, 0.35);
 
 }, { audio: 'counting_demo' }],
 
@@ -510,10 +516,10 @@ window.BEATS = [
   const linLink = put(mk('line', { x1: 1180, y1: 245, x2: 1230, y2: 245, stroke: SUCCESS, 'stroke-width': 2 }, p), { o: 0 });
   tw(linLink, { o: 0.6 }, mk_('linear') + 0.4, 0.3);
 
-  // mk_('recap')=33.87 无对应旁白句（末句止于 when_bad=30.28），属静默回顾窗口，仅做轻微提示：
+  // rec(mk_, dur)=33.87 无对应旁白句（末句止于 when_bad=30.28），属静默回顾窗口，仅做轻微提示：
   // whenBad 一次颜色脉冲，不新增信息
-  tw(whenBad, { c_fill: SUCCESS }, mk_('recap'), 0.35);
-  tw(whenBad, { c_fill: HIGHLIGHT }, mk_('recap') + 0.7, 0.35);
+  tw(whenBad, { c_fill: SUCCESS }, rec(mk_, dur), 0.35);
+  tw(whenBad, { c_fill: HIGHLIGHT }, rec(mk_, dur) + 0.7, 0.35);
 
 }, { audio: 'counting_analysis' }],
 
@@ -563,7 +569,7 @@ window.BEATS = [
   tw(complexityLbl, { o: 1 }, mk_('complexity'), 0.6);
 
   const recapLbl = T(p, '核心：LSD + 稳定排序 = 线性时间的多位排序', { x: 800, y: 790, size: 18, fill: DIM, anchor: 'middle', o: 0 });
-  tw(recapLbl, { o: 1 }, mk_('recap'), 0.6);
+  tw(recapLbl, { o: 1 }, rec(mk_, dur), 0.6);
 
 }, { audio: 'radix_intro' }],
 
@@ -645,9 +651,9 @@ window.BEATS = [
 
   // recap: pulse the final array
   const recapNote = T(p, 'O(d·(n+k)) = O(3·(8+10)) = O(54)，三轮搜清', { x: 800, y: 710, size: 18, fill: DIM, anchor: 'middle', o: 0 });
-  tw(recapNote, { o: 1 }, mk_('recap'), 0.7);
+  tw(recapNote, { o: 1 }, rec(mk_, dur), 0.7);
   allRows[3].cells.forEach((cell, i) => {
-    tw(cell.rect, { c_fill: RADIX_CLR }, mk_('recap') + 0.5 + i * 0.3, 0.3);
+    tw(cell.rect, { c_fill: RADIX_CLR }, rec(mk_, dur) + 0.5 + i * 0.3, 0.3);
   });
 
 }, { audio: 'radix_demo' }],
@@ -693,7 +699,7 @@ window.BEATS = [
   tw(timeBox, { o: 1 }, mk_('time'), 0.7);
 
   const radixRecapLbl = T(p, 'LSD 稳定排序是基数排序正确性的核心保证', { x: 800, y: 780, size: 18, fill: DIM, anchor: 'middle', o: 0 });
-  tw(radixRecapLbl, { o: 1 }, mk_('recap'), 0.6);
+  tw(radixRecapLbl, { o: 1 }, rec(mk_, dur), 0.6);
 
   // mk_('lsd_use')=11.18 → 旁白"适合定长数字，实现简单，常用"：
   // LSD 框下方加 ✓ chip 点出结论
@@ -768,7 +774,7 @@ window.BEATS = [
   tw(suitLbl, { o: 1 }, mk_('suitable'), 0.6);
 
   const bucketRecapLbl = T(p, '桶排序是假设性最强的：值域要底层均匀', { x: 800, y: 810, size: 18, fill: DIM, anchor: 'middle', o: 0 });
-  tw(bucketRecapLbl, { o: 1 }, mk_('recap'), 0.6);
+  tw(bucketRecapLbl, { o: 1 }, rec(mk_, dur), 0.6);
 
   // mk_('not_suitable')=27.2 → 旁白"不适合分布不均匀的数据"：
   // 复杂度框与适合/不适合行之间加 ✗ chip，点出不均匀分布的后果
@@ -844,7 +850,7 @@ window.BEATS = [
   tw(chooseBox, { o: 1 }, mk_('choose'), 0.7);
 
   const summaryRecapLbl = T(p, '数据类型决定排序方法，工具用对了才能快', { x: 800, y: 800, size: 18, fill: DIM, anchor: 'middle', o: 0 });
-  tw(summaryRecapLbl, { o: 1 }, mk_('recap'), 0.6);
+  tw(summaryRecapLbl, { o: 1 }, rec(mk_, dur), 0.6);
 
 }, { audio: 'comparison_summary' }],
 

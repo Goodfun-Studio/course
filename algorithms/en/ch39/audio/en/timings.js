@@ -1,6 +1,6 @@
 window.TIMINGS = {
   "intro": {
-    "dur": 33.9,
+    "dur": 36.62,
     "marks": {
       "bipartite": 3.36,
       "hr": 6.94,
@@ -16,7 +16,7 @@ window.TIMINGS = {
     "cues": []
   },
   "bipartite_def": {
-    "dur": 31.5,
+    "dur": 33.95,
     "marks": {
       "definition": 3.44,
       "two_sets": 6.08,
@@ -32,7 +32,7 @@ window.TIMINGS = {
     "cues": []
   },
   "alternating_path": {
-    "dur": 33.9,
+    "dur": 36.62,
     "marks": {
       "key_concept": 3.86,
       "alternating_path": 6.03,
@@ -48,7 +48,7 @@ window.TIMINGS = {
     "cues": []
   },
   "augment_demo": {
-    "dur": 38.2,
+    "dur": 41.39,
     "marks": {
       "demo": 3.11,
       "empty": 6.45,
@@ -67,7 +67,7 @@ window.TIMINGS = {
     "cues": []
   },
   "augment_round2": {
-    "dur": 36.64,
+    "dur": 39.66,
     "marks": {
       "round2": 2.48,
       "b_to_1": 4.16,
@@ -87,7 +87,7 @@ window.TIMINGS = {
     "cues": []
   },
   "augment_round3": {
-    "dur": 33.66,
+    "dur": 36.35,
     "marks": {
       "round3": 2.45,
       "c_edges": 4.79,
@@ -107,7 +107,7 @@ window.TIMINGS = {
     "cues": []
   },
   "hungarian_algo": {
-    "dur": 37.48,
+    "dur": 40.6,
     "marks": {
       "pseudocode": 4.01,
       "initialize": 6.45,
@@ -126,7 +126,7 @@ window.TIMINGS = {
     "cues": []
   },
   "complexity": {
-    "dur": 33.88,
+    "dur": 36.59,
     "marks": {
       "complexity": 2.48,
       "ve": 6.14,
@@ -142,7 +142,7 @@ window.TIMINGS = {
     "cues": []
   },
   "applications": {
-    "dur": 33.98,
+    "dur": 36.71,
     "marks": {
       "applications": 3.73,
       "task_assignment": 4.96,
@@ -161,7 +161,7 @@ window.TIMINGS = {
     "cues": []
   },
   "variants": {
-    "dur": 37.31,
+    "dur": 40.41,
     "marks": {
       "extensions": 2.29,
       "weighted": 4.67,
@@ -179,7 +179,7 @@ window.TIMINGS = {
     "cues": []
   },
   "implementation": {
-    "dur": 55.65,
+    "dur": 60.78,
     "marks": {
       "code": 2.54,
       "adjacency_list": 5.85,
@@ -206,7 +206,7 @@ window.TIMINGS = {
     "cues": []
   },
   "summary": {
-    "dur": 44.82,
+    "dur": 48.76,
     "marks": {
       "summary": 2.99,
       "two_parts": 6.47,

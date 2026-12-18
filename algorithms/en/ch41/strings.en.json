@@ -42,7 +42,7 @@
   "遍历输入，C[v]++ 记录每个值出现次数": "Scan input; C[v]++ counts each value",
   "第二步：前缀和": "Step 2: Prefix Sums",
   "C[i] += C[i-1]，变成「位置信息」": "C[i] += C[i-1], becomes position info",
-  "第三步：稳定回写": "Step 3: Stable Write-Back",
+  "第三步：稳定回写": "Step 3: Stable Write",
   "从右到左遍历输入，按 C[v] 写到输出": "Scan right-to-left, write via C[v]",
   "关键：从右向左保证相同元素的稳定性（相对顺序不变）": "Key: right-to-left keeps equal elements stable",
   "三步流程缺一不可，每步各有其作用": "All three steps matter; each has a role",

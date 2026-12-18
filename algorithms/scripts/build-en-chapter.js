@@ -165,13 +165,13 @@ function scaleAbsoluteTimes(src, ch) {
     if (enDur) {
       const marks = (enT && enT[idx[i].id] && enT[idx[i].id].marks) || {};
       block = block.replace(
-        /\bm\('([a-z0-9_-]+)'\)\s*\+\s*(\d+(?:\.\d+)?)/g,
-        (full, name, num) => {
+        /\b([A-Za-z_]\w*)\('([a-z0-9_-]+)'\)\s*\+\s*(\d+(?:\.\d+)?)/g,
+        (full, fn, name, num) => {
           const t = marks[name];
           if (t === undefined) return full;
           const want = 0.88 * enDur - t;                 // 想让收尾落在 88% 处需要的偏移
           const k = Math.max(0.2, Math.min(parseFloat(num), want));
-          return `m('${name}') + ${k.toFixed(2)}`;
+          return `${fn}('${name}') + ${k.toFixed(2)}`;   // 保留原函数名（m / mk_ / rec 都支持）
         });
     }
 

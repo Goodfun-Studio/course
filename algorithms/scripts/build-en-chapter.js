@@ -63,11 +63,14 @@ for (const ch of chapters) {
   s = s.replace(/<html\s+lang="[^"]*"/, '<html lang="en"');
 
   // 3) 章节元信息
+  // 封面时长按英文音频实测算，不信任手填的 __minutes（会与 timings 漂）
+  const enT = loadTimings(path.join(ROOT, 'en', ch, 'audio/en/timings.js'));
+  const realMin = enT ? Math.max(1, Math.round(Object.values(enT).reduce((a, v) => a + v.dur, 0) / 60)) : (map.__minutes || 8);
   const num = +ch.slice(2);
   const zhTitle = (fs.readFileSync(src, 'utf8').match(/<title>([^<]*)</) || [])[1] || ch;
   const enTitle = (map.__title || '').toString().replace(/'/g, '’');
   s = s.replace(/const CHAPTER = \{[^}]*\};/,
-    `const CHAPTER = { number: ${num}, title: '${enTitle || enTitleFallback(zhTitle)}', language: 'en', minutes: ${(map.__minutes || 8)} };`);
+    `const CHAPTER = { number: ${num}, title: '${enTitle || enTitleFallback(zhTitle)}', language: 'en', minutes: ${realMin} };`);
   if (enTitle) s = s.replace(/<title>[^<]*<\/title>/, `<title>Chapter ${num} · ${enTitle.replace(/&/g, '&amp;')}</title>`);
 
   const outDir = path.join(ROOT, 'en', ch);

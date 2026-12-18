@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 40 · AVL Trees</title>
+<link rel="stylesheet" href="../../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../../lib/engine.js"></script>
+<script src="../../lib/math.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 40, title: 'AVL Trees', language: 'en', minutes: 12 };
+
+/* ---------- colours ---------- */
+const NODE_KEY = '#4facfe';        // 普通节点
+const NEW_KEY = '#f5a623';         // 新插入节点
+const ROT_KEY = '#43e97b';         // 参与旋转的节点
+const EDGE = '#5d7068';            // 树边
+const HIGHLIGHT = '#f0b45a';       // 强调
+const BAD_COL = '#f5576c';         // 失衡红色
+
+/* ---------- tree helpers ----------
+   节点画法：圆 + 键值 + 高度h/Balance FactorBF 小字
+   颜色变更一律走 c_fill，位置走 x/y。
+------------------------------------------------- */
+function node(p, key, x, y, colr) {
+  const g = G(p, { x, y });
+  mk('circle', { r: 34, fill: colr, stroke: '#1d2b27', 'stroke-width': 3 }, g);
+  T(g, key, { x: 0, y: 0, size: 30, fill: '#1d2b27', anchor: 'middle', font: MATH, weight: 700, dy: 10 });
+  return g;
+}
+function edge(p, x1, y1, x2, y2, colr) {
+  return path(p, `M${x1} ${y1}L${x2} ${y2}`, { stroke: colr || EDGE, 'stroke-width': 4 });
+}
+/* 节点旁的高度/BF 标注 */
+function hLabel(p, h, x, y) {
+  return T(p, 'h=' + h, { x, y, size: 22, fill: COL.dim, anchor: 'middle', font: MATH, o: 0 });
+}
+function bfLabel(p, bf, x, y, colr) {
+  return T(p, 'BF=' + bf, { x, y, size: 22, fill: colr || COL.dim, anchor: 'middle', font: MATH, o: 0 });
+}
+
+let BEATS = [
+
+/* ================= 1. Problem: BST Degenerates ================= */
+['degenerate', 'Problem: BST Degenerates', (m, dur) => {
+  const p = panel(0);
+  const t = m('title');
+  const title = T(p, 'Balanced BST: AVL Trees', { x: 800, y: 80, size: 50, weight: 700, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, t, 0.8, out);
+  const sub = T(p, 'Chapter 40', { x: 800, y: 140, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(sub, { o: 1 }, t + 0.6, 0.5);
+
+  const q = m('intro-q');
+  const question = T(p, 'The fatal flaw of a plain BST?', { x: 800, y: 210, size: 34, fill: HIGHLIGHT, anchor: 'middle', weight: 600, o: 0 });
+  tw(question, { o: 1 }, q, 0.6);
+
+  /* 依次插入 1..5，全部右链 */
+  const ins = m('insert-start');
+  const labelIns = T(p, 'Insert 1, 2, 3, 4, 5 in order', { x: 800, y: 280, size: 28, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(labelIns, { o: 1 }, ins, 0.5);
+
+  const xs = [200, 440, 680, 920, 1160];
+  const nodes = [];
+  const edges = [];
+  const nums = ['1', '2', '3', '4', '5'];
+  for (let i = 0; i < 5; i++) {
+    const n = node(p, nums[i], xs[i], 420, NODE_KEY);
+    put(n, { o: 0 });
+    tw(n, { o: 1 }, ins + 0.8 + i * 1.6, 0.4, out);
+    nodes.push(n);
+    if (i > 0) {
+      const e = edge(p, xs[i - 1] + 30, 410, xs[i] - 30, 410, EDGE);
+      put(e, { o: 0 });
+      tw(e, { o: 1 }, ins + 1.4 + i * 1.6, 0.4, out);
+      edges.push(e);
+    }
+  }
+
+  /* 链形成：感叹标签 */
+  const ch = m('chain-form');
+  const chainLabel = T(p, '→ It degenerates into a chain!', { x: 800, y: 340, size: 32, fill: BAD_COL, anchor: 'middle', weight: 600, o: 0 });
+  tw(chainLabel, { o: 1 }, ch, 0.6);
+
+  /* 查找 5 的演示：高亮路径 */
+  const sd = m('search-demo');
+  const searchLabel = T(p, 'Search 5: takes 5 steps (O(n))', { x: 800, y: 500, size: 28, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(searchLabel, { o: 1 }, sd, 0.5);
+  for (let i = 0; i < 5; i++) {
+    pulse(nodes[i], sd + 0.3 + i * 0.5);
+  }
+
+  const on = m('on-label');
+  const badCpx = T(p, 'Worst case O(log n) → O(n)', { x: 800, y: 560, size: 34, fill: BAD_COL, anchor: 'middle', weight: 600, o: 0 });
+  tw(badCpx, { o: 1 }, on, 0.6);
+
+  const rr = m('root-cause');
+  const rootCause = T(p, 'Shape depends on insert order; no self-correction', { x: 800, y: 640, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(rootCause, { o: 1 }, rr, 0.6);
+  const need = T(p, 'Needed: a mechanism that keeps the tree balanced', { x: 800, y: 700, size: 30, fill: COL.good, anchor: 'middle', weight: 600, o: 0 });
+  tw(need, { o: 1 }, dur - 2.5, 0.7);
+}],
+
+/* ================= 2. Balance Factor定义 ================= */
+['balance-factor', 'Balance Factor & the AVL Rule', (m, dur) => {
+  const p = panel(0);
+  const h0 = m('history');
+  const title = T(p, 'Balance Factor', { x: 800, y: 80, size: 50, weight: 700, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, h0, 0.6, out);
+  const hist = T(p, 'AVL = Adelson-Velsky & Landis (1962)', { x: 800, y: 140, size: 24, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(hist, { o: 1 }, h0 + 0.5, 0.5);
+
+  const bd = m('bf-def');
+  const formula = T(p, 'BF(node) = height(left) − height(right)', { x: 800, y: 220, size: 32, fill: HIGHLIGHT, anchor: 'middle', weight: 600, o: 0 });
+  tw(formula, { o: 1 }, bd, 0.6);
+
+  /* 示例树：根10，左6(h1)，右15(h1)；6的左2，15的右20 */
+  const exTree = G(p, { o: 0 });
+  tw(exTree, { o: 1 }, bd + 0.8, 0.6);
+  const pos = { '10': [700, 380], '6': [560, 500], '15': [840, 500], '2': [470, 610], '20': [930, 610] };
+  const edgesE = [edge(exTree, 700, 410, 560, 470), edge(exTree, 700, 410, 840, 470), edge(exTree, 560, 530, 470, 580), edge(exTree, 840, 530, 930, 580)];
+  const nodesE = {};
+  for (const k of ['10', '6', '15', '2', '20']) {
+    nodesE[k] = node(exTree, k, pos[k][0], pos[k][1], NODE_KEY);
+    put(nodesE[k], { o: 0 });
+    tw(nodesE[k], { o: 1 }, bd + 1.0 + 0.15 * parseInt(k) % 2, 0.4, out);
+  }
+
+  /* 根的 BF：左高2，右高2 → BF=0 */
+  const lz = m('leaf-zero');
+  const bfRoot = T(exTree, 'BF(10) = 2−2 = 0', { x: 700, y: 310, size: 26, fill: COL.good, anchor: 'middle', font: MATH, o: 0 });
+  tw(bfRoot, { o: 1 }, lz, 0.5);
+  const h20 = hLabel(exTree, 2, 700, 350); tw(h20, { o: 1 }, lz, 0.4);
+
+  const ar = m('avl-rule');
+  const rule = T(p, 'AVL rule: |BF| ≤ 1 (every node)', { x: 800, y: 680, size: 32, fill: HIGHLIGHT, anchor: 'middle', weight: 600, o: 0 });
+  tw(rule, { o: 1 }, ar, 0.6);
+  const ruleExplain = T(p, 'Subtree heights differ by at most 1', { x: 800, y: 730, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(ruleExplain, { o: 1 }, ar + 0.8, 0.5);
+
+  const hb = m('height-bound');
+  /* 这一行原先摆在 y=590 的中线，正好压在叶子节点「2」「20」的标签上；挪到树右侧的空白位，不挤动树。 */
+  const hbT = T(p, 'Height ≤ 1.44·log n → all O(log n)', { x: 1245, y: 575, size: 26, fill: COL.good, anchor: 'middle', o: 0 });
+  tw(hbT, { o: 1 }, hb, 0.6);
+
+  const rp = m('rotate-preview');
+  const rpT = T(p, 'Unbalanced? — Rotate!', { x: 800, y: 790, size: 30, fill: NEW_KEY, anchor: 'middle', weight: 600, o: 0 });
+  tw(rpT, { o: 1 }, rp, 0.7);
+}],
+
+/* ================= 3. LL imbalance → right rotate ================= */
+['imbalance-ll', 'LL case: right rotate', (m, dur) => {
+  const p = panel(0);
+  const ld = m('ll-def');
+  const title = T(p, 'LL imbalance → right rotate', { x: 800, y: 80, size: 46, weight: 700, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, ld, 0.6, out);
+  const def = T(p, 'Insert into left-of-left (L) → BF(P) = +2', { x: 800, y: 140, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(def, { o: 1 }, ld + 0.4, 0.5);
+
+  /* 旋转前树：P(30) h3；L(20) h2；LL(10) h1；LR(25) h0；新N(5) */
+  const ls = m('ll-show');
+  const beforeG = G(p, { o: 0 });
+  tw(beforeG, { o: 1 }, ls, 0.6);
+
+  const bPos = { P: [700, 300], L: [560, 420], LL: [470, 540], LR: [630, 540], N: [410, 650] };
+  const bEdges = [
+    edge(beforeG, 700, 330, 560, 390),
+    edge(beforeG, 700, 330, 840, 500),
+    edge(beforeG, 560, 450, 470, 510),
+    edge(beforeG, 560, 450, 630, 510),
+    edge(beforeG, 470, 570, 410, 620),
+  ];
+  edge(beforeG, 700, 330, 840, 500); /* P右子占位线（右子存在，叶） */
+  const nP = node(beforeG, '30', 700, 300, NODE_KEY);
+  const nL = node(beforeG, '20', 560, 420, NODE_KEY);
+  const nLL = node(beforeG, '10', 470, 540, NODE_KEY);
+  const nLR = node(beforeG, '25', 630, 540, NODE_KEY);
+  const nN = node(beforeG, '5', 410, 650, NEW_KEY);
+  /* 右子叶 40 */
+  const nR = node(beforeG, '40', 840, 520, NODE_KEY);
+  const bfP = bfLabel(beforeG, 2, 700, 240, BAD_COL);
+  tw(bfP, { o: 1 }, ls + 1.0, 0.5);
+  const bfL = bfLabel(beforeG, 1, 560, 360, HIGHLIGHT);
+  tw(bfL, { o: 1 }, ls + 1.5, 0.5);
+  const bfP2 = bfLabel(beforeG, 0, 840, 460, COL.dim);
+  tw(bfP2, { o: 1 }, ls + 2.0, 0.5);
+
+  const ra = m('rotate-announce');
+  const ann = T(p, 'Fix: right rotate (lift L up)', { x: 800, y: 700, size: 30, fill: ROT_KEY, anchor: 'middle', weight: 600, o: 0 });
+  tw(ann, { o: 1 }, ra, 0.6);
+
+  /* 旋转动画：L 升到 (700,300)，P 降到 (840,520)，LR 挂到 P 左边 */
+  const r1 = m('rotate-1');
+  /* 画最终位置箭头提示 + 节点位移 */
+  /* 位移预览：引擎的 x/y 是绝对坐标，早先这里传的是差值，两个节点会被甩到画布外（负坐标）。
+     而前后两棵树的布局本来就互相压在对方的落点上，真做位移会和 nR 的标签对撞，
+     所以这里改成脉冲强调「L 提上来／P 降下去」，位置变化交给下面的 finalG 交代。 */
+  pulse(nL, r1);
+  pulse(nP, r1 + 0.6);
+
+  const r2 = m('rotate-2');
+  const sm = m('subtree-move');
+  /* LR 子树移到 P 的左下 */
+  tw(nLR, { x: 700 - 630 + 140, y: 540 - 540 + 230 }, r2, 1.0, io);
+  /* 旧边淡出，由下面的 finalG 接管。原来这里还有一组 newEdges「补间近似」边，已删：
+     它 r2+0.5 淡入、r2+1.0 淡出 —— 淡出正好从淡入结束那一刻开始，峰值只存在一帧；
+     四条里三条的坐标和 beforeG 正在淡出的边逐字相同；第四条 840,550→700,640 指向两棵树里都不存在的落点。 */
+  for (const e of bEdges) tw(e, { o: 0 }, r2, 0.5);
+  tw(beforeG, { o: 0 }, r2 + 0.6, 0.5);
+  /* 把节点挪到新组里视觉上不可行，改为：旧组隐藏，新建最终树 */
+  /* 最终树：20 为根，10/30 为左右子，5/25/40 挂在下面（对称） */
+  const finalG = G(p, { o: 0 });
+  tw(finalG, { o: 1 }, r2 + 1.0, 0.6);
+  const fEdges = [
+    edge(finalG, 676, 321, 587, 397),   /* 20-10 */
+    edge(finalG, 724, 321, 813, 397),   /* 20-30 */
+    edge(finalG, 540, 445, 493, 502),   /* 10-5 */
+    edge(finalG, 821, 446, 781, 501),   /* 30-25 */
+    edge(finalG, 859, 446, 899, 501),   /* 30-40 */
+  ];
+  const fL = node(finalG, '20', 700, 300, ROT_KEY);
+  const fLL = node(finalG, '10', 560, 420, ROT_KEY);
+  const fN = node(finalG, '5', 470, 530, NEW_KEY);
+  const fP2 = node(finalG, '30', 840, 420, ROT_KEY);
+  const fLR = node(finalG, '25', 760, 530, NODE_KEY);
+  const fR = node(finalG, '40', 920, 530, NODE_KEY);
+
+  const af = m('after-bf');
+  const bfNewRoot = bfLabel(finalG, 0, 700, 240, COL.good);
+  tw(bfNewRoot, { o: 1 }, af, 0.5);
+  const bfPNew = bfLabel(finalG, 0, 840, 360, COL.good);
+  tw(bfPNew, { o: 1 }, af + 0.4, 0.5);
+
+  const rd = m('rotate-done');
+  const done = T(p, 'Height restored, inorder unchanged ✓', { x: 800, y: 700, size: 30, fill: COL.good, anchor: 'middle', weight: 600, o: 0 });
+  tw(ann, { o: 0 }, rd, 0.5);   // 上一句让位，否则整行压在结论上
+  tw(done, { o: 1 }, rd, 0.6);
+}],
+
+/* ================= 4. RR imbalance → left rotate ================= */
+['imbalance-rr', 'RR case: left rotate', (m, dur) => {
+  const p = panel(0);
+  const rd0 = m('rr-def');
+  const title = T(p, 'RR imbalance → left rotate', { x: 800, y: 80, size: 46, weight: 700, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, rd0, 0.6, out);
+  const def = T(p, 'Insert into right-of-right (R) → BF(P) = −2', { x: 800, y: 140, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(def, { o: 1 }, rd0 + 0.4, 0.5);
+
+  const rs = m('rr-show');
+  /* 旋转前：P(10) h3 BF-2；R(20) h2 BF-1；RR(30) h1；RL(15) h0；N(40) 插在 RR 右 */
+  const beforeG = G(p, { o: 0 });
+  tw(beforeG, { o: 1 }, rs, 0.6);
+  edge(beforeG, 700, 330, 560, 470);
+  edge(beforeG, 700, 330, 840, 470);
+  edge(beforeG, 840, 500, 760, 580);
+  edge(beforeG, 840, 500, 920, 580);
+  edge(beforeG, 920, 610, 970, 650);
+  const nP = node(beforeG, '10', 700, 300, NODE_KEY);
+  const nL2 = node(beforeG, '5', 560, 500, NODE_KEY);
+  const nR = node(beforeG, '20', 840, 470, NODE_KEY);
+  const nRL = node(beforeG, '15', 760, 610, NODE_KEY);
+  const nRR = node(beforeG, '30', 920, 610, NODE_KEY);
+  const nN = node(beforeG, '40', 980, 680, NEW_KEY);
+  const bfPbefore = bfLabel(beforeG, -2, 700, 240, BAD_COL);
+  tw(bfPbefore, { o: 1 }, rs + 0.8, 0.5);
+  const bfRbefore = bfLabel(beforeG, -1, 840, 410, HIGHLIGHT);
+  tw(bfRbefore, { o: 1 }, rs + 1.2, 0.5);
+
+  const rst = m('rotate-start');
+  const ann = T(p, 'Fix: left rotate (lift R up)', { x: 800, y: 790, size: 30, fill: ROT_KEY, anchor: 'middle', weight: 600, o: 0 });
+  tw(ann, { o: 1 }, rst, 0.6);
+  /* 位移预览：同 LL，x/y 是绝对坐标，传差值会把节点甩出画布；改为脉冲强调 R 与 P。 */
+  pulse(nR, rst);
+  pulse(nP, rst + 0.6);
+  const sm2 = m('subtree-move');
+
+  /* 最终树 */
+  const finalG = G(p, { o: 0 });
+  tw(finalG, { o: 1 }, rst + 1.6, 0.6);
+  tw(beforeG, { o: 0 }, rst + 1.5, 0.5);
+  edge(finalG, 700, 330, 560, 470);   /* R-P */
+  edge(finalG, 700, 330, 840, 470);   /* R-RR */
+  edge(finalG, 560, 500, 470, 570);   /* P-PL */
+  edge(finalG, 560, 500, 650, 580);   /* P-RL */
+  edge(finalG, 840, 500, 930, 580);   /* RR-N */
+  const fR = node(finalG, '20', 700, 300, ROT_KEY);
+  const fP = node(finalG, '10', 560, 500, ROT_KEY);
+  const fPL = node(finalG, '5', 470, 600, NODE_KEY);
+  const fRL = node(finalG, '15', 650, 620, NODE_KEY);
+  const fRR = node(finalG, '30', 840, 470, ROT_KEY);
+  const fN = node(finalG, '40', 930, 610, NEW_KEY);
+
+  const af = m('after-bf');
+  const bfRfinal = bfLabel(finalG, 0, 700, 240, COL.good);
+  tw(bfRfinal, { o: 1 }, af, 0.5);
+  const bfPfinal = bfLabel(finalG, 0, 560, 440, COL.good);
+  tw(bfPfinal, { o: 1 }, af + 0.4, 0.5);
+
+  const rdd = m('rotate-done');
+  const tip = T(p, 'Mnemonic: lift whichever side is heavier', { x: 800, y: 700, size: 28, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(tip, { o: 1 }, rdd, 0.6);
+  const done = T(p, 'LL and RR are perfect mirror images ✓', { x: 800, y: 745, size: 30, fill: COL.good, anchor: 'middle', weight: 600, o: 0 });
+  tw(ann, { o: 0 }, rdd + 0.8, 0.5);   // 上一句让位
+  tw(done, { o: 1 }, rdd + 0.8, 0.6);
+}],
+
+/* ================= 5. LR 型：双旋 ================= */
+['imbalance-lr', 'LR case: double rotate', (m, dur) => {
+  const p = panel(0);
+  const ld = m('lr-def');
+  const title = T(p, 'LR imbalance → left rotate, then right', { x: 800, y: 80, size: 44, weight: 700, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, ld, 0.6, out);
+  const def = T(p, 'Insert into right-of-left (L): BF(L) = −1 (wrong way)', { x: 800, y: 140, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(def, { o: 1 }, ld + 0.4, 0.5);
+
+  const ls = m('lr-show');
+  /* 旋转前：P(30)；L(10)；M(20)；N(25) 插在 M 的右边（示例） */
+  const beforeG = G(p, { o: 0 });
+  tw(beforeG, { o: 1 }, ls, 0.6);
+  edge(beforeG, 700, 330, 520, 470);
+  edge(beforeG, 700, 330, 870, 500);
+  edge(beforeG, 520, 500, 420, 580);
+  edge(beforeG, 520, 500, 620, 580);
+  edge(beforeG, 620, 610, 680, 680);
+  const nP = node(beforeG, '30', 700, 300, NODE_KEY);
+  const nR = node(beforeG, '40', 870, 530, NODE_KEY);
+  const nL = node(beforeG, '10', 520, 530, NODE_KEY);
+  const nA = node(beforeG, '5', 420, 610, NODE_KEY);
+  const nM = node(beforeG, '20', 620, 610, NODE_KEY);
+  const nN = node(beforeG, '25', 680, 710, NEW_KEY);
+  const bfP = bfLabel(beforeG, 2, 700, 240, BAD_COL);
+  tw(bfP, { o: 1 }, ls + 0.8, 0.5);
+  const bfL = bfLabel(beforeG, -1, 520, 470, BAD_COL);
+  tw(bfL, { o: 1 }, ls + 1.4, 0.5);
+
+  const ww = m('wrong-way');
+  const wrong = T(p, 'Right rotate directly? L still tilts ✗', { x: 800, y: 760, size: 28, fill: BAD_COL, anchor: 'middle', o: 0 });
+  tw(wrong, { o: 1 }, ww, 0.6);
+
+  const da = m('double-announce');
+  /* 埋在 y=720 的时候会压住三棵树的深层节点标签（25 在 (680,690)），挪到底部空带 */
+  const ann = T(p, 'Double: rotate L left → LL case → rotate P right', { x: 800, y: 810, size: 28, fill: ROT_KEY, anchor: 'middle', weight: 600, o: 0 });
+  tw(ann, { o: 1 }, da, 0.6);
+
+  const f1 = m('first-rotate');
+  /* 第一次：L 左旋，M 提上来 */
+  const midG = G(p, { o: 0 });
+  tw(midG, { o: 1 }, f1, 0.6);
+  tw(beforeG, { o: 0 }, f1, 0.5);
+  edge(midG, 680, 325, 542, 502);   /* 30-20 */
+  edge(midG, 719, 326, 849, 501);   /* 30-40 */
+  edge(midG, 495, 550, 448, 588);   /* 20-10 */
+  edge(midG, 543, 553, 655, 665);   /* 20-25：原先这条边从空处起笔，悬在空中 */
+  edge(midG, 397, 633, 355, 675);   /* 10-5 */
+  const mP = node(midG, '30', 700, 300, NODE_KEY);
+  const mM = node(midG, '20', 520, 530, ROT_KEY);
+  const mL = node(midG, '10', 420, 610, ROT_KEY);
+  const mA = node(midG, '5', 330, 700, NODE_KEY);
+  const mN = node(midG, '25', 680, 690, NEW_KEY);
+  const mR = node(midG, '40', 870, 530, NODE_KEY);
+  const note1 = T(midG, '① L left-rotated', { x: 200, y: 200, size: 26, fill: ROT_KEY, o: 0 });
+  tw(note1, { o: 1 }, f1 + 1.2, 0.5);
+
+  const cl = m('convert-ll');
+  const cv = T(midG, 'Now an LL case (P-left = M-left)', { x: 200, y: 250, size: 24, fill: COL.dim, o: 0 });
+  tw(cv, { o: 1 }, cl, 0.5);
+
+  const f2 = m('second-rotate');
+  /* 第二次：P 右旋，M 升为根 */
+  const finalG = G(p, { o: 0 });
+  tw(finalG, { o: 1 }, f2, 0.6);
+  tw(wrong, { o: 0 }, f2, 0.5);   // 「直接右旋？」是前文的假设错误提醒，主旋开始后不该还在
+  tw(midG, { o: 0 }, f2, 0.5);
+  /* 最终树：20 为根，左 10（子 5）/ 右 30（子 25 左、40 右）。
+     原先 25 挂在 10 的左侧、30 的左边子树指向空处，和旁白「M 升为新根」矛盾。 */
+  edge(finalG, 676, 321, 587, 397);   /* 20-10 */
+  edge(finalG, 724, 321, 813, 397);   /* 20-30 */
+  edge(finalG, 540, 445, 493, 502);   /* 10-5 */
+  edge(finalG, 821, 446, 781, 501);   /* 30-25 */
+  edge(finalG, 859, 446, 899, 501);   /* 30-40 */
+  const fM = node(finalG, '20', 700, 300, ROT_KEY);
+  const fL2 = node(finalG, '10', 560, 420, ROT_KEY);
+  const fA = node(finalG, '5', 470, 530, NODE_KEY);
+  const fN2 = node(finalG, '25', 760, 530, NEW_KEY);
+  const fP2 = node(finalG, '30', 840, 420, ROT_KEY);
+  const fR2 = node(finalG, '40', 920, 530, NODE_KEY);
+  const note2 = T(finalG, '② P right-rotated', { x: 200, y: 200, size: 26, fill: ROT_KEY, o: 0 });
+  tw(note2, { o: 1 }, f2 + 1.2, 0.5);
+
+  const af = m('after-bf');
+  const bfm = bfLabel(finalG, 0, 700, 240, COL.good);
+  tw(bfm, { o: 1 }, af, 0.5);
+  const mr = m('middle-root');
+  const middle = T(finalG, 'M(20)’s key sits in the middle → new root', { x: 200, y: 300, size: 24, fill: HIGHLIGHT, o: 0 });
+  tw(middle, { o: 1 }, mr, 0.6);
+
+  const rdd = m('rotate-done');
+  const done = T(p, 'Mnemonic: one reverse turn, then the main rotate ✓', { x: 800, y: 810, size: 28, fill: COL.good, anchor: 'middle', weight: 600, o: 0 });
+  tw(ann, { o: 0 }, rdd, 0.5);   // 上一句让位
+  tw(done, { o: 1 }, rdd, 0.6);
+}],
+
+/* ================= 6. RL 型：双旋 ================= */
+['imbalance-rl', 'RL case: double rotate', (m, dur) => {
+  const p = panel(0);
+  const rd0 = m('rl-def');
+  const title = T(p, 'RL imbalance → right rotate, then left', { x: 800, y: 80, size: 44, weight: 700, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, rd0, 0.6, out);
+  const def = T(p, 'Insert into left-of-right (R): BF(R) = +1 (wrong way)', { x: 800, y: 140, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(def, { o: 1 }, rd0 + 0.4, 0.5);
+
+  const rs = m('rl-show');
+  /* 旋转前：P(10)；R(30)；M(20)；N(15) 插在 M 左边 */
+  const beforeG = G(p, { o: 0 });
+  tw(beforeG, { o: 1 }, rs, 0.6);
+  edge(beforeG, 700, 330, 530, 470);
+  edge(beforeG, 700, 330, 880, 470);
+  edge(beforeG, 530, 500, 440, 580);
+  edge(beforeG, 880, 500, 790, 580);
+  edge(beforeG, 880, 500, 960, 580);
+  edge(beforeG, 790, 610, 740, 690);
+  const nP = node(beforeG, '10', 700, 300, NODE_KEY);
+  const nL = node(beforeG, '5', 530, 530, NODE_KEY);
+  const nA = node(beforeG, '3', 440, 610, NODE_KEY);
+  const nR = node(beforeG, '30', 880, 530, NODE_KEY);
+  const nM = node(beforeG, '20', 790, 610, NODE_KEY);
+  const nN = node(beforeG, '15', 740, 710, NEW_KEY);
+  const nB = node(beforeG, '40', 960, 610, NODE_KEY);
+  const bfP = bfLabel(beforeG, -2, 700, 240, BAD_COL);
+  tw(bfP, { o: 1 }, rs + 0.8, 0.5);
+  const bfR = bfLabel(beforeG, 1, 880, 470, BAD_COL);
+  tw(bfR, { o: 1 }, rs + 1.4, 0.5);
+
+  const ww = m('wrong-way');
+  const wrong = T(p, 'Left rotate directly? R still tilts ✗', { x: 800, y: 790, size: 28, fill: BAD_COL, anchor: 'middle', o: 0 });
+  tw(wrong, { o: 1 }, ww, 0.6);
+
+  const f1 = m('first-rotate');
+  /* 第一次：R 右旋，M 提上来 */
+  const midG = G(p, { o: 0 });
+  tw(midG, { o: 1 }, f1, 0.6);
+  tw(beforeG, { o: 0 }, f1, 0.5);
+  edge(midG, 700, 330, 530, 470);
+  edge(midG, 700, 330, 880, 470);
+  edge(midG, 530, 500, 440, 580);
+  edge(midG, 880, 500, 790, 580);
+  edge(midG, 790, 610, 740, 690);
+  edge(midG, 790, 610, 870, 690);
+  const mP = node(midG, '10', 700, 300, NODE_KEY);
+  const mL2 = node(midG, '5', 530, 530, NODE_KEY);
+  const mA = node(midG, '3', 440, 610, NODE_KEY);
+  const mR2 = node(midG, '30', 880, 530, ROT_KEY);
+  const mM2 = node(midG, '20', 790, 610, ROT_KEY);
+  const mN2 = node(midG, '15', 740, 710, NEW_KEY);
+  const mB2 = node(midG, '40', 870, 710, NODE_KEY);
+  const note1 = T(midG, '① R right-rotated → now an RR case', { x: 200, y: 200, size: 24, fill: ROT_KEY, o: 0 });
+  tw(note1, { o: 1 }, f1 + 1.2, 0.5);
+
+  const f2 = m('second-rotate');
+  /* 第二次：P 左旋，M 升为根 */
+  const finalG = G(p, { o: 0 });
+  tw(finalG, { o: 1 }, f2, 0.6);
+  tw(midG, { o: 0 }, f2, 0.5);
+  edge(finalG, 700, 330, 520, 470);
+  edge(finalG, 700, 330, 880, 470);
+  edge(finalG, 520, 500, 440, 580);
+  edge(finalG, 520, 500, 610, 580);
+  edge(finalG, 880, 500, 950, 590);
+  const fM3 = node(finalG, '20', 700, 300, ROT_KEY);
+  const fP3 = node(finalG, '10', 520, 530, ROT_KEY);
+  const fA3 = node(finalG, '5', 440, 620, NODE_KEY);
+  const fN3 = node(finalG, '15', 610, 620, NEW_KEY);
+  const fR3 = node(finalG, '30', 880, 530, ROT_KEY);
+  const fB3 = node(finalG, '40', 950, 620, NODE_KEY);
+  const note2 = T(finalG, '② P left-rotated', { x: 200, y: 200, size: 26, fill: ROT_KEY, o: 0 });
+  tw(note2, { o: 1 }, f2 + 1.2, 0.5);
+
+  const af = m('after-bf');
+  const bfm = bfLabel(finalG, 0, 700, 240, COL.good);
+  /* 这枚 BF=0 的有效寿命只有 af(38) 到Overview表盖住树的那一刻(ft+0.2=42.2)，约 4 秒；
+     0.5 秒的淡入要走到 38.3 才过半透明，窗口里剩下的可读时间太窄 —— 收紧到 0.25 秒，进场即读。 */
+  tw(bfm, { o: 1 }, af, 0.25);
+
+  const ft = m('four-table');
+  /* 四种类型Overview表 */
+  const table = G(p, { o: 0 });
+  tw(table, { o: 1 }, ft, 0.6);
+  const th = T(table, 'Overview', { x: 800, y: 150, size: 30, fill: HIGHLIGHT, anchor: 'middle', weight: 600, o: 0 });
+  tw(def, { o: 0 }, ft, 0.5);            // RL 定义句已讲完，让位给Overview标题（否则同一行对撞）
+  tw(wrong, { o: 0 }, ft, 0.5);          // 「直接左旋？」是前文的假设错误提醒，Overview时不该还在
+  tw(finalG, { o: 0 }, ft + 0.2, 0.6);   // Overview表正好盖在整棵树上，树先退场
+  tw(th, { o: 1 }, ft + 0.3, 0.4);
+  const rows = [
+    ['LL → right (single rotate)', COL.good],
+    ['RR → left (single rotate)', COL.good],
+    ['LR → left then right (double)', NEW_KEY],
+    ['RL → right then left (double)', NEW_KEY],
+  ];
+  rows.forEach((row, i) => {
+    const r = T(table, row[0], { x: 800, y: 220 + i * 55, size: 28, fill: row[1], anchor: 'middle', o: 0 });
+    tw(r, { o: 1 }, ft + 0.6 + i * 0.3, 0.4);
+  });
+
+  const jf = m('judge-flow');
+  const judge = T(table, 'Judge: two steps toward the taller side', { x: 800, y: 470, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(judge, { o: 1 }, jf, 0.6);
+}],
+
+/* ================= 7. Insertion Flow ================= */
+['insert-flow', 'Insertion Flow', (m, dur) => {
+  const p = panel(0);
+  const ft = m('flow-title');
+  const title = T(p, 'AVL insertion in four steps', { x: 800, y: 80, size: 50, weight: 700, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, ft, 0.6, out);
+
+  /* 目标树：10 根；左6(子2,8)；右15(子12,20)。插入 8 会挂 6 的右边？不对：8>6 → 右，6右空 → 插入在6的右边。
+     这样 6 的 BF 变 -1，10 的 BF 变 2？10左高3，右高2 → BF=1 未失衡。设计改成：
+     树：根5；右10(右13)；10的左边空。插入8: 8>5→右到10; 8<10→左空插入。
+     插入后：5右高3，左0 → BF=-3 失衡。沿5的较高（右）到10，10较高是左(8) → RL 型。
+     修复：先对10右旋（8升到10的位置），再对5左旋（8成为根）。 */
+  const s1 = m('step1');
+  const step1 = T(p, '① Descend the BST', { x: 300, y: 180, size: 30, fill: HIGHLIGHT, weight: 600, o: 0 });
+  tw(step1, { o: 1 }, s1, 0.5);
+
+  const treeG = G(p, { o: 0 });
+  tw(treeG, { o: 1 }, s1 + 0.3, 0.5);
+  edge(treeG, 700, 260, 1000, 350);
+  edge(treeG, 1000, 390, 900, 470);
+  edge(treeG, 1000, 390, 1110, 470);
+  const t5 = node(treeG, '5', 700, 230, NODE_KEY);
+  const t10 = node(treeG, '10', 1000, 360, NODE_KEY);
+  const t13 = node(treeG, '13', 900, 500, NODE_KEY);
+  const t20 = node(treeG, '20', 1110, 500, NODE_KEY);
+
+  const bi = m('bst-insert');
+  /* 插入 8：路径 5 → 10 → 左空位 */
+  const pathL = T(p, '8 > 5 → right; 8 < 10 → left empty → insert', { x: 300, y: 620, size: 24, fill: COL.dim, o: 0 });
+  tw(pathL, { o: 1 }, bi, 0.5);
+  const t8 = node(treeG, '8', 850, 500, NEW_KEY);
+  put(t8, { o: 0 });
+  tw(t8, { o: 1 }, bi + 1.5, 0.4, out);
+  const e8 = edge(treeG, 1000, 390, 850, 470);
+  put(e8, { o: 0 });
+  tw(e8, { o: 1 }, bi + 1.3, 0.4);
+
+  const s2 = m('step2');
+  const step2 = T(p, '② Backtrack, update H', { x: 300, y: 240, size: 30, fill: HIGHLIGHT, weight: 600, o: 0 });
+  tw(step2, { o: 1 }, s2, 0.5);
+  const hUpd = T(p, 'h(10) ← 2, h(5) ← 3', { x: 300, y: 660, size: 24, fill: COL.dim, font: MATH, o: 0 });
+  tw(hUpd, { o: 1 }, s2 + 0.5, 0.5);
+  const hL5 = hLabel(treeG, 3, 700, 170); tw(hL5, { o: 1 }, s2 + 1.0, 0.4);
+
+  const s3 = m('step3');
+  const step3 = T(p, '③ Check BF → imbalance found', { x: 300, y: 300, size: 30, fill: HIGHLIGHT, weight: 600, o: 0 });
+  tw(step3, { o: 1 }, s3, 0.5);
+  const dt = m('detect');
+  const bf5 = bfLabel(treeG, -2, 700, 130, BAD_COL);
+  tw(bf5, { o: 1 }, dt, 0.5);
+  const typeL = T(p, 'Two steps toward taller: right(10) → left(8) → RL', { x: 300, y: 700, size: 24, fill: BAD_COL, o: 0 });
+  tw(typeL, { o: 1 }, dt + 0.8, 0.5);
+
+  const rt = m('rotate');
+  const step3b = T(p, '④ Fix it with a double rotate', { x: 300, y: 360, size: 30, fill: ROT_KEY, weight: 600, o: 0 });
+  tw(step3b, { o: 1 }, rt, 0.5);
+  /* 简化旋转动画：旧树淡出，新树淡入（10右旋+5左旋 = 8成根） */
+  const fixG = G(p, { o: 0 });
+  tw(fixG, { o: 1 }, rt + 1.2, 0.6);
+  tw(treeG, { o: 0 }, rt + 1.2, 0.5);
+  edge(fixG, 850, 260, 730, 350);
+  edge(fixG, 850, 260, 970, 350);
+  edge(fixG, 730, 390, 640, 470);
+  edge(fixG, 970, 390, 900, 470);
+  edge(fixG, 970, 390, 1060, 470);
+  const f8 = node(fixG, '8', 850, 230, ROT_KEY);
+  const f5b = node(fixG, '5', 730, 360, ROT_KEY);
+  const f3b = node(fixG, '3', 640, 500, NODE_KEY);
+  const f10b = node(fixG, '10', 970, 360, ROT_KEY);
+  const f13b = node(fixG, '13', 900, 500, NODE_KEY);
+  const f20b = node(fixG, '20', 1060, 500, NODE_KEY);
+  const bfFix = bfLabel(fixG, 0, 850, 170, COL.good);
+  tw(bfFix, { o: 1 }, rt + 2.2, 0.5);
+
+  const s4 = m('step4');
+  const doneL = T(p, 'AVL restored ✓', { x: 300, y: 430, size: 30, fill: COL.good, weight: 600, o: 0 });
+  tw(doneL, { o: 1 }, s4, 0.5);
+
+  const thm = m('theorem');
+  const theorem = T(p, 'Theorem: at most one imbalance on the backtrack path → at most one rotation', { x: 800, y: 760, size: 28, fill: NEW_KEY, anchor: 'middle', weight: 600, o: 0 });
+  tw(theorem, { o: 1 }, thm, 0.7);
+}],
+
+/* ================= 8. 删除 ================= */
+['deletion', 'Deletion', (m, dur) => {
+  const p = panel(0);
+  const d0 = m('del-title');
+  const title = T(p, 'AVL deletion vs insertion', { x: 800, y: 80, size: 48, weight: 700, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, d0, 0.6, out);
+
+  const dl = m('del-leaf');
+  const c1 = T(p, '① Leaf: just remove it', { x: 300, y: 180, size: 28, fill: COL.chalk, o: 0 });
+  tw(c1, { o: 1 }, dl, 0.5);
+  const dl1 = T(p, '② One child: the child takes over', { x: 300, y: 240, size: 28, fill: COL.chalk, o: 0 });
+  tw(dl1, { o: 1 }, dl + 0.6, 0.5);
+  const dl2 = T(p, '③ Two children: use the successor', { x: 300, y: 300, size: 28, fill: COL.chalk, o: 0 });
+  tw(dl2, { o: 1 }, dl + 1.2, 0.5);
+
+  /* 示意小树 */
+  const treeG = G(p, { o: 0 });
+  tw(treeG, { o: 1 }, dl + 1.6, 0.5);
+  edge(treeG, 850, 330, 760, 470);
+  edge(treeG, 850, 330, 940, 470);
+  edge(treeG, 760, 500, 700, 580);
+  const r8 = node(treeG, '8', 850, 300, NODE_KEY);
+  const r3 = node(treeG, '3', 760, 530, NODE_KEY);
+  const r10 = node(treeG, '10', 940, 530, NODE_KEY);
+  const r2 = node(treeG, '2', 700, 610, NODE_KEY);
+  const delX = T(treeG, 'Delete 2', { x: 600, y: 610, size: 26, fill: BAD_COL, anchor: 'middle', o: 0 });
+  tw(delX, { o: 1 }, dl + 2.0, 0.4);
+
+  const bt = m('backtrack');
+  const btL = T(p, 'Backtrack: update heights → check BF', { x: 300, y: 380, size: 28, fill: HIGHLIGHT, weight: 600, o: 0 });
+  tw(btL, { o: 1 }, bt, 0.5);
+  /* 2 淡出（删除） */
+  tw(r2, { o: 0 }, bt + 0.8, 0.5);
+
+  const mr = m('multi-rotate');
+  /* 这三行原先居中，第二行正好穿过示意树根节点「8」的标签；整块挪到右侧空栏。 */
+  const keyDiff = T(p, 'Key difference', { x: 1240, y: 170, size: 32, fill: HIGHLIGHT, anchor: 'middle', weight: 600, o: 0 });
+  tw(keyDiff, { o: 1 }, mr, 0.5);
+  const diff1 = T(p, 'Insert: ≤1 imbalance, 1 rotation', { x: 1240, y: 230, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(diff1, { o: 1 }, mr + 0.6, 0.5);
+  const diff2 = T(p, 'Delete: many imbalances possible, O(log n) rotations', { x: 1240, y: 290, size: 26, fill: BAD_COL, anchor: 'middle', o: 0 });
+  tw(diff2, { o: 1 }, mr + 1.2, 0.5);
+
+  /* 多次旋转示意：几个脉冲 */
+  for (let i = 0; i < 3; i++) {
+    const fx = T(p, 'Rot ' + (i + 1), { x: 1200 + i * 80, y: 620, size: 22, fill: ROT_KEY, anchor: 'middle', o: 0 });
+    tw(fx, { o: 1 }, mr + 1.8 + i * 0.8, 0.4, out);
+    const circ = mk('circle', { r: 30, fill: 'none', stroke: ROT_KEY, 'stroke-width': 3 }, p);
+    put(circ, { x: 1200 + i * 80, y: 560, o: 0 });
+    tw(circ, { o: 1 }, mr + 1.8 + i * 0.8, 0.4, out);
+    pulse(circ, mr + 2.2 + i * 0.8);
+  }
+
+  const sj = m('same-judge');
+  const sjL = T(p, 'Case detection same as insert: two steps, four cases', { x: 300, y: 440, size: 26, fill: COL.chalk, o: 0 });
+  tw(sjL, { o: 1 }, sj, 0.5);
+
+  const st = m('still-log');
+  const stL = T(p, 'Each rotation O(1) → still O(log n) overall', { x: 800, y: 760, size: 28, fill: COL.good, anchor: 'middle', weight: 600, o: 0 });
+  tw(stL, { o: 1 }, st, 0.6);
+}],
+
+/* ================= 9. 复杂度 ================= */
+['complexity', 'Complexity Analysis', (m, dur) => {
+  const p = panel(0);
+  const c0 = m('cpx-title');
+  const title = T(p, 'Complexity: all O(log n)', { x: 800, y: 80, size: 50, weight: 700, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, c0, 0.6, out);
+
+  const hb = m('height-bound');
+  const hbT = T(p, 'Height ≤ 1.44·log n (Fibonacci bound)', { x: 800, y: 170, size: 30, fill: HIGHLIGHT, anchor: 'middle', weight: 600, o: 0 });
+  tw(hbT, { o: 1 }, hb, 0.6);
+
+  const fd = m('find');
+  const findL = T(p, 'Search O(log n)', { x: 400, y: 280, size: 30, fill: COL.chalk, o: 0 });
+  tw(findL, { o: 1 }, fd, 0.5);
+  const findD = T(p, 'Descend the tree; path length = height', { x: 400, y: 330, size: 24, fill: COL.dim, o: 0 });
+  tw(findD, { o: 1 }, fd + 0.5, 0.5);
+
+  const ins = m('insert');
+  const insL = T(p, 'Insert O(log n)', { x: 400, y: 420, size: 30, fill: COL.chalk, o: 0 });
+  tw(insL, { o: 1 }, ins, 0.5);
+  const insD = T(p, 'One search + backtrack, ≤1 rotation', { x: 400, y: 470, size: 24, fill: COL.dim, o: 0 });
+  tw(insD, { o: 1 }, ins + 0.5, 0.5);
+
+  const dl = m('delete');
+  const delL = T(p, 'Delete O(log n)', { x: 400, y: 560, size: 30, fill: COL.chalk, o: 0 });
+  tw(delL, { o: 1 }, dl, 0.5);
+  const delD = T(p, 'Up to O(log n) rotations, each O(1)', { x: 400, y: 610, size: 24, fill: COL.dim, o: 0 });
+  tw(delD, { o: 1 }, dl + 0.5, 0.5);
+
+  const ct = m('contrast');
+  const cTitle = T(p, 'Intuition (n = 1,000,000)', { x: 1200, y: 230, size: 28, fill: COL.chalk, anchor: 'middle', weight: 600, o: 0 });
+  tw(cTitle, { o: 1 }, ct, 0.5);
+  const c1 = T(p, 'AVL: worst ≈ 29 steps', { x: 1200, y: 300, size: 28, fill: COL.good, anchor: 'middle', o: 0 });
+  tw(c1, { o: 1 }, ct + 0.6, 0.5);
+  const c2 = T(p, 'Degenerate chain: worst 1,000,000 steps', { x: 1200, y: 360, size: 28, fill: BAD_COL, anchor: 'middle', o: 0 });
+  tw(c2, { o: 1 }, ct + 1.2, 0.5);
+  const bar1 = mk('rect', { width: 60, height: 20, fill: COL.good, rx: 4 }, p);
+  put(bar1, { x: 1050, y: 410, o: 0 });
+  tw(bar1, { o: 1 }, ct + 1.6, 0.4, out);
+  const bar2 = mk('rect', { width: 400, height: 20, fill: BAD_COL, rx: 4 }, p);
+  put(bar2, { x: 1050, y: 450, o: 0 });
+  tw(bar2, { o: 1 }, ct + 1.9, 0.4, out);
+  tw(bar2, { width: 300 }, ct + 2.3, 0.5, io);
+
+  const sp = m('space');
+  const spL = T(p, 'Space O(n): height per node + upkeep cost', { x: 800, y: 760, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(spL, { o: 1 }, sp, 0.6);
+}],
+
+/* ================= 10. 对比 ================= */
+['comparison', 'vs Red-Black Tree & Treap', (m, dur) => {
+  const p = panel(0);
+  const c0 = m('cmp-title');
+  const title = T(p, 'Three self-balancing BSTs compared', { x: 800, y: 80, size: 48, weight: 700, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, c0, 0.6, out);
+
+  /* 三个面板 */
+  const rb = m('rb-intro');
+  const rbPanel = G(p, { o: 0 });
+  tw(rbPanel, { o: 1 }, rb, 0.6);
+  mk('rect', { x: 150, y: 180, width: 420, height: 300, rx: 16, fill: 'none', stroke: COL.faint, 'stroke-width': 2 }, rbPanel);
+  const rbTitle = T(rbPanel, 'Red-Black Tree', { x: 360, y: 230, size: 34, fill: BAD_COL, anchor: 'middle', weight: 600, o: 0 });
+  tw(rbTitle, { o: 1 }, rb + 0.5, 0.5);
+  const rbP1 = T(rbPanel, '• Looser balance (height ×1.5)', { x: 200, y: 300, size: 24, fill: COL.chalk, o: 0 });
+  tw(rbP1, { o: 1 }, rb + 1.0, 0.4);
+  const rbP2 = T(rbPanel, '• Cheap updates: fewer rotations', { x: 200, y: 350, size: 24, fill: COL.chalk, o: 0 });
+  tw(rbP2, { o: 1 }, rb + 1.4, 0.4);
+  const rbP3 = T(rbPanel, '• C++ map / Java TreeMap', { x: 200, y: 400, size: 24, fill: COL.dim, o: 0 });
+  tw(rbP3, { o: 1 }, rb + 1.8, 0.4);
+
+  const tp = m('treap-intro');
+  const tpPanel = G(p, { o: 0 });
+  tw(tpPanel, { o: 1 }, tp, 0.6);
+  mk('rect', { x: 1030, y: 180, width: 420, height: 300, rx: 16, fill: 'none', stroke: COL.faint, 'stroke-width': 2 }, tpPanel);
+  const tpTitle = T(tpPanel, 'Treap', { x: 1240, y: 230, size: 34, fill: HIGHLIGHT, anchor: 'middle', weight: 600, o: 0 });
+  tw(tpTitle, { o: 1 }, tp + 0.5, 0.5);
+  const tpP1 = T(tpPanel, '• Random priorities → balance by chance', { x: 1080, y: 300, size: 24, fill: COL.chalk, o: 0 });
+  tw(tpP1, { o: 1 }, tp + 1.0, 0.4);
+  const tpP2 = T(tpPanel, '• Very short code', { x: 1080, y: 350, size: 24, fill: COL.chalk, o: 0 });
+  tw(tpP2, { o: 1 }, tp + 1.4, 0.4);
+  const tpP3 = T(tpPanel, '• Popular in contests', { x: 1080, y: 400, size: 24, fill: COL.dim, o: 0 });
+  tw(tpP3, { o: 1 }, tp + 1.8, 0.4);
+
+  const av = m('avl-niche');
+  const avPanel = G(p, { o: 0 });
+  tw(avPanel, { o: 1 }, av, 0.6);
+  mk('rect', { x: 590, y: 520, width: 420, height: 240, rx: 16, fill: 'none', stroke: COL.good, 'stroke-width': 2.5 }, avPanel);
+  const avTitle = T(avPanel, 'AVL Tree', { x: 800, y: 570, size: 34, fill: COL.good, anchor: 'middle', weight: 600, o: 0 });
+  tw(avTitle, { o: 1 }, av + 0.5, 0.5);
+  const avP1 = T(avPanel, '• Strictest balance, lowest height', { x: 640, y: 630, size: 24, fill: COL.chalk, o: 0 });
+  tw(avP1, { o: 1 }, av + 1.0, 0.4);
+  const avP2 = T(avPanel, '• Fastest search; best for read-heavy', { x: 640, y: 680, size: 24, fill: COL.chalk, o: 0 });
+  tw(avP2, { o: 1 }, av + 1.4, 0.4);
+
+  const pr = m('pick-rule');
+  const pick = T(p, 'Read-heavy→AVL | write-heavy→Red-Black | simple→Treap', { x: 800, y: 470, size: 28, fill: NEW_KEY, anchor: 'middle', weight: 600, o: 0 });
+  tw(pick, { o: 1 }, pr, 0.7);
+}],
+
+/* ================= 11. 应用 ================= */
+['applications', 'Real-World Uses', (m, dur) => {
+  const p = panel(0);
+  const a0 = m('app-title');
+  const title = T(p, 'Where AVL Trees Are Used', { x: 800, y: 80, size: 50, weight: 700, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, a0, 0.6, out);
+
+  const db = m('db-index');
+  const dbP = G(p, { o: 0 });
+  tw(dbP, { o: 1 }, db, 0.6);
+  mk('rect', { x: 150, y: 180, width: 500, height: 220, rx: 16, fill: 'none', stroke: COL.faint, 'stroke-width': 2 }, dbP);
+  const dbT = T(dbP, '① Database in-memory indexes', { x: 400, y: 230, size: 30, fill: HIGHLIGHT, anchor: 'middle', weight: 600, o: 0 });
+  tw(dbT, { o: 1 }, db + 0.5, 0.5);
+  const dbP1 = T(dbP, 'Ordered keys → range scans via inorder', { x: 200, y: 290, size: 24, fill: COL.chalk, o: 0 });
+  tw(dbP1, { o: 1 }, db + 1.0, 0.4);
+  const dbP2 = T(dbP, 'Hash tables cannot scan ranges', { x: 200, y: 340, size: 24, fill: COL.dim, o: 0 });
+  tw(dbP2, { o: 1 }, db + 1.5, 0.4);
+  const dw = m('db-why');
+  const dbP3 = T(dbP, 'Range [a, b]: find a → walk successor chain', { x: 200, y: 380, size: 22, fill: COL.dim, o: 0 });
+  tw(dbP3, { o: 1 }, dw, 0.4);
+
+  const os = m('os-vm');
+  const osP = G(p, { o: 0 });
+  tw(osP, { o: 1 }, os, 0.6);
+  mk('rect', { x: 950, y: 180, width: 500, height: 220, rx: 16, fill: 'none', stroke: COL.faint, 'stroke-width': 2 }, osP);
+  const osT = T(osP, '② OS virtual-memory regions', { x: 1200, y: 230, size: 30, fill: HIGHLIGHT, anchor: 'middle', weight: 600, o: 0 });
+  tw(osT, { o: 1 }, os + 0.5, 0.5);
+  const osP1 = T(osP, 'Linux once used AVL for memory regions', { x: 1000, y: 290, size: 24, fill: COL.chalk, o: 0 });
+  tw(osP1, { o: 1 }, os + 1.0, 0.4);
+  const osP2 = T(osP, 'Regions ordered by address, dynamic add/remove', { x: 1000, y: 340, size: 24, fill: COL.dim, o: 0 });
+  tw(osP2, { o: 1 }, os + 1.5, 0.4);
+  const oe = m('os-explain');
+  const osP3 = T(osP, 'Access memory → quickly find its region', { x: 1000, y: 380, size: 22, fill: COL.dim, o: 0 });
+  tw(osP3, { o: 1 }, oe, 0.4);
+
+  const cp = m('compiler-intro');
+  const cpP = G(p, { o: 0 });
+  tw(cpP, { o: 1 }, cp, 0.6);
+  mk('rect', { x: 150, y: 440, width: 500, height: 180, rx: 16, fill: 'none', stroke: COL.faint, 'stroke-width': 2 }, cpP);
+  const cpT = T(cpP, '③ Compiler symbol tables', { x: 400, y: 490, size: 30, fill: HIGHLIGHT, anchor: 'middle', weight: 600, o: 0 });
+  tw(cpT, { o: 1 }, cp + 0.5, 0.5);
+  const cpP1 = T(cpP, 'Identifiers stored in order, prefix lookup', { x: 200, y: 550, size: 24, fill: COL.chalk, o: 0 });
+  tw(cpP1, { o: 1 }, cp + 1.0, 0.4);
+
+  const gr = m('general-rule');
+  const grL = T(p, 'Ordered + dynamic + range scans → ordered tree (AVL)', { x: 1200, y: 560, size: 28, fill: NEW_KEY, anchor: 'middle', weight: 600, o: 0 });
+  tw(grL, { o: 1 }, gr, 0.7);
+
+  const cl = m('closing');
+  const clL = T(p, 'Databases · kernels · compilers: foundation of ordered data', { x: 800, y: 700, size: 28, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(clL, { o: 1 }, cl, 0.7);
+}],
+
+/* ================= 12. Summary ================= */
+['summary', 'Summary', (m, dur) => {
+  const p = panel(0);
+  const s0 = m('sum-title');
+  const title = T(p, 'Summary', { x: 800, y: 80, size: 56, weight: 700, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, s0, 0.6, out);
+
+  const p1 = m('point1');
+  const pt1 = T(p, '① Motive: sorted inserts degrade BST to an O(n) chain', { x: 350, y: 200, size: 30, fill: COL.chalk, o: 0 });
+  tw(pt1, { o: 1 }, p1, 0.5);
+
+  const p2 = m('point2');
+  const pt2 = T(p, '② |BF| ≤ 1 → height 1.44 log n', { x: 350, y: 270, size: 30, fill: COL.chalk, o: 0 });
+  tw(pt2, { o: 1 }, p2, 0.5);
+
+  const p3 = m('point3');
+  const pt3 = T(p, '③ LL right · RR left · LR left-then-right · RL right-then-left', { x: 350, y: 340, size: 30, fill: HIGHLIGHT, o: 0 });
+  tw(pt3, { o: 1 }, p3, 0.5);
+
+  const p4 = m('point4');
+  const pt4 = T(p, '④ Search / insert / delete all O(log n)', { x: 350, y: 410, size: 30, fill: COL.chalk, o: 0 });
+  tw(pt4, { o: 1 }, p4, 0.5);
+
+  const p5 = m('point5');
+  const pt5 = T(p, '⑤ The pick for read-heavy, query-dense loads', { x: 350, y: 480, size: 30, fill: COL.chalk, o: 0 });
+  tw(pt5, { o: 1 }, p5, 0.5);
+
+  const cl = m('closing');
+  const closing = T(p, '1962’s first self-balancing structure → ancestor of red-black / B-trees / skiplists', { x: 800, y: 580, size: 28, fill: NEW_KEY, anchor: 'middle', weight: 600, o: 0 });
+  tw(closing, { o: 1 }, cl, 0.7);
+  const end = T(p, 'See you next chapter', { x: 800, y: 660, size: 34, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(end, { o: 1 }, dur - 2.0, 0.7);
+}],
+
+];
+
+/* ---------- boot ---------- */
+BEATS = BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+window.BEATS = BEATS;
+boot();
+
+if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
+</script>
+<script src="../../analytics-config.js"></script>
+<script src="../../analytics.js"></script>
+</body>
+</html>

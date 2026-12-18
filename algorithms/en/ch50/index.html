@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 50 · Randomized Algorithms</title>
+<link rel="stylesheet" href="../../lib/engine.css">
+</head>
+<body>
+<script src="../../lib/engine.js"></script>
+<script src="../../lib/math.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 50, title: 'Randomized Algorithms', language: 'en', minutes: 7 };
+
+/* ---------- 配色 ---------- */
+const INK    = '#ecf0f1';
+const DIM    = '#8fa3b0';
+const PANEL  = '#22303f';
+const CELL   = '#1b2733';
+const BLUE   = '#4facfe';
+const GREEN  = '#43e97b';
+const RED    = '#ff6b6b';
+const GOLD   = '#f9c74f';
+const PURPLE = '#b388ff';
+const CYAN   = '#22d3ee';
+const ORANGE = '#fb923c';
+const MONO   = '"SF Mono","JetBrains Mono",Menlo,Consolas,monospace';
+
+/* ---------- 基础工具 ---------- */
+const cen = e => { e.setAttribute('dominant-baseline', 'central'); return e; };
+
+function txt(p, str, x, y, t, o = {}) {
+  const { size = 22, fill = INK, anchor = 'middle', weight = 500, font = undefined, dur = .45 } = o;
+  const e = T(p, str, { x, y, size, fill, anchor, weight, font, o: t === undefined ? 1 : 0 });
+  cen(e);
+  if (t !== undefined) tw(e, { o: 1 }, t, dur);
+  return e;
+}
+function card(p, x, y, w, h, color, t, o = {}) {
+  const g = G(p, { x, y, o: 0 });
+  mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 14,
+    fill: o.fill ?? PANEL, stroke: color, 'stroke-width': o.sw ?? 2 }, g);
+  if (t !== undefined) tw(g, { o: 1 }, t, o.dur ?? .42);
+  return g;
+}
+function ctext(g, str, dy, o = {}) {
+  return cen(T(g, str, { x: 0, y: dy, size: o.size ?? 22, fill: o.fill ?? INK,
+    anchor: 'middle', weight: o.weight ?? 600, font: o.font }));
+}
+/* 结点：外层 g 带 x/y，便于补间移动 */
+function vtx(p, x, y, label, color, t, o = {}) {
+  const r = o.r ?? 38;
+  const g = G(p, { x, y, o: 0 });
+  mk('circle', { cx: 0, cy: 0, r, fill: o.fill ?? '#12222e', stroke: color, 'stroke-width': o.sw ?? 2.6 }, g);
+  const lb = cen(T(g, label, { x: 0, y: 1, size: o.size ?? 22, fill: color, anchor: 'middle', weight: 700, font: MONO }));
+  if (t !== undefined) tw(g, { o: 1 }, t, .38);
+  return { g, lb, r };
+}
+function arwd(p, x1, y1, x2, y2, color, t, o = {}) {
+  const g = G(p, { o: 0 });
+  const ang = Math.atan2(y2 - y1, x2 - x1), L = 13;
+  mk('line', { x1, y1, x2: x2 - Math.cos(ang) * L, y2: y2 - Math.sin(ang) * L,
+    stroke: color, 'stroke-width': o.sw ?? 2.2, 'stroke-linecap': 'round' }, g);
+  mk('polygon', {
+    points: `${x2},${y2} ${x2 - Math.cos(ang - .4) * L},${y2 - Math.sin(ang - .4) * L} ${x2 - Math.cos(ang + .4) * L},${y2 - Math.sin(ang + .4) * L}`,
+    fill: color }, g);
+  if (t !== undefined) tw(g, { o: 1 }, t, .4);
+  return g;
+}
+function line(p, x1, y1, x2, y2, color, t, o = {}) {
+  const e = mk('line', { x1, y1, x2, y2, stroke: color, 'stroke-width': o.sw ?? 2,
+    'stroke-dasharray': o.dash ?? 'none', 'stroke-linecap': 'round', opacity: 0 }, p);
+  if (t !== undefined) tw(e, { o: o.o ?? .95 }, t, o.dur ?? .4);
+  return e;
+}
+function head(p, str, t) {
+  return txt(p, str, 800, 72, t, { size: 33, weight: 700, fill: INK });
+}
+function notes(p, str, y, t, color, size) {
+  return txt(p, str, 800, y, t, { size: size ?? 22, fill: color ?? DIM });
+}
+function breathe(g, dur) {
+  if (!g) return;
+  tw(g, { s: 1.045 }, Math.max(1, dur - 4.6), 2.9);
+}
+/* 两点之间的线段，两端各内缩 */
+function seg(p, a, b, color, t, o = {}) {
+  const r = o.r ?? 38;
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+  const ux = dx / L, uy = dy / L;
+  return line(p, a[0] + ux * r, a[1] + uy * r, b[0] - ux * r, b[1] - uy * r, color, t, o);
+}
+
+/* =========================================
+   BEATS
+   ========================================= */
+let BEATS = [
+
+/* ---- 1 ---- */
+['intro', 'Let the algorithm roll dice', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Let the algorithm roll dice internally', m('title'));
+
+  const idea = card(p, 800, 186, 1200, 68, PURPLE, m('idea'));
+  ctext(idea, 'Every earlier algorithm is deterministic: same input → same output', 0, { size: 21, fill: PURPLE });
+
+  const w1 = card(p, 800, 288, 1200, 68, GREEN, m('why1'));
+  ctext(w1, 'Benefit 1: worst case becomes a near-impossible case', 0, { size: 21, fill: GREEN });
+
+  notes(p, 'Even if the adversary knows your algorithm, it cannot force a slow input', 366, m('why2'), INK, 20);
+
+  const w2 = card(p, 800, 468, 1200, 68, CYAN, m('why3'));
+  ctext(w2, 'Benefit 2: some costly problems get cheap with a little randomness', 0, { size: 21, fill: CYAN });
+
+  const cost = card(p, 800, 600, 1200, 68, GOLD, m('cost'));
+  ctext(cost, 'Cost: time and output are no longer fixed — we must use probability', 0, { size: 21, fill: GOLD });
+  breathe(cost, dur);
+}],
+
+/* ---- 2 ---- */
+['two-kinds', 'Las Vegas vs Monte Carlo', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Two families: Las Vegas and Monte Carlo', m('title'));
+
+  const L = card(p, 400, 196, 620, 66, GREEN, m('vegas'));
+  ctext(L, 'Las Vegas', 0, { size: 25, fill: GREEN, weight: 700 });
+
+  const L2 = card(p, 400, 296, 620, 90, GREEN, m('vegas2'));
+  ctext(L2, 'Always correct', -20, { size: 21, fill: GREEN, weight: 700 });
+  ctext(L2, 'Random runtime', 20, { size: 20, fill: INK });
+
+  const R = card(p, 1200, 196, 620, 66, ORANGE, m('monte'));
+  ctext(R, 'Monte Carlo', 0, { size: 25, fill: ORANGE, weight: 700 });
+
+  const R2 = card(p, 1200, 296, 620, 90, ORANGE, m('monte2'));
+  ctext(R2, 'Fixed runtime', -20, { size: 21, fill: ORANGE, weight: 700 });
+  ctext(R2, 'Can be wrong sometimes', 20, { size: 20, fill: INK });
+
+  txt(p, 'Randomized quicksort', 400, 386, m('vegas2') + .8, { size: 19, fill: DIM });
+  txt(p, 'Miller-Rabin primality test', 1200, 386, m('monte2') + .8, { size: 19, fill: DIM });
+
+  const ch = card(p, 800, 486, 1180, 64, CYAN, m('choose'));
+  ctext(ch, 'Which one: how costly is a single mistake', 0, { size: 21, fill: CYAN });
+
+  const ru = card(p, 800, 610, 1240, 70, PURPLE, m('rule'));
+  ctext(ru, 'Tiny error rate, fixed time → Monte Carlo; never wrong → Las Vegas', 0, { size: 20, fill: PURPLE, weight: 600 });
+  breathe(ru, dur);
+}],
+
+/* ---- 3 ---- */
+['quicksort', 'Random quicksort: expectation on a fixed input', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Random quicksort: the expectation is over the algorithm’s own randomness', m('title'));
+
+  // 左：选第一个 pivot，已排序输入 → 每次砍掉 1 个
+  txt(p, 'Take the first element as pivot', 400, 158, m('normal'), { size: 20, fill: RED });
+  const N = 6;
+  for (let i = 0; i < N; i++) {
+    const g = card(p, 400, 214 + i * 62, 520 - i * 8, 52, RED, m('normal') + .2 + i * .1);
+    ctext(g, 'size ' + (N - i), 0, { size: 18, fill: RED, weight: 600, font: MONO });
+  }
+  txt(p, 'Sorted input → only 1 removed per step → O(n²)', 400, 600, m('bad'), { size: 19, fill: RED });
+
+  // 右：Random pivot → 期望均衡
+  txt(p, 'Pick the pivot at random', 1200, 158, m('random'), { size: 20, fill: GREEN });
+  const tree = [
+    [1200, 214, 'size n', 200],
+    [1070, 320, '≈ n/2', 175], [1330, 320, '≈ n/2', 175],
+    [1000, 426, '≈ n/4', 150], [1140, 426, '≈ n/4', 150],
+    [1260, 426, '≈ n/4', 150], [1400, 426, '≈ n/4', 150],
+  ];
+  tree.forEach(([x, y, s, w], i) => {
+    const g = card(p, x, y, w, 48, GREEN, m('random') + .3 + i * .1);
+    ctext(g, s, 0, { size: 17, fill: GREEN, weight: 600, font: MONO });
+  });
+  txt(p, 'Expected depth log n → expected O(n log n)', 1200, 512, m('result'), { size: 19, fill: GREEN });
+
+  const key = card(p, 800, 660, 1280, 60, GOLD, m('key'));
+  ctext(key, 'The expectation is over the algorithm’s randomness, not the input distribution', 0, { size: 20, fill: GOLD, weight: 700 });
+
+  notes(p, 'So even knowing your algorithm, the adversary cannot force a slow input', 748, m('why'), INK, 20);
+  notes(p, 'It can slow it down — but with tiny probability', 800, m('prob'), DIM, 19);
+}],
+
+/* ---- 4 ---- */
+['expected', 'Deriving the expected O(n log n)', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Indicator variables: where expected O(n log n) comes from', m('title'));
+
+  // z1..z8
+  txt(p, 'Sorted elements z₁ … zₙ', 800, 156, m('setup'), { size: 20, fill: DIM });
+  const N = 8, W = 78, PITCH = 88, X0 = 800 - (N - 1) * PITCH / 2;
+  const at = i => X0 + i * PITCH;
+  for (let i = 0; i < N; i++) {
+    const hi = (i >= 2 && i <= 5);
+    const g = G(p, { o: 0 });
+    mk('rect', { x: at(i) - W / 2, y: 214 - 33, width: W, height: 66, rx: 9,
+      fill: hi ? '#1d3a4a' : CELL, stroke: hi ? CYAN : '#3d5266', 'stroke-width': 2 }, g);
+    cen(T(g, 'z' + (i + 1), { x: at(i), y: 215, size: 20, fill: hi ? CYAN : DIM,
+      anchor: 'middle', weight: 700, font: MONO }));
+    tw(g, { o: 1 }, m('setup') + .2 + i * .05, .35);
+  }
+  // 区间括注
+  line(p, at(2), 268, at(5), 268, CYAN, m('insight'), { sw: 2.5 });
+  txt(p, 'Interval i … j, j − i + 1 elements', 800, 296, m('insight') + .3, { size: 19, fill: CYAN });
+
+  const vr = card(p, 800, 376, 1100, 58, BLUE, m('var'));
+  ctext(vr, 'Xᵢⱼ = 1  means zᵢ and zⱼ were compared; total comparisons = Σ Xᵢⱼ', 0, { size: 19, fill: BLUE, weight: 600, font: MONO });
+
+  notes(p, 'zᵢ, zⱼ are compared ⟺ the first pivot in the interval is an endpoint', 464, m('insight') + .9, INK, 19);
+  notes(p, 'Each element is equally likely to be the first pivot', 512, m('uniform'), INK, 19);
+
+  const pr = card(p, 800, 594, 900, 62, GOLD, m('prob'));
+  ctext(pr, 'P(Xᵢⱼ = 1) = 2 / (j − i + 1)', 0, { size: 22, fill: GOLD, weight: 700, font: MONO });
+
+  const tl = card(p, 800, 690, 1000, 58, GREEN, m('total'));
+  ctext(tl, 'Sum over all pairs = O(n log n)', 0, { size: 21, fill: GREEN, weight: 700, font: MONO });
+
+  const ln = card(p, 800, 786, 1240, 60, PURPLE, m('linear'));
+  ctext(ln, 'Linearity: expectations add even for dependent variables', 0, { size: 20, fill: PURPLE, weight: 600 });
+  breathe(ln, dur);
+}],
+
+/* ---- 5 ---- */
+['karger-idea', 'Karger min-cut: random contractions', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Karger min-cut: random contractions', m('title'));
+
+  const mc = card(p, 800, 156, 1200, 56, BLUE, m('mincut'));
+  ctext(mc, 'Split vertices in two; minimize the edges crossing over', 0, { size: 20, fill: BLUE });
+
+  const fl = card(p, 800, 230, 1200, 52, DIM, m('flow'));
+  ctext(fl, 'Classic: min-cut = max-flow, solvable deterministically', 0, { size: 19, fill: DIM });
+
+  txt(p, 'Karger: pick a random edge, merge its ends into a supernode', 800, 316, m('karger'), { size: 20, fill: GOLD, weight: 600 });
+
+  // 方格 + 一条对角线 AC；5 条边
+  const P = { A: [430, 402], B: [1010, 402], C: [1010, 642], D: [430, 642] };
+  const E = [['A', 'B'], ['B', 'C'], ['C', 'D'], ['D', 'A'], ['A', 'C']];
+  const ED = {}, OG = {};
+  E.forEach(([x, y], i) => {
+    ED[x + y] = seg(p, P[x], P[y], '#4a6a86', m('karger') + .2 + i * .1, { sw: 3 });
+  });
+  Object.keys(P).forEach((k, i) => {
+    OG[k] = vtx(p, P[k][0], P[k][1], k, BLUE, m('karger') + .1 + i * .08);
+  });
+
+  // ① 选中 BC
+  const hi1 = seg(p, P.B, P.C, ORANGE, m('contract'), { sw: 6 });
+  tw(hi1, { o: 0 }, m('contract') + 2.40, .3);
+  notes(p, '① Pick BC: B and C merge into supernode BC', 712, m('contract') + .4, ORANGE, 19);
+
+  // ② 再选 AB（此时 B 已是超节点的一部分）
+  const hi2 = seg(p, P.A, P.B, ORANGE, m('repeat'), { sw: 6 });
+  tw(hi2, { o: 0 }, m('repeat') + 1.38, .3);
+  notes(p, '② Pick AB — now it is A—BC, so A merges in too', 748, m('repeat') + .2, INK, 19);
+
+  // ③ 两次收缩完成：{A,B,C} 与 {D}
+  const all = m('repeat') + 1.38;
+  Object.keys(OG).forEach(k => tw(OG[k].g, { o: 0 }, all, .5));
+  Object.keys(ED).forEach(k => tw(ED[k], { o: 0 }, all, .5));
+
+  const RA = [1010, 470], RB = [430, 642];
+  [0, 1].forEach(i => {
+    const d = (i - .5) * 18;
+    seg(p, [RA[0] + d, RA[1] - d], [RB[0] + d, RB[1] - d], GREEN, all + .3 + i * .2, { sw: 4, o: .95, r: 52 });
+  });
+  vtx(p, RA[0], RA[1], 'ABC', GOLD, all + .2, { r: 52, size: 19 });
+  vtx(p, RB[0], RB[1], 'D', GOLD, all + .3, { r: 46 });
+
+  const rs = card(p, 800, 816, 1040, 58, GREEN, m('result'));
+  ctext(rs, 'Only CD and DA cross → exactly the min cut', 0, { size: 20, fill: GREEN, weight: 700 });
+  breathe(rs, dur);
+}],
+
+/* ---- 6 ---- */
+['karger-steps', 'Where it defies intuition', (m, dur) => {
+  const p = panel(0);
+  head(p, 'This algorithm makes no judgment at all', m('title'));
+
+  const items = [
+    ['Ignores weights', 'Never checks which edge matters more'],
+    ['Ignores structure', 'Never checks if the graph splits'],
+    ['Ignores candidates', 'Never keeps the best cut so far'],
+  ];
+  items.forEach(([a, b], i) => {
+    const g = card(p, 800, 200 + i * 100, 1160, 80, ORANGE, m('naive') + i * .4);
+    ctext(g, a, -16, { size: 22, fill: ORANGE, weight: 700 });
+    ctext(g, b, 18, { size: 19, fill: INK });
+  });
+
+  const rnd = card(p, 800, 520, 1200, 62, GOLD, m('random'));
+  ctext(rnd, 'It just contracts a random edge — a different order, a different result', 0, { size: 20, fill: GOLD });
+
+  const q = card(p, 800, 640, 1180, 64, CYAN, m('question'));
+  ctext(q, 'So the question: what is the chance it finds the min cut?', 0, { size: 21, fill: CYAN, weight: 700 });
+
+  const hp = card(p, 800, 764, 1180, 64, GREEN, m('hope'));
+  ctext(hp, 'If the chance is nonzero, enough repetitions will hit it', 0, { size: 20, fill: GREEN, weight: 600 });
+  breathe(hp, dur);
+}],
+
+/* ---- 7 ---- */
+['karger-prob', 'Success rate ≥ 2/(n(n−1))', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Success rate at least 2 / (n(n−1))', m('title'));
+
+  const st = card(p, 800, 152, 1100, 54, BLUE, m('setup'));
+  ctext(st, 'Let min cut = c; i supernodes remain', 0, { size: 19, fill: BLUE });
+
+  const ob = card(p, 800, 232, 1240, 56, GOLD, m('obs'));
+  ctext(ob, 'Observation: each supernode contributes ≥ 1 cut edge', 0, { size: 20, fill: GOLD, weight: 700 });
+
+  notes(p, 'No cut edge → it sits on one side → moving it gives a smaller cut → contradiction', 306, m('why'), INK, 19);
+
+  const dg = card(p, 400, 388, 620, 60, CYAN, m('degree'));
+  ctext(dg, 'm ≥ i·c / 2', 0, { size: 22, fill: CYAN, weight: 700, font: MONO });
+
+  const pk = card(p, 1200, 388, 620, 60, RED, m('pick'));
+  ctext(pk, 'P(pick a cut edge) ≤ c/m ≤ 2/i', 0, { size: 20, fill: RED, weight: 700, font: MONO });
+
+  const sf = card(p, 800, 488, 1240, 58, GREEN, m('safe'));
+  ctext(sf, 'So P(not picking a cut edge) ≥ 1 − 2/i', 0, { size: 20, fill: GREEN, weight: 700 });
+
+  // 连乘（i 从 n 到 3）
+  const chain = ['n−2', 'n−1', 'n−3', 'n−2', '…', '', '2', '4', '1', '3'];
+  txt(p, '(n−2)/n  ×  (n−3)/(n−1)  ×  …  ×  2/4  ×  1/3', 800, 588, m('product'), { size: 21, fill: CYAN, weight: 600, font: MONO });
+  txt(p, 'Middle terms all cancel', 800, 634, m('product') + .8, { size: 18, fill: DIM });
+
+  const res = card(p, 800, 726, 900, 66, GOLD, m('product') + 0.20);
+  ctext(res, '= 2 / (n(n−1))', 0, { size: 26, fill: GOLD, weight: 700, font: MONO });
+
+  notes(p, 'Tiny, but not zero — that is Karger’s footing', 818, m('product') + 0.20, DIM, 19);
+}],
+
+/* ---- 8 ---- */
+['amplify', 'Amplify it by repetition', (m, dur) => {
+  const p = panel(0);
+  head(p, 'A small rate is fine — repetition amplifies', m('title'));
+
+  const nm = card(p, 800, 172, 1100, 58, RED, m('num'));
+  ctext(nm, '100 vertices: success rate = 1/4950', 0, { size: 21, fill: RED, weight: 600 });
+
+  const rp = card(p, 800, 264, 1100, 58, CYAN, m('repeat'));
+  ctext(rp, 'Run it t times; keep the smallest cut', 0, { size: 20, fill: CYAN });
+
+  const bs = card(p, 800, 356, 1160, 58, GOLD, m('best'));
+  ctext(bs, 'P(all fail) ≤ (1 − p)ᵗ', 0, { size: 21, fill: GOLD, weight: 700, font: MONO });
+
+  // t 与失败率
+  const rows = [['t = 100', '≈ 0.98'], ['t = 10⁴', '≈ 0.13'], ['t = n² log n', '< 1/poly']];
+  rows.forEach(([a, b], i) => {
+    const g = card(p, 800 + (i - 1) * 400, 466, 360, 76, PURPLE, m('power') + i * .35);
+    ctext(g, a, -16, { size: 20, fill: PURPLE, weight: 700, font: MONO });
+    ctext(g, 'Fail ' + b, 18, { size: 18, fill: INK });
+  });
+
+  const ch = card(p, 800, 580, 1240, 58, GREEN, m('choice'));
+  ctext(ch, 't = n²·log n pushes failure below inverse-polynomial', 0, { size: 20, fill: GREEN, weight: 600 });
+
+  const cs = card(p, 800, 676, 1200, 58, ORANGE, m('cost'));
+  ctext(cs, 'Total time  O(n² · m · log n)', 0, { size: 21, fill: ORANGE, weight: 700, font: MONO });
+
+  const id = card(p, 800, 784, 1280, 64, CYAN, m('idea'));
+  ctext(id, 'First idea won by repetition, not fine analysis', 0, { size: 20, fill: CYAN, weight: 600 });
+  breathe(id, dur);
+}],
+
+/* ---- 9 ---- */
+['monte-carlo', 'Monte Carlo: one-sided error', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Monte Carlo: one-sided error shrinks with repetition', m('title'));
+
+  const wh = card(p, 800, 168, 1160, 58, BLUE, m('what'));
+  ctext(wh, 'Miller-Rabin: quickly test if n is composite', 0, { size: 20, fill: BLUE });
+
+  const co = card(p, 400, 286, 620, 90, ORANGE, m('composite'));
+  ctext(co, 'n is composite', -20, { size: 21, fill: ORANGE, weight: 700 });
+  ctext(co, 'Caught with high probability', 20, { size: 19, fill: INK });
+
+  const pr = card(p, 1200, 286, 620, 90, GREEN, m('prime'));
+  ctext(pr, 'n is prime', -20, { size: 21, fill: GREEN, weight: 700 });
+  ctext(pr, 'Never wrongly convicts', 20, { size: 19, fill: INK });
+
+  const os = card(p, 800, 404, 1200, 60, GOLD, m('onesided'));
+  ctext(os, 'One-sided only: a prime is never called composite; a composite may slip by', 0, { size: 20, fill: GOLD, weight: 600 });
+
+  // 重复 k
+  for (let i = 0; i < 5; i++) {
+    const g = card(p, 420 + i * 190, 520, 150, 66, i === 4 ? PURPLE : CYAN, m('repeat') + i * .3);
+    ctext(g, i === 4 ? '…' : 'Try ' + (i + 1) + '', 0, { size: 18, fill: i === 4 ? PURPLE : CYAN, weight: 600 });
+  }
+  notes(p, 'One miss ≤ 1/4; all k miss ≤ 4⁻ᵏ', 594, m('repeat') + 1.80, GOLD, 21);
+
+  const us = card(p, 800, 686, 1240, 60, GREEN, m('useful'));
+  ctext(us, 'Error any small, time linear in k — most practical', 0, { size: 20, fill: GREEN, weight: 600 });
+
+  const ex = card(p, 800, 790, 1160, 58, DIM, m('useful') + 0.20);
+  ctext(ex, 'Compare: Las Vegas is always right; Monte Carlo is almost always right', 0, { size: 19, fill: DIM });
+  breathe(ex, dur);
+}],
+
+/* ---- 10 ---- */
+['compare', 'Which of the three to use', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Deterministic / Las Vegas / Monte Carlo', m('title'));
+
+  const CX = [590, 920, 1250];
+  const hdr = [['Deterministic', DIM, m('det')], ['Las Vegas', GREEN, m('vegas')], ['Monte Carlo', ORANGE, m('monte')]];
+  hdr.forEach(([s, c, t], i) => {
+    const g = card(p, CX[i], 176, 300, 60, c, t);
+    ctext(g, s, 0, { size: 22, fill: c, weight: 700 });
+  });
+
+  const rows = [
+    ['Runtime', 'Fixed', 'Random', 'Fixed'],
+    ['Correctness', 'Always right', 'Always right', 'May be wrong'],
+    ['Worst case', 'Can be slow', 'Very unlikely', 'Bounded error'],
+    ['Example', 'Merge sort', 'Randomized quicksort', 'Miller-Rabin'],
+  ];
+  rows.forEach((r, i) => {
+    const y = 292 + i * 84;
+    txt(p, r[0], 226, y, m('same') + i * .15, { size: 18, fill: GOLD });
+    [1, 2, 3].forEach(j => {
+      txt(p, r[j], CX[j - 1], y, (j === 1 ? m('det') : j === 2 ? m('vegas') : m('monte')) + .3 + i * .15,
+        { size: 19, fill: INK, weight: 600 });
+    });
+  });
+
+  const cv = card(p, 800, 664, 1280, 58, RED, m('caveat'));
+  ctext(cv, 'Both rely on randomness truly being random', 0, { size: 21, fill: RED, weight: 700 });
+
+  notes(p, 'Seeded PRNG → adversary infers the sequence → back to deterministic', 742, m('attack'), INK, 19);
+
+  const fx = card(p, 800, 834, 1100, 54, GREEN, m('fix'));
+  ctext(fx, 'So the seed must come from a true random source', 0, { size: 20, fill: GREEN, weight: 700 });
+}],
+
+/* ---- 11 ---- */
+['summary', 'Recap: three things', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Recap: three things', m('title'));
+
+  const i1 = card(p, 800, 196, 1220, 74, GREEN, m('one'));
+  ctext(i1, '① Randomization swaps worst case for a negligible-probability case', 0, { size: 21, fill: GREEN, weight: 600 });
+
+  const i2 = card(p, 800, 322, 1220, 90, GOLD, m('two'));
+  ctext(i2, '② Las Vegas: always right, random time', -20, { size: 21, fill: GOLD, weight: 700 });
+  ctext(i2, 'Monte Carlo: fixed time, tiny error allowed', 20, { size: 20, fill: INK });
+
+  const i3 = card(p, 800, 462, 1220, 74, CYAN, m('three'));
+  ctext(i3, '③ Error shrinks with repetition — most practical', 0, { size: 21, fill: CYAN, weight: 600 });
+
+  const wn = card(p, 800, 610, 1240, 66, RED, m('warn'));
+  ctext(wn, 'But the source must be truly random, or it all collapses', 0, { size: 21, fill: RED, weight: 700 });
+  breathe(wn, dur);
+}],
+
+];
+
+BEATS = BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+window.BEATS = BEATS;
+boot();
+</script>
+<script src="../../analytics-config.js"></script>
+<script src="../../analytics.js"></script>
+</body>
+</html>

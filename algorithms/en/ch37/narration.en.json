@@ -1,0 +1,29 @@
+{
+  "intro": "Welcome to the foundations of game theory. Today we explore the Nim game and the SG function. What is game theory? It's the mathematical study of strategic interactions between decision-makers. In computer science, game theory is widely used in game AI, decision tree search, and combinatorial optimization.",
+
+  "game-basics": "What is an impartial combinatorial game? It satisfies three conditions: two players, perfect information, and no randomness. By perfect information, we mean both players can see the complete state of the game at all times. Classic impartial combinatorial games include Go, chess, and our main character today, the Nim game.",
+
+  "nim-intro": "Here's how Nim works: there are three piles of stones, and the players take turns. On each turn, a player removes any number of stones from any single pile, at least one. The player who takes the last stone wins. It sounds simple, but it hides an elegant mathematical principle.",
+
+  "nim-demo": "Let's look at an example. Three piles with 3, 5, and 7 stones. The first player takes 5 stones from the third pile, leaving 2. The position is now 3, 5, 2. The second player takes 4 from the second pile, leaving 1. Now it's 3, 1, 2. It looks like both players are moving at random, but in fact a winning strategy exists.",
+
+  "xor-concept": "The key is the XOR operation. What is XOR? For binary digits, the result is 0 when the bits are the same, and 1 when they differ. For example, 3 in binary is 011, 5 is 101, and 7 is 111. Their XOR sum is 011 XOR 101 XOR 111, which equals 001, that is, 1.",
+
+  "winning-strategy": "The winning strategy for Nim is this: if the XOR sum of all piles is not zero, the first player has a winning strategy. What is the strategy? Find the highest set bit in the XOR sum, find a pile that also has a 1 in that bit, and remove stones from that pile so the XOR sum becomes 0. After that, whatever the opponent does, the XOR sum becomes nonzero again, and you restore it to 0.",
+
+  "xor-zero": "When the XOR sum is 0, the first player is doomed to lose. Why? Because no matter how the first player moves, the balance breaks, and the XOR sum becomes nonzero. The second player only needs to restore the XOR sum to 0 on every turn, and eventually the first player runs out of stones. This is the mathematical essence of Nim.",
+
+  "sg-intro": "From the Nim game, mathematicians discovered a more general theory: the SG function. SG stands for Sprague-Grundy, and it can turn any impartial combinatorial game into a Nim game. Its definition is this: the SG value of a position is the minimum excludant of the SG values of all its successor positions.",
+
+  "sg-demo": "Let's work through an example. A stone-taking game: one pile with n stones, and on each turn you may take 1 or 2 stones. We compute the SG value of every position. With 0 stones, no move is possible, so the SG value is 0. With 1 stone, you can take 1 and reach position 0; the set of reachable SG values is {0}, so the minimum excludant is 1. With 2 stones, you can reach position 0 or 1; the set is {0, 1}, so the minimum excludant is 2.",
+
+  "mex-operation": "What is the minimum excludant? In English it's called mex. Given a set of nonnegative integers, mex is the smallest number not in the set. For example, the mex of {0, 1, 2} is 3, the mex of {1, 2, 3} is 0, and the mex of {0, 2, 4} is 1. With the mex operation, we can compute the SG value of every game position recursively.",
+
+  "sg-theorem": "The Sprague-Grundy theorem tells us this: for a combination of several independent games, the SG value equals the XOR of the individual games' SG values. What does that mean? Every impartial combinatorial game is equivalent to some Nim game. If the SG value of a combined game is not 0, the first player wins; if it is 0, the first player loses. This is one of the most powerful tools in game theory.",
+
+  "applications": "Game theory has broad applications in computer science. Game AI uses game tree search, combined with alpha-beta pruning and SG functions to optimize decisions. Combinatorial optimization problems can be reformulated as game models and solved. Multi-agent systems use game theory to analyze strategic equilibria. Even consensus algorithms in blockchains involve game-theoretic analysis.",
+
+  "variants": "Nim has many variants. Bash game: one pile, and you may take at most m stones per turn. Ladder Nim: stones are arranged in steps, and you move some stones from one step to the next. Anti-Nim: the player who takes the last stone loses. Each variant has its own winning strategy and its own SG function analysis.",
+
+  "summary": "To sum up. The Nim game teaches us the power of the XOR operation. The SG function unifies all games into one framework. The Sprague-Grundy theorem connects every impartial combinatorial game. Master these tools, and you can analyze the winning strategy of any combinatorial game. Game theory is not just a mathematical theory; it's a vital idea for algorithm design."
+}

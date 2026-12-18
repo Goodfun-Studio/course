@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 51 · The Fast Fourier Transform</title>
+<link rel="stylesheet" href="../../lib/engine.css">
+</head>
+<body>
+<script src="../../lib/engine.js"></script>
+<script src="../../lib/math.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 51, title: 'The Fast Fourier Transform', language: 'en', minutes: 6 };
+
+/* ---------- 配色 ---------- */
+const INK    = '#ecf0f1';
+const DIM    = '#8fa3b0';
+const PANEL  = '#22303f';
+const CELL   = '#1b2733';
+const BLUE   = '#4facfe';
+const GREEN  = '#43e97b';
+const RED    = '#ff6b6b';
+const GOLD   = '#f9c74f';
+const PURPLE = '#b388ff';
+const CYAN   = '#22d3ee';
+const ORANGE = '#fb923c';
+const MONO   = '"SF Mono","JetBrains Mono",Menlo,Consolas,monospace';
+
+/* ---------- 基础工具 ---------- */
+const cen = e => { e.setAttribute('dominant-baseline', 'central'); return e; };
+
+function txt(p, str, x, y, t, o = {}) {
+  const { size = 22, fill = INK, anchor = 'middle', weight = 500, font = undefined, dur = .45 } = o;
+  const e = T(p, str, { x, y, size, fill, anchor, weight, font, o: t === undefined ? 1 : 0 });
+  cen(e);
+  if (t !== undefined) tw(e, { o: 1 }, t, dur);
+  return e;
+}
+function card(p, x, y, w, h, color, t, o = {}) {
+  const g = G(p, { x, y, o: 0 });
+  mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 14,
+    fill: o.fill ?? PANEL, stroke: color, 'stroke-width': o.sw ?? 2 }, g);
+  if (t !== undefined) tw(g, { o: 1 }, t, o.dur ?? .42);
+  return g;
+}
+function ctext(g, str, dy, o = {}) {
+  return cen(T(g, str, { x: 0, y: dy, size: o.size ?? 22, fill: o.fill ?? INK,
+    anchor: 'middle', weight: o.weight ?? 600, font: o.font }));
+}
+function dotn(p, x, y, r, color, t, o = {}) {
+  const g = G(p, { o: 0 });
+  mk('circle', { cx: x, cy: y, r, fill: o.fill ?? color, stroke: color, 'stroke-width': o.sw ?? 2 }, g);
+  if (o.label) cen(T(g, o.label, { x, y: y + 1, size: o.size ?? 16, fill: o.textFill ?? '#0d1b24',
+    anchor: 'middle', weight: 700, font: MONO }));
+  if (t !== undefined) tw(g, { o: 1 }, t, .35);
+  return g;
+}
+function arwd(p, x1, y1, x2, y2, color, t, o = {}) {
+  const g = G(p, { o: 0 });
+  const ang = Math.atan2(y2 - y1, x2 - x1), L = 13;
+  mk('line', { x1, y1, x2: x2 - Math.cos(ang) * L, y2: y2 - Math.sin(ang) * L,
+    stroke: color, 'stroke-width': o.sw ?? 2.2, 'stroke-linecap': 'round' }, g);
+  mk('polygon', {
+    points: `${x2},${y2} ${x2 - Math.cos(ang - .4) * L},${y2 - Math.sin(ang - .4) * L} ${x2 - Math.cos(ang + .4) * L},${y2 - Math.sin(ang + .4) * L}`,
+    fill: color }, g);
+  if (t !== undefined) tw(g, { o: 1 }, t, .4);
+  return g;
+}
+function line(p, x1, y1, x2, y2, color, t, o = {}) {
+  const e = mk('line', { x1, y1, x2, y2, stroke: color, 'stroke-width': o.sw ?? 2,
+    'stroke-dasharray': o.dash ?? 'none', 'stroke-linecap': 'round', opacity: 0 }, p);
+  if (t !== undefined) tw(e, { o: o.o ?? .95 }, t, o.dur ?? .4);
+  return e;
+}
+function head(p, str, t) {
+  return txt(p, str, 800, 72, t, { size: 33, weight: 700, fill: INK });
+}
+function notes(p, str, y, t, color, size) {
+  return txt(p, str, 800, y, t, { size: size ?? 22, fill: color ?? DIM });
+}
+function breathe(g, dur) {
+  if (!g) return;
+  tw(g, { s: 1.045 }, Math.max(1, dur - 4.6), 2.9);
+}
+
+/* =========================================
+   BEATS
+   ========================================= */
+let BEATS = [
+
+/* ---- 1 ---- */
+['intro', 'Turn O(n²) into O(n log n)', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Turn O(n²) into O(n log n)', m('title'));
+
+  const pb = card(p, 800, 190, 1180, 66, BLUE, m('problem'));
+  ctext(pb, 'Problem: multiply two polynomials of n terms each', 0, { size: 22, fill: BLUE });
+
+  const nv = card(p, 800, 292, 1180, 66, RED, m('naive'));
+  ctext(nv, 'Naive way: pair-multiply every term, combine → O(n²)', 0, { size: 21, fill: RED });
+
+  const rs = card(p, 800, 400, 1180, 66, GOLD, m('reason'));
+  ctext(rs, 'The reason is specific: we are using the coefficient form', 0, { size: 21, fill: GOLD });
+
+  const fl = card(p, 800, 506, 1180, 66, GREEN, m('flip'));
+  ctext(fl, 'Switch the representation and multiplication becomes one pass', 0, { size: 21, fill: GREEN });
+
+  const f = card(p, 800, 628, 1240, 70, PURPLE, m('fft'));
+  ctext(f, 'FFT = a machine shuttling between the two forms, O(n log n) per trip', 0, { size: 21, fill: PURPLE, weight: 700 });
+  breathe(f, dur);
+}],
+
+/* ---- 2 ---- */
+['coeff-value', 'Two representations, two multiplications', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Coefficient form vs point-value form', m('title'));
+
+  const cf = card(p, 400, 196, 620, 68, BLUE, m('coeff'));
+  ctext(cf, '① Coefficient form', 0, { size: 23, fill: BLUE, weight: 700 });
+
+  const cf2 = card(p, 400, 300, 620, 96, BLUE, m('coeff') + .5);
+  ctext(cf2, 'a₀, a₁, a₂, … , aₙ₋₁', -18, { size: 21, fill: INK, weight: 600, font: MONO });
+  ctext(cf2, 'The polynomial we normally write', 22, { size: 18, fill: DIM });
+
+  const vl = card(p, 1200, 196, 620, 68, GREEN, m('value'));
+  ctext(vl, '② Point-value form', 0, { size: 23, fill: GREEN, weight: 700 });
+
+  const vl2 = card(p, 1200, 300, 620, 96, GREEN, m('value') + .5);
+  ctext(vl2, '{ (x₀, y₀), (x₁, y₁), … }', -18, { size: 21, fill: INK, weight: 600, font: MONO });
+  ctext(vl2, 'n points, plus the polynomial’s values at them', 22, { size: 18, fill: DIM });
+
+  notes(p, 'Same polynomial, two forms — multiplication cost differs by an order of magnitude', 424, m('diff'), GOLD, 21);
+
+  const sl = card(p, 400, 534, 620, 88, RED, m('slow'));
+  ctext(sl, 'Coefficient form: n² pair-multiplications', -16, { size: 21, fill: RED, weight: 700 });
+  ctext(sl, 'O(n²)', 22, { size: 20, fill: DIM, font: MONO });
+
+  const fa = card(p, 1200, 534, 620, 88, GREEN, m('fast'));
+  ctext(fa, 'Point-value form: multiply the two values at the same point', -16, { size: 21, fill: GREEN, weight: 700 });
+  ctext(fa, 'O(n)', 22, { size: 20, fill: DIM, font: MONO });
+
+  const pl = card(p, 800, 682, 1280, 66, PURPLE, m('plan'));
+  ctext(pl, 'Idea: switch to point-value → multiply → switch back', 0, { size: 21, fill: PURPLE, weight: 700 });
+  breathe(pl, dur);
+}],
+
+/* ---- 3 ---- */
+['eval-uniq', 'Why n points suffice', (m, dur) => {
+  const p = panel(0);
+  head(p, 'n points uniquely determine a degree < n polynomial', m('title'));
+
+  const wy = card(p, 800, 186, 1230, 62, GOLD, m('why'));
+  ctext(wy, 'A theorem, not an approximation: two different polynomials agree on at most n−1 points', 0, { size: 20, fill: GOLD });
+
+  // 五个点
+  const pts = [[420, 470], [610, 330], [800, 400], [990, 280], [1180, 430]];
+  pts.forEach(([x, y], i) => {
+    dotn(p, x, y, 7, CYAN, m('unique') + i * .18);
+    line(p, x, 560, x, y + 10, '#2f4455', m('unique') + i * .18, { sw: 1.5, o: .6 });
+  });
+  line(p, 360, 560, 1240, 560, '#2f4455', m('unique'), { sw: 2, o: .8 });
+  txt(p, '5 distinct points → lock in the one degree < 5 polynomial', 800, 604, m('unique') + 1.20, { size: 19, fill: CYAN });
+
+  const dg = card(p, 800, 700, 1230, 60, ORANGE, m('degree'));
+  ctext(dg, 'But two n-term polynomials multiply to 2n−1 terms', 0, { size: 20, fill: ORANGE, weight: 600 });
+
+  const pt = card(p, 800, 800, 1230, 60, PURPLE, m('points'));
+  ctext(pt, 'So take 2n points (enough for 2n−1), not n', 0, { size: 20, fill: PURPLE, weight: 700 });
+  breathe(pt, dur);
+}],
+
+/* ---- 4 ---- */
+['naive-dft', 'Direct evaluation is still O(n²)', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Direct evaluation: back to n² again', m('title'));
+
+  const ct = card(p, 800, 176, 1200, 58, BLUE, m('count'));
+  ctext(ct, 'Take n points; each one needs all n terms summed in', 0, { size: 20, fill: BLUE });
+
+  // n × n 的点阵
+  const N = 8, W = 54, X0 = 800 - (N - 1) * W / 2, Y0 = 250;
+  for (let i = 0; i < N; i++) {
+    for (let j = 0; j < N; j++) {
+      const t = m('count') + .5 + (i * N + j) * .035;
+      dotn(p, X0 + j * W, Y0 + i * 36, 6, i === 0 ? ORANGE : BLUE, t);
+    }
+  }
+  txt(p, '8 points', 330, 250, m('count') + .6, { size: 17, fill: DIM });
+  txt(p, '8 terms', 800, 214, m('count') + .6, { size: 17, fill: DIM });
+
+  const cst = card(p, 800, 570, 1000, 60, RED, m('cost'));
+  ctext(cst, 'n × n = O(n²)', 0, { size: 23, fill: RED, weight: 700, font: MONO });
+
+  notes(p, 'Full circle back to n² — multiplication just became evaluation', 662, m('back'), INK, 20);
+  notes(p, 'The issue is evaluation: plain points have no structure, each needs a fresh sum', 712, m('issue'), DIM, 19);
+  notes(p, 'Pick a set of related points and evaluation divides and conquers', 762, m('flat'), GOLD, 20);
+
+  const hp = card(p, 800, 844, 1100, 54, GREEN, m('hope'));
+  ctext(hp, 'That set of points is the roots of unity', 0, { size: 21, fill: GREEN, weight: 700 });
+  breathe(hp, dur);
+}],
+
+/* ---- 5 ---- */
+['roots', 'Roots of unity: the source of divide and conquer', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Roots of unity: the points that let evaluation split', m('title'));
+
+  const CX = 800, CY = 452, RAD = 168;
+  const g8 = G(p, { o: 0 });
+  mk('circle', { cx: CX, cy: CY, r: RAD, fill: 'none', stroke: '#3d5266', 'stroke-width': 2 }, g8);
+  line(p, CX - RAD - 24, CY, CX + RAD + 24, CY, '#2f4455', m('circle'), { sw: 1.5, o: .7 });
+  line(p, CX, CY - RAD - 24, CX, CY + RAD + 24, '#2f4455', m('circle'), { sw: 1.5, o: .7 });
+  tw(g8, { o: 1 }, m('circle'), .4);
+
+  txt(p, 'The n solutions of xⁿ = 1, evenly spread on the unit circle', 800, 212, m('circle') + .6, { size: 19, fill: DIM });
+
+  const N = 8;
+  const pt = k => {
+    const a = 2 * Math.PI * k / N;   // ω⁰ 在右侧（角度 0），ω⁴ 落在左侧 = −1
+    return [CX + RAD * Math.cos(a), CY + RAD * Math.sin(a)];
+  };
+  for (let k = 0; k < N; k++) {
+    const [x, y] = pt(k);
+    dotn(p, x, y, 9, k === 0 ? GOLD : BLUE, m('omega') + k * .07);
+    const [lx, ly] = pt(k);
+    const lr = RAD + 34;
+    txt(p, 'ω' + k, CX + (lx - CX) / RAD * lr, CY + (ly - CY) / RAD * lr,
+      m('omega') + k * .07 + .25, { size: 17, fill: k === 0 ? GOLD : DIM });
+  }
+
+  txt(p, 'ω = e^{2πi/n}; the rest, ω¹…ω⁷, are its powers', 800, 696, m('omega') + 1.20, { size: 18, fill: GOLD, font: MONO });
+
+  const t1 = card(p, 400, 762, 620, 54, CYAN, m('half'));
+  ctext(t1, 'ω^(n/2) = −1: half a turn means negating', 0, { size: 19, fill: CYAN, weight: 600 });
+
+  const t2 = card(p, 1200, 762, 620, 54, GREEN, m('square'));
+  ctext(t2, 'ω² is exactly the n/2-th root of unity', 0, { size: 19, fill: GREEN, weight: 600 });
+
+  const kc = card(p, 800, 846, 1280, 52, GOLD, m('key'));
+  ctext(kc, 'The second one is where divide-and-conquer comes from: n-point evaluation = n/2 points, reused', 0, { size: 19, fill: GOLD, weight: 600 });
+  breathe(kc, dur);
+}],
+
+/* ---- 6 ---- */
+['fft', 'Divide and conquer: T(n) = 2T(n/2) + O(n)', (m, dur) => {
+  const p = panel(0);
+  head(p, 'FFT’s divide and conquer: split by even and odd', m('title'));
+
+  // 拆分树
+  const L0 = 200, L1 = 350, L2 = 520, L3 = 700;
+  txt(p, 'A(x) = a₀ + a₁x + a₂x² + …', 800, 150, m('title') + .6, { size: 19, fill: DIM });
+
+  const root = card(p, 800, L0 + 26, 420, 56, BLUE, m('title') + .9);
+  ctext(root, 'A(x)', 0, { size: 20, fill: BLUE, weight: 700 });
+
+  const e1 = card(p, 500, L1 + 26, 340, 56, CYAN, m('split'));
+  ctext(e1, 'Even part Aₑ(x²)', 0, { size: 19, fill: CYAN });
+  const o1 = card(p, 1100, L1 + 26, 340, 56, GOLD, m('split') + .35);
+  ctext(o1, 'Odd part Aₒ(x²)', 0, { size: 19, fill: GOLD });
+
+  line(p, 800, L0 + 54, 500, L1, CYAN, m('split') + .2, { sw: 2 });
+  line(p, 800, L0 + 54, 1100, L1, GOLD, m('split') + .2, { sw: 2 });
+
+  const e2 = card(p, 380, L2 + 26, 250, 52, CYAN, m('split') + 1.00);
+  ctext(e2, 'a₀, a₄, …', 0, { size: 17, fill: CYAN, font: MONO });
+  const e3 = card(p, 660, L2 + 26, 250, 52, CYAN, m('split') + 1.20);
+  ctext(e3, 'a₂, a₆, …', 0, { size: 17, fill: CYAN, font: MONO });
+  const o2 = card(p, 960, L2 + 26, 250, 52, GOLD, m('split') + 1.40);
+  ctext(o2, 'a₁, a₅, …', 0, { size: 17, fill: GOLD, font: MONO });
+  const o3 = card(p, 1240, L2 + 26, 250, 52, GOLD, m('split') + 1.60);
+  ctext(o3, 'a₃, a₇, …', 0, { size: 17, fill: GOLD, font: MONO });
+  [[500, e2], [500, e3]].forEach(([x, tgt]) => {
+    line(p, x, L1 + 54, tgt === e2 ? 380 : 660, L2, CYAN, m('split') + .8, { sw: 1.8, o: .7 });
+  });
+  [[1100, o2], [1100, o3]].forEach(([x, tgt]) => {
+    line(p, x, L1 + 54, tgt === o2 ? 960 : 1240, L2, GOLD, m('split') + .9, { sw: 1.8, o: .7 });
+  });
+
+  const fm = card(p, 800, 620, 1280, 62, PURPLE, m('formula'));
+  ctext(fm, 'A(x) = Aₑ(x²) + x · Aₒ(x²)', 0, { size: 23, fill: PURPLE, weight: 700, font: MONO });
+
+  notes(p, 'When x is a root of unity, x² hits only n/2 roots; each value is used twice (x and −x)', 690, m('reuse'), INK, 19);
+
+  const rc = card(p, 800, 772, 1280, 58, CYAN, m('recursion'));
+  ctext(rc, 'Recurse on two half-size DFTs, then combine linearly — O(n)', 0, { size: 20, fill: CYAN });
+
+  const ms = card(p, 800, 862, 900, 44, GREEN, m('master'));
+  ctext(ms, 'T(n) = 2T(n/2) + O(n) = O(n log n)', 0, { size: 18, fill: GREEN, weight: 700, font: MONO });
+}],
+
+/* ---- 7 ---- */
+['butterfly', 'Butterfly operations', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Iterative form: layer by layer of butterfly operations', m('title'));
+
+  const N = 8, ROW = 52, Y0 = 200;
+  const CXS = [300, 660, 1020, 1380];
+  const R = k => Y0 + k * ROW;
+  const pairs = [
+    [[0, 1], [2, 3], [4, 5], [6, 7]],
+    [[0, 2], [1, 3], [4, 6], [5, 7]],
+    [[0, 4], [1, 5], [2, 6], [3, 7]],
+  ];
+
+  // 四列节点
+  for (let c = 0; c < 4; c++) {
+    for (let k = 0; k < N; k++) dotn(p, CXS[c], R(k), 7, '#4a6a86', m('title') + .3 + c * .15);
+  }
+  txt(p, 'Input', CXS[0], Y0 - 34, m('title') + .4, { size: 17, fill: DIM });
+  ['① Stride 1', '② Stride 2', '③ Stride 4'].forEach((s, i) => {
+    txt(p, s, CXS[i + 1], Y0 - 34, m('layer') + i * .5, { size: 17, fill: CYAN });
+  });
+
+  // 三层蝶形连线
+  pairs.forEach((layer, c) => {
+    layer.forEach(([a, b], bi) => {
+      const t = m('layer') + c * .5 + bi * .12;
+      line(p, CXS[c] + 8, R(a), CXS[c + 1] - 8, R(a), GOLD, t, { sw: 1.8, o: .85 });
+      line(p, CXS[c] + 8, R(a), CXS[c + 1] - 8, R(b), GREEN, t, { sw: 1.8, o: .85 });
+      line(p, CXS[c] + 8, R(b), CXS[c + 1] - 8, R(b), GOLD, t, { sw: 1.8, o: .85 });
+      line(p, CXS[c] + 8, R(b), CXS[c + 1] - 8, R(a), GREEN, t, { sw: 1.8, o: .85 });
+    });
+  });
+
+  const pr = card(p, 800, 660, 1280, 58, GOLD, m('pair'));
+  ctext(pr, 'Each unit computes two values: u + ωv and u − ωv', 0, { size: 20, fill: GOLD, weight: 600 });
+
+  notes(p, 'ω is the twiddle factor, a different value per layer', 726, m('twiddle'), INK, 19);
+
+  const tt = card(p, 800, 800, 1280, 56, CYAN, m('total'));
+  ctext(tt, 'log n layers × n/2 units per layer = (n log n)/2 basic ops', 0, { size: 20, fill: CYAN });
+  notes(p, 'Few layers, only add/sub/mul per layer — small constant, fits in hardware', 862, m('why'), DIM, 19);
+  breathe(tt, dur);
+}],
+
+/* ---- 8 ---- */
+['inverse', 'Inverse transform: switch to conjugate, then divide by n', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Inverse transform: same code, just conjugate', m('title'));
+
+  const iv = card(p, 800, 186, 1240, 66, GREEN, m('inverse'));
+  ctext(iv, 'Swap ω for its conjugate ω⁻¹, run the same FFT, divide every result by n', 0, { size: 20, fill: GREEN, weight: 600 });
+
+  const wy = card(p, 800, 286, 1240, 60, GOLD, m('why'));
+  ctext(wy, 'ω’s conjugate is its inverse, and an inverse root of unity is still a root → code is reused directly', 0, { size: 19, fill: GOLD });
+
+  // 流水线
+  const steps = [
+    ['Coefficients', BLUE], ['Forward FFT', CYAN], ['Point-values', PURPLE], ['Pointwise multiply', GOLD], ['Inverse FFT', GREEN], ['Coefficients', BLUE],
+  ];
+  const W2 = 190, GAP = 16, TOT = steps.length * W2 + (steps.length - 1) * GAP;
+  let x0 = 800 - TOT / 2 + W2 / 2;
+  steps.forEach(([s, c], i) => {
+    const g = card(p, x0, 420, W2, 66, c, m('pipeline') + i * .3);
+    ctext(g, s, 0, { size: 19, fill: c, weight: 700 });
+    if (i > 0) arwd(p, x0 - W2 / 2 - GAP + 2, 420, x0 - W2 / 2 - 2, 420, DIM, m('pipeline') + i * .3 - .1, { sw: 2 });
+    x0 += W2 + GAP;
+  });
+
+  notes(p, 'Zero-pad the input to 2n so 2n−1 points are covered', 518, m('pipeline') + 1.60, DIM, 19);
+
+  const tt = card(p, 800, 620, 1240, 66, CYAN, m('total'));
+  ctext(tt, 'Two forward + one pointwise multiply + one inverse = O(n log n)', 0, { size: 21, fill: CYAN, weight: 700 });
+
+  const sm = card(p, 800, 730, 1240, 66, PURPLE, m('total') + 0.20);
+  ctext(sm, 'Total cost stays O(n log n) — every step of the pipeline is linear', 0, { size: 20, fill: PURPLE, weight: 600 });
+}],
+
+/* ---- 9 ---- */
+['apply', 'FFT is a convolution accelerator', (m, dur) => {
+  const p = panel(0);
+  head(p, 'FFT is more than polynomial multiplication', m('title'));
+
+  const cv = card(p, 800, 180, 1240, 62, BLUE, m('conv'));
+  ctext(cv, 'anything shaped like a convolution fits', 0, { size: 21, fill: BLUE, weight: 700 });
+
+  const apps = [
+    ['Polynomial multiplication', 'it is convolution'],
+    ['Big-integer multiplication', 'digits, then convolve'],
+    ['Signal filtering', 'time = frequency'],
+    ['Image blur', '2D convolution'],
+  ];
+  apps.forEach(([a, b], i) => {
+    const x = 300 + i * 334;
+    const g = card(p, x, 330, 300, 96, CYAN, m('apps') + i * .4);
+    ctext(g, a, -20, { size: 21, fill: CYAN, weight: 700 });
+    ctext(g, b, 20, { size: 18, fill: INK });
+  });
+
+  const bd = card(p, 800, 452, 1240, 58, GOLD, m('broad'));
+  ctext(bd, 'Not one algorithm, but the standard accelerator for a class of problems', 0, { size: 20, fill: GOLD, weight: 600 });
+
+  const cv2 = card(p, 800, 556, 1240, 58, RED, m('caveat'));
+  ctext(cv2, 'Two engineering caveats', 0, { size: 20, fill: RED, weight: 700 });
+
+  const pr = card(p, 400, 674, 620, 92, ORANGE, m('precision'));
+  ctext(pr, '① Floating-point error', -22, { size: 21, fill: ORANGE, weight: 700 });
+  ctext(pr, 'Complex values are approximate; precision drops at scale', 20, { size: 17, fill: INK });
+
+  const pd = card(p, 1200, 674, 620, 92, ORANGE, m('pad'));
+  ctext(pd, '② Length', -22, { size: 21, fill: ORANGE, weight: 700 });
+  ctext(pd, 'Prefer a power of 2; zero-pad if short', 20, { size: 17, fill: INK });
+
+  const cl = card(p, 800, 806, 1240, 56, GREEN, m('pad') + 0.20);
+  ctext(cl, 'Big integers need fixed-point or blocking, or precision collapses', 0, { size: 19, fill: GREEN, weight: 600 });
+}],
+
+/* ---- 10 ---- */
+['summary', 'Review: three things', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Review: three things', m('title'));
+
+  const i1 = card(p, 800, 186, 1220, 74, BLUE, m('one'));
+  ctext(i1, '① Coefficient form: O(n²); point-value form: O(n) — the win is in switching between them', 0, { size: 20, fill: BLUE, weight: 600 });
+
+  const i2 = card(p, 800, 306, 1220, 74, CYAN, m('two'));
+  ctext(i2, '② FFT uses the roots’ divide-and-conquer property to reach O(n log n) evaluation', 0, { size: 20, fill: CYAN, weight: 600 });
+
+  const i3 = card(p, 800, 426, 1220, 74, GREEN, m('three'));
+  ctext(i3, '③ Inverse = conjugate then divide by n, same code reused', 0, { size: 20, fill: GREEN, weight: 600 });
+
+  const fl = card(p, 800, 552, 1240, 60, GOLD, m('flow'));
+  ctext(fl, 'Full flow: zero-pad → forward ×2 → pointwise multiply → inverse ×1', 0, { size: 20, fill: GOLD, weight: 700 });
+
+  const ins = card(p, 800, 680, 1280, 68, PURPLE, m('insight'));
+  ctext(ins, 'A classic case of changing the representation to make computation simple', 0, { size: 21, fill: PURPLE, weight: 700 });
+  breathe(ins, dur);
+}],
+
+];
+
+BEATS = BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+window.BEATS = BEATS;
+boot();
+</script>
+<script src="../../analytics-config.js"></script>
+<script src="../../analytics.js"></script>
+</body>
+</html>

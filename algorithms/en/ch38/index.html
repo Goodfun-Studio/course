@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 38 · Bloom Filters</title>
+<link rel="stylesheet" href="../../lib/engine.css">
+</head>
+<body>
+<script src="../../lib/engine.js"></script>
+<script src="../../lib/math.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 38, title: 'Bloom Filters', language: 'en', minutes: 10 };
+
+/* ---------- 颜色方案 ---------- */
+const PRIMARY = '#3498db';      // 蓝色（主色）
+const SUCCESS = '#2ecc71';      // 绿色（成功/存在）
+const DANGER = '#e74c3c';       // 红色（失败/误判）
+const WARNING = '#f39c12';      // 橙色（警告/哈希）
+const PURPLE = '#9b59b6';       // 紫色（高亮）
+const CYAN = '#1abc9c';         // 青色（辅助）
+const DARK = '#2c3e50';         // 深色（描边/浅底卡片上的墨色），**不要**当深板上的字色用
+/* 本书画在深色板上（engine.css 的 --chalk: #ece8dc），浅色板只存在于 lib/book.css 文件头的模板示例里。
+   原先这章把浅色板的墨色 #2c3e50 直接当字色，深墨压深板 1.34 —— 106 处文字看不见。
+   所以新增浅色字色常量，只替换「画在深板上」的文字；DARK 继续当描边和浅底卡片上的字色。 */
+const INK = '#ece8dc';          // 主文字（深板）
+const INK2 = '#9aaba3';         // 次级文字/旁注（深板）
+const LIGHT = '#ecf0f1';        // 浅灰（背景）
+const PINK = '#e91e63';         // 粉色（第三哈希）
+
+/* 每个 beat 的最后一个 mark 恰好等于该 beat 的 dur：tw(..., m('xxx')) 的 t0 就落在旁白结束时刻，
+   元素一帧都来不及露面（dead-elements 报的就是这些）。落点前移到旁白结束前 2 秒 ——
+   那句话本来就在结尾一两秒里讲，提前落点正好同步；不改旁白、不改 timings、不删字。 */
+const LAST_LEAD = 2;
+const closing = (m, dur, key) => Math.min(m(key), dur - LAST_LEAD);
+
+/* ---------- 辅助函数 ---------- */
+function drawBitArray(parent, x, y, size, highlightIndices = [], label = true) {
+  const g = G(parent, { x, y, o: 0 });
+  const cellWidth = 35;
+  const cellHeight = 40;
+  
+  for (let i = 0; i < size; i++) {
+    const cellX = i * cellWidth;
+    const isHighlighted = highlightIndices.includes(i);
+    const color = isHighlighted ? SUCCESS : LIGHT;
+    
+    // 绘制单元格
+    const rect = mk('rect', {
+      x: cellX, y: 0,
+      width: cellWidth - 2, height: cellHeight,
+      fill: color,
+      stroke: DARK,
+      'stroke-width': 2,
+      rx: 3
+    }, g);
+    
+    // 绘制值（0或1）
+    const value = isHighlighted ? '1' : '0';
+    const text = T(g, value, {
+      x: cellX + cellWidth / 2 - 1,
+      y: cellHeight / 2,
+      size: 20,
+      weight: 700,
+      fill: isHighlighted ? '#fff' : DARK,
+      anchor: 'middle'
+    });
+    text.setAttribute('dominant-baseline', 'central');
+    (g._cells || (g._cells = []))[i] = { rect, text, value };
+    
+    // 绘制索引
+    if (label) {
+      const indexText = T(g, String(i), {
+        x: cellX + cellWidth / 2 - 1,
+        y: cellHeight + 20,
+        size: 14,
+        fill: INK,
+        anchor: 'middle'
+      });
+    }
+  }
+  
+  return g;
+}
+
+function drawHashFunction(parent, x, y, name, color, input, output) {
+  const g = G(parent, { x, y, o: 0 });
+  
+  // 哈希函数框
+  mk('rect', {
+    x: 0, y: 0,
+    width: 120, height: 60,
+    fill: color,
+    stroke: DARK,
+    'stroke-width': 2,
+    rx: 8
+  }, g);
+  
+  // 函数名
+  const text = T(g, name, {
+    x: 60, y: 30,
+    size: 18,
+    weight: 700,
+    fill: '#fff',
+    anchor: 'middle'
+  });
+  text.setAttribute('dominant-baseline', 'central');
+  
+  return g;
+}
+
+function drawArrow(parent, x1, y1, x2, y2, color = DARK, label = '') {
+  const g = G(parent, { o: 0 });
+  
+  // 箭头线
+  mk('line', {
+    x1, y1, x2, y2,
+    stroke: color,
+    'stroke-width': 3
+  }, g);
+  
+  // 箭头头部
+  const angle = Math.atan2(y2 - y1, x2 - x1);
+  const arrowSize = 10;
+  const ax1 = x2 - arrowSize * Math.cos(angle - Math.PI / 6);
+  const ay1 = y2 - arrowSize * Math.sin(angle - Math.PI / 6);
+  const ax2 = x2 - arrowSize * Math.cos(angle + Math.PI / 6);
+  const ay2 = y2 - arrowSize * Math.sin(angle + Math.PI / 6);
+  
+  mk('line', { x1: x2, y1: y2, x2: ax1, y2: ay1, stroke: color, 'stroke-width': 3 }, g);
+  mk('line', { x1: x2, y1: y2, x2: ax2, y2: ay2, stroke: color, 'stroke-width': 3 }, g);
+  
+  // 标签
+  if (label) {
+    const labelText = T(g, label, {
+      x: (x1 + x2) / 2,
+      y: (y1 + y2) / 2 - 15,
+      size: 16,
+      weight: 600,
+      fill: color,
+      anchor: 'middle'
+    });
+  }
+  
+  return g;
+}
+
+/* ---------- Beats ---------- */
+/* ---------- Beats ---------- */
+window.BEATS = [
+
+['intro', 'The problem', (m, dur) => {
+  const p = panel(0);
+  T(p, 'Bloom Filter', { x: 400, y: 80, size: 48, weight: 700, fill: INK, anchor: 'middle' });
+  const subtitle = T(p, 'Bloom Filter', { x: 400, y: 130, size: 28, fill: PURPLE, o: 0, anchor: 'middle' });
+  tw(subtitle, { o: 1 }, 0);
+  
+  const scenarios = [
+    { icon: '🔗', text: 'URL blacklists: flag bad URLs fast', y: 200, mark: 'malicious' },
+    { icon: '🚫', text: 'Cache penetration: filter missing keys', y: 270, mark: 'cache' },
+    { icon: '🔄', text: 'Dedup: crawler URL dedup', y: 340, mark: 'crawler' },
+    { icon: '📧', text: 'Spam: filter junk mail fast', y: 410, mark: 'probabilistic' },
+    { icon: '⛓️', text: 'Blockchain: light nodes verify fast', y: 480, mark: 'tradeoff' }
+  ];
+  
+  const rows = {};
+  scenarios.forEach(({ icon, text, y, mark }) => {
+    const g = G(p, { x: 100, y, o: 0 });
+    T(g, icon, { x: 0, y: 0, size: 32, anchor: 'middle' });
+    T(g, text, { x: 70, y: 0, size: 22, fill: INK, anchor: 'start' });
+    tw(g, { o: 1 }, closing(m, dur, mark));
+    rows[mark] = g;
+  });
+  // 内存对比旁注：随旁白在「哈希表 → Bloom Filter → 去重」三段之间切换
+  const memNote = T(p, '', { x: 400, y: 545, size: 22, weight: 600, fill: CYAN, anchor: 'middle', o: 0 });
+  tw(memNote, { o: 1 }, m('hash_table'));
+  tw(memNote, { _text: 'Bloom filter: just a few MB' }, m('bloom_filter'), 0.3);
+  tw(memNote, { _text: 'Dedup 10B URLs: hundreds of GB → few GB' }, m('space'), 0.3);
+  // 缓存穿透的攻击与拦截：脉冲对应的缓存场景行
+  pulse(rows.cache, m('attack'), 1.06);
+  pulse(rows.cache, m('intercept'), 1.06);
+}],
+
+['problem', 'Definition', (m, dur) => {
+  const p = panel(0);
+  T(p, 'What problem are we solving?', { x: 400, y: 60, size: 36, weight: 700, fill: INK, anchor: 'middle' });
+  T(p, 'Traditional: hash table / set', { x: 200, y: 140, size: 24, weight: 600, fill: WARNING, anchor: 'middle' });
+  
+  const box1 = mk('rect', { x: 80, y: 180, width: 240, height: 180, fill: 'none',
+    stroke: WARNING, 'stroke-width': 3, rx: 8, o: 0 }, p);
+  tw(box1, { o: 1 }, m('problem'));
+  
+  const traditional = [
+    { text: '✓ 100% accurate', y: 220, color: SUCCESS, mark: 'accurate' },
+    { text: '✗ Takes lots of space', y: 260, color: DANGER, mark: 'space' },
+    { text: '✗ 100M URLs ≈ 8GB', y: 300, color: DANGER, mark: 'calculation' },
+    { text: '✗ Expensive memory', y: 340, color: DANGER, mark: 'cost' }
+  ];
+  traditional.forEach(({ text, y, color, mark }) => {
+    const label = T(p, text, { x: 200, y, size: 20, fill: color, anchor: 'middle', o: 0 });
+    tw(label, { o: 1 }, m(mark));
+  });
+  
+  T(p, 'Bloom filter approach', { x: 600, y: 140, size: 24, weight: 600, fill: SUCCESS, anchor: 'middle' });
+  const box2 = mk('rect', { x: 480, y: 180, width: 240, height: 180, fill: 'none',
+    stroke: SUCCESS, 'stroke-width': 3, rx: 8, o: 0 }, p);
+  tw(box2, { o: 1 }, m('alternative'));
+  
+  const bloom = [
+    { text: '✓ Tiny space', y: 220, color: SUCCESS, mark: 'fast' },
+    { text: '✓ 100M URLs ≈ 120MB', y: 260, color: SUCCESS, mark: 'savings' },
+    { text: '✓ Fast', y: 300, color: SUCCESS, mark: 'control' },
+    { text: '⚠ Slight false positives', y: 340, color: WARNING, mark: 'rate' }
+  ];
+  bloom.forEach(({ text, y, color, mark }) => {
+    const label = T(p, text, { x: 600, y, size: 20, fill: color, anchor: 'middle', o: 0 });
+    tw(label, { o: 1 }, m(mark));
+  });
+  
+  // 权衡的代价：两个框之间的空隙（x 320–480）里放一行小字，对应「代价是有小概率误判」
+  const tradeoffNote = T(p, 'Cost: rare false positives', { x: 400, y: 270, size: 16, weight: 600, fill: WARNING, anchor: 'middle', o: 0 });
+  tw(tradeoffNote, { o: 1 }, m('tradeoff'));
+
+  const summary = T(p, 'Trade rare false positives for huge space savings', { 
+    x: 400, y: 420, size: 26, weight: 600, fill: PURPLE, anchor: 'middle', o: 0 });
+  tw(summary, { o: 1 }, m('false_positive'));
+  const note = T(p, 'Rate is tunable; false hits only say "maybe"', { 
+    x: 400, y: 460, size: 20, fill: INK2, anchor: 'middle', o: 0 });
+  tw(note, { o: 1 }, closing(m, dur, 'no_false_negative'));
+}],
+
+['structure', 'Structure', (m, dur) => {
+  const p = panel(0);
+  T(p, 'Anatomy of a Bloom filter', { x: 400, y: 50, size: 36, weight: 700, fill: INK, anchor: 'middle' });
+  const bitTitle = T(p, '1. Bit Array', { x: 100, y: 120, size: 24, weight: 600, fill: PRIMARY, o: 0 });
+  tw(bitTitle, { o: 1 }, m('structure'));
+  const bitArray = drawBitArray(p, 100, 150, 16, [], true);
+  tw(bitArray, { o: 1 }, m('bit_array'));
+  const bitNote = T(p, 'm bits, all 0 initially', { x: 100, y: 230, size: 18, fill: INK2, o: 0 });
+  tw(bitNote, { o: 1 }, m('initialization'));
+  
+  const hashTitle = T(p, '2. k independent hash functions', { x: 100, y: 300, size: 24, weight: 600, fill: PRIMARY, o: 0 });
+  tw(hashTitle, { o: 1 }, m('hash_functions'));
+  
+  const hashFuncs = [
+    { name: 'h₁(x)', color: WARNING, x: 100, y: 340, mark: 'hash_functions' },
+    { name: 'h₂(x)', color: CYAN, x: 240, y: 340, mark: 'mapping' },
+    { name: 'h₃(x)', color: PINK, x: 380, y: 340, mark: 'parameters' }
+  ];
+  hashFuncs.forEach(({ name, color, x, y, mark }) => {
+    const func = drawHashFunction(p, x, y, name, color);
+    tw(func, { o: 1 }, m(mark));
+  });
+  
+  const hashNote = T(p, 'Each maps input to [0, m-1]', { x: 100, y: 430, size: 18, fill: INK2, o: 0 });
+  tw(hashNote, { o: 1 }, m('m_k'));
+  const params = [
+    { text: 'm: array size', y: 490, color: PRIMARY, mark: 'm_k' },
+    { text: 'k: number of hash functions', y: 520, color: WARNING, mark: 'n' },
+    { text: 'n: number of items inserted', y: 550, color: SUCCESS, mark: 'choice' }
+  ];
+  params.forEach(({ text, y, color, mark }) => {
+    const label = T(p, text, { x: 100, y, size: 20, weight: 600, fill: color, o: 0 });
+    tw(label, { o: 1 }, closing(m, dur, mark));
+  });
+}],
+
+['insert_demo', 'Insertion', (m, dur) => {
+  const p = panel(0);
+  T(p, 'Insert: "apple"', { x: 400, y: 50, size: 36, weight: 700, fill: INK, anchor: 'middle' });
+  const element = T(p, '"apple"', { x: 400, y: 120, size: 32, weight: 700, fill: PURPLE, anchor: 'middle', o: 0 });
+  tw(element, { o: 1 }, m('demo'));
+  
+  const bitArrayY = 400;
+  const bitArray = drawBitArray(p, 100, bitArrayY, 16, [], true);
+  tw(bitArray, { o: 1 }, m('apple'));
+  const bitLabel = T(p, 'Bit array (all 0 at start)', { x: 400, y: 370, size: 18, fill: INK2, anchor: 'middle', o: 0 });
+  tw(bitLabel, { o: 1 }, m('hash'));
+  
+  const hashY = 200;
+  const h1 = drawHashFunction(p, 100, hashY, 'h₁(x)', WARNING);
+  const h2 = drawHashFunction(p, 290, hashY, 'h₂(x)', CYAN);
+  const h3 = drawHashFunction(p, 480, hashY, 'h₃(x)', PINK);
+  tw(h1, { o: 1 }, m('h1'));
+  tw(h2, { o: 1 }, m('h2'));
+  tw(h3, { o: 1 }, m('h3'));
+  
+  const indices = [3, 7, 12];
+  const colors = [WARNING, CYAN, PINK];
+  const marks = ['pos3', 'pos7', 'pos12'];
+  
+  indices.forEach((idx, i) => {
+    const color = colors[i];
+    const funcX = 100 + i * 190 + 60;
+    const funcY = hashY + 60;
+    const hashValue = T(p, `→ ${idx}`, {
+      x: funcX + 70, y: funcY - 30, size: 24, weight: 700,
+      fill: color, anchor: 'middle', o: 0
+    });
+    tw(hashValue, { o: 1 }, m('set'));
+    const arrow = drawArrow(p, funcX, funcY + 30, 100 + idx * 35 + 17, bitArrayY - 10, color);
+    tw(arrow, { o: 1 }, m(marks[i]));
+    const cellX = 100 + idx * 35;
+    // 强调框：只描边、不填色。它画在格子文字之上，填色会把 0.8 的色块盖在「1」上，
+    // 把白字洗成淡色（原先靠旁边多画一个「1」盖在上面遮住，才又造成「1」压「1」）。
+    // 格子本体的颜色已经由 cell.rect 的 c_fill 补间改完，这里只用白描边做强调。
+    const highlight = mk('rect', {
+      x: cellX, y: bitArrayY, width: 33, height: 40,
+      fill: 'none', stroke: '#ffffff', 'stroke-width': 3, rx: 3, o: 0
+    }, p);
+    tw(highlight, { o: 0.9 }, m(marks[i]));
+    // 格子本身也要变：底色转成该哈希函数的颜色、数字 0→1
+    // （不再另画一个 '1' 文字——它和 cell.text 在不完全同一坐标，导致「1」压「1」）
+    const cell = bitArray._cells && bitArray._cells[idx];
+    if (cell) {
+      tw(cell.rect, { c_fill: color }, m(marks[i]), 0.35);
+      tw(cell.text, { _text: '1', c_fill: '#ffffff' }, m(marks[i]), 0.35);
+    }
+  });
+  
+  const summary = T(p, 'Set 3 positions to 1', { 
+    x: 400, y: 500, size: 28, weight: 600, fill: SUCCESS, anchor: 'middle', o: 0 });
+  tw(summary, { o: 1 }, m('done'));
+  const note = T(p, 'Insert done, time O(k)', { 
+    x: 400, y: 540, size: 22, fill: INK2, anchor: 'middle', o: 0 });
+  tw(note, { o: 1 }, m('complexity'));
+  // small/fast 落在旁白结尾：落点前移（closing），并脉冲Summary行呼应「所以插入非常快」
+  const kNote = T(p, 'k is usually just 3~10 — insert is fast', {
+    x: 400, y: 575, size: 20, fill: INK2, anchor: 'middle', o: 0 });
+  tw(kNote, { o: 1 }, closing(m, dur, 'small'));
+  pulse(summary, m('fast') - 2, 1.08);
+}],
+
+['query_demo', 'Lookup', (m, dur) => {
+  const p = panel(0);
+  T(p, 'Is an element present?', { x: 400, y: 50, size: 36, weight: 700, fill: INK, anchor: 'middle' });
+  const bitArrayY = 350;
+  const existingIndices = [3, 7, 12];
+  const bitArray = drawBitArray(p, 100, bitArrayY, 16, existingIndices, true);
+  tw(bitArray, { o: 1 }, m('query'));
+  const statusLabel = T(p, 'Inserted: apple (positions 3, 7, 12)', { 
+    x: 400, y: 310, size: 18, fill: INK2, anchor: 'middle', o: 0 });
+  tw(statusLabel, { o: 1 }, m('state'));
+  // result：「这是插入apple后的结果」—— 脉冲状态标签
+  pulse(statusLabel, m('result'), 1.08);
+  
+  const bananaLabel = T(p, 'Query: "banana"', { x: 200, y: 120, size: 24, weight: 600, fill: PRIMARY, o: 0 });
+  tw(bananaLabel, { o: 1 }, m('banana'));
+  // hash/positions：中部小旁注，随旁白切换「同样计算 → 具体位置」
+  const hashNote = T(p, 'Same h₁ h₂ h₃ hashes', { x: 480, y: 120, size: 16, fill: INK2, anchor: 'middle', o: 0 });
+  tw(hashNote, { o: 1 }, m('hash'));
+  tw(hashNote, { _text: 'Positions 2 / 7 / 15' }, m('positions'), 0.3);
+  
+  const queryIndices1 = [2, 7, 15];
+  const hashY = 160;
+  const marks1 = ['check', 'pos2', 'not_exist'];
+  queryIndices1.forEach((idx, i) => {
+    const colors = [WARNING, CYAN, PINK];
+    const color = colors[i];
+    const hashLabel = T(p, `h${i+1}("banana") = ${idx}`, {
+      x: 200, y: hashY + i * 30, size: 18, fill: color, o: 0
+    });
+    tw(hashLabel, { o: 1 }, m(marks1[i]));
+    const cellX = 100 + idx * 35 + 17;
+    const arrow = drawArrow(p, 300, hashY + i * 30, cellX, bitArrayY - 10, color);
+    tw(arrow, { o: 1 }, m(marks1[i]));
+    // 被检查的格子本身标出（原来看不出箭头指的是哪一格）
+    const cell = bitArray._cells && bitArray._cells[idx];
+    if (cell) tw(cell.rect, { c_stroke: color, a_stroke_width: 3 }, m(marks1[i]), 0.3);
+  });
+  
+  const result1 = T(p, 'Position 2 is 0 → definitely absent ✓', {
+    x: 200, y: 280, size: 22, weight: 600, fill: SUCCESS, o: 0
+  });
+  tw(result1, { o: 1 }, m('certain'));
+  // accurate：「这是准确的，不会误判」—— 脉冲结论行
+  pulse(result1, m('accurate'), 1.08);
+  // 位置 2 为 0 → 判定“一定不存在”，把这一格标红
+  if (bitArray._cells && bitArray._cells[2]) {
+    tw(bitArray._cells[2].rect, { c_fill: DANGER }, m('certain'), 0.35);
+    tw(bitArray._cells[2].text, { c_fill: '#ffffff' }, m('certain'), 0.35);
+  }
+  
+  const cherryLabel = T(p, 'Query: "cherry"', { x: 600, y: 120, size: 24, weight: 600, fill: PRIMARY, o: 0 });
+  tw(cherryLabel, { o: 1 }, m('cherry'));
+  // never_inserted：「但实际上我们从未插入过cherry」—— 脉冲查询标签
+  pulse(cherryLabel, m('never_inserted'), 1.08);
+  
+  const queryIndices2 = [3, 7, 12];
+  const marks2 = ['positions2', 'all_one', 'should_exist'];
+  queryIndices2.forEach((idx, i) => {
+    const colors = [WARNING, CYAN, PINK];
+    const color = colors[i];
+    const hashLabel = T(p, `h${i+1}("cherry") = ${idx}`, {
+      x: 600, y: hashY + i * 30, size: 18, fill: color, o: 0
+    });
+    tw(hashLabel, { o: 1 }, m(marks2[i]));
+    const cellX = 100 + idx * 35 + 17;
+    const arrow = drawArrow(p, 650, hashY + i * 30, cellX, bitArrayY - 10, color);
+    tw(arrow, { o: 1 }, m(marks2[i]));
+    const cell = bitArray._cells && bitArray._cells[idx];
+    if (cell) tw(cell.rect, { c_stroke: color, a_stroke_width: 3 }, m(marks2[i]), 0.3);
+  });
+  
+  const result2 = T(p, 'All bits are 1 → maybe present ⚠', {
+    x: 600, y: 280, size: 22, weight: 600, fill: WARNING, o: 0
+  });
+  tw(result2, { o: 1 }, m('false_positive'));
+  const falsePositive = T(p, '(never inserted — false positive)', {
+    x: 600, y: 310, size: 18, fill: DANGER, o: 0
+  });
+  tw(falsePositive, { o: 1 }, m('coincidence'));
+  // 三个位都是 1 却查不到 → 把这三格标成“误判”色
+  queryIndices2.forEach(idx => {
+    const cell = bitArray._cells && bitArray._cells[idx];
+    if (cell) tw(cell.rect, { c_fill: DANGER }, m('false_positive'), 0.4);
+  });
+  
+  const summary = T(p, '"Absent" → 100% accurate; "maybe" → may be false', {
+    x: 400, y: 500, size: 22, weight: 600, fill: PURPLE, anchor: 'middle', o: 0
+  });
+  tw(summary, { o: 1 }, m('maybe'));
+  // control 恰为 dur：脉冲Summary行，落点前移
+  pulse(summary, closing(m, dur, 'control'), 1.08);
+}],
+
+['false_positive', 'False positive rate', (m, dur) => {
+  const p = panel(0);
+  T(p, 'False Positive Rate', { x: 400, y: 60, size: 36, weight: 700, fill: INK, anchor: 'middle' });
+  const box = mk('rect', { x: 80, y: 120, width: 640, height: 100, fill: LIGHT,
+    stroke: WARNING, 'stroke-width': 3, rx: 8, o: 0 }, p);
+  tw(box, { o: 1 }, m('calculation'));
+  const def1 = T(p, 'False hit: item absent, but all its bits are 1', {
+    x: 400, y: 155, size: 22, fill: DARK, anchor: 'middle', o: 0 });
+  tw(def1, { o: 1 }, m('definition'));
+  const def2 = T(p, '(other items happened to set those bits)', {
+    x: 400, y: 190, size: 18, fill: DANGER, anchor: 'middle', o: 0 });
+  tw(def2, { o: 1 }, m('reason'));
+  
+  const title = T(p, 'The formula', { x: 400, y: 260, size: 28, weight: 600, fill: PURPLE, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, m('formula'));
+  const formula = T(p, 'P ≈ (1 - e^(-kn/m))^k', {
+    x: 400, y: 320, size: 36, weight: 700, family: 'monospace',
+    fill: INK, anchor: 'middle', o: 0
+  });
+  tw(formula, { o: 1 }, m('math'));
+  
+  const params = [
+    { text: 'k = number of hash functions', y: 390, mark: 'parameters' },
+    { text: 'n = items inserted', y: 430, mark: 'parameters' },
+    { text: 'm = bit array size', y: 470, mark: 'optimal' }
+  ];
+  params.forEach(({ text, y, mark }) => {
+    const label = T(p, text, { x: 150, y, size: 22, fill: INK, o: 0 });
+    tw(label, { o: 1 }, m(mark));
+  });
+  
+  const optimal = T(p, 'Optimal k: k = (m/n) × ln(2) ≈ 0.693 × (m/n)', {
+    x: 400, y: 530, size: 20, weight: 600, fill: SUCCESS, anchor: 'middle', o: 0
+  });
+  tw(optimal, { o: 1 }, m('best_k'));
+  // value：「约等于0.693倍的m除以n」—— 脉冲公式行
+  pulse(optimal, m('value'), 1.08);
+  // practical 恰为 dur：补一行实践取值，落点前移
+  const practicalNote = T(p, 'In practice, k is usually 3~10', {
+    x: 400, y: 565, size: 20, weight: 600, fill: CYAN, anchor: 'middle', o: 0 });
+  tw(practicalNote, { o: 1 }, closing(m, dur, 'practical'));
+}],
+
+['parameters', 'Parameter examples', (m, dur) => {
+  const p = panel(0);
+  const pageTitle = T(p, 'Parameter setups', { x: 400, y: 50, size: 36, weight: 700, fill: INK, anchor: 'middle' });
+  // examples：「看几个参数配置的例子」—— 脉冲标题
+  pulse(pageTitle, m('examples'), 1.06);
+  // 每组自身高约 110px（标题 + 4 行），原间距 130 会让下一组标题压住上一组的尾行 → 拉到 150
+  const examples = [
+    { title: 'Ex.1: 100M URLs, 1% FPR', n: '100,000,000', fpr: '1%', m: '≈ 120 MB', k: '7', y: 115, color: PRIMARY, mark: 'example1' },
+    { title: 'Ex.2: 10M users, 0.1% FPR', n: '10,000,000', fpr: '0.1%', m: '≈ 18 MB', k: '10', y: 265, color: SUCCESS, mark: 'example2' },
+    { title: 'Ex.3: 1M items, 5% FPR', n: '1,000,000', fpr: '5%', m: '≈ 800 KB', k: '4', y: 415, color: WARNING, mark: 'example3' }
+  ];
+  
+  const lines = {};
+  examples.forEach(({ title, n, fpr, m: mem, k, y, color, mark }) => {
+    const g = G(p, { x: 80, y, o: 0 });
+    T(g, title, { x: 0, y: 0, size: 24, weight: 700, fill: color });
+    T(g, `n = ${n}`, { x: 20, y: 35, size: 18, fill: INK2 });
+    T(g, `FPR = ${fpr}`, { x: 20, y: 60, size: 18, fill: INK2 });
+    const memLine = T(g, `Bits = ${mem}`, { x: 20, y: 85, size: 18, fill: INK2 });
+    const kLine = T(g, `Hash functions = ${k}`, { x: 20, y: 110, size: 18, fill: INK2 });
+    tw(g, { o: 1 }, m(mark));
+    lines[mark] = { memLine, kLine };
+  });
+  
+  const note = T(p, 'Lower FPR needs more space', {
+    x: 400, y: 585, size: 24, weight: 600, fill: PURPLE, anchor: 'middle', o: 0 });
+  tw(note, { o: 1 }, m('tradeoff'));
+  // space1/k1：示例1 的「位数组」「哈希函数」两行点亮
+  tw(lines.example1.memLine, { c_fill: SUCCESS }, m('space1'), 0.4);
+  tw(lines.example1.kLine, { c_fill: SUCCESS }, m('k1'), 0.4);
+  // savings1：「节省了98%的空间」旁注
+  const saveNote = T(p, 'Saves 98% space', { x: 520, y: 150, size: 20, weight: 600, fill: SUCCESS, anchor: 'start', o: 0 });
+  tw(saveNote, { o: 1 }, m('savings1'));
+  // params2/params3：示例2、3 的对应两行点亮（同窗口内错开 0.8s）
+  tw(lines.example2.memLine, { c_fill: SUCCESS }, m('params2'), 0.4);
+  tw(lines.example2.kLine, { c_fill: SUCCESS }, m('params2') + 0.80, 0.4);
+  tw(lines.example3.memLine, { c_fill: SUCCESS }, m('params3'), 0.4);
+  tw(lines.example3.kLine, { c_fill: SUCCESS }, m('params3') + 0.80, 0.4);
+  // efficient 恰为 dur：补一行结论，落点前移
+  const effNote = T(p, 'Even a low FPR is far smaller than a hash table', { x: 520, y: 450, size: 18, fill: INK2, anchor: 'start', o: 0 });
+  tw(effNote, { o: 1 }, closing(m, dur, 'efficient'));
+}],
+
+['applications', 'Applications', (m, dur) => {
+  const p = panel(0);
+  T(p, 'Bloom filter applications', { x: 400, y: 60, size: 36, weight: 700, fill: INK, anchor: 'middle' });
+  // applications：「在工程中有很多应用」—— 副标题
+  const subtitle = T(p, 'Five engineering uses', { x: 400, y: 105, size: 20, fill: INK2, anchor: 'middle', o: 0 });
+  tw(subtitle, { o: 1 }, m('applications'));
+  const applications = [
+    { icon: '🗄️', title: 'Redis cache penetration guard', desc: 'Block lookups of nonexistent keys', y: 150, color: PRIMARY, mark: 'redis' },
+    { icon: '🕷️', title: 'Crawler URL dedup', desc: 'Dedup 10B URLs using just a few GB', y: 230, color: SUCCESS, mark: 'crawler' },
+    { icon: '📧', title: 'Spam filtering', desc: 'Fast blacklist checks for addresses', y: 310, color: WARNING, mark: 'spam' },
+    { icon: '⛓️', title: 'Blockchain light nodes', desc: 'Bitcoin SPV uses it to sync transactions', y: 390, color: CYAN, mark: 'blockchain' },
+    { icon: '🔍', title: 'Database query optimization', desc: 'HBase/Cassandra skip missing rows fast', y: 470, color: PURPLE, mark: 'database' }
+  ];
+  
+  const rows = {};
+  applications.forEach(({ icon, title, desc, y, color, mark }) => {
+    const g = G(p, { x: 100, y, o: 0 });
+    T(g, icon, { x: 0, y: 0, size: 36, anchor: 'middle' });
+    T(g, title, { x: 70, y: -5, size: 24, weight: 700, fill: color, anchor: 'start' });
+    T(g, desc, { x: 70, y: 25, size: 18, fill: INK2, anchor: 'start' });
+    tw(g, { o: 1 }, m(mark));
+    rows[mark] = g;
+  });
+  // 每个应用的讲解细目：脉冲对应行（check/protect→Redis，space→爬虫，blacklist→垃圾邮件，spv→区块链，hbase→数据库）
+  pulse(rows.redis, m('check'), 1.06);
+  pulse(rows.redis, m('protect'), 1.06);
+  pulse(rows.crawler, m('space'), 1.06);
+  pulse(rows.spam, m('blacklist'), 1.06);
+  pulse(rows.blockchain, m('spv'), 1.06);
+  pulse(rows.database, m('hbase'), 1.06);
+  // avoid_io 恰为 dur：补一行结论，落点前移
+  const ioNote = T(p, '→ Avoid useless disk reads', { x: 400, y: 530, size: 18, fill: INK2, anchor: 'middle', o: 0 });
+  tw(ioNote, { o: 1 }, closing(m, dur, 'avoid_io'));
+}],
+
+['pros_cons', 'Pros & cons', (m, dur) => {
+  const p = panel(0);
+  T(p, 'Pros vs Cons', { x: 400, y: 60, size: 36, weight: 700, fill: INK, anchor: 'middle' });
+  const prosTitle = T(p, 'Pros', { x: 200, y: 130, size: 28, weight: 700, fill: SUCCESS, anchor: 'middle', o: 0 });
+  tw(prosTitle, { o: 1 }, m('summary'));
+  
+  const pros = [
+    { text: '✓ Extremely space-efficient', y: 180, mark: 'space' },
+    { text: '✓ Fast lookups O(k)', y: 220, mark: 'speed' },
+    { text: '✓ Stores no raw data', y: 260, mark: 'privacy' },
+    { text: '✓ Privacy friendly', y: 300, mark: 'privacy' },
+    { text: '✓ Easy to parallelize', y: 340, mark: 'parallel' }
+  ];
+  const prosLabels = {};
+  pros.forEach(({ text, y, mark }) => {
+    const label = T(p, text, { x: 100, y, size: 22, fill: SUCCESS, o: 0 });
+    tw(label, { o: 1 }, m(mark));
+    prosLabels[mark] = label;
+  });
+  
+  const consTitle = T(p, 'Cons', { x: 600, y: 130, size: 28, weight: 700, fill: DANGER, anchor: 'middle', o: 0 });
+  tw(consTitle, { o: 1 }, m('false_positive'));
+  
+  const cons = [
+    { text: '✗ False positives possible', y: 180, mark: 'false_positive' },
+    { text: '✗ Cannot delete items', y: 220, mark: 'no_delete' },
+    { text: '✗ Cannot retrieve data', y: 260, mark: 'no_data' },
+    { text: '✗ No counting', y: 300, mark: 'no_count' },
+    { text: '✗ Fixed size, hard to grow', y: 340, mark: 'fixed' }
+  ];
+  const consLabels = {};
+  cons.forEach(({ text, y, mark }) => {
+    const label = T(p, text, { x: 500, y, size: 22, fill: DANGER, o: 0 });
+    tw(label, { o: 1 }, m(mark));
+    consLabels[mark] = label;
+  });
+  // comparison：「比哈希表小几十倍」—— 脉冲空间效率行
+  pulse(prosLabels.space, m('comparison'), 1.06);
+  // fp_detail / shared / impact：脉冲对应Cons行
+  pulse(consLabels.false_positive, m('fp_detail'), 1.06);
+  pulse(consLabels.no_delete, m('shared'), 1.06);
+  pulse(consLabels.no_delete, m('impact'), 1.06);
+  
+  const suitable = T(p, 'Fits: tight space, some false positives OK', {
+    x: 400, y: 420, size: 24, weight: 600, fill: PURPLE, anchor: 'middle', o: 0
+  });
+  tw(suitable, { o: 1 }, m('acceptable'));
+  const note = T(p, 'Note: "absent" may be misjudged as "maybe"', {
+    x: 400, y: 460, size: 20, fill: WARNING, anchor: 'middle', o: 0
+  });
+  tw(note, { o: 1 }, m('no_fn'));
+  const note2 = T(p, '"Present" is never called "absent" (no false negatives)', {
+    x: 400, y: 495, size: 20, fill: SUCCESS, anchor: 'middle', o: 0
+  });
+  tw(note2, { o: 1 }, m('guarantee'));
+  // only_fp 恰为 dur：脉冲 note2 呼应「只会把不存在的误判为可能存在」，落点前移
+  pulse(note2, closing(m, dur, 'only_fp'), 1.06);
+}],
+
+['variants', 'Variants', (m, dur) => {
+  const p = panel(0);
+  T(p, 'Bloom filter variants', { x: 400, y: 60, size: 36, weight: 700, fill: INK, anchor: 'middle' });
+  // variants：「有一些改进变体」—— 副标题
+  const subtitle = T(p, 'Four improved variants', { x: 400, y: 100, size: 20, fill: INK2, anchor: 'middle', o: 0 });
+  tw(subtitle, { o: 1 }, m('variants'));
+  const variants = [
+    { name: 'Counting Bloom Filter', desc: 'Counters instead of bits; supports delete', space: '3-4× more space', y: 150, color: PRIMARY, mark: 'counting' },
+    { name: 'Cuckoo Filter', desc: 'Cuckoo hashing; supports delete', space: 'Similar space, faster queries', y: 250, color: SUCCESS, mark: 'cuckoo' },
+    { name: 'Scalable Bloom Filter', desc: 'Grows dynamically; chained filters', space: 'Capacity can grow', y: 350, color: WARNING, mark: 'scalable' },
+    { name: 'Blocked Bloom Filter', desc: 'Blocked storage; cache-friendly', space: 'Better CPU cache performance', y: 450, color: CYAN, mark: 'blocked' }
+  ];
+  
+  const rows = {};
+  variants.forEach(({ name, desc, space, y, color, mark }) => {
+    const g = G(p, { x: 80, y, o: 0 });
+    T(g, name, { x: 0, y: 0, size: 26, weight: 700, fill: color });
+    const descLine = T(g, desc, { x: 20, y: 35, size: 20, fill: INK2 });
+    const spaceLine = T(g, space, { x: 20, y: 65, size: 18, fill: color });
+    tw(g, { o: 1 }, m(mark));
+    rows[mark] = { g, descLine, spaceLine };
+  });
+  // 各变体的讲解细目：脉冲对应行/行内文字
+  pulse(rows.counting.g, m('counter'), 1.06);
+  pulse(rows.counting.descLine, m('operation'), 1.06);
+  pulse(rows.counting.descLine, m('support_delete'), 1.06);
+  pulse(rows.counting.spaceLine, m('space'), 1.06);
+  pulse(rows.cuckoo.g, m('cuckoo_delete'), 1.06);
+  pulse(rows.cuckoo.spaceLine, m('faster'), 1.06);
+  pulse(rows.scalable.g, m('grow'), 1.06);
+  // cache_friendly 恰为 dur：脉冲分块行，落点前移
+  pulse(rows.blocked.g, closing(m, dur, 'cache_friendly'), 1.06);
+}],
+
+['implementation', 'Implementation', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Implementation', { x: 400, y: 50, size: 36, weight: 700, fill: INK, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, m('code'));
+  
+  // 代码行逐步显示
+  const codeLines = [
+    { text: 'class BloomFilter {', y: 110, mark: 'class', color: PURPLE },
+    { text: '  constructor(size, hashCount) {', y: 135, mark: 'constructor', color: PRIMARY },
+    { text: '    this.size = size;', y: 160, mark: 'constructor', color: INK },
+    { text: '    this.hashCount = hashCount;', y: 185, mark: 'init', color: INK },
+    { text: '    this.bits = new Array(size).fill(0);', y: 210, mark: 'init', color: SUCCESS },
+    { text: '  }', y: 235, mark: 'init', color: INK },
+    { text: '  hash(str, seed) {', y: 270, mark: 'hash_function', color: WARNING },
+    { text: '    let h = seed;', y: 295, mark: 'simple', color: INK },
+    { text: '    for (let i = 0; i < str.length; i++)', y: 320, mark: 'simple', color: INK },
+    { text: '      h = (h * 31 + str.charCodeAt(i)) % this.size;', y: 345, mark: 'seed', color: CYAN },
+    { text: '    return h;', y: 370, mark: 'seed', color: INK },
+    { text: '  }', y: 395, mark: 'seed', color: INK },
+    { text: '  add(item) {', y: 430, mark: 'add', color: PINK },
+    { text: '    for (let i = 0; i < this.hashCount; i++)', y: 455, mark: 'add', color: INK },
+    { text: '      this.bits[this.hash(item, i)] = 1;', y: 480, mark: 'set_bits', color: SUCCESS },
+    { text: '  }', y: 505, mark: 'set_bits', color: INK },
+    { text: '  contains(item) {', y: 540, mark: 'contains', color: PRIMARY },
+    { text: '    for (let i = 0; i < this.hashCount; i++)', y: 565, mark: 'check_bits', color: INK },
+    { text: '      if (this.bits[this.hash(item, i)] === 0)', y: 590, mark: 'check_bits', color: WARNING },
+    { text: '        return false;', y: 615, mark: 'return_false', color: DANGER },
+    { text: '    return true;', y: 640, mark: 'return_true', color: SUCCESS },
+    { text: '  }', y: 665, mark: 'return_true', color: INK },
+    { text: '}', y: 690, mark: 'return_true', color: PURPLE }
+  ];
+  
+  codeLines.forEach(({ text, y, mark, color }) => {
+    const line = T(p, text, { x: 50, y, size: 14, family: 'monospace', fill: color, o: 0 });
+    tw(line, { o: 1 }, m(mark));
+  });
+  
+  // Usage区域
+  const exampleBox = mk('rect', {
+    x: 480, y: 100, width: 300, height: 200,
+    fill: LIGHT, stroke: PRIMARY, 'stroke-width': 2, rx: 8, o: 0
+  }, p);
+  tw(exampleBox, { o: 1 }, m('usage'));
+  
+  const usageTitle = T(p, 'Usage', { x: 630, y: 130, size: 20, weight: 600, fill: PRIMARY, anchor: 'middle', o: 0 });
+  tw(usageTitle, { o: 1 }, m('usage'));
+  
+  const examples = [
+    { text: 'const bf = new BloomFilter(1000, 3);', y: 165, mark: 'create' },
+    { text: 'bf.add("apple");', y: 195, mark: 'create' },
+    { text: 'bf.contains("apple");  // true', y: 225, mark: 'test1' },
+    { text: 'bf.contains("banana"); // false', y: 255, mark: 'test2' },
+    { text: 'bf.contains("cherry"); // false hit?', y: 285, mark: 'test3' }
+  ];
+  
+  examples.forEach(({ text, y, mark }) => {
+    const ex = T(p, text, { x: 500, y, size: 13, family: 'monospace', fill: DARK, o: 0 });
+    tw(ex, { o: 1 }, closing(m, dur, mark));
+  });
+}],
+
+['summary', 'Summary', (m, dur) => {
+  const p = panel(0);
+  const pageTitle = T(p, 'Bloom filter summary', { x: 400, y: 60, size: 40, weight: 700, fill: INK, anchor: 'middle' });
+  // summary：「Summary一下Bloom Filter」—— 脉冲标题
+  pulse(pageTitle, m('summary'), 1.06);
+  const points = [
+    { text: '✓ Bit array + hash functions', y: 160, color: PRIMARY, mark: 'components' },
+    { text: '✓ Very compact and fast', y: 220, color: SUCCESS, mark: 'advantage' },
+    { text: '✓ No false negatives, some false positives', y: 280, color: WARNING, mark: 'characteristic' },
+    { text: '✓ FPR tunable via parameters', y: 340, color: CYAN, mark: 'control' },
+    { text: '✓ Fast checks on huge datasets', y: 400, color: PURPLE, mark: 'suitable' }
+  ];
+  
+  const pointEls = {};
+  points.forEach(({ text, y, color, mark }) => {
+    const label = T(p, text, { x: 120, y, size: 28, weight: 600, fill: color, o: 0 });
+    tw(label, { o: 1 }, m(mark));
+    pointEls[mark] = label;
+  });
+  // no_miss：「不会漏判，但会误判」—— 脉冲特性行
+  pulse(pointEls.characteristic, m('no_miss'), 1.06);
+  // scenarios：「缓存穿透防护、URL去重、黑名单过滤」—— 列举行
+  const scenarioNote = T(p, 'Cache guard · URL dedup · Blacklists', { x: 400, y: 445, size: 18, fill: INK2, anchor: 'middle', o: 0 });
+  tw(scenarioNote, { o: 1 }, m('scenarios'));
+  
+  const core = T(p, 'Core idea: rare false positives for huge space savings', { 
+    x: 400, y: 490, size: 28, weight: 700, fill: PURPLE, anchor: 'middle', o: 0 });
+  tw(core, { o: 1 }, m('tradeoff'));
+  // worth：「非常值得的权衡」—— 脉冲核心思想行
+  pulse(core, m('worth'), 1.06);
+  const footer = T(p, 'A great tool for big data', { 
+    x: 400, y: 540, size: 24, fill: INK, anchor: 'middle', o: 0 });
+  tw(footer, { o: 1 }, m('tool'));
+  // master 恰为 dur：补一行收尾，落点前移
+  const masterNote = T(p, 'Master it to solve real problems', { x: 400, y: 575, size: 18, fill: INK2, anchor: 'middle', o: 0 });
+  tw(masterNote, { o: 1 }, closing(m, dur, 'master'));
+}]
+
+];
+
+window.BEATS = window.BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+boot();
+</script>
+<script src="../../analytics-config.js"></script>
+<script src="../../analytics.js"></script>
+</body>
+</html>

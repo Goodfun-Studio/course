@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 37 · Nim and SG Functions</title>
+<link rel="stylesheet" href="../../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../../lib/engine.js"></script>
+<script src="../../lib/math.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 37, title: 'Nim and SG Functions', language: 'en', minutes: 5 };
+
+/* ---------- colours ---------- */
+const PLAYER1_COLOR = '#3498db';    // 蓝色（玩家1）
+const PLAYER2_COLOR = '#e74c3c';    // 红色（玩家2）
+const XOR_COLOR = '#f39c12';        // 橙色（异或）
+const SG_COLOR = '#2ecc71';         // 绿色（SG function）
+const WIN_COLOR = '#9b59b6';        // 紫色（必胜）
+const LOSE_COLOR = '#95a5a6';       // 灰色（必败）
+const STONE_COLOR = '#34495e';      // 深灰（石子）
+
+/* ---------- beats ---------- */
+
+/* ---------- helpers ---------- */
+function C(parent, r, attrs = {}) {
+  // SVG 的 <circle> 要用 cx/cy，没有 x/y 属性。原来把 x/y 原样塞进属性，
+  // 结果所有圆都画在 (0,0)（Nim 演示里的石子一枚都看不见）。
+  const a = Object.assign({ r }, attrs);
+  if (a.x !== undefined && a.cx === undefined) { a.cx = a.x; delete a.x; }
+  if (a.y !== undefined && a.cy === undefined) { a.cy = a.y; delete a.y; }
+  return mk('circle', a, parent);
+}
+
+let BEATS = [
+
+['intro', 'The problem', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Game theory', { x: 800, y: 80, size: 56, weight: 700, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.16, 0.6, out);
+  
+  const subtitle = T(p, 'Nim & SG function', { x: 800, y: 150, size: 36, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(subtitle, { o: 1 }, Math.min(1.37, 19.18), 0.5);
+  
+  const q1 = T(p, 'What is game theory?', { x: 300, y: 250, size: 34, fill: XOR_COLOR, o: 0 });
+  tw(q1, { o: 1 }, Math.min(4.28, 19.18), 0.6);
+  
+  const a1 = T(p, '→ Math of strategic interaction', { x: 350, y: 310, size: 28, fill: COL.chalk, o: 0 });
+  tw(a1, { o: 1 }, Math.min(6.85, 19.18), 0.6);
+  
+  const q2 = T(p, 'Applications', { x: 300, y: 400, size: 34, fill: SG_COLOR, o: 0 });
+  tw(q2, { o: 1 }, Math.min(11.13, 19.18), 0.5);
+  
+  const app1 = T(p, '• Game AI development', { x: 350, y: 460, size: 28, fill: COL.chalk, o: 0 });
+  tw(app1, { o: 1 }, Math.min(12.85, 19.18), 0.4);
+  
+  const app2 = T(p, '• Decision-tree search', { x: 350, y: 520, size: 28, fill: COL.chalk, o: 0 });
+  tw(app2, { o: 1 }, Math.min(14.04, 19.18), 0.4);
+  
+  const app3 = T(p, '• Combinatorial optimization', { x: 350, y: 640, size: 28, fill: COL.chalk, o: 0 });
+  tw(app3, { o: 1 }, Math.min(15.25, 19.18), 0.4);
+  
+  const core = T(p, 'Today’s core: impartial games', { x: 800, y: 680, size: 32, fill: WIN_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  tw(core, { o: 1 }, Math.min(17.98, 19.18), 0.7);
+}],
+
+['game-basics', 'Impartial combinatorial games', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'What is an impartial game?', { x: 800, y: 100, size: 48, weight: 600, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.16, 0.6, out);
+  
+  const cond1 = T(p, 'Cond. 1: two players', { x: 300, y: 220, size: 36, fill: PLAYER1_COLOR, weight: 600, o: 0 });
+  tw(cond1, { o: 1 }, Math.min(3.1, 19.98), 0.6);
+  
+  const cond1_desc = T(p, 'Players move in turn', { x: 350, y: 280, size: 28, fill: COL.chalk, o: 0 });
+  tw(cond1_desc, { o: 1 }, Math.min(4.66, 19.98), 0.5);
+  
+  const cond2 = T(p, 'Cond. 2: perfect info', { x: 300, y: 360, size: 36, fill: XOR_COLOR, weight: 600, o: 0 });
+  tw(cond2, { o: 1 }, Math.min(7.76, 19.98), 0.6);
+  
+  const cond2_desc = T(p, 'Both see the full state', { x: 350, y: 420, size: 28, fill: COL.chalk, o: 0 });
+  tw(cond2_desc, { o: 1 }, Math.min(9.31, 19.98), 0.5);
+  
+  const cond3 = T(p, 'Cond. 3: no randomness', { x: 300, y: 500, size: 36, fill: SG_COLOR, weight: 600, o: 0 });
+  tw(cond3, { o: 1 }, Math.min(13.19, 19.98), 0.6);
+  
+  const cond3_desc = T(p, 'No dice, no card draws', { x: 350, y: 560, size: 28, fill: COL.chalk, o: 0 });
+  tw(cond3_desc, { o: 1 }, Math.min(14.75, 19.98), 0.5);
+  
+  const examples = T(p, 'Examples: Go, chess, Nim', { x: 800, y: 660, size: 32, fill: WIN_COLOR, anchor: 'middle', o: 0 });
+  tw(examples, { o: 1 }, Math.min(18.62, 19.98), 0.7);
+}],
+
+['nim-intro', 'Intro to Nim', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Nim game', { x: 800, y: 100, size: 52, weight: 600, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.13, 0.6, out);
+  
+  const rule1 = T(p, 'Rules', { x: 300, y: 200, size: 38, fill: XOR_COLOR, weight: 600, o: 0 });
+  tw(rule1, { o: 1 }, Math.min(2.54, 16.95), 0.5);
+  
+  const r1 = T(p, '• Several heaps of stones', { x: 350, y: 270, size: 30, fill: COL.chalk, o: 0 });
+  tw(r1, { o: 1 }, Math.min(3.8, 16.95), 0.5);
+  
+  const r2 = T(p, '• Players alternate turns', { x: 350, y: 330, size: 30, fill: COL.chalk, o: 0 });
+  tw(r2, { o: 1 }, Math.min(5.07, 16.95), 0.5);
+  
+  const r3 = T(p, '• Take any number from one heap', { x: 350, y: 390, size: 30, fill: COL.chalk, o: 0 });
+  tw(r3, { o: 1 }, Math.min(6.34, 16.95), 0.5);
+  
+  const r4 = T(p, '• Take at least one', { x: 350, y: 450, size: 30, fill: COL.chalk, o: 0 });
+  tw(r4, { o: 1 }, Math.min(8.24, 16.95), 0.5);
+  
+  const r5 = T(p, '• Who takes the last stone wins', { x: 350, y: 510, size: 30, fill: WIN_COLOR, weight: 600, o: 0 });
+  tw(r5, { o: 1 }, Math.min(10.14, 16.95), 0.6);
+  
+  const question = T(p, 'Simple rules, deep math', { x: 800, y: 620, size: 32, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(question, { o: 1 }, Math.min(13.31, 16.95), 0.7);
+  
+  const mystery = T(p, 'What is the winning strategy?', { x: 800, y: 690, size: 36, fill: WIN_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  tw(mystery, { o: 1 }, Math.min(15.21, 16.95), 0.6);
+}],
+
+['nim-demo', 'Nim demo', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Nim in action', { x: 800, y: 80, size: 48, weight: 600, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.13, 0.6, out);
+  
+  // 初始状态
+  const heap1_label = T(p, 'Heap 1', { x: 300, y: 180, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(heap1_label, { o: 1 }, Math.min(1.32, 23.34), 0.4);
+  
+  const heap2_label = T(p, 'Heap 2', { x: 800, y: 180, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(heap2_label, { o: 1 }, Math.min(1.58, 23.34), 0.4);
+  
+  const heap3_label = T(p, 'Heap 3', { x: 1300, y: 180, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(heap3_label, { o: 1 }, Math.min(1.84, 23.34), 0.4);
+  
+  // 绘制石子 - Heap 1 (3 stones)
+  const stones1 = [];
+  for (let i = 0; i < 3; i++) {
+    const stone = C(p, 25, { x: 300, y: 220 + i * 50, fill: STONE_COLOR, o: 0 });
+    stones1.push(stone);
+    tw(stone, { o: 1 }, 2.56 + i * 0.19, 0.3);
+  }
+  
+  let count1 = T(p, '3 stones', { x: 300, y: 640, size: 32, fill: PLAYER1_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  tw(count1, { o: 1 }, Math.min(3.29, 23.34), 0.4);
+  
+  // Heap 2 (5 stones)
+  const stones2 = [];
+  for (let i = 0; i < 5; i++) {
+    const stone = C(p, 25, { x: 800, y: 220 + i * 50, fill: STONE_COLOR, o: 0 });
+    stones2.push(stone);
+    tw(stone, { o: 1 }, 4.48 + i * 0.19, 0.3);
+  }
+  
+  let count2 = T(p, '5 stones', { x: 800, y: 640, size: 32, fill: PLAYER1_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  tw(count2, { o: 1 }, Math.min(5.26, 23.34), 0.4);
+  
+  // Heap 3 (7 stones)
+  const stones3 = [];
+  for (let i = 0; i < 7; i++) {
+    const stone = C(p, 25, { x: 1300, y: 220 + i * 50, fill: STONE_COLOR, o: 0 });
+    stones3.push(stone);
+    tw(stone, { o: 1 }, 6.40 + i * 0.19, 0.3);
+  }
+  
+  let count3 = T(p, '7 stones', { x: 1300, y: 640, size: 32, fill: PLAYER1_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  tw(count3, { o: 1 }, Math.min(7.24, 23.34), 0.4);
+  
+  // 先手操作
+  const move1 = T(p, 'First: take 5 from heap 3', { x: 800, y: 700, size: 30, fill: PLAYER2_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  tw(move1, { o: 1 }, Math.min(9.21, 23.34), 0.6);
+  // 「后手…」那一行占的是同一行位置：让它随先手这句旁白说完就退场，而不是叠上去
+  tw(move1, { o: 0 }, Math.min(15.48, 23.34), 0.3);
+  
+  // 移除5 stones石子：先染成“被取走”的颜色再淡出（原来看不出发生了什么）
+  for (let i = 0; i < 5; i++) {
+    tw(stones3[i], { c_fill: PLAYER2_COLOR }, 9.96 + i * 0.26, 0.18);
+    tw(stones3[i], { o: 0 }, 10.24 + i * 0.26, 0.3);
+  }
+  // 引擎不支持 { text } 状态键，计数必须 remove + 重建
+  prog(() => {
+    count3.remove();
+    count3 = T(p, '2 stones', { x: 1300, y: 640, size: 32, fill: PLAYER2_COLOR, anchor: 'middle', weight: 600 });
+  }, 12.16, 0.01);
+  
+  // 局面变化
+  const state1 = T(p, 'Position: (3, 5, 2)', { x: 800, y: 730, size: 28, fill: XOR_COLOR, anchor: 'middle', o: 0 });
+  tw(state1, { o: 1 }, Math.min(13.82, 23.34), 0.5);
+  // 新局面上场前让旧局面先退场（同样只占一行位置）
+  tw(state1, { o: 0 }, Math.min(19.43, 23.34), 0.3);
+  
+  // 后手操作
+  const move2 = T(p, 'Second: take 4 from heap 2', { x: 800, y: 700, size: 30, fill: PLAYER1_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  tw(move2, { o: 1 }, Math.min(15.79, 23.34), 0.6);
+  
+  // 移除4个石子：同样先染色再淡出
+  for (let i = 0; i < 4; i++) {
+    tw(stones2[i], { c_fill: PLAYER1_COLOR }, 16.36 + i * 0.26, 0.18);
+    tw(stones2[i], { o: 0 }, 16.64 + i * 0.26, 0.3);
+  }
+  prog(() => {
+    count2.remove();
+    count2 = T(p, '1 stone', { x: 800, y: 640, size: 32, fill: PLAYER1_COLOR, anchor: 'middle', weight: 600 });
+  }, 17.92, 0.01);
+  
+  const state2 = T(p, 'Position: (3, 1, 2)', { x: 800, y: 730, size: 28, fill: XOR_COLOR, anchor: 'middle', o: 0 });
+  tw(state2, { o: 1 }, Math.min(19.74, 23.34), 0.5);
+  
+  const hint = T(p, 'Looks random? Not quite...', { x: 800, y: 760, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(hint, { o: 1 }, Math.min(21.71, 23.34), 0.6);
+}],
+
+['xor-concept', 'XOR', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Key: the XOR operation', { x: 800, y: 100, size: 52, weight: 600, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.16, 0.6, out);
+  
+  const subtitle = T(p, 'XOR (⊕)', { x: 800, y: 180, size: 36, fill: XOR_COLOR, anchor: 'middle', o: 0 });
+  tw(subtitle, { o: 1 }, Math.min(1.82, 22.45), 0.4);
+  
+  const rule = T(p, 'Rule: same→0, different→1', { x: 800, y: 250, size: 34, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(rule, { o: 1 }, Math.min(4.55, 22.45), 0.6);
+  
+  // 示例
+  const ex1 = T(p, '0 ⊕ 0 = 0', { x: 400, y: 340, size: 32, fill: COL.dim, o: 0 });
+  tw(ex1, { o: 1 }, Math.min(7.28, 22.45), 0.3);
+  
+  const ex2 = T(p, '0 ⊕ 1 = 1', { x: 400, y: 400, size: 32, fill: XOR_COLOR, o: 0 });
+  tw(ex2, { o: 1 }, Math.min(8.19, 22.45), 0.3);
+  
+  const ex3 = T(p, '1 ⊕ 0 = 1', { x: 400, y: 460, size: 32, fill: XOR_COLOR, o: 0 });
+  tw(ex3, { o: 1 }, Math.min(9.1, 22.45), 0.3);
+  
+  const ex4 = T(p, '1 ⊕ 1 = 0', { x: 400, y: 520, size: 32, fill: COL.dim, o: 0 });
+  tw(ex4, { o: 1 }, Math.min(10.01, 22.45), 0.3);
+  
+  // Nim和的计算
+  const nim_title = T(p, 'Nim-sum example: 3 ⊕ 5 ⊕ 7', { x: 800, y: 620, size: 36, fill: WIN_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  tw(nim_title, { o: 1 }, Math.min(13.65, 22.45), 0.6);
+  
+  // 竖式：行距 40，横线与结果行各留 >=10px 净空；整块上移，免得结果贴到画布底边
+  const bin3 = T(p, '3 = 011', { x: 700, y: 670, size: 30, fill: PLAYER1_COLOR, family: 'monospace', o: 0 });
+  tw(bin3, { o: 1 }, Math.min(16.39, 22.45), 0.4);
+  
+  const bin5 = T(p, '5 = 101', { x: 700, y: 710, size: 30, fill: PLAYER1_COLOR, family: 'monospace', o: 0 });
+  tw(bin5, { o: 1 }, Math.min(17.29, 22.45), 0.4);
+  
+  const bin7 = T(p, '7 = 111', { x: 700, y: 750, size: 30, fill: PLAYER1_COLOR, family: 'monospace', o: 0 });
+  tw(bin7, { o: 1 }, Math.min(18.21, 22.45), 0.4);
+  
+  const line = T(p, '─────', { x: 700, y: 790, size: 30, fill: COL.dim, family: 'monospace', o: 0 });
+  tw(line, { o: 1 }, Math.min(19.67, 22.45), 0.3);
+  
+  const result = T(p, '⊕ = 001 = 1', { x: 700, y: 834, size: 30, fill: XOR_COLOR, family: 'monospace', weight: 600, o: 0 });
+  tw(result, { o: 1 }, Math.min(20.94, 22.45), 0.6);
+}],
+
+['winning-strategy', 'Nim winning strategy', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Winning strategy for Nim', { x: 800, y: 80, size: 50, weight: 600, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.15, 0.6, out);
+  
+  const theorem = T(p, 'Core theorem', { x: 300, y: 180, size: 38, fill: WIN_COLOR, weight: 600, o: 0 });
+  tw(theorem, { o: 1 }, Math.min(3.06, 24.15), 0.5);
+  
+  const t1 = T(p, 'If the XOR of all heaps ≠ 0', { x: 350, y: 250, size: 32, fill: COL.chalk, o: 0 });
+  tw(t1, { o: 1 }, Math.min(5.35, 24.15), 0.6);
+  
+  const t2 = T(p, '→ First player wins', { x: 400, y: 310, size: 32, fill: WIN_COLOR, weight: 600, o: 0 });
+  tw(t2, { o: 1 }, Math.min(7.64, 24.15), 0.5);
+  
+  const strategy_title = T(p, 'Strategy steps', { x: 300, y: 400, size: 36, fill: XOR_COLOR, weight: 600, o: 0 });
+  tw(strategy_title, { o: 1 }, Math.min(10.7, 24.15), 0.5);
+  
+  const s1 = T(p, '① Find the highest 1-bit of the sum', { x: 350, y: 470, size: 30, fill: COL.chalk, o: 0 });
+  tw(s1, { o: 1 }, Math.min(12.22, 24.15), 0.5);
+  
+  const s2 = T(p, '② Find a heap with a 1 in that bit', { x: 350, y: 530, size: 30, fill: COL.chalk, o: 0 });
+  tw(s2, { o: 1 }, Math.min(14.52, 24.15), 0.5);
+  
+  const s3 = T(p, '③ Remove some stones from it', { x: 350, y: 590, size: 30, fill: COL.chalk, o: 0 });
+  tw(s3, { o: 1 }, Math.min(16.81, 24.15), 0.5);
+  
+  const s4 = T(p, '④ So the Nim-sum becomes 0', { x: 350, y: 650, size: 30, fill: XOR_COLOR, weight: 600, o: 0 });
+  tw(s4, { o: 1 }, Math.min(19.1, 24.15), 0.6);
+  
+  const key = T(p, 'Then any opponent reply can be answered', { x: 800, y: 730, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(key, { o: 1 }, Math.min(22.16, 24.15), 0.7);
+}],
+
+['xor-zero', 'Zero Nim-sum', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'When the Nim-sum is 0', { x: 800, y: 100, size: 50, weight: 600, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.13, 0.6, out);
+  
+  const losing = T(p, 'Conclusion: first player loses', { x: 800, y: 200, size: 42, fill: LOSE_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  tw(losing, { o: 1 }, Math.min(2.8, 20.26), 0.7);
+  
+  const why_title = T(p, 'Why?', { x: 300, y: 300, size: 38, fill: XOR_COLOR, weight: 600, o: 0 });
+  tw(why_title, { o: 1 }, Math.min(5.6, 20.26), 0.5);
+  
+  const reason1 = T(p, '• Any first-player move', { x: 350, y: 370, size: 32, fill: COL.chalk, o: 0 });
+  tw(reason1, { o: 1 }, Math.min(7, 20.26), 0.5);
+  
+  const reason2 = T(p, '• breaks the balance', { x: 350, y: 430, size: 32, fill: COL.chalk, o: 0 });
+  tw(reason2, { o: 1 }, Math.min(8.4, 20.26), 0.5);
+  
+  const reason3 = T(p, '• makes the sum nonzero', { x: 350, y: 490, size: 32, fill: PLAYER2_COLOR, weight: 600, o: 0 });
+  tw(reason3, { o: 1 }, Math.min(9.8, 20.26), 0.6);
+  
+  // 「Second-player strategy」是小标题，原先与它下面的正文挤在同一行（x 300/350, y 640/650）
+  const counter = T(p, 'Second-player strategy', { x: 300, y: 618, size: 36, fill: WIN_COLOR, weight: 600, o: 0 });
+  tw(counter, { o: 1 }, Math.min(12.6, 20.26), 0.5);
+  
+  const c1 = T(p, 'Restore the Nim-sum to 0 each time', { x: 350, y: 674, size: 32, fill: COL.chalk, o: 0 });
+  tw(c1, { o: 1 }, Math.min(14, 20.26), 0.6);
+  
+  const c2 = T(p, 'Until the first player has no move', { x: 350, y: 728, size: 32, fill: WIN_COLOR, weight: 600, o: 0 });
+  tw(c2, { o: 1 }, Math.min(16.1, 20.26), 0.6);
+  
+  const essence = T(p, 'This is the math behind Nim', { x: 800, y: 780, size: 30, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(essence, { o: 1 }, Math.min(18.9, 20.26), 0.7);
+}],
+
+['sg-intro', 'Intro to SG', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'SG function', { x: 800, y: 100, size: 56, weight: 700, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.16, 0.6, out);
+  
+  const subtitle = T(p, 'Sprague-Grundy Function', { x: 800, y: 180, size: 32, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(subtitle, { o: 1 }, Math.min(1.35, 18.75), 0.4);
+  
+  const power = T(p, 'A more general framework', { x: 800, y: 240, size: 36, fill: SG_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  tw(power, { o: 1 }, Math.min(3.38, 18.75), 0.6);
+  
+  const idea = T(p, 'Core idea', { x: 300, y: 340, size: 38, fill: XOR_COLOR, weight: 600, o: 0 });
+  tw(idea, { o: 1 }, Math.min(6.09, 18.75), 0.5);
+  
+  const i1 = T(p, 'Any impartial game', { x: 350, y: 410, size: 32, fill: COL.chalk, o: 0 });
+  tw(i1, { o: 1 }, Math.min(7.43, 18.75), 0.5);
+  
+  const i2 = T(p, 'can be turned into Nim', { x: 350, y: 470, size: 32, fill: WIN_COLOR, weight: 600, o: 0 });
+  tw(i2, { o: 1 }, Math.min(9.47, 18.75), 0.6);
+  
+  const def_title = T(p, 'SG function definition', { x: 300, y: 560, size: 36, fill: SG_COLOR, weight: 600, o: 0 });
+  tw(def_title, { o: 1 }, Math.min(12.17, 18.75), 0.5);
+  
+  const def = T(p, 'SG(x) = mex{ SG(y) | y is a successor of x }', { x: 350, y: 630, size: 30, fill: COL.chalk, family: 'monospace', o: 0 });
+  tw(def, { o: 1 }, Math.min(14.19, 18.75), 0.7);
+  
+  const mex_explain = T(p, 'mex = minimum excludant', { x: 350, y: 690, size: 28, fill: XOR_COLOR, o: 0 });
+  tw(mex_explain, { o: 1 }, Math.min(16.23, 18.75), 0.5);
+  
+  const example_hint = T(p, '(smallest non-negative int not in the set)', { x: 350, y: 730, size: 26, fill: COL.dim, o: 0 });
+  tw(example_hint, { o: 1 }, Math.min(17.57, 18.75), 0.5);
+}],
+
+['sg-demo', 'SG demo', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Computing SG values', { x: 800, y: 70, size: 48, weight: 600, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.15, 0.6, out);
+  
+  const game_desc = T(p, 'Stone game: take 1 or 2 per turn', { x: 800, y: 140, size: 30, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(game_desc, { o: 1 }, Math.min(1.47, 30.15), 0.5);
+  
+  // SG(0)
+  const sg0_state = T(p, 'State 0: 0 stones', { x: 200, y: 220, size: 28, fill: XOR_COLOR, o: 0 });
+  tw(sg0_state, { o: 1 }, Math.min(3.67, 30.15), 0.5);
+  
+  const sg0_next = T(p, 'Successors: none', { x: 250, y: 270, size: 26, fill: COL.chalk, o: 0 });
+  tw(sg0_next, { o: 1 }, Math.min(5.14, 30.15), 0.4);
+  
+  const sg0_val = T(p, 'SG(0) = 0', { x: 250, y: 320, size: 28, fill: SG_COLOR, weight: 600, family: 'monospace', o: 0 });
+  tw(sg0_val, { o: 1 }, Math.min(6.6, 30.15), 0.5);
+  tw(sg0_state, { c_fill: SG_COLOR }, Math.min(6.88, 30.15), 0.4);   // 该状态已算出 SG 值：橙→绿
+  
+  // SG(1)
+  const sg1_state = T(p, 'State 1: 1 stone', { x: 200, y: 400, size: 28, fill: XOR_COLOR, o: 0 });
+  tw(sg1_state, { o: 1 }, Math.min(8.81, 30.15), 0.5);
+  
+  const sg1_next = T(p, 'Successors: {0}', { x: 250, y: 450, size: 26, fill: COL.chalk, o: 0 });
+  tw(sg1_next, { o: 1 }, Math.min(10.27, 30.15), 0.4);
+  
+  const sg1_mex = T(p, 'mex{0} = 1', { x: 250, y: 500, size: 26, fill: COL.dim, o: 0 });
+  tw(sg1_mex, { o: 1 }, Math.min(11.74, 30.15), 0.4);
+  
+  const sg1_val = T(p, 'SG(1) = 1', { x: 250, y: 550, size: 28, fill: SG_COLOR, weight: 600, family: 'monospace', o: 0 });
+  tw(sg1_val, { o: 1 }, Math.min(13.21, 30.15), 0.5);
+  tw(sg1_state, { c_fill: SG_COLOR }, Math.min(13.49, 30.15), 0.4);
+  tw(sg1_mex, { c_fill: SG_COLOR }, Math.min(13.49, 30.15), 0.4);
+  
+  // SG(2)
+  const sg2_state = T(p, 'State 2: 2 stones', { x: 850, y: 220, size: 28, fill: XOR_COLOR, o: 0 });
+  tw(sg2_state, { o: 1 }, Math.min(15.41, 30.15), 0.5);
+  
+  const sg2_next = T(p, 'Successors: {0, 1}', { x: 900, y: 270, size: 26, fill: COL.chalk, o: 0 });
+  tw(sg2_next, { o: 1 }, Math.min(16.88, 30.15), 0.4);
+  
+  const sg2_mex = T(p, 'mex{0, 1} = 2', { x: 900, y: 320, size: 26, fill: COL.dim, o: 0 });
+  tw(sg2_mex, { o: 1 }, Math.min(18.34, 30.15), 0.4);
+  
+  const sg2_val = T(p, 'SG(2) = 2', { x: 900, y: 370, size: 28, fill: SG_COLOR, weight: 600, family: 'monospace', o: 0 });
+  tw(sg2_val, { o: 1 }, Math.min(19.81, 30.15), 0.5);
+  tw(sg2_state, { c_fill: SG_COLOR }, Math.min(20.09, 30.15), 0.4);
+  tw(sg2_mex, { c_fill: SG_COLOR }, Math.min(20.09, 30.15), 0.4);
+  
+  // 游戏图
+  const graph_title = T(p, 'Game state graph', { x: 800, y: 480, size: 34, fill: WIN_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  tw(graph_title, { o: 1 }, Math.min(22.01, 30.15), 0.5);
+  
+  // 节点
+  const node0 = C(p, 35, { x: 500, y: 600, fill: SG_COLOR, o: 0 });
+  tw(node0, { o: 1 }, Math.min(23.48, 30.15), 0.3);
+  const label0 = T(p, '0', { x: 500, y: 608, size: 24, fill: '#fff', anchor: 'middle', o: 0 });
+  tw(label0, { o: 1 }, Math.min(23.48, 30.15), 0.3);
+  
+  const node1 = C(p, 35, { x: 800, y: 600, fill: SG_COLOR, o: 0 });
+  tw(node1, { o: 1 }, Math.min(24.22, 30.15), 0.3);
+  const label1 = T(p, '1', { x: 800, y: 608, size: 24, fill: '#fff', anchor: 'middle', o: 0 });
+  tw(label1, { o: 1 }, Math.min(24.22, 30.15), 0.3);
+  
+  const node2 = C(p, 35, { x: 1100, y: 600, fill: SG_COLOR, o: 0 });
+  tw(node2, { o: 1 }, Math.min(24.95, 30.15), 0.3);
+  const label2 = T(p, '2', { x: 1100, y: 608, size: 24, fill: '#fff', anchor: 'middle', o: 0 });
+  tw(label2, { o: 1 }, Math.min(24.95, 30.15), 0.3);
+  
+  // 箭头
+  const arrow1 = T(p, '→', { x: 620, y: 600, size: 48, fill: PLAYER1_COLOR, o: 0 });
+  tw(arrow1, { o: 1 }, Math.min(25.68, 30.15), 0.3);
+  
+  const arrow2 = T(p, '→', { x: 920, y: 600, size: 48, fill: PLAYER1_COLOR, o: 0 });
+  tw(arrow2, { o: 1 }, Math.min(26.41, 30.15), 0.3);
+  
+  const pattern = T(p, 'Compute each state’s SG recursively', { x: 800, y: 710, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(pattern, { o: 1 }, Math.min(27.88, 30.15), 0.6);
+}],
+
+['mex-operation', 'The mex operation', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'The mex operation', { x: 800, y: 100, size: 52, weight: 600, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.15, 0.6, out);
+  
+  const subtitle = T(p, 'minimal excludant', { x: 800, y: 180, size: 30, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(subtitle, { o: 1 }, Math.min(1.46, 23.48), 0.5);
+  
+  const def = T(p, 'Smallest non-negative integer missing from the set', { x: 800, y: 260, size: 34, fill: XOR_COLOR, anchor: 'middle', o: 0 });
+  tw(def, { o: 1 }, Math.min(3.64, 23.48), 0.6);
+  
+  // 示例1
+  const ex1_set = T(p, 'mex{0, 1, 2}', { x: 300, y: 360, size: 32, fill: COL.chalk, weight: 600, o: 0 });
+  tw(ex1_set, { o: 1 }, Math.min(6.56, 23.48), 0.5);
+  
+  const ex1_explain = T(p, '0,1,2 present; smallest missing is 3', { x: 350, y: 420, size: 28, fill: COL.dim, o: 0 });
+  tw(ex1_explain, { o: 1 }, Math.min(8.02, 23.48), 0.5);
+  
+  const ex1_result = T(p, '= 3', { x: 350, y: 470, size: 32, fill: SG_COLOR, weight: 600, o: 0 });
+  tw(ex1_result, { o: 1 }, Math.min(9.48, 23.48), 0.5);
+  
+  // 示例2
+  const ex2_set = T(p, 'mex{1, 2, 3}', { x: 300, y: 550, size: 32, fill: COL.chalk, weight: 600, o: 0 });
+  tw(ex2_set, { o: 1 }, Math.min(11.66, 23.48), 0.5);
+  
+  const ex2_explain = T(p, '0 is missing', { x: 350, y: 610, size: 28, fill: COL.dim, o: 0 });
+  tw(ex2_explain, { o: 1 }, Math.min(13.12, 23.48), 0.4);
+  
+  const ex2_result = T(p, '= 0', { x: 350, y: 660, size: 32, fill: SG_COLOR, weight: 600, o: 0 });
+  tw(ex2_result, { o: 1 }, Math.min(14.29, 23.48), 0.5);
+  
+  // 示例3
+  const ex3_set = T(p, 'mex{0, 2, 4}', { x: 900, y: 360, size: 32, fill: COL.chalk, weight: 600, o: 0 });
+  tw(ex3_set, { o: 1 }, Math.min(16.04, 23.48), 0.5);
+  
+  const ex3_explain = T(p, '0 present, 1 missing', { x: 950, y: 420, size: 28, fill: COL.dim, o: 0 });
+  tw(ex3_explain, { o: 1 }, Math.min(17.5, 23.48), 0.4);
+  
+  const ex3_result = T(p, '= 1', { x: 950, y: 470, size: 32, fill: SG_COLOR, weight: 600, o: 0 });
+  tw(ex3_result, { o: 1 }, Math.min(18.67, 23.48), 0.5);
+  
+  const key = T(p, 'Recursively compute all SG values via mex', { x: 800, y: 730, size: 30, fill: WIN_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  tw(key, { o: 1 }, Math.min(21.14, 23.48), 0.7);
+}],
+
+['sg-theorem', 'The SG theorem', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Sprague-Grundy theorem', { x: 800, y: 90, size: 50, weight: 700, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.15, 0.6, out);
+  
+  const theorem_box = T(p, 'Core theorem', { x: 800, y: 190, size: 38, fill: WIN_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  tw(theorem_box, { o: 1 }, Math.min(3.21, 25.04), 0.6);
+  
+  const th1 = T(p, 'Sum of independent games', { x: 800, y: 270, size: 34, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(th1, { o: 1 }, Math.min(5.61, 25.04), 0.5);
+  
+  const th2 = T(p, 'SG of sum = XOR of the SG values', { x: 800, y: 340, size: 36, fill: XOR_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  tw(th2, { o: 1 }, Math.min(8.02, 25.04), 0.7);
+  
+  const formula = T(p, 'SG(G₁ + G₂ + ... + Gₙ)', { x: 400, y: 450, size: 32, fill: COL.chalk, o: 0 });
+  tw(formula, { o: 1 }, Math.min(11.23, 25.04), 0.5);
+  
+  const equals = T(p, '=', { x: 800, y: 450, size: 40, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(equals, { o: 1 }, Math.min(12.51, 25.04), 0.3);
+  
+  const xor_formula = T(p, 'SG(G₁) ⊕ SG(G₂) ⊕ ... ⊕ SG(Gₙ)', { x: 900, y: 450, size: 32, fill: XOR_COLOR, o: 0 });
+  tw(xor_formula, { o: 1 }, Math.min(13.64, 25.04), 0.6);
+  
+  const meaning_title = T(p, 'What does this mean?', { x: 800, y: 560, size: 36, fill: SG_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  tw(meaning_title, { o: 1 }, Math.min(16.04, 25.04), 0.5);
+  
+  const m1 = T(p, 'Every impartial game', { x: 800, y: 640, size: 32, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(m1, { o: 1 }, Math.min(18.45, 25.04), 0.5);
+  
+  const m2 = T(p, 'equals some Nim position', { x: 800, y: 700, size: 34, fill: WIN_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  tw(m2, { o: 1 }, Math.min(20.85, 25.04), 0.6);
+  
+  const conclusion = T(p, 'SG≠0 → first wins  |  SG=0 → first loses', { x: 800, y: 770, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(conclusion, { o: 1 }, Math.min(23.26, 25.04), 0.7);
+}],
+
+['applications', 'Applications', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Applications of game theory', { x: 800, y: 100, size: 52, weight: 600, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.16, 0.6, out);
+  
+  const app1_title = T(p, '① Game AI', { x: 300, y: 220, size: 36, fill: PLAYER1_COLOR, weight: 600, o: 0 });
+  tw(app1_title, { o: 1 }, Math.min(3.27, 23.82), 0.5);
+  
+  const app1_desc = T(p, 'Game-tree search + alpha-beta pruning', { x: 350, y: 280, size: 28, fill: COL.chalk, o: 0 });
+  tw(app1_desc, { o: 1 }, Math.min(4.9, 23.82), 0.5);
+  
+  const app1_desc2 = T(p, 'SG functions guide decisions', { x: 350, y: 330, size: 28, fill: COL.chalk, o: 0 });
+  tw(app1_desc2, { o: 1 }, Math.min(6.53, 23.82), 0.5);
+  
+  const app2_title = T(p, '② Combinatorial optimization', { x: 300, y: 420, size: 36, fill: XOR_COLOR, weight: 600, o: 0 });
+  tw(app2_title, { o: 1 }, Math.min(8.98, 23.82), 0.5);
+  
+  const app2_desc = T(p, 'Model problems as games and solve', { x: 350, y: 480, size: 28, fill: COL.chalk, o: 0 });
+  tw(app2_desc, { o: 1 }, Math.min(10.61, 23.82), 0.5);
+  
+  const app3_title = T(p, '③ Multi-agent systems', { x: 300, y: 570, size: 36, fill: SG_COLOR, weight: 600, o: 0 });
+  tw(app3_title, { o: 1 }, Math.min(13.06, 23.82), 0.5);
+  
+  const app3_desc = T(p, 'Strategic & Nash equilibria', { x: 350, y: 630, size: 28, fill: COL.chalk, o: 0 });
+  tw(app3_desc, { o: 1 }, Math.min(14.69, 23.82), 0.5);
+  
+  const app4_title = T(p, '④ Blockchain & crypto', { x: 900, y: 220, size: 36, fill: WIN_COLOR, weight: 600, o: 0 });
+  tw(app4_title, { o: 1 }, Math.min(17.14, 23.82), 0.5);
+  
+  const app4_desc = T(p, 'Game-theoretic analysis of consensus', { x: 950, y: 280, size: 28, fill: COL.chalk, o: 0 });
+  tw(app4_desc, { o: 1 }, Math.min(18.77, 23.82), 0.5);
+  
+  const future = T(p, 'Game theory: a key design idea', { x: 800, y: 730, size: 32, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(future, { o: 1 }, Math.min(21.22, 23.82), 0.7);
+}],
+
+['variants', 'Nim variants', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Variants of Nim', { x: 800, y: 100, size: 52, weight: 600, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.14, 0.6, out);
+  
+  const v1_title = T(p, 'Bash game', { x: 300, y: 220, size: 38, fill: PLAYER1_COLOR, weight: 600, o: 0 });
+  tw(v1_title, { o: 1 }, Math.min(2.81, 20.24), 0.5);
+  
+  const v1_desc = T(p, 'One heap; take up to m per turn', { x: 350, y: 280, size: 30, fill: COL.chalk, o: 0 });
+  tw(v1_desc, { o: 1 }, Math.min(4.21, 20.24), 0.5);
+  
+  const v1_strategy = T(p, 'Strategy: keep n % (m+1) = 0', { x: 350, y: 330, size: 28, fill: XOR_COLOR, o: 0 });
+  tw(v1_strategy, { o: 1 }, Math.min(5.61, 20.24), 0.5);
+  
+  const v2_title = T(p, 'Staircase Nim', { x: 300, y: 430, size: 38, fill: SG_COLOR, weight: 600, o: 0 });
+  tw(v2_title, { o: 1 }, Math.min(7.71, 20.24), 0.5);
+  
+  const v2_desc = T(p, 'Stones on stairs, move down', { x: 350, y: 490, size: 30, fill: COL.chalk, o: 0 });
+  tw(v2_desc, { o: 1 }, Math.min(9.12, 20.24), 0.5);
+  
+  const v2_strategy = T(p, 'Strategy: XOR only odd steps', { x: 350, y: 540, size: 28, fill: XOR_COLOR, o: 0 });
+  tw(v2_strategy, { o: 1 }, Math.min(10.52, 20.24), 0.5);
+  
+  const v3_title = T(p, 'Anti-Nim', { x: 900, y: 220, size: 38, fill: WIN_COLOR, weight: 600, o: 0 });
+  tw(v3_title, { o: 1 }, Math.min(12.62, 20.24), 0.5);
+  
+  const v3_desc = T(p, 'Taker of the last stone loses', { x: 950, y: 280, size: 30, fill: COL.chalk, o: 0 });
+  tw(v3_desc, { o: 1 }, Math.min(14.03, 20.24), 0.5);
+  
+  const v3_strategy = T(p, 'Strategy: parity of the SG value', { x: 950, y: 330, size: 28, fill: XOR_COLOR, o: 0 });
+  tw(v3_strategy, { o: 1 }, Math.min(15.43, 20.24), 0.5);
+  
+  const diversity = T(p, 'Each variant has its own analysis', { x: 800, y: 680, size: 32, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(diversity, { o: 1 }, Math.min(17.53, 20.24), 0.6);
+  
+  const key = T(p, 'Key tools: SG + XOR', { x: 800, y: 740, size: 34, fill: WIN_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  tw(key, { o: 1 }, Math.min(18.94, 20.24), 0.7);
+}],
+
+['summary', 'Summary', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Summary', { x: 800, y: 100, size: 56, weight: 700, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.15, 0.6, out);
+  
+  const point1 = T(p, '① Nim: the power of XOR', { x: 350, y: 220, size: 34, fill: XOR_COLOR, o: 0 });
+  tw(point1, { o: 1 }, Math.min(3.26, 22.78), 0.6);
+  
+  const p1_detail = T(p, 'Nim-sum 0 → first player loses', { x: 400, y: 280, size: 28, fill: COL.dim, o: 0 });
+  tw(p1_detail, { o: 1 }, Math.min(4.9, 22.78), 0.5);
+  
+  const point2 = T(p, '② SG: a unified framework', { x: 350, y: 370, size: 34, fill: SG_COLOR, o: 0 });
+  tw(point2, { o: 1 }, Math.min(8.16, 22.78), 0.6);
+  
+  const p2_detail = T(p, 'SG(x) = mex{ SG(successors) }', { x: 400, y: 430, size: 28, fill: COL.dim, family: 'monospace', o: 0 });
+  tw(p2_detail, { o: 1 }, Math.min(9.79, 22.78), 0.5);
+  
+  const point3 = T(p, '③ SG theorem: the essence', { x: 350, y: 520, size: 34, fill: WIN_COLOR, o: 0 });
+  tw(point3, { o: 1 }, Math.min(13.06, 22.78), 0.6);
+  
+  const p3_detail = T(p, 'Sum SG = XOR of game SGs', { x: 400, y: 640, size: 28, fill: COL.dim, o: 0 });
+  tw(p3_detail, { o: 1 }, Math.min(14.69, 22.78), 0.5);
+  
+  const point4 = T(p, '④ Wide real-world use', { x: 350, y: 670, size: 34, fill: PLAYER1_COLOR, o: 0 });
+  tw(point4, { o: 1 }, Math.min(17.96, 22.78), 0.5);
+  
+  const conclusion = T(p, 'Master game theory, think strategically', { x: 800, y: 760, size: 36, fill: COL.chalk, anchor: 'middle', weight: 600, o: 0 });
+  tw(conclusion, { o: 1 }, Math.min(21.22, 22.78), 0.7);
+}],
+
+];
+
+/* ---------- boot ---------- */
+/* ---------- 初始化 ---------- */
+BEATS = BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+window.BEATS = BEATS;
+boot();
+
+if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
+</script>
+<script src="../../analytics-config.js"></script>
+<script src="../../analytics.js"></script>
+</body>
+</html>

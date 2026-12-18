@@ -1,6 +1,6 @@
 window.TIMINGS = {
   "intro": {
-    "dur": 34.62,
+    "dur": 34.89,
     "marks": {
       "title": 2.71,
       "fast": 10.5,
@@ -12,7 +12,7 @@ window.TIMINGS = {
     "cues": []
   },
   "decision": {
-    "dur": 33.59,
+    "dur": 33.86,
     "marks": {
       "title": 3.67,
       "opt": 9.61,
@@ -25,7 +25,7 @@ window.TIMINGS = {
     "cues": []
   },
   "pclass": {
-    "dur": 42.21,
+    "dur": 42.54,
     "marks": {
       "title": 3.12,
       "def": 6.71,
@@ -40,7 +40,7 @@ window.TIMINGS = {
     "cues": []
   },
   "reduce-intuition": {
-    "dur": 33.06,
+    "dur": 33.33,
     "marks": {
       "title": 5.35,
       "idea": 10.53,
@@ -52,7 +52,7 @@ window.TIMINGS = {
     "cues": []
   },
   "reduce-formal": {
-    "dur": 32.2,
+    "dur": 32.46,
     "marks": {
       "title": 2.59,
       "notation": 7.55,
@@ -65,7 +65,7 @@ window.TIMINGS = {
     "cues": []
   },
   "sat3": {
-    "dur": 46.31,
+    "dur": 46.77,
     "marks": {
       "title": 6.09,
       "q": 10.99,
@@ -81,7 +81,7 @@ window.TIMINGS = {
     "cues": []
   },
   "sat-iss": {
-    "dur": 75.66,
+    "dur": 77.03,
     "marks": {
       "title": 5.24,
       "is": 10.11,
@@ -100,7 +100,7 @@ window.TIMINGS = {
     "cues": []
   },
   "iss-vc": {
-    "dur": 36.09,
+    "dur": 36.35,
     "marks": {
       "title": 4.33,
       "vc": 10.16,
@@ -112,7 +112,7 @@ window.TIMINGS = {
     "cues": []
   },
   "np": {
-    "dur": 34.1,
+    "dur": 34.36,
     "marks": {
       "title": 2.7,
       "def": 7.88,
@@ -125,7 +125,7 @@ window.TIMINGS = {
     "cues": []
   },
   "npc": {
-    "dur": 31.19,
+    "dur": 31.46,
     "marks": {
       "title": 2.65,
       "def": 7.97,
@@ -137,7 +137,7 @@ window.TIMINGS = {
     "cues": []
   },
   "chain": {
-    "dur": 34.0,
+    "dur": 34.26,
     "marks": {
       "title": 3.24,
       "pieces": 11.72,
@@ -149,7 +149,7 @@ window.TIMINGS = {
     "cues": []
   },
   "three-ways": {
-    "dur": 36.09,
+    "dur": 36.35,
     "marks": {
       "title": 3.7,
       "small": 13.59,
@@ -160,7 +160,7 @@ window.TIMINGS = {
     "cues": []
   },
   "summary": {
-    "dur": 33.88,
+    "dur": 34.14,
     "marks": {
       "title": 1.64,
       "one": 7.05,

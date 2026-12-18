@@ -1,6 +1,6 @@
 window.TIMINGS = {
   "intro": {
-    "dur": 44.42,
+    "dur": 44.82,
     "marks": {
       "sort": 3.85,
       "everywhere": 11.57,
@@ -14,7 +14,7 @@ window.TIMINGS = {
     "cues": []
   },
   "divide_conquer": {
-    "dur": 60.06,
+    "dur": 60.95,
     "marks": {
       "divide": 3.11,
       "philosophy": 9.74,
@@ -28,7 +28,7 @@ window.TIMINGS = {
     "cues": []
   },
   "partition": {
-    "dur": 49.58,
+    "dur": 50.15,
     "marks": {
       "partition": 3.31,
       "core": 8.7,
@@ -43,7 +43,7 @@ window.TIMINGS = {
     "cues": []
   },
   "partition_demo": {
-    "dur": 75.04,
+    "dur": 76.38,
     "marks": {
       "demo": 9.15,
       "choose": 12.39,
@@ -62,7 +62,7 @@ window.TIMINGS = {
     "cues": []
   },
   "pivot_choice": {
-    "dur": 130.6,
+    "dur": 133.67,
     "marks": {
       "important": 5.21,
       "compare": 8.32,
@@ -86,7 +86,7 @@ window.TIMINGS = {
     "cues": []
   },
   "recursion": {
-    "dur": 101.06,
+    "dur": 103.22,
     "marks": {
       "recursion": 5.24,
       "conquer": 11.07,
@@ -110,7 +110,7 @@ window.TIMINGS = {
     "cues": []
   },
   "best_case": {
-    "dur": 98.22,
+    "dur": 100.29,
     "marks": {
       "best": 5.2,
       "numbers": 7.54,
@@ -132,7 +132,7 @@ window.TIMINGS = {
     "cues": []
   },
   "worst_case": {
-    "dur": 115.22,
+    "dur": 117.81,
     "marks": {
       "worst_case": 6.97,
       "example": 8.93,
@@ -154,7 +154,7 @@ window.TIMINGS = {
     "cues": []
   },
   "average_case": {
-    "dur": 100.58,
+    "dur": 102.71,
     "marks": {
       "average": 5.64,
       "good_enough": 12.25,
@@ -176,7 +176,7 @@ window.TIMINGS = {
     "cues": []
   },
   "in_place": {
-    "dur": 95.22,
+    "dur": 97.19,
     "marks": {
       "in_place": 3.39,
       "what": 9.47,
@@ -198,7 +198,7 @@ window.TIMINGS = {
     "cues": []
   },
   "stability": {
-    "dur": 113.85,
+    "dur": 116.39,
     "marks": {
       "unstable": 2.42,
       "what": 9.31,
@@ -223,7 +223,7 @@ window.TIMINGS = {
     "cues": []
   },
   "summary": {
-    "dur": 110.9,
+    "dur": 113.37,
     "marks": {
       "summary": 2.1,
       "strategy": 8.03,

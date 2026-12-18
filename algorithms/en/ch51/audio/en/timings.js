@@ -1,6 +1,6 @@
 window.TIMINGS = {
   "intro": {
-    "dur": 40.0,
+    "dur": 40.26,
     "marks": {
       "title": 7.66,
       "problem": 11.55,
@@ -12,7 +12,7 @@ window.TIMINGS = {
     "cues": []
   },
   "coeff-value": {
-    "dur": 38.34,
+    "dur": 38.61,
     "marks": {
       "title": 2.84,
       "coeff": 10.81,
@@ -25,7 +25,7 @@ window.TIMINGS = {
     "cues": []
   },
   "eval-uniq": {
-    "dur": 36.59,
+    "dur": 36.86,
     "marks": {
       "title": 7.15,
       "why": 14.78,
@@ -37,7 +37,7 @@ window.TIMINGS = {
     "cues": []
   },
   "naive-dft": {
-    "dur": 35.06,
+    "dur": 35.32,
     "marks": {
       "title": 3.11,
       "count": 7.41,
@@ -51,7 +51,7 @@ window.TIMINGS = {
     "cues": []
   },
   "roots": {
-    "dur": 42.11,
+    "dur": 42.45,
     "marks": {
       "title": 5.96,
       "circle": 12.05,
@@ -64,7 +64,7 @@ window.TIMINGS = {
     "cues": []
   },
   "fft": {
-    "dur": 43.98,
+    "dur": 44.37,
     "marks": {
       "title": 3.96,
       "split": 10.34,
@@ -76,7 +76,7 @@ window.TIMINGS = {
     "cues": []
   },
   "butterfly": {
-    "dur": 31.26,
+    "dur": 31.53,
     "marks": {
       "title": 6.38,
       "layer": 10.99,
@@ -88,7 +88,7 @@ window.TIMINGS = {
     "cues": []
   },
   "inverse": {
-    "dur": 39.33,
+    "dur": 39.59,
     "marks": {
       "title": 3.62,
       "inverse": 16.48,
@@ -99,7 +99,7 @@ window.TIMINGS = {
     "cues": []
   },
   "apply": {
-    "dur": 43.05,
+    "dur": 43.41,
     "marks": {
       "title": 4.21,
       "conv": 8.22,
@@ -112,7 +112,7 @@ window.TIMINGS = {
     "cues": []
   },
   "summary": {
-    "dur": 43.48,
+    "dur": 43.86,
     "marks": {
       "title": 1.12,
       "one": 13.0,

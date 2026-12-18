@@ -1021,7 +1021,7 @@ const BEATS = [
   const ui = T(p, 'UI 列表排序也需要稳定性', { x: 800, y: 430, size: 26, fill: COMPARING, anchor: 'middle', o: 0 });
   tw(ui, { o: 1 }, m('ui'), 0.6);
   // intuition：符合直觉
-  const it = T(p, '相等元素保留先前次序，才符合直觉', { x: 800, y: 500, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  const it = T(p, '相等元素保留先前次序，才符合直觉', { x: 800, y: 650, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });   // 原 y=500 正落在两行列表之间，文字压行
   tw(it, { o: 1 }, m('intuition'), 0.6);
 
   // alternative：需要稳定性怎么办（收掉上一场景）

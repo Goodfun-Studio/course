@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 52 · Linear Programming</title>
+<link rel="stylesheet" href="../../lib/engine.css">
+</head>
+<body>
+<script src="../../lib/engine.js"></script>
+<script src="../../lib/math.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 52, title: 'Linear Programming', language: 'en', minutes: 6 };
+
+/* ---------- colors ---------- */
+const INK    = '#ecf0f1';
+const DIM    = '#8fa3b0';
+const PANEL  = '#22303f';
+const CELL   = '#1b2733';
+const BLUE   = '#4facfe';
+const GREEN  = '#43e97b';
+const RED    = '#ff6b6b';
+const GOLD   = '#f9c74f';
+const PURPLE = '#b388ff';
+const CYAN   = '#22d3ee';
+const ORANGE = '#fb923c';
+const MONO   = '"SF Mono","JetBrains Mono",Menlo,Consolas,monospace';
+
+/* ---------- helpers ---------- */
+const cen = e => { e.setAttribute('dominant-baseline', 'central'); return e; };
+
+function txt(p, str, x, y, t, o = {}) {
+  const { size = 22, fill = INK, anchor = 'middle', weight = 500, font = undefined, dur = .45 } = o;
+  const e = T(p, str, { x, y, size, fill, anchor, weight, font, o: t === undefined ? 1 : 0 });
+  cen(e);
+  if (t !== undefined) tw(e, { o: 1 }, t, dur);
+  return e;
+}
+function card(p, x, y, w, h, color, t, o = {}) {
+  const g = G(p, { x, y, o: 0 });
+  mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 14,
+    fill: o.fill ?? PANEL, stroke: color, 'stroke-width': o.sw ?? 2 }, g);
+  if (t !== undefined) tw(g, { o: 1 }, t, o.dur ?? .42);
+  return g;
+}
+function ctext(g, str, dy, o = {}) {
+  return cen(T(g, str, { x: 0, y: dy, size: o.size ?? 22, fill: o.fill ?? INK,
+    anchor: 'middle', weight: o.weight ?? 600, font: o.font }));
+}
+function dotn(p, x, y, r, color, t, o = {}) {
+  const g = G(p, { o: 0 });
+  mk('circle', { cx: x, cy: y, r, fill: o.fill ?? color, stroke: color, 'stroke-width': o.sw ?? 2 }, g);
+  if (o.label) cen(T(g, o.label, { x, y: y + 1, size: o.size ?? 15, fill: o.textFill ?? '#0d1b24',
+    anchor: 'middle', weight: 700, font: MONO }));
+  if (t !== undefined) tw(g, { o: 1 }, t, .35);
+  return g;
+}
+function arwd(p, x1, y1, x2, y2, color, t, o = {}) {
+  const g = G(p, { o: 0 });
+  const ang = Math.atan2(y2 - y1, x2 - x1), L = 13;
+  mk('line', { x1, y1, x2: x2 - Math.cos(ang) * L, y2: y2 - Math.sin(ang) * L,
+    stroke: color, 'stroke-width': o.sw ?? 2.2, 'stroke-linecap': 'round' }, g);
+  mk('polygon', {
+    points: `${x2},${y2} ${x2 - Math.cos(ang - .4) * L},${y2 - Math.sin(ang - .4) * L} ${x2 - Math.cos(ang + .4) * L},${y2 - Math.sin(ang + .4) * L}`,
+    fill: color }, g);
+  if (t !== undefined) tw(g, { o: 1 }, t, .4);
+  return g;
+}
+function line(p, x1, y1, x2, y2, color, t, o = {}) {
+  const e = mk('line', { x1, y1, x2, y2, stroke: color, 'stroke-width': o.sw ?? 2,
+    'stroke-dasharray': o.dash ?? 'none', 'stroke-linecap': 'round', opacity: 0 }, p);
+  if (t !== undefined) tw(e, { o: o.o ?? .95 }, t, o.dur ?? .4);
+  return e;
+}
+function head(p, str, t) {
+  return txt(p, str, 800, 72, t, { size: 33, weight: 700, fill: INK });
+}
+function notes(p, str, y, t, color, size) {
+  return txt(p, str, 800, y, t, { size: size ?? 22, fill: color ?? DIM });
+}
+function breathe(g, dur) {
+  if (!g) return;
+  tw(g, { s: 1.045 }, Math.max(1, dur - 4.6), 2.9);
+}
+/* Feasible region: unit coords → screen coords. Each beat uses its own frame (900-tall canvas, room for labels) */
+const POLY = [[0, 0], [4, 0], [2, 3], [0, 4]];   // x+2y≤8, 3x+2y≤12, x,y≥0
+function lpFrame(ox, oy, sc) {   // Never name it frame — it would clobber the engine’s rAF callback and freeze the clock
+  const PX = u => ox + u * sc, PY = v => oy - v * sc;
+  const D = 'M' + POLY.map(([u, v]) => `${PX(u)},${PY(v)}`).join('L') + 'Z';
+  return { PX, PY, D, ox, oy, sc };
+}
+
+/* =========================================
+   BEATS
+   ========================================= */
+let BEATS = [
+
+/* ---- 1 ---- */
+['intro', 'The most general optimization tool', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Linear Programming: the most general optimization tool', m('title'));
+
+  const f = card(p, 800, 186, 1220, 66, BLUE, m('form'));
+  ctext(f, 'Maximize or minimize a linear objective subject to linear constraints', 0, { size: 21, fill: BLUE });
+
+  notes(p, 'Looks plain, but applies almost everywhere', 274, m('look'), DIM, 20);
+
+  const sc = [['Scheduling', CYAN], ['Allocation', GREEN], ['Cutting stock', GOLD], ['Portfolios', PURPLE]];
+  sc.forEach(([s, c], i) => {
+    const g = card(p, 800 + (i - 1.5) * 300, 372, 260, 72, c, m('scope') + i * .3);
+    ctext(g, s, 0, { size: 22, fill: c, weight: 700 });
+  });
+
+  const fl = card(p, 800, 496, 1220, 62, ORANGE, m('flow'));
+  ctext(fl, 'Network flow is a special case — you will see why', 0, { size: 20, fill: ORANGE });
+
+  const cd = card(p, 800, 620, 1220, 66, PURPLE, m('flow') + 0.38);
+  ctext(cd, 'Three parts: objective c · constraint matrix A · right-hand side b', 0, { size: 20, fill: PURPLE, weight: 600 });
+  breathe(cd, dur);
+}],
+
+/* ---- 2 ---- */
+['standard', 'Standard form', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Standard form: the matrix view', m('title'));
+
+  const st = card(p, 800, 176, 1220, 60, BLUE, m('std'));
+  ctext(st, 'All variables ≥ 0 · all constraints are ≤ · maximize', 0, { size: 20, fill: BLUE });
+
+  const mt = card(p, 800, 268, 1000, 66, CYAN, m('matrix'));
+  ctext(mt, 'max  cᵀx      s.t.  Ax ≤ b ,  x ≥ 0', 0, { size: 24, fill: CYAN, weight: 700, font: MONO });
+
+  // A × x ≤ b
+  const bx = (x, y, w, h, s, c, t) => {
+    const g = card(p, x, y, w, h, c, t);
+    ctext(g, s, 0, { size: 20, fill: c, weight: 700, font: MONO });
+  };
+  bx(560, 420, 240, 78, 'A   m×n', DIM, m('parts'));
+  bx(800, 420, 120, 78, 'x', BLUE, m('parts') + .2);
+  bx(1000, 420, 140, 78, 'b', GOLD, m('parts') + .4);
+  txt(p, '≤', 910, 420, m('parts') + .3, { size: 26, fill: DIM });
+  txt(p, '·', 880, 420, m('parts') + .3, { size: 24, fill: DIM });
+
+  const mn = card(p, 800, 546, 1220, 60, GREEN, m('meaning'));
+  ctext(mn, 'Each constraint is a budget: a row of A times x cannot exceed b', 0, { size: 20, fill: GREEN });
+
+  const it = card(p, 800, 660, 1220, 66, PURPLE, m('intuition'));
+  ctext(it, 'The essence: split limited resources across budgets to maximize gain', 0, { size: 20, fill: PURPLE, weight: 600 });
+  breathe(it, dur);
+}],
+
+/* ---- 3 ---- */
+['geometry', 'Feasible region: a convex polygon', (m, dur) => {
+  const p = panel(0);
+  head(p, 'With two variables, the feasible region is a convex polygon', m('title'));
+
+  const F = lpFrame(380, 640, 88);
+  const { PX, PY } = F;
+
+  line(p, F.ox - 30, F.oy, PX(4.6), F.oy, '#3d5266', m('region'), { sw: 2, o: .9 });
+  line(p, F.ox, F.oy + 30, F.ox, PY(4.6), '#3d5266', m('region'), { sw: 2, o: .9 });
+  txt(p, 'x', PX(4.6) + 14, F.oy + 18, m('region') + .2, { size: 17, fill: DIM });
+  txt(p, 'y', F.ox - 22, PY(4.6) - 8, m('region') + .2, { size: 17, fill: DIM });
+  notes(p, 'Constraints: x + 2y ≤ 8, 3x + 2y ≤ 12, x, y ≥ 0', 158, m('region') + .3, DIM, 19);
+
+  const reg = mk('path', { d: F.D, fill: 'rgba(79,172,254,0.14)', stroke: BLUE, 'stroke-width': 2.5, opacity: 0 }, p);
+  tw(reg, { o: 1 }, m('region') + .6, .8);
+
+  const V = [['(0,0)', 0, 0], ['(4,0)', 4, 0], ['(2,3)', 2, 3], ['(0,4)', 0, 4]];
+  V.forEach(([lb, u, v], i) => {
+    dotn(p, PX(u), PY(v), 6, BLUE, m('region') + 1.20 + i * .15);
+    const dx = u === 0 ? -42 : u === 4 ? 12 : 0;
+    const dy = v === 0 ? 26 : -22;
+    txt(p, lb, PX(u) + dx, PY(v) + dy, m('region') + 1.30 + i * .15, { size: 16, fill: DIM });
+  });
+
+  // Objective level lines x + y = v slide upward
+  arwd(p, PX(0.35), PY(0.35), PX(1.45), PY(1.45), GOLD, m('slide'), { sw: 3 });
+  txt(p, 'c', PX(1.45) + 20, PY(1.45) - 14, m('slide') + .2, { size: 18, fill: GOLD, weight: 700 });
+  [2, 3, 4, 5].forEach((v, i) => {
+    line(p, PX(v), PY(0), PX(0), PY(v), v === 5 ? GOLD : '#6b7f92',
+      m('slide') + .5 + i * .65, { sw: v === 5 ? 3 : 1.8, dash: v === 5 ? 'none' : '7 6', o: v === 5 ? 1 : .55 });
+  });
+
+  const ed = card(p, 800, 764, 1240, 56, ORANGE, m('edge'));
+  ctext(ed, 'Empty feasible region → no solution; unbounded objective → infinite value', 0, { size: 19, fill: ORANGE });
+
+  dotn(p, PX(2), PY(3), 11, GREEN, m('slide') + 0.42);
+  txt(p, 'Optimum (2,3), value 5', PX(2) + 120, PY(3) - 6, m('slide') + 0.42, { size: 19, fill: GREEN, weight: 700 });
+
+  notes(p, 'Slide the level line along c; the last point leaving the region is optimal', 846, m('slide') + 0.42, GOLD, 20);
+}],
+
+/* ---- 4 ---- */
+['vertex', 'The optimum always sits at a vertex', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Why the optimum must land on a vertex', m('title'));
+
+  const F = lpFrame(470, 520, 74);   // Bottom vertex labels must stay above the caption card
+  const { PX, PY } = F;
+
+  const reg = mk('path', { d: F.D, fill: 'rgba(79,172,254,0.12)', stroke: BLUE, 'stroke-width': 2.5, opacity: 0 }, p);
+  tw(reg, { o: 1 }, m('poly'), .7);
+
+  txt(p, 'Objective at the four vertices: 0 / 4 / 5 / 4', 800, 158, m('poly') + 1.40, { size: 19, fill: DIM });
+
+  const V = [['0', 0, 0], ['4', 4, 0], ['5', 2, 3], ['4', 0, 4]];
+  V.forEach(([val, u, v], i) => {
+    const best = val === '5';
+    dotn(p, PX(u), PY(v), best ? 12 : 8, best ? GREEN : BLUE, m('poly') + .6 + i * .18);
+    const dx = u === 0 ? -50 : u === 4 ? 50 : 0;
+    const dy = v === 0 ? 28 : v === 4 ? -22 : -26;
+    txt(p, 'f = ' + val, PX(u) + dx, PY(v) + dy, m('poly') + .7 + i * .18,
+      { size: 17, fill: best ? GREEN : DIM, weight: best ? 700 : 500 });
+  });
+
+  const ln = card(p, 800, 600, 1240, 60, CYAN, m('linear'));
+  ctext(ln, 'Along one edge the objective is linear → its max is at an endpoint', 0, { size: 19, fill: CYAN, weight: 600 });
+
+  const cc = card(p, 800, 690, 1240, 60, GOLD, m('conclusion'));
+  ctext(cc, 'Every point lies on some edge → the global optimum is at a vertex', 0, { size: 19, fill: GOLD, weight: 700 });
+
+  const sh = card(p, 800, 780, 1240, 58, PURPLE, m('shrink'));
+  ctext(sh, 'From infinitely many points down to a few vertices', 0, { size: 20, fill: PURPLE });
+
+  const sm = card(p, 800, 856, 1000, 46, GREEN, m('simplex'));
+  ctext(sm, 'This is where the simplex method starts', 0, { size: 19, fill: GREEN, weight: 700 });
+  breathe(sm, dur);
+}],
+
+/* ---- 5 ---- */
+['convert', 'Standardization: slack variables', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Standardization: slack variables and non-negative splitting', m('title'));
+
+  const vr = card(p, 800, 168, 1220, 56, DIM, m('variants'));
+  ctext(vr, 'Real constraints differ: ≥, equalities, possibly negative variables', 0, { size: 19, fill: DIM });
+
+  const tl = card(p, 800, 254, 1220, 56, BLUE, m('tools'));
+  ctext(tl, 'Two tricks are enough', 0, { size: 20, fill: BLUE, weight: 600 });
+
+  // Slack variable
+  const sl = card(p, 800, 356, 1220, 76, CYAN, m('slack'));
+  ctext(sl, 'x + 2y ≤ 8    →    x + 2y + s = 8 ,   s ≥ 0', 0, { size: 22, fill: CYAN, weight: 700, font: MONO });
+  notes(p, 's = how much of this budget goes unused', 420, m('slack') + 1.00, DIM, 19);
+
+  // Non-negative split
+  const sp = card(p, 800, 512, 1220, 76, GOLD, m('split'));
+  ctext(sp, 'x may be negative    →    x = x⁺ − x⁻ ,   x⁺, x⁻ ≥ 0', 0, { size: 22, fill: GOLD, weight: 700, font: MONO });
+
+  const rs = card(p, 800, 640, 1220, 62, GREEN, m('result'));
+  ctext(rs, 'After these two steps, everything fits one standard form', 0, { size: 20, fill: GREEN, weight: 600 });
+
+  const wy = card(p, 800, 750, 1220, 62, PURPLE, m('why'));
+  ctext(wy, 'That is why solvers only implement a single form', 0, { size: 20, fill: PURPLE });
+  breathe(wy, dur);
+}],
+
+/* ---- 6 ---- */
+['simplex', 'Simplex: climb vertex to vertex', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Simplex: climb vertex to vertex', m('title'));
+
+  const F = lpFrame(470, 556, 80);
+  const { PX, PY } = F;
+
+  const reg = mk('path', { d: F.D, fill: 'rgba(79,172,254,0.10)', stroke: BLUE, 'stroke-width': 2, opacity: 0 }, p);
+  tw(reg, { o: 1 }, m('title') + .5, .6);
+
+  [[0, 0], [4, 0], [2, 3], [0, 4]].forEach(([u, v], i) => {
+    dotn(p, PX(u), PY(v), 7, '#4a6a86', m('title') + .7 + i * .12);
+  });
+
+  // Start
+  dotn(p, PX(0), PY(0), 12, GREEN, m('start'));
+  txt(p, 'Start f = 0', PX(0) + 84, PY(0) + 24, m('start') + .3, { size: 18, fill: GREEN, weight: 700 });
+
+  // Step 1: along the x-axis to (4,0)
+  arwd(p, PX(0.4), PY(0), PX(3.6), PY(0), ORANGE, m('step'), { sw: 3 });
+  txt(p, 'x enters the basis: 3x + 2y ≤ 12 → x ≤ 4', 1060, 300, m('step') + .5, { size: 18, fill: ORANGE, anchor: 'middle' });
+  dotn(p, PX(4), PY(0), 12, GREEN, m('move'));
+  txt(p, 'f = 4', PX(4) + 10, PY(0) - 28, m('move') + .3, { size: 18, fill: GREEN, weight: 700 });
+
+  // Step 2: along 3x+2y=12 up to (2,3)
+  arwd(p, PX(3.6), PY(0.6), PX(2.3), PY(2.55), ORANGE, m('ratio'), { sw: 5 });   // Strictly on the edge 3x+2y=12
+  txt(p, 'Ratio test: smallest step → hits x + 2y = 8', 1080, 360, m('ratio') + .5, { size: 18, fill: ORANGE, anchor: 'middle' });
+  dotn(p, PX(2), PY(3), 13, GREEN, m('stop'));
+  txt(p, 'Optimum f = 5', PX(2) + 108, PY(3) - 22, m('stop') + .3, { size: 19, fill: GREEN, weight: 700 });
+
+  notes(p, 'Each step the objective never drops, landing on a neighboring vertex', 632, m('move') + 1.00, CYAN, 20);
+
+  const st = card(p, 800, 716, 1240, 58, GOLD, m('stop') + .8);
+  ctext(st, 'No direction improves → stop; the current vertex is optimal', 0, { size: 20, fill: GOLD, weight: 700 });
+
+  const rt = card(p, 800, 806, 1240, 56, PURPLE, m('ratio') + 2.00);
+  ctext(rt, 'Leaving basis via ratio test: smallest bᵢ/aᵢⱼ among candidates', 0, { size: 19, fill: PURPLE });
+  breathe(rt, dur);
+}],
+
+/* ---- 7 ---- */
+['simplex-why', 'Why it must stop', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Why it is guaranteed to stop', m('title'));
+
+  const mo = card(p, 800, 178, 1220, 62, GREEN, m('mono'));
+  ctext(mo, 'The objective never decreases (monotone)', 0, { size: 21, fill: GREEN, weight: 700 });
+
+  const fi = card(p, 800, 274, 1220, 62, BLUE, m('finite'));
+  ctext(fi, 'Vertices are finite → without revisiting, it stops in finite steps', 0, { size: 20, fill: BLUE });
+
+  const dg = card(p, 800, 384, 1220, 62, ORANGE, m('degenerate'));
+  ctext(dg, 'Cycling happens only at degenerate vertices: ties → zero-length steps', 0, { size: 19, fill: ORANGE });
+
+  const cy = card(p, 800, 474, 1220, 56, RED, m('cycle'));
+  ctext(cy, 'Then it may spin in place (cycling)', 0, { size: 20, fill: RED, weight: 700 });
+
+  const bl = card(p, 800, 592, 1220, 62, CYAN, m('bland'));
+  ctext(bl, 'Fix: Bland’s rule always picks the smallest index → provably no cycles', 0, { size: 19, fill: CYAN });
+
+  const tt = card(p, 800, 800, 1240, 58, GOLD, m('bland') + 0.40);
+  ctext(tt, 'Monotone + finite + no-cycles = it terminates, at an optimal vertex', 0, { size: 20, fill: GOLD, weight: 700 });
+  breathe(tt, dur);
+}],
+
+/* ---- 8 ---- */
+['duality', 'Duality: an optimality certificate', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Duality: write a second problem mechanically', m('title'));
+
+  const PL = card(p, 400, 178, 620, 84, BLUE, m('title') + .6);
+  ctext(PL, 'Primal', -20, { size: 21, fill: BLUE, weight: 700 });
+  ctext(PL, 'max cᵀx  s.t. Ax ≤ b', 24, { size: 18, fill: INK, font: MONO });
+
+  const DL = card(p, 1200, 178, 620, 84, GREEN, m('dual'));
+  ctext(DL, 'Dual', -20, { size: 21, fill: GREEN, weight: 700 });
+  ctext(DL, 'min bᵀy  s.t. Aᵀy ≥ c', 24, { size: 18, fill: INK, font: MONO });
+
+  arwd(p, 730, 178, 890, 178, GOLD, m('dual') + .6, { sw: 2.5 });
+  txt(p, 'c↔b', 810, 152, m('dual') + .8, { size: 16, fill: GOLD });
+
+  const st = card(p, 800, 316, 1240, 66, GOLD, m('strong'));
+  ctext(st, 'Strong duality: the two optimal values are equal', 0, { size: 21, fill: GOLD, weight: 700 });
+
+  const wk = card(p, 800, 428, 1240, 66, CYAN, m('weak'));
+  ctext(wk, 'Weak duality: any dual feasible solution upper-bounds the primal optimum', 0, { size: 20, fill: CYAN });
+
+  const cf = card(p, 800, 556, 1240, 72, PURPLE, m('cert'));
+  ctext(cf, 'Find primal x* and dual y* with equal objective values', -14, { size: 20, fill: PURPLE, weight: 600 });
+  ctext(cf, '→ instantly proves x* optimal, no more computing', 24, { size: 19, fill: INK });
+
+  notes(p, 'The optimality certificate — verifying is far cheaper than solving', 700, m('cert') + 0.47, GREEN, 20);
+
+  const nt = card(p, 800, 806, 1240, 58, CYAN, m('cert') + 0.47);
+  ctext(nt, 'Solvers track primal and dual bases until the two values meet', 0, { size: 19, fill: CYAN });
+  breathe(nt, dur);
+}],
+
+/* ---- 9 ---- */
+['shadow', 'Shadow price', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Shadow price: what is one more unit worth', m('title'));
+
+  const yy = card(p, 800, 172, 1220, 58, BLUE, m('y'));
+  ctext(yy, 'Each component of dual y matches one primal constraint', 0, { size: 20, fill: BLUE });
+
+  const pr = card(p, 800, 282, 1220, 66, GOLD, m('price'));
+  ctext(pr, 'yᵢ = how much the optimum rises when constraint i’s RHS grows by 1', 0, { size: 20, fill: GOLD, weight: 600 });
+
+  // Bar chart: marginal gain of one more unit of each resource
+  const bars = [['Shop A', 0.8, GREEN], ['Shop B', 0.35, CYAN], ['Shop C', 0.0, DIM]];
+  bars.forEach(([lb, h, c], i) => {
+    const x = 560 + i * 240, base = 640, hh = h * 200;
+    line(p, x, base, x, base - 200, '#3d5266', m('value') + i * .3, { sw: 1, o: .5 });
+    if (hh > 0) {
+      const r = mk('rect', { x: x - 34, y: base - hh, width: 68, height: hh, rx: 6, fill: 'none', stroke: c, 'stroke-width': 2.5, opacity: 0 }, p);
+      tw(r, { o: .9 }, m('value') + i * .3, .5);
+      txt(p, '+' + h, x, base - hh - 18, m('value') + i * .3 + .2, { size: 17, fill: c, weight: 700 });
+    } else {
+      txt(p, '0', x, base - 12, m('value') + i * .3 + .2, { size: 17, fill: DIM, weight: 700 });
+    }
+    txt(p, lb, x, base + 24, m('value') + i * .3 + .3, { size: 17, fill: DIM });
+  });
+
+  notes(p, 'Taller bars mean scarcer, more worth-buying resources', 480, m('value') + 1.20, DIM, 19);
+
+  const us = card(p, 800, 708, 1240, 62, ORANGE, m('use'));
+  ctext(us, 'In production, the shadow price is what one extra overtime hour is worth', 0, { size: 19, fill: ORANGE, weight: 600 });
+
+  const wy = card(p, 800, 806, 1240, 56, PURPLE, m('why'));
+  ctext(wy, 'This is why the dual always has a solution: every resource has a marginal value', 0, { size: 19, fill: PURPLE });
+}],
+
+/* ---- 10 ---- */
+['complexity', 'Counterintuitive: fast in practice, exponential worst case', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Counterintuitive: fast in practice, exponential worst case', m('title'));
+
+  const fa = card(p, 400, 178, 620, 88, GREEN, m('fast'));
+  ctext(fa, 'In practice', -20, { size: 21, fill: GREEN, weight: 700 });
+  ctext(fa, 'almost always polynomial many steps', 22, { size: 19, fill: INK });
+
+  const bd = card(p, 1200, 178, 620, 88, RED, m('bad'));
+  ctext(bd, 'Worst case', -20, { size: 21, fill: RED, weight: 700 });
+  ctext(bd, 'exponential', 22, { size: 19, fill: INK });
+
+  const kl = card(p, 800, 306, 1240, 62, ORANGE, m('klee'));
+  ctext(kl, 'Klee–Minty cube: the most common pivot rules visit all 2ⁿ vertices', 0, { size: 19, fill: ORANGE });
+
+  // Exponential growth sketch
+  const bars = [[3, 8], [4, 16], [5, 32], [6, 64]];
+  bars.forEach(([n, c], i) => {
+    const x = 560 + i * 240, base = 620, hh = c * 3.2;
+    const r = mk('rect', { x: x - 40, y: base - hh, width: 80, height: hh, rx: 6, fill: 'none', stroke: RED, 'stroke-width': 2, opacity: 0 }, p);
+    tw(r, { o: .85 }, m('klee') + 1.00 + i * .3, .5);
+    txt(p, '2^' + n + ' = ' + c, x, base - hh - 16, m('klee') + 1.10 + i * .3, { size: 16, fill: RED, font: MONO });
+    txt(p, 'n = ' + n, x, base + 22, m('klee') + 1.20 + i * .3, { size: 16, fill: DIM });
+  });
+
+  const ft = card(p, 800, 690, 1240, 58, GOLD, m('fact'));
+  ctext(ft, 'So simplex itself has no polynomial-time guarantee — and it is real', 0, { size: 19, fill: GOLD });
+
+  const lt = card(p, 800, 786, 1240, 58, CYAN, m('later'));
+  ctext(lt, 'Later came polynomial algorithms: ellipsoid method (1979), interior point (1984)', 0, { size: 19, fill: CYAN });
+
+  const nw = card(p, 800, 858, 1280, 52, GREEN, m('now'));
+  ctext(nw, 'Today: interior point has guarantees, simplex wins on small sizes — solvers ship both', 0, { size: 18, fill: GREEN, weight: 600 });
+  breathe(nw, dur);
+}],
+
+/* ---- 11 ---- */
+['summary', 'Recap: three things', (m, dur) => {
+  const p = panel(0);
+  head(p, 'Recap: three things', m('title'));
+
+  const i1 = card(p, 800, 176, 1220, 72, BLUE, m('one'));
+  ctext(i1, '① LP = linear objective + linear constraints; region is a convex polyhedron, optimum at a vertex', 0, { size: 20, fill: BLUE, weight: 600 });
+
+  const i2 = card(p, 800, 288, 1220, 72, CYAN, m('two'));
+  ctext(i2, '② Simplex climbs vertices, never dropping; Bland’s rule prevents cycling', 0, { size: 20, fill: CYAN, weight: 600 });
+
+  const i3 = card(p, 800, 400, 1220, 72, GREEN, m('three'));
+  ctext(i3, '③ Duality = optimality certificate + shadow prices — why it is used so much', 0, { size: 20, fill: GREEN, weight: 600 });
+
+  const i4 = card(p, 800, 512, 1220, 72, GOLD, m('four'));
+  ctext(i4, '④ Simplex: exponential worst case, very fast in practice; polynomial guarantees need interior point', 0, { size: 20, fill: GOLD, weight: 600 });
+
+  const cl = card(p, 800, 664, 1280, 76, PURPLE, m('close'));
+  ctext(cl, 'That closes the textbook’s main threads:', -16, { size: 20, fill: PURPLE, weight: 700 });
+  ctext(cl, 'Data structures · graphs · strings · DP · hardness · approximation & randomization · linear algebra', 24, { size: 18, fill: INK });
+  breathe(cl, dur);
+}],
+
+];
+
+BEATS = BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+window.BEATS = BEATS;
+boot();
+</script>
+<script src="../../analytics-config.js"></script>
+<script src="../../analytics.js"></script>
+</body>
+</html>

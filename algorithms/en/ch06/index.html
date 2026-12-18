@@ -85,7 +85,7 @@ const BEATS = [
   // 无序数组：旁白读数字时就逐根冒出来（1.0s 起，随读随现）
   const arr = [7, 2, 9, 4, 1, 6, 8, 3, 5];
   const chart = drawBars(p, arr, { x: 350, y: 560, w: 900, maxH: 260 });
-  tw(chart.g, { o: 1 }, Math.min(0.91, 43.62), 1.2, out);
+  tw(chart.g, { o: 1 }, Math.min(0.91, 44.02), 1.2, out);
 
   // everywhere：排序无处不在（场景举例）
   const apps = T(p, 'Search ranking, e-commerce pricing, database indexes — everywhere', { x: 800, y: 232, size: 26, fill: COMPARING, anchor: 'middle', o: 0 });
@@ -559,7 +559,7 @@ const BEATS = [
     tw(c, { o: 1 }, m('chain') + 0.20 + i * 0.15, 0.35);
   });
   const chainLab = T(p, 'Only one split off: skewed into a chain, height = n', { x: 1150, y: 600, size: 24, fill: SWAP, anchor: 'middle', o: 0 });
-  tw(chainLab, { o: 1 }, m('chain') + 0.58, 0.5);
+  tw(chainLab, { o: 1 }, m('chain') + 1.40, 0.5);
 
   // total：高度 × 每层工作量
   const total = T(p, 'Tree height × work per level = total time complexity', { x: 800, y: 680, size: 27, fill: COL.chalk, anchor: 'middle', o: 0 });
@@ -590,7 +590,7 @@ const BEATS = [
   const rootNode = G(gTree, { o: 0 });
   mk('circle', { cx: 800, cy: 330, r: 34, fill: COMPARING }, rootNode);
   T(rootNode, '16', { x: 800, y: 338, size: 24, fill: COL.board, anchor: 'middle', weight: 600 });
-  tw(rootNode, { o: 1 }, Math.min(8.52, 97.42), 0.5, out);
+  tw(rootNode, { o: 1 }, Math.min(8.7, 99.49), 0.5, out);
   const e1 = edge(gTree, 775, 355, 645, 425);
   const e2 = edge(gTree, 825, 355, 955, 425);
   const n7 = G(gTree, { o: 0 });
@@ -1021,7 +1021,7 @@ const BEATS = [
   const ui = T(p, 'UI list sorting also needs stability', { x: 800, y: 430, size: 26, fill: COMPARING, anchor: 'middle', o: 0 });
   tw(ui, { o: 1 }, m('ui'), 0.6);
   // intuition：符合直觉
-  const it = T(p, 'Equal elements keeping their prior order feels right', { x: 800, y: 500, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });
+  const it = T(p, 'Equal elements keeping their prior order feels right', { x: 800, y: 650, size: 26, fill: COL.chalk, anchor: 'middle', o: 0 });   // 原 y=500 正落在两行列表之间，文字压行
   tw(it, { o: 1 }, m('intuition'), 0.6);
 
   // alternative：需要Stability怎么办（收掉上一场景）

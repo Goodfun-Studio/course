@@ -1,8 +1,8 @@
 # 英文版进度与操作手册（交接用）
 
-> 最后更新：2026-12-19 · 英文版 18 章 / 169.7 分钟 · 中文站零改动
+> 最后更新：2026-12-19 · 英文版 19 章 / 181.5 分钟 · 中文站零改动
 
-## 一、已完成（18 章，全部 6 道门禁通过、已上线）
+## 一、已完成（19 章，全部 6 道门禁通过、已上线）
 
 | 章 | 主题 | beats | 时长 | 旁白来源 | 画面串来源 |
 |---|---|---|---|---|---|
@@ -17,6 +17,7 @@
 | 42 | Closest Pair of Points | 13 | 12.8 | 我 | 我 |
 | 43 | Red-Black Trees | 13 | 13.8 | 我 | 我 |
 | 44 | Weighted Bipartite Matching (KM) | 14 | 14.0 | 我 | 我 |
+| 45 | Rabin-Karp Rolling Hash | 14 | 11.9 | 我 | 我 |
 | 46 | NP-Completeness I | 13 | 8.5 | 我 | 我 |
 | 47 | NP-Completeness II | 11 | 10.3 | worker | worker |
 | 48 | Hash Tables | 12 | 9.4 | worker | worker |
@@ -25,9 +26,9 @@
 | 51 | The Fast Fourier Transform | 10 | 6.6 | worker | worker |
 | 52 | Linear Programming | 11 | 7.7 | worker | worker |
 
-## 二、剩余（34 章）
+## 二、剩余（33 章）
 
-`ch01 ch02 ch03 ch04 ch07 ch08 ch09 ch10 ch11 ch12 ch13 ch15 ch16 ch17 ch18 ch19 ch20 ch21 ch22 ch23 ch24 ch25 ch26 ch27 ch28 ch29 ch30 ch31 ch32 ch33 ch34 ch35 ch36 ch45`
+`ch01 ch02 ch03 ch04 ch07 ch08 ch09 ch10 ch11 ch12 ch13 ch15 ch16 ch17 ch18 ch19 ch20 ch21 ch22 ch23 ch24 ch25 ch26 ch27 ch28 ch29 ch30 ch31 ch32 ch33 ch34 ch35 ch36`
 
 **注意 ch01–ch03 特殊**：没有 `narration.zh.json`，旁白文本就是画面上的字（`T(p, '...')`），
 需要从 index.html 抽中文串当旁白，且它们的 `generate_audio.py` 可能是老版本（跳过已有 mp3、无 WordBoundary）。

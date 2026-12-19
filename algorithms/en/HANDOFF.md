@@ -89,10 +89,12 @@ for k,v in en.items():
     if re.search(r'[\u4e00-\u9fff]',v): print('中文残留',k)
 EOF
 
-# 2) 画面串：写 algorithms/en/chNN/strings.en.json
-#    键 = 中文原串**逐字一致**（含前导空格、全角标点、NBSP）
-#    取全部含中文的字面量（单引号 / 双引号 / 模板字面量三类都要）
+# 2) 画面串：先用词法器把中文串全抽出来，再逐条译
+python3 algorithms/en/zhkeys.py chNN            # 列出须译的中文串（含 mark 标识符提醒）
+#    写 algorithms/en/chNN/strings.en.json
+#    键 = 中文原串**逐字一致**（含前导空格、全角标点、NBSP、模板里的真实换行）
 #    另加 {"__title": "...", "__minutes": N}（__minutes 现已不生效，见下）
+python3 algorithms/en/zhkeys.py chNN --check    # 三项自检，后两项必须都是 0
 
 # 3) 装配 + 门禁（音频在没生成时自动合成）
 bash algorithms/en/pipeline.sh chNN
@@ -180,6 +182,7 @@ git push origin main
 
 | 文件 | 作用 |
 |---|---|
+| `en/zhkeys.py <ch> [--all\|--check]` | 词法扫描抽中文画面串 + 覆盖自检（三项：条目数/键找不到/未覆盖） |
 | `en/build_audio.py <ch>` | 英文 TTS（en-US-AndrewNeural）+ WordBoundary 时间轴 |
 | `en/pad_tail.py <ch> [--ratio R] [--check]` | 按「最晚 mark 占 dur」自适应补/裁尾部静音 |
 | `en/merge_parts.py <ch>` | 分段旁白合并 + 四重校验（段数 / mark 顺序 / 中文 / 重排） |

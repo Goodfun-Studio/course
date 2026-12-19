@@ -130,9 +130,24 @@ function scaleAbsoluteTimes(src, ch) {
     const ownFactor = block.match(/const factor = (\d+(?:\.\d+)?);/);
     if (ownFactor && enDur) {
       const mults = [...block.matchAll(/\b(\d+(?:\.\d+)?)\s*\*\s*factor\b/g)].map(x => parseFloat(x[1]));
-      const maxN = mults.length ? Math.max(...mults) : 0;
+      // 只有「纯数字 × factor」才谈得上静态重算。一旦出现 `(...) * factor`（循环里
+      // `(1.0 + i * 0.2) * factor` 那种表达式），裸数字那项的 max 是假的最大值 ——
+      // ch24 的 `0.5 * factor` 就被当成最大乘数，factor 被算成 25.7，5 条要点全跑飞了。
+      const hasExprFactor = /\)\s*\*\s*factor\b/.test(block);
+      const maxN = (mults.length && !hasExprFactor) ? Math.max(...mults) : 0;
       if (maxN > 0) {
         const nf = +(0.9 * enDur / maxN).toFixed(3);
+        block = block.replace(/const factor = \d+(?:\.\d+)?;/, `const factor = ${nf};`);
+        scaled++;
+        pieces.push(block);
+        continue;
+      }
+      // 用法是 `(1.0 + i * 0.2) * factor` 这类（乘号前不是裸数字），静态算不出系数，
+      // 就按「英文与中文时长之比例缩放原系数」，绝不能让下面的通用拉伸去改它的字面量——
+      // ch24 就是这么把 6.327 拖成 25.776 的，13 个元素全排在 dur 之外。
+      const zhEnRatio = (zhDur && enDur) ? enDur / zhDur : 1;
+      if (zhEnRatio > 0.2 && zhEnRatio < 5) {
+        const nf = +(parseFloat(ownFactor[1]) * zhEnRatio).toFixed(3);
         block = block.replace(/const factor = \d+(?:\.\d+)?;/, `const factor = ${nf};`);
         scaled++;
         pieces.push(block);

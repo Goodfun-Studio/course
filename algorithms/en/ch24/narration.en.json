@@ -1,0 +1,15 @@
+{
+  "__title": "Maximum Flow",
+  "intro": "Today we study maximum flow. Picture a network of pipes: how much water can travel from the source to the sink? Or think of the maximum bandwidth of a network. That is the maximum flow problem.",
+  "network": "First, the definition of a flow network. Every edge has a capacity limit, and flow can never exceed capacity. Apart from the source and the sink, every vertex conserves flow: what flows in equals what flows out.",
+  "maxflow": "Maximum flow is intuitive. From the source to the sink, how much flow can we push at most? This is an optimisation problem: we want the largest value.",
+  "residual": "The residual network is the key concept. For each edge, the remaining capacity is capacity minus flow. Meanwhile add a reverse edge with capacity equal to the flow, so that decisions can be undone.",
+  "augmenting": "Augmenting paths are the core idea. In the residual network, find a path from source to sink where every edge still has residual capacity. Push flow along it, until no such path exists.",
+  "ford-fulkerson-demo": "Let's watch the full demo. All flows start at zero. First augmentation: the path runs S to A, then D, then T. The bottleneck is three, so we push three units and update the residual network. Second augmentation: S to B, then D, then T. The bottleneck is two, so we add two units; the flow grows to five. Third augmentation: S to A, then C, then T. The bottleneck here is four, so the flow reaches nine. Fourth augmentation: S to B, then C, then T. The bottleneck is one, so the flow reaches ten. Now there is no augmenting path left, so the algorithm stops at a total flow of ten.",
+  "implementation": "Implementation uses Edmonds-Karp: find augmenting paths with BFS, which guarantees the shortest path. Record each vertex's predecessor, walk back to find the bottleneck, update the residual network, and repeat until no path remains.",
+  "complexity": "Complexity matters. Each augmentation adds at least one unit of flow, so there are at most V times E augmentations. Each BFS costs O of E. The total is O of V E squared, polynomial for integer capacities.",
+  "mincut": "The max-flow min-cut theorem is the deep result here: maximum flow equals minimum cut. A cut is a set of edges separating source from sink, and its capacity is the sum of edge capacities. This theorem guarantees correctness.",
+  "applications": "Maximum flow is widely used: network planning and bandwidth allocation, task assignment and matching, image segmentation in computer vision, supply chain and logistics, project scheduling and resource management.",
+  "variants": "There are many variants. Min-cost max-flow attaches a cost to each edge and minimises cost subject to maximum flow. Multi-source multi-sink problems are reduced by adding a super-source and a super-sink.",
+  "summary": "To sum up: maximum flow solves flow-network optimisation. Ford-Fulkerson uses augmenting paths, Edmonds-Karp implements it with BFS, in O of V E squared. The max-flow min-cut theorem matters, and the applications are broad."
+}

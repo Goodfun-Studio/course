@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 24 · Maximum Flow</title>
+<link rel="stylesheet" href="../../lib/engine.css">
+</head>
+<body>
+<script src="../../lib/engine.js"></script>
+<script src="../../lib/math.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 24, title: 'Maximum Flow', language: 'en', minutes: 3 };
+
+/* ---------- 颜色方案 ---------- */
+const SOURCE = '#e74c3c';          // 红色（源点）
+const SINK = '#2ecc71';            // 绿色（汇点）
+const PATH = '#f39c12';            // 橙色（路径）
+const FLOW = '#3498db';            // 蓝色（流量）
+const CAPACITY = '#9b59b6';        // 紫色（容量）
+const RESIDUAL = '#1abc9c';        // 青色（残余）
+const HIGHLIGHT = '#e67e22';       // 深橙（高亮）
+const BACKGROUND = '#ecf0f1';      // 浅灰（浅底卡片背景）
+// 这块板是深色板（lib/engine.css --board #1d2b27 / --chalk #ece8dc）。原来的 #2c3e50 在板上
+// 的 WCAG 对比度只有 1.34，等于看不见，所以 TEXT_COLOR 改成 chalk 墨色；深色字只留在浅底卡片和白色节点圈上。
+const TEXT_COLOR = '#ece8dc';      // 板上墨色（文字 / 结构线 / 箭头）
+const INK_ON_CARD = '#2c3e50';     // 浅底卡片、白色节点圈上的深色字
+
+/* ---------- 辅助函数 ---------- */
+function drawNode(parent, x, y, label, color = '#ffffff') {
+  const g = G(parent, { x, y });
+  mk('circle', { cx: 0, cy: 0, r: 30, fill: color, stroke: TEXT_COLOR, 'stroke-width': 3 }, g);
+  const text = T(g, label, { x: 0, y: 0, size: 24, weight: 700, fill: INK_ON_CARD, anchor: 'middle' });
+  text.setAttribute('dominant-baseline', 'central');
+  return g;
+}
+
+function drawEdge(parent, x1, y1, x2, y2, capacity, flow = 0, showArrow = true) {
+  const g = G(parent, { });
+  
+  // 计算箭头位置（留出节点半径30）
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.sqrt(dx * dx + dy * dy);
+  const nx = dx / len;
+  const ny = dy / len;
+  
+  const startX = x1 + nx * 30;
+  const startY = y1 + ny * 30;
+  const endX = x2 - nx * 30;
+  const endY = y2 - ny * 30;
+  
+  // 边
+  const line = mk('line', { 
+    x1: startX, y1: startY, x2: endX, y2: endY,
+    stroke: TEXT_COLOR, 'stroke-width': 3
+  }, g);
+  
+  // 箭头
+  if (showArrow) {
+    const angle = Math.atan2(dy, dx);
+    const arrowSize = 10;
+    const arrowX = endX;
+    const arrowY = endY;
+    const arrow = mk('polygon', {
+      points: `${arrowX},${arrowY} ${arrowX - arrowSize * Math.cos(angle - Math.PI / 6)},${arrowY - arrowSize * Math.sin(angle - Math.PI / 6)} ${arrowX - arrowSize * Math.cos(angle + Math.PI / 6)},${arrowY - arrowSize * Math.sin(angle + Math.PI / 6)}`,
+      fill: TEXT_COLOR
+    }, g);
+  }
+  
+  // 标签位置（中点偏移）
+  const midX = (startX + endX) / 2;
+  const midY = (startY + endY) / 2;
+  const offsetX = -ny * 15;
+  const offsetY = nx * 15;
+  
+  const label = T(g, `${flow}/${capacity}`, { 
+    x: midX + offsetX, 
+    y: midY + offsetY, 
+    size: 18, 
+    weight: 600, 
+    fill: FLOW, 
+    anchor: 'middle' 
+  });
+  
+  return { g, line, label };
+}
+
+function drawNetwork(parent, edges, flows = {}) {
+  const g = G(parent, { o: 0 });
+  
+  // 节点位置
+  const positions = {
+    'S': { x: 100, y: 250 },
+    'A': { x: 250, y: 150 },
+    'B': { x: 250, y: 350 },
+    'C': { x: 450, y: 150 },
+    'D': { x: 450, y: 350 },
+    'T': { x: 600, y: 250 }
+  };
+  
+  // 每条边的流量标签落点（手工调过：8 个标签互不同行相交，也压不到节点字母）
+  // 这是全片唯一的一套流量标签，之后只由 updateEdgeLabel() 改数字，不再新建第二套。
+  const LABEL_AT = {
+    SA: [165, 185], SB: [165, 315], AC: [350, 132], AD: [321, 199],
+    BC: [321, 301], BD: [350, 368], CT: [535, 185], DT: [535, 315]
+  };
+
+  // 绘制边
+  const edgeElements = {};
+  edges.forEach(({ from, to, capacity, id }) => {
+    const flow = flows[id] || 0;
+    const p1 = positions[from];
+    const p2 = positions[to];
+    const el = drawEdge(g, p1.x, p1.y, p2.x, p2.y, capacity, flow);
+    const at = LABEL_AT[id];
+    // 标签的位置在 engine 的状态里（translate），不是 text 的 x/y 属性，所以要用 put 摆位
+    if (at) put(el.label, { x: at[0], y: at[1] });
+    edgeElements[id] = el;
+  });
+  
+  // 绘制节点
+  const nodes = {};
+  nodes['S'] = drawNode(g, positions['S'].x, positions['S'].y, 'S', SOURCE);
+  nodes['A'] = drawNode(g, positions['A'].x, positions['A'].y, 'A', '#ffffff');
+  nodes['B'] = drawNode(g, positions['B'].x, positions['B'].y, 'B', '#ffffff');
+  nodes['C'] = drawNode(g, positions['C'].x, positions['C'].y, 'C', '#ffffff');
+  nodes['D'] = drawNode(g, positions['D'].x, positions['D'].y, 'D', '#ffffff');
+  nodes['T'] = drawNode(g, positions['T'].x, positions['T'].y, 'T', SINK);
+  
+  return { g, nodes, edges: edgeElements, positions };
+}
+
+// 改已有标签上的数字：淡出 → 换字 → 淡入。
+// 注意 tw(e, to, t0, dur, ease) 的第 4 个参数是时长，不是回调；换字要走 prog，否则数字永远不更新。
+function updateEdgeLabel(edge, flow, capacity, at = 0) {
+  const label = edge.label;
+  const text = `${flow}/${capacity}`;
+  tw(label, { o: 0 }, at, 0.25);
+  prog(q => { if (q >= 1 && label.textContent !== text) label.textContent = text; }, at, 0.26, lin);
+  tw(label, { o: 1 }, at + 0.26, 0.3);
+}
+
+function highlightPath(network, path, duration = 0.5) {
+  path.forEach(edgeId => {
+    const edge = network.edges[edgeId];
+    tw(edge.line, { c_stroke: PATH, 'stroke-width': 5 }, duration);
+  });
+}
+
+function resetPath(network, path, duration = 0.5) {
+  path.forEach(edgeId => {
+    const edge = network.edges[edgeId];
+    tw(edge.line, { c_stroke: TEXT_COLOR, 'stroke-width': 3 }, duration);
+  });
+}
+
+/* ---------- Beats ---------- */
+let BEATS = [
+
+['intro', 'The problem', () => {
+  const p = panel(0);
+  const factor = 9.437;
+
+  const title = T(p, 'Maximum Flow (Ford-Fulkerson)', { x: 400, y: 80, size: 48, weight: 700, fill: TEXT_COLOR, o: 0 });
+  tw(title, { o: 1 }, 0, 0.5);   // 标题建了就要亮：原先只有 o:0，全片 11 个 beat 的标题从未显示过
+
+  
+  const scenarios = [
+    { icon: '💧', text: 'pipes: how much water reaches the end?', y: 180 },
+    { icon: '📡', text: 'networks: what is the max bandwidth?', y: 250 },
+    { icon: '🚗', text: 'traffic: maximum throughput of roads', y: 320 },
+    { icon: '⚡', text: 'power grids: maximum transmission', y: 390 },
+    { icon: '📦', text: 'logistics: maximum shipment volume', y: 460 }
+  ];
+  
+  scenarios.forEach(({ icon, text, y }, i) => {
+    const g = G(p, { x: 100, y, o: 0 });
+    T(g, icon, { x: 0, y: 0, size: 32 });
+    T(g, text, { x: 60, y: 0, size: 20, weight: 600, fill: TEXT_COLOR });
+    tw(g, { o: 1 }, (0.5 + i * 0.15) * factor);
+  });
+}],
+
+['network', 'Flow networks', () => {
+  const p = panel(0);
+  const factor = 6.802;
+  
+  const title = T(p, 'What a flow network is', { x: 400, y: 80, size: 40, weight: 700, fill: TEXT_COLOR, o: 0 });
+  tw(title, { o: 1 }, 0, 0.5);   // 标题建了就要亮：原先只有 o:0，全片 11 个 beat 的标题从未显示过
+
+  
+  // 简单网络示例
+  const g = G(p, { x: 150, y: 180, o: 0 });
+  
+  const nodeA = drawNode(g, 100, 100, 'S', SOURCE);
+  const nodeB = drawNode(g, 300, 100, 'A', '#ffffff');
+  const nodeC = drawNode(g, 500, 100, 'T', SINK);
+  
+  const edge1 = drawEdge(g, 100, 100, 300, 100, 10, 0);
+  const edge2 = drawEdge(g, 300, 100, 500, 100, 8, 0);
+  
+  tw(g, { o: 1 }, 0.5 * factor);
+  
+  // 说明
+  const concepts = [
+    { text: '• every edge has a capacity c(u,v)', y: 320, color: CAPACITY },
+    { text: '• flow f(u,v) ≤ capacity c(u,v)', y: 370, color: FLOW },
+    { text: '• conservation: in = out (except source and sink)', y: 420, color: TEXT_COLOR },
+    { text: '• source S: outflow only', y: 470, color: SOURCE },
+    { text: '• sink T: inflow only', y: 520, color: SINK }
+  ];
+  
+  concepts.forEach(({ text, y, color }, i) => {
+    const t = T(p, text, { x: 100, y, size: 20, weight: 600, fill: color, o: 0 });
+    tw(t, { o: 1 }, (1.0 + i * 0.2) * factor);
+  });
+}],
+
+['maxflow', 'Maximum flow', () => {
+  const p = panel(0);
+  const factor = 9.198;
+  
+  const title = T(p, 'Maximum flow', { x: 400, y: 80, size: 40, weight: 700, fill: TEXT_COLOR, o: 0 });
+  tw(title, { o: 1 }, 0, 0.5);   // 标题建了就要亮：原先只有 o:0，全片 11 个 beat 的标题从未显示过
+
+  
+  const definition = G(p, { x: 150, y: 180, o: 0 });
+  
+  // 浅灰卡片：底色是 BACKGROUND，描边和字都用深墨，否则白卡白边
+  const box = mk('rect', { x: 0, y: 0, width: 500, height: 200, fill: BACKGROUND, stroke: INK_ON_CARD, 'stroke-width': 3, rx: 10 }, definition);
+  
+  // 卡片底是浅灰 BACKGROUND，字要用深墨，不能用板上的 chalk
+  T(definition, 'Question: from source S to sink T', { x: 250, y: 40, size: 24, weight: 700, fill: INK_ON_CARD, anchor: 'middle' });
+  T(definition, 'what is the largest flow we can push?', { x: 250, y: 80, size: 24, weight: 700, fill: INK_ON_CARD, anchor: 'middle' });
+  
+  T(definition, 'Goal: maximise total flow leaving S', { x: 250, y: 130, size: 20, weight: 600, fill: FLOW, anchor: 'middle' });
+  T(definition, 'Subject to capacity and conservation', { x: 250, y: 170, size: 20, weight: 600, fill: CAPACITY, anchor: 'middle' });
+  
+  tw(definition, { o: 1 }, 0.5 * factor);
+  
+  // 示例
+  const example = G(p, { x: 200, y: 420, o: 0 });
+  T(example, 'Example: pipes, each with a capacity limit', { x: 200, y: 0, size: 20, weight: 600, fill: TEXT_COLOR, anchor: 'middle' });
+  T(example, 'find the max water delivered end to end', { x: 200, y: 40, size: 20, weight: 600, fill: TEXT_COLOR, anchor: 'middle' });
+  tw(example, { o: 1 }, 1.0 * factor);
+}],
+
+['residual', 'Residual network', () => {
+  const p = panel(0);
+  const factor = 7.872;
+  
+  const title = T(p, 'Residual network', { x: 400, y: 80, size: 40, weight: 700, fill: TEXT_COLOR, o: 0 });
+  tw(title, { o: 1 }, 0, 0.5);   // 标题建了就要亮：原先只有 o:0，全片 11 个 beat 的标题从未显示过
+
+  
+  // original edge
+  const original = G(p, { x: 0, y: 180, o: 0 });
+  T(original, 'original edge', { x: 250, y: 0, size: 24, weight: 700, fill: TEXT_COLOR, anchor: 'middle' });
+  
+  const origG = G(original, { x: 100, y: 50 });
+  const n1 = drawNode(origG, 100, 50, 'u', '#ffffff');
+  const n2 = drawNode(origG, 300, 50, 'v', '#ffffff');
+  const e1 = drawEdge(origG, 100, 50, 300, 50, 10, 7);
+  
+  T(original, 'capacity = 10, flow = 7', { x: 250, y: 170, size: 18, weight: 600, fill: TEXT_COLOR, anchor: 'middle' });
+  
+  tw(original, { o: 1 }, 0.5 * factor);
+  
+  // 残余边
+  const residual = G(p, { x: 0, y: 430, o: 0 });
+  T(residual, 'Residual network', { x: 250, y: -25, size: 24, weight: 700, fill: RESIDUAL, anchor: 'middle' });
+  
+  const resG = G(residual, { x: 50, y: 50 });
+  const rn1 = drawNode(resG, 100, 40, 'u', '#ffffff');
+  const rn2 = drawNode(resG, 300, 40, 'v', '#ffffff');
+  
+  // 前向边（剩余容量）—— 标注抬到边的上方，否则它会压在节点行和下面那条反向后边上
+  const forward = drawEdge(resG, 100, 20, 300, 20, 3, 0);
+  forward.label.setAttribute('y', -20);
+  T(resG, 'forward: 10−7 = 3', { x: 200, y: -24, size: 16, weight: 600, fill: RESIDUAL, anchor: 'middle' });
+  
+  // 反向边（已用流量）—— 标注压到边的下方，与前向的 0/3 拉开
+  const backward = drawEdge(resG, 300, 60, 100, 60, 7, 0);
+  backward.label.setAttribute('y', 49);
+  T(resG, 'reverse: 7 (undo)', { x: 200, y: 128, size: 16, weight: 600, fill: PATH, anchor: 'middle' });
+  
+  tw(residual, { o: 1 }, 1.0 * factor);
+  
+  const note = T(p, 'the residual network lets you undo earlier flow', { x: 550, y: 500, size: 20, weight: 600, fill: HIGHLIGHT, o: 0, anchor: 'middle' });
+  tw(note, { o: 1 }, 1.5 * factor);
+}],
+
+['augmenting', 'Augmenting paths', () => {
+  const p = panel(0);
+  const factor = 7.147;
+  
+  const title = T(p, 'Augmenting path', { x: 400, y: 80, size: 40, weight: 700, fill: TEXT_COLOR, o: 0 });
+  tw(title, { o: 1 }, 0, 0.5);   // 标题建了就要亮：原先只有 o:0，全片 11 个 beat 的标题从未显示过
+
+  
+  const concepts = [
+    { text: '1. find an S-to-T path in the residual graph', y: 180 },
+    { text: '2. every edge on it has residual capacity > 0', y: 240 },
+    { text: '3. take the bottleneck (smallest residual)', y: 300 },
+    { text: '4. push that much flow along it', y: 360 },
+    { text: '5. update the residual network', y: 420 },
+    { text: '6. repeat until no path remains', y: 480 }
+  ];
+  
+  concepts.forEach(({ text, y }, i) => {
+    const t = T(p, text, { x: 100, y, size: 22, weight: 600, fill: TEXT_COLOR, o: 0 });
+    tw(t, { o: 1 }, (0.5 + i * 0.2) * factor);
+  });
+}],
+
+['ford-fulkerson-demo', 'Ford-Fulkerson demo', () => {
+  const p = panel(0);
+  const factor = 1.802;
+  let t = 0;
+  
+  // 标题
+  const title = T(p, 'Ford-Fulkerson walkthrough', { x: 400, y: 40, size: 36, weight: 700, fill: TEXT_COLOR, o: 0 });
+  tw(title, { o: 1 }, (t += 0.5) * factor);
+  
+  // 网络定义
+  const edges = [
+    { from: 'S', to: 'A', capacity: 7, id: 'SA' },
+    { from: 'S', to: 'B', capacity: 5, id: 'SB' },
+    { from: 'A', to: 'C', capacity: 4, id: 'AC' },
+    { from: 'A', to: 'D', capacity: 3, id: 'AD' },
+    { from: 'B', to: 'C', capacity: 2, id: 'BC' },
+    { from: 'B', to: 'D', capacity: 4, id: 'BD' },
+    { from: 'C', to: 'T', capacity: 7, id: 'CT' },
+    { from: 'D', to: 'T', capacity: 5, id: 'DT' }
+  ];
+  
+  // 初始流量
+  const flows = {
+    'SA': 0, 'SB': 0, 'AC': 0, 'AD': 0,
+    'BC': 0, 'BD': 0, 'CT': 0, 'DT': 0
+  };
+  
+  const network = drawNetwork(p, edges, flows);
+  tw(network.g, { x: 50, y: 100, o: 1 }, (t += 1.0) * factor);
+  
+  // 流量显示
+  const flowText = T(p, 'flow so far: 0', { x: 400, y: 550, size: 28, weight: 700, fill: FLOW, o: 0, anchor: 'middle' });
+  tw(flowText, { o: 1 }, t * factor);
+  
+  // === augmentation 1 S→A→D→T (瓶颈3) ===
+  // 三行状态（第几次增广 / 当前路径 / 瓶颈容量）全片只建一次，之后就地换字：
+  // 原先是每一轮各建一套、亮不到 2 秒就淡出，10 点采样每次都正好错过 ——
+  // 「bottleneck: 3」「bottleneck: 2」「update the residual network」就是这样变成「从未显示」的。
+  const roundText = T(p, 'augmentation 1', { x: 100, y: 480, size: 22, weight: 700, fill: PATH, o: 0 });
+  tw(roundText, { o: 1 }, (t += 1.0) * factor);
+  
+  const pathText = T(p, 'path: S→A→D→T', { x: 100, y: 510, size: 18, weight: 600, fill: TEXT_COLOR, o: 0 });
+  tw(pathText, { o: 1 }, (t += 1.0) * factor);
+  
+  // 高亮路径1
+  const path1Edges = ['SA', 'AD', 'DT'];
+  path1Edges.forEach(edgeId => {
+    tw(network.edges[edgeId].line, { c_stroke: PATH, 'stroke-width': 5 }, t * factor);
+  });
+  
+  const bottleneckText = T(p, 'bottleneck: 3', { x: 100, y: 540, size: 18, weight: 600, fill: HIGHLIGHT, o: 0 });
+  tw(bottleneckText, { o: 1 }, (t += 1.0) * factor);
+  
+  // 更新流量标签（只改 drawNetwork 建的那一套，不再叠第二套）
+  flows['SA'] = 3; flows['AD'] = 3; flows['DT'] = 3;
+  const at1 = (t += 1.0) * factor;
+  updateEdgeLabel(network.edges['SA'], 3, 7, at1);
+  updateEdgeLabel(network.edges['AD'], 3, 3, at1);
+  updateEdgeLabel(network.edges['DT'], 3, 5, at1);
+  
+  // 这行旁注从第一轮起一直挂着（每一轮都要update the residual network），到收尾才让开：
+  // 原先它的 o:1 与 o:0 排在同一个时刻，淡入淡出同时发生，一次都没亮过。
+  const residualNote = T(p, 'update the residual network', { x: 100, y: 570, size: 16, weight: 500, fill: RESIDUAL, o: 0 });
+  tw(residualNote, { o: 1 }, (t += 1.0) * factor);
+  
+  // 重置路径1高亮
+  path1Edges.forEach(edgeId => {
+    tw(network.edges[edgeId].line, { c_stroke: TEXT_COLOR, 'stroke-width': 3 }, t * factor);
+  });
+  // 三行状态留在原位，下一轮只换文字（不重建、不闪）
+  
+  // 更新总流量
+  const flow1 = T(p, 'flow so far: 3', { x: 400, y: 550, size: 28, weight: 700, fill: FLOW, o: 0, anchor: 'middle' });
+  tw(flowText, { o: 0 }, t * factor);
+  tw(flow1, { o: 1 }, t * factor);
+  
+  // === augmentation 2 S→B→D→T (瓶颈2) ===
+  tw(roundText, { _text: 'augmentation 2' }, (t += 1.0) * factor);
+  
+  tw(pathText, { _text: 'path: S→B→D→T' }, (t += 1.0) * factor);
+  tw(bottleneckText, { _text: 'bottleneck: …' }, t * factor);   // 新路径的瓶颈还没算出来，先别留着上一轮的 3
+  
+  // 高亮路径2
+  const path2Edges = ['SB', 'BD', 'DT'];
+  path2Edges.forEach(edgeId => {
+    tw(network.edges[edgeId].line, { c_stroke: PATH, 'stroke-width': 5 }, t * factor);
+  });
+  
+  tw(bottleneckText, { _text: 'bottleneck: 2' }, (t += 1.0) * factor);
+  
+  // 更新流量标签（DT 从 3/5 累加到 5/5，还是同一根标签）
+  flows['SB'] = 2; flows['BD'] = 2; flows['DT'] = 5;
+  const at2 = (t += 1.0) * factor;
+  updateEdgeLabel(network.edges['SB'], 2, 5, at2);
+  updateEdgeLabel(network.edges['BD'], 2, 4, at2);
+  updateEdgeLabel(network.edges['DT'], 5, 5, at2);
+  
+  // 重置路径2
+  path2Edges.forEach(edgeId => {
+    tw(network.edges[edgeId].line, { c_stroke: TEXT_COLOR, 'stroke-width': 3 }, t * factor);
+  });
+  // （同上：状态行只换字）
+  
+  const flow2 = T(p, 'flow so far: 5', { x: 400, y: 550, size: 28, weight: 700, fill: FLOW, o: 0, anchor: 'middle' });
+  tw(flow1, { o: 0 }, t * factor);
+  tw(flow2, { o: 1 }, t * factor);
+  
+  // === augmentation 3 S→A→C→T (瓶颈4) ===
+  tw(roundText, { _text: 'augmentation 3' }, (t += 1.0) * factor);
+  
+  tw(pathText, { _text: 'path: S→A→C→T' }, (t += 1.0) * factor);
+  tw(bottleneckText, { _text: 'bottleneck: …' }, t * factor);
+  
+  // 高亮路径3
+  const path3Edges = ['SA', 'AC', 'CT'];
+  path3Edges.forEach(edgeId => {
+    tw(network.edges[edgeId].line, { c_stroke: PATH, 'stroke-width': 5 }, t * factor);
+  });
+  
+  tw(bottleneckText, { _text: 'bottleneck: 4' }, (t += 1.0) * factor);
+  
+  // 更新流量标签
+  flows['SA'] = 7; flows['AC'] = 4; flows['CT'] = 4;
+  const at3 = (t += 1.0) * factor;
+  updateEdgeLabel(network.edges['SA'], 7, 7, at3);
+  updateEdgeLabel(network.edges['AC'], 4, 4, at3);
+  updateEdgeLabel(network.edges['CT'], 4, 7, at3);
+  
+  // 重置路径3
+  path3Edges.forEach(edgeId => {
+    tw(network.edges[edgeId].line, { c_stroke: TEXT_COLOR, 'stroke-width': 3 }, t * factor);
+  });
+  // （同上：状态行只换字）
+  
+  const flow3 = T(p, 'flow so far: 9', { x: 400, y: 550, size: 28, weight: 700, fill: FLOW, o: 0, anchor: 'middle' });
+  tw(flow2, { o: 0 }, t * factor);
+  tw(flow3, { o: 1 }, t * factor);
+  
+  // === augmentation 4 S→B→C→T (瓶颈1) ===
+  tw(roundText, { _text: 'augmentation 4' }, (t += 1.0) * factor);
+  
+  tw(pathText, { _text: 'path: S→B→C→T' }, (t += 1.0) * factor);
+  tw(bottleneckText, { _text: 'bottleneck: …' }, t * factor);
+  
+  // 高亮路径4
+  const path4Edges = ['SB', 'BC', 'CT'];
+  path4Edges.forEach(edgeId => {
+    tw(network.edges[edgeId].line, { c_stroke: PATH, 'stroke-width': 5 }, t * factor);
+  });
+  
+  tw(bottleneckText, { _text: 'bottleneck: 1' }, (t += 1.0) * factor);
+  
+  // 更新流量标签
+  flows['SB'] = 3; flows['BC'] = 1; flows['CT'] = 5;
+  const at4 = (t += 1.0) * factor;
+  updateEdgeLabel(network.edges['SB'], 3, 5, at4);
+  updateEdgeLabel(network.edges['BC'], 1, 2, at4);
+  updateEdgeLabel(network.edges['CT'], 5, 7, at4);
+  
+  // 重置路径4
+  path4Edges.forEach(edgeId => {
+    tw(network.edges[edgeId].line, { c_stroke: TEXT_COLOR, 'stroke-width': 3 }, t * factor);
+  });
+  // （同上：状态行只换字，最后停在「augmentation 4 / path: S→B→C→T / bottleneck: 1」）
+  
+  const flow4 = T(p, 'flow so far: 10', { x: 400, y: 550, size: 28, weight: 700, fill: FLOW, o: 0, anchor: 'middle' });
+  tw(flow3, { o: 0 }, t * factor);
+  tw(flow4, { o: 1 }, t * factor);
+  
+  // === 算法结束（收尾四行依次下移，别压在网络最下面那条边的 0/4 与上面的“当前流量”行上） ===
+  const noPath = T(p, 'no augmenting path remains', { x: 400, y: 602, size: 22, weight: 700, fill: HIGHLIGHT, o: 0, anchor: 'middle' });
+  tw(noPath, { o: 1 }, (t += 1.0) * factor);
+  tw(residualNote, { o: 0 }, t * factor);   // 收尾三行进场时才让出 y=570 这一行
+  
+  const done = T(p, '✓ done', { x: 400, y: 655, size: 24, weight: 700, fill: SINK, o: 0, anchor: 'middle' });
+  tw(done, { o: 1 }, (t += 1.0) * factor);
+  
+  const finalFlow = T(p, 'total flow: 10', { x: 400, y: 710, size: 20, weight: 600, fill: FLOW, o: 0, anchor: 'middle' });
+  tw(finalFlow, { o: 1 }, (t += 1.0) * factor);
+}],
+
+['implementation', 'Implementation', () => {
+  const p = panel(0);
+  const factor = 5.421;
+  
+  const title = T(p, 'Edmonds-Karp', { x: 400, y: 60, size: 40, weight: 700, fill: TEXT_COLOR, o: 0 });
+  tw(title, { o: 1 }, 0, 0.5);   // 标题建了就要亮：原先只有 o:0，全片 11 个 beat 的标题从未显示过
+
+  
+  const code = `function maxFlow(graph, source, sink) {
+  let totalFlow = 0;
+  
+  while (true) {
+    // BFS查找Augmenting paths
+    const path = bfs(graph, source, sink);
+    if (!path) break;  // 无Augmenting paths
+    
+    // 找瓶颈容量
+    let bottleneck = Infinity;
+    for (let edge of path) {
+      bottleneck = Math.min(bottleneck, 
+                           edge.capacity - edge.flow);
+    }
+    
+    // 更新流量
+    for (let edge of path) {
+      edge.flow += bottleneck;
+      edge.reverse.flow -= bottleneck;
+    }
+    
+    totalFlow += bottleneck;
+  }
+  
+  return totalFlow;
+}`;
+  
+  const codeLines = code.split('\n');
+  let y = 140;
+  codeLines.forEach((line, i) => {
+    const t = T(p, line, { x: 80, y: y, size: 16, weight: 500, fill: TEXT_COLOR, o: 0, family: 'monospace' });
+    tw(t, { o: 1 }, (0.3 + i * 0.1) * factor);
+    y += 22;
+  });
+  
+  // 代码块从 y=140 每行 22px 排到 y≈690，这行注释放到代码块下方，别压在代码上
+  const note = T(p, 'BFS finds the shortest augmenting path', { x: 400, y: 760, size: 20, weight: 600, fill: HIGHLIGHT, o: 0, anchor: 'middle' });
+  tw(note, { o: 1 }, 2.5 * factor);
+}],
+
+['complexity', 'Complexity', () => {
+  const p = panel(0);
+  const factor = 7.658;
+  
+  const title = T(p, 'Complexity', { x: 400, y: 80, size: 40, weight: 700, fill: TEXT_COLOR, o: 0 });
+  tw(title, { o: 1 }, 0, 0.5);   // 标题建了就要亮：原先只有 o:0，全片 11 个 beat 的标题从未显示过
+
+  
+  const analysis = [
+    { label: 'augmentations', value: 'at most O(V×E)', y: 180, color: PATH },
+    { label: 'each BFS', value: 'O(E)', y: 250, color: FLOW },
+    { label: 'total', value: 'O(V×E²)', y: 320, color: HIGHLIGHT },
+    { label: 'When it applies', value: 'integer capacities give polynomial time', y: 390, color: TEXT_COLOR }
+  ];
+  
+  analysis.forEach(({ label, value, y, color }, i) => {
+    const g = G(p, { x: 150, y, o: 0 });
+    T(g, label + ':', { x: 0, y: 0, size: 24, weight: 700, fill: TEXT_COLOR });
+    T(g, value, { x: 220, y: 0, size: 24, weight: 700, fill: color });
+    tw(g, { o: 1 }, (0.5 + i * 0.3) * factor);
+  });
+  
+  const note = G(p, { x: 150, y: 470, o: 0 });
+  T(note, 'note: with real capacities it may not converge', { x: 0, y: 0, size: 20, weight: 600, fill: CAPACITY });
+  T(note, 'Dinic improves this to O(V²×E)', { x: 0, y: 40, size: 20, weight: 600, fill: RESIDUAL });
+  tw(note, { o: 1 }, 1.7 * factor);
+}],
+
+['mincut', 'Max-flow min-cut', () => {
+  const p = panel(0);
+  const factor = 8.778;
+  
+  const title = T(p, 'Max-flow min-cut theorem', { x: 400, y: 80, size: 40, weight: 700, fill: TEXT_COLOR, o: 0 });
+  tw(title, { o: 1 }, 0, 0.5);   // 标题建了就要亮：原先只有 o:0，全片 11 个 beat 的标题从未显示过
+
+  
+  const theorem = G(p, { x: 100, y: 180, o: 0 });
+  const box = mk('rect', { x: 0, y: 0, width: 600, height: 120, fill: BACKGROUND, stroke: HIGHLIGHT, 'stroke-width': 4, rx: 10 }, theorem);
+  
+  T(theorem, 'Theorem: max flow = min cut capacity', { x: 300, y: 35, size: 26, weight: 700, fill: INK_ON_CARD, anchor: 'middle' });
+  T(theorem, 'a cut splits the graph into the S side and the T side', { x: 300, y: 75, size: 20, weight: 600, fill: INK_ON_CARD, anchor: 'middle' });
+  
+  tw(theorem, { o: 1 }, 0.5 * factor);
+  
+  // 示例
+  const example = G(p, { x: 150, y: 340, o: 0 });
+  
+  T(example, 'cut capacity = sum of capacities crossing it', { x: 200, y: 0, size: 22, weight: 600, fill: TEXT_COLOR, anchor: 'middle' });
+  
+  const cutG = G(example, { x: 0, y: 60 });
+  
+  // 简化网络展示割
+  const nodes = [
+    { x: 100, y: 80, label: 'S', color: SOURCE },
+    { x: 200, y: 80, label: 'A', color: SOURCE },
+    { x: 350, y: 80, label: 'B', color: SINK },
+    { x: 450, y: 80, label: 'T', color: SINK }
+  ];
+  
+  nodes.forEach(({ x, y, label, color }) => {
+    drawNode(cutG, x, y, label, color);
+  });
+  
+  // 割线
+  const cutLine = mk('line', { x1: 270, y1: 20, x2: 270, y2: 140, stroke: HIGHLIGHT, 'stroke-width': 5, 'stroke-dasharray': '10,5' }, cutG);
+  T(cutG, 'Min cut', { x: 275, y: 0, size: 20, weight: 700, fill: HIGHLIGHT });
+  
+  tw(example, { o: 1 }, 1.0 * factor);
+  
+  // 节点圈底部到 y≈510，这行注释往下让开
+  const note = T(p, 'this theorem guarantees Ford-Fulkerson is correct', { x: 400, y: 560, size: 20, weight: 600, fill: HIGHLIGHT, o: 0, anchor: 'middle' });
+  tw(note, { o: 1 }, 1.5 * factor);
+}],
+
+['applications', 'Where it is used', () => {
+  const p = panel(0);
+  const factor = 9.307;
+  
+  const title = T(p, 'Applications of max flow', { x: 400, y: 80, size: 40, weight: 700, fill: TEXT_COLOR, o: 0 });
+  tw(title, { o: 1 }, 0, 0.5);   // 标题建了就要亮：原先只有 o:0，全片 11 个 beat 的标题从未显示过
+
+  
+  const applications = [
+    { icon: '🌐', title: 'Network planning', desc: 'bandwidth allocation, traffic scheduling', y: 170 },
+    { icon: '👥', title: 'Task assignment', desc: 'bipartite matching, staffing', y: 250 },
+    { icon: '🖼️', title: 'Image segmentation', desc: 'computer vision, object detection', y: 330 },
+    { icon: '📦', title: 'Supply chain', desc: 'logistics, transport planning', y: 410 },
+    { icon: '⚡', title: 'Resource management', desc: 'project scheduling, allocation', y: 490 }
+  ];
+  
+  applications.forEach(({ icon, title, desc, y }, i) => {
+    const g = G(p, { x: 120, y, o: 0 });
+    T(g, icon, { x: 0, y: 0, size: 36 });
+    T(g, title, { x: 60, y: -5, size: 24, weight: 700, fill: TEXT_COLOR });
+    T(g, desc, { x: 60, y: 25, size: 18, weight: 500, fill: CAPACITY });
+    tw(g, { o: 1 }, (0.5 + i * 0.2) * factor);
+  });
+}],
+
+['variants', 'Variants', () => {
+  const p = panel(0);
+  const factor = 8.19;
+  
+  const title = T(p, 'Variants of max flow', { x: 400, y: 80, size: 40, weight: 700, fill: TEXT_COLOR, o: 0 });
+  tw(title, { o: 1 }, 0, 0.5);   // 标题建了就要亮：原先只有 o:0，全片 11 个 beat 的标题从未显示过
+
+  
+  // Min-cost max-flow
+  const variant1 = G(p, { x: 100, y: 180, o: 0 });
+  const box1 = mk('rect', { x: 0, y: 0, width: 600, height: 120, fill: BACKGROUND, stroke: FLOW, 'stroke-width': 3, rx: 10 }, variant1);
+  
+  T(variant1, 'Min-cost max-flow', { x: 300, y: 30, size: 26, weight: 700, fill: FLOW, anchor: 'middle' });
+  T(variant1, 'each edge has a cost; minimise cost at max flow', { x: 300, y: 65, size: 18, weight: 600, fill: INK_ON_CARD, anchor: 'middle' });
+  T(variant1, 'used for costed transport and logistics', { x: 300, y: 95, size: 18, weight: 500, fill: CAPACITY, anchor: 'middle' });
+  
+  tw(variant1, { o: 1 }, 0.5 * factor);
+  
+  // 多源多汇
+  const variant2 = G(p, { x: 100, y: 330, o: 0 });
+  const box2 = mk('rect', { x: 0, y: 0, width: 600, height: 120, fill: BACKGROUND, stroke: RESIDUAL, 'stroke-width': 3, rx: 10 }, variant2);
+  
+  T(variant2, 'Multi-source multi-sink', { x: 300, y: 30, size: 26, weight: 700, fill: RESIDUAL, anchor: 'middle' });
+  T(variant2, 'add super-source S* and super-sink T*', { x: 300, y: 65, size: 18, weight: 600, fill: INK_ON_CARD, anchor: 'middle' });
+  T(variant2, 'reduces to the single-source case', { x: 300, y: 95, size: 18, weight: 500, fill: CAPACITY, anchor: 'middle' });
+  
+  tw(variant2, { o: 1 }, 1.0 * factor);
+  
+  const note = T(p, 'variants widen the reach of the algorithm', { x: 400, y: 500, size: 20, weight: 600, fill: HIGHLIGHT, o: 0, anchor: 'middle' });
+  tw(note, { o: 1 }, 1.5 * factor);
+}],
+
+['summary', 'Recap', () => {
+  const p = panel(0);
+  const factor = 8.81;
+  
+  const title = T(p, 'Recap', { x: 400, y: 80, size: 40, weight: 700, fill: TEXT_COLOR, o: 0 });
+  tw(title, { o: 1 }, 0, 0.5);   // 标题建了就要亮：原先只有 o:0，全片 11 个 beat 的标题从未显示过
+
+  
+  const summary = [
+    { icon: '🎯', text: 'Max flow: largest flow from source to sink', y: 170 },
+    { icon: '🔄', text: 'Ford-Fulkerson: grow flow along augmenting paths', y: 240 },
+    { icon: '🔍', text: 'Edmonds-Karp: find them with BFS', y: 310 },
+    { icon: '⏱️', text: 'Complexity: O(V×E²)', y: 380 },
+    { icon: '⚖️', text: 'Max-flow min-cut: the theoretical basis', y: 450 },
+    { icon: '🌟', text: 'Widely used: networks, matching, images, logistics', y: 520 }
+  ];
+  
+  summary.forEach(({ icon, text, y }, i) => {
+    const g = G(p, { x: 120, y, o: 0 });
+    T(g, icon, { x: 0, y: 0, size: 32 });
+    T(g, text, { x: 60, y: 0, size: 22, weight: 600, fill: TEXT_COLOR });
+    tw(g, { o: 1 }, (0.5 + i * 0.2) * factor);
+  });
+}]
+
+];
+
+// 标准化 beats
+BEATS = BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+window.BEATS = BEATS;
+boot();
+</script>
+<script src="../../analytics-config.js"></script>
+<script src="../../analytics.js"></script>
+</body>
+</html>

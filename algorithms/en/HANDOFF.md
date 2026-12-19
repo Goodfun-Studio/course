@@ -1,8 +1,8 @@
 # 英文版进度与操作手册（交接用）
 
-> 最后更新：2026-12-19 · 英文版 19 章 / 181.5 分钟 · 中文站零改动
+> 最后更新：2026-12-19 · 英文版 22 章 / 189.3 分钟 · 中文站零改动
 
-## 一、已完成（19 章，全部 6 道门禁通过、已上线）
+## 一、已完成（22 章，全部 6 道门禁通过、已上线）
 
 | 章 | 主题 | beats | 时长 | 旁白来源 | 画面串来源 |
 |---|---|---|---|---|---|
@@ -18,6 +18,9 @@
 | 43 | Red-Black Trees | 13 | 13.8 | 我 | 我 |
 | 44 | Weighted Bipartite Matching (KM) | 14 | 14.0 | 我 | 我 |
 | 45 | Rabin-Karp Rolling Hash | 14 | 11.9 | 我 | 我 |
+| 07 | Minimum Spanning Trees | 12 | 3.9 | 我 | 我 |
+| 36 | Segment Intersection | 13 | 2.6 | 我 | 我 |
+| 24 | Maximum Flow (Ford-Fulkerson) | 12 | 3.3 | 我 | 我 |
 | 46 | NP-Completeness I | 13 | 8.5 | 我 | 我 |
 | 47 | NP-Completeness II | 11 | 10.3 | worker | worker |
 | 48 | Hash Tables | 12 | 9.4 | worker | worker |
@@ -26,12 +29,35 @@
 | 51 | The Fast Fourier Transform | 10 | 6.6 | worker | worker |
 | 52 | Linear Programming | 11 | 7.7 | worker | worker |
 
-## 二、剩余（33 章）
+## 二、剩余（30 章）
 
-`ch01 ch02 ch03 ch04 ch07 ch08 ch09 ch10 ch11 ch12 ch13 ch15 ch16 ch17 ch18 ch19 ch20 ch21 ch22 ch23 ch24 ch25 ch26 ch27 ch28 ch29 ch30 ch31 ch32 ch33 ch34 ch35 ch36`
+`ch01 ch02 ch03 ch04 ch08 ch09 ch10 ch11 ch12 ch13 ch15 ch16 ch17 ch18 ch19 ch20 ch21 ch22 ch23 ch25 ch26 ch27 ch28 ch29 ch30 ch31 ch32 ch33 ch34 ch35`
 
 **注意 ch01–ch03 特殊**：没有 `narration.zh.json`，旁白文本就是画面上的字（`T(p, '...')`），
 需要从 index.html 抽中文串当旁白，且它们的 `generate_audio.py` 可能是老版本（跳过已有 mp3、无 WordBoundary）。
+
+
+### 零 mark 章（纯绝对时间）的四个坑 —— ch07 / ch36 / ch24 实测
+
+1. **`pad_tail.py` 在零 mark 章会崩**（`max()` 空集）。已加守卫，零 mark 章直接跳过补尾。
+2. **手写时间轴不可整体拉伸**。`let t = 3.3; t += 1.1` 这种，字面量被放大后排到了
+   *未被放大* 的 `t + 0.34` 之后，顺序颠倒 —— ch36 的 `{ }` 因此在结尾又亮回来。
+   `build-en-chapter.js` 现在检测到 `t +=` / `t + 数字` 就整节跳过拉伸。
+3. **beat 签名可能是 `()`，没有 `dur` 参数**。给它加 `Math.min(t, dur - 2.0)` 会得到
+   `NaN` 并让整个 beat 崩（visual-audit 报 `ERROR 1`，报错信息只在 stderr）。
+   改签名成 `(m, dur)` 即可。
+4. **自声明 `const factor = X` 的两个陷阱**（ch24）：
+   - 用法是 `8 * factor` → 可静态重算（0.9×dur / 最大乘数）。
+   - 用法含 `(1.0 + i * 0.2) * factor` 表达式 → **静态算不出**，此时任何裸数字乘数
+     （如 `0.5 * factor`）都是假的最大值。ch24 因此把 6.327 算成 25.776，
+     5 条要点全排在 dur 之外（dead 13）。现在检测到表达式乘数就走「按中英时长比例缩放原系数」。
+5. **旁白为「句子数组」的老章节**（ch24）：`narration.zh.json` 的值是 list，
+   中文生成器 `'。'.join(...)`。`build_audio.py` 只吃字符串 —— 英文侧直接写合并后的整段即可。
+
+### 交叉淡入淡出别重叠（ch36）
+`{ }` 淡出用 0.2s、淡入 0.09s 后就起 → 同位置重影（画面出现 `{ ⌐B, C, D }`），
+`visual-audit` 报 OVERLAP 但差值只有 25px。做法：淡出提前 0.04s、淡入推后 0.11s，
+**淡出结束后才允许淡入**。
 
 ## 三、一章的标准流程（照做即可）
 

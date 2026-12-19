@@ -1,8 +1,8 @@
 # 英文版进度与操作手册（交接用）
 
-> 最后更新：2026-12-19 · 英文版 22 章 / 189.3 分钟 · 中文站零改动
+> 最后更新：2026-12-20 · 英文版 23 章 / 192.1 分钟 · 中文站零改动
 
-## 一、已完成（22 章，全部 6 道门禁通过、已上线）
+## 一、已完成（23 章，全部 6 道门禁通过、已上线）
 
 | 章 | 主题 | beats | 时长 | 旁白来源 | 画面串来源 |
 |---|---|---|---|---|---|
@@ -28,10 +28,13 @@
 | 50 | Randomized Algorithms | 11 | 8.2 | worker | worker |
 | 51 | The Fast Fourier Transform | 10 | 6.6 | worker | worker |
 | 52 | Linear Programming | 11 | 7.7 | worker | worker |
+| 10 | Merge Sort: The Model of Divide and Conquer | 11 | 2.8 | 我 | 我 |
 
 ## 二、剩余（30 章）
 
-`ch01 ch02 ch03 ch04 ch08 ch09 ch10 ch11 ch12 ch13 ch15 ch16 ch17 ch18 ch19 ch20 ch21 ch22 ch23 ch25 ch26 ch27 ch28 ch29 ch30 ch31 ch32 ch33 ch34 ch35`
+`ch01 ch02 ch03 ch04 ch08 ch09 ch11 ch12 ch13 ch15 ch16 ch17 ch18 ch19 ch20 ch21 ch22 ch23 ch25 ch26 ch27 ch28 ch29 ch30 ch31 ch32 ch33 ch34 ch35`
+
+进度顺序：按本行从左到右（ch11 是下一个）。
 
 **注意 ch01–ch03 特殊**：没有 `narration.zh.json`，旁白文本就是画面上的字（`T(p, '...')`），
 需要从 index.html 抽中文串当旁白，且它们的 `generate_audio.py` 可能是老版本（跳过已有 mp3、无 WordBoundary）。
@@ -142,6 +145,20 @@ git push origin main
 14. **派活前先探活**：一条「只回 ok」的任务，60 秒不回就自己上。
 15. **worker 的产出质量可核**：mark 位置偏差 0.012–0.027，画面串 100% 逐字命中，
     而且它两次主动纠正了我在派活简报里写反的章节标题。
+
+### 4.5 目检与截图类
+22. **`shoot-beat.js` 第三个参数是百分比，不是秒**（`... intro 85 out.png` = beat 进度 85%）。
+    写 `12` 会截到 12% 处的画面，看起来像「元素一个都没出现」——别误判成动画被排到了 dur 之外，
+    更不要为此去改装配器。核对办法：看生成文件里 `tw(...)` 的第三个参数，
+    或改用 `?beat=N&t=秒` 直接 seek。
+23. **「同一行三个 ✓」的节英文容易撞行**（ch10 intro）：中间项超过 ~19 字符
+    （`✓ O(n log n) guaranteed`）就压上右边项。改短即过：
+    `✓ Always O(n log n)` + `✓ External sort`，`visual-audit` 从 OVERLAP 2 → 0。
+    这种情况只改译文措辞，不动源码布局。
+24. **`build-course-seo.js` 曾经每跑一次给 `algorithms/index.html` 多加 2 个空行**（已修）：
+    它只摘 `<noscript>` 块本体，块前后残留的空行越积越多（实测积了 36 行）。
+    现在摘块时一并吃掉前后空行、插回时统一写成 `</main>\n\n<块>\n\n`，已验二遍幂等。
+    注意：该脚本会重写中文目录页的空白，**但不动任何章节内容**。
 
 ## 五、工具清单（`algorithms/en/` 与 `algorithms/scripts/`）
 

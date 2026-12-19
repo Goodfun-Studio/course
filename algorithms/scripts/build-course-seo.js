@@ -125,14 +125,18 @@ ${body}
   const START = '<!-- static-index:start';
   const END = '<!-- static-index:end -->';
   // 先无条件摘掉旧块（它可能被放在 #contents 里 —— 那是 display:none，等于没有）
+  // 摘的时候要把块前后多余的空行一起吃掉：只摘块本身的话，每次运行都会留下 2 个空行，
+  // 实测跑两遍就多 4 个（这个脚本曾经把目录页空白行撑到 40 多行）。
   if (html.includes(START) && html.includes(END)) {
-    const a = html.indexOf(START);
-    const b = html.indexOf(END) + END.length;
+    let a = html.indexOf(START);
+    let b = html.indexOf(END) + END.length;
+    while (a > 0 && html[a - 1] === '\n') a--;
+    while (b < html.length && html[b] === '\n') b++;
     html = html.slice(0, a) + html.slice(b);
   }
   // 固定插在 </main> 之后：<noscript> 必须落在 #contents 外面，JS 关闭时才有布局
   if (!html.includes('</main>')) throw new Error('algorithms/index.html 里找不到 </main>，插入位置失效');
-  html = html.replace('</main>', '</main>\n\n' + block);
+  html = html.replace('</main>', '</main>\n\n' + block + '\n\n');
   fs.writeFileSync(file, html);
   return n;
 }

@@ -1,0 +1,139 @@
+# 英文版进度与操作手册（交接用）
+
+> 最后更新：2026-12-19 · 英文版 18 章 / 169.7 分钟 · 中文站零改动
+
+## 一、已完成（18 章，全部 6 道门禁通过、已上线）
+
+| 章 | 主题 | beats | 时长 | 旁白来源 | 画面串来源 |
+|---|---|---|---|---|---|
+| 05 | Dijkstra's Shortest Path | 12 | 3.9 | 我 | 我 |
+| 06 | QuickSort | 12 | 18.6 | worker | worker |
+| 14 | 0-1 Knapsack | 14 | 3.5 | 我 | 我 |
+| 37 | Nim and SG Functions | 14 | 5.4 | worker | worker |
+| 38 | Bloom Filters | 12 | 10.4 | worker | worker |
+| 39 | Maximum Bipartite Matching | 12 | 8.1 | worker | worker |
+| 40 | AVL Trees | 12 | 11.8 | worker | worker |
+| 41 | Linear-Time Sorting | 11 | 10.4 | worker | worker |
+| 42 | Closest Pair of Points | 13 | 12.8 | 我 | 我 |
+| 43 | Red-Black Trees | 13 | 13.8 | 我 | 我 |
+| 44 | Weighted Bipartite Matching (KM) | 14 | 14.0 | 我 | 我 |
+| 46 | NP-Completeness I | 13 | 8.5 | 我 | 我 |
+| 47 | NP-Completeness II | 11 | 10.3 | worker | worker |
+| 48 | Hash Tables | 12 | 9.4 | worker | worker |
+| 49 | Treap & Skip Lists | 11 | 6.4 | 我 | 我 |
+| 50 | Randomized Algorithms | 11 | 8.2 | worker | worker |
+| 51 | The Fast Fourier Transform | 10 | 6.6 | worker | worker |
+| 52 | Linear Programming | 11 | 7.7 | worker | worker |
+
+## 二、剩余（34 章）
+
+`ch01 ch02 ch03 ch04 ch07 ch08 ch09 ch10 ch11 ch12 ch13 ch15 ch16 ch17 ch18 ch19 ch20 ch21 ch22 ch23 ch24 ch25 ch26 ch27 ch28 ch29 ch30 ch31 ch32 ch33 ch34 ch35 ch36 ch45`
+
+**注意 ch01–ch03 特殊**：没有 `narration.zh.json`，旁白文本就是画面上的字（`T(p, '...')`），
+需要从 index.html 抽中文串当旁白，且它们的 `generate_audio.py` 可能是老版本（跳过已有 mp3、无 WordBoundary）。
+
+## 三、一章的标准流程（照做即可）
+
+```bash
+cd ~/course
+
+# 1) 旁白：写 algorithms/en/chNN/narration.en.json
+#    - 逐段译，**每个 [[mark]] 原名、原顺序、不可丢**（放在与中文对应位置那句之前）
+#    - 校验（必须 0 问题才继续）：
+python3 - <<'EOF'
+import json,re
+def pos(t):
+    out={};c='';i=0
+    while i<len(t):
+        if t.startswith('[[',i):
+            j=t.index(']]',i);out[t[i+2:j]]=len(c);i=j+2
+        else: c+=t[i]; i+=1
+    L=max(1,len(c));return {k:v/L for k,v in out.items()}
+zh=json.load(open('chNN/narration.zh.json',encoding='utf-8'))
+en=json.load(open('en/chNN/narration.en.json',encoding='utf-8'))
+for k,v in en.items():
+    zm=re.findall(r'\[\[([^\]]+)\]\]',zh[k]); em=re.findall(r'\[\[([^\]]+)\]\]',v)
+    if zm!=em: print('mark 不一致',k,len(zm),len(em))
+    if re.search(r'[\u4e00-\u9fff]',v): print('中文残留',k)
+EOF
+
+# 2) 画面串：写 algorithms/en/chNN/strings.en.json
+#    键 = 中文原串**逐字一致**（含前导空格、全角标点、NBSP）
+#    取全部含中文的字面量（单引号 / 双引号 / 模板字面量三类都要）
+#    另加 {"__title": "...", "__minutes": N}（__minutes 现已不生效，见下）
+
+# 3) 装配 + 门禁（音频在没生成时自动合成）
+bash algorithms/en/pipeline.sh chNN
+
+# 4) 补尾（让收尾动画有地方演；有 mark 之后动画的章用 0.87，其余 0.90）
+python3 algorithms/en/pad_tail.py chNN --ratio 0.90
+node algorithms/scripts/build-en-chapter.js chNN
+node verify_ch.js en/chNN
+node algorithms/scripts/dead-elements.js en/chNN
+node algorithms/scripts/visual-audit.js en/chNN --strict
+
+# 5) 目检（门禁替不了）：每章至少 3 张关键帧，人眼确认无残中文、无出框、无压字
+node algorithms/scripts/shoot-beat.js en/chNN <beatId> 90 /tmp/x.png
+
+# 6) 登记 + 提交
+python3 algorithms/en/build_index.py          # 目录页从 timings 自动生成
+node algorithms/scripts/build-course-seo.js   # robots + sitemap
+git add -A && git commit -m "en: chNN <标题> 上线"
+git push origin main
+```
+
+## 四、踩过的坑（每条都真实付出过代价）
+
+### 4.1 布局类
+1. **英文比中文窄** —— 正文宽度基本相当，不要预设要重排。
+2. **但窄格副标题会串行**：四列卡片每张 300–340px，副标题超过 ~20 字符就会压到隔壁。
+   派活模板里要写明这条；自己译时同理。
+3. **行标签也会撑破**：如「每次增广」→ `Per augmentation` 会把值列挤掉 → 用 `Per round`。
+4. **文字超出画布** `visual-audit` 查不到（它只测元素相交），必须截图看。
+5. **中文原版也可能有压字**：ch06 的 `stability` 字幕 y=500 正落在两行列表之间；
+   ch40 的 `deletion` 三行说明过长。修源头，中英一起受益。
+
+### 4.2 时间轴类
+6. **英文 TTS 句尾没有静音**（中文有 5–10 秒），所以排在最后一个 mark 之后的动画会被
+   钳到 `dur-0.8`，一秒内一起闪。用 `pad_tail.py` 按「最晚 mark 占 dur 的 ratio」补/裁。
+   **不要统一补固定秒数**——第一版补 4 秒把 ch06 从 18.3 分钟撑到 20.7，白加静音。
+7. **`m('x') + K` 的钳位正则要认任意函数名**：ch41 用的是 `mk_('done') + 1.5`，
+   只匹配 `m(` 的旧正则漏掉，导致 `radix_demo` 一行字从未显示。
+8. **「静默标记」**：ch40 的 `wrong-way`、ch41 的 9 处 `recap` 都是**没有对应旁白句**的标记，
+   中文靠旧 timings 的手工值撑着，一旦重新合成音频就崩。修法：给代码加容错
+   （如 ch41 的 `rec(name, dur)` 退回 `dur-3.5`），或把标记补回旁白文本（不加词）。
+
+### 4.3 文字类
+9. **撇号 `'` 会打断 JS 单引号字符串** → build 里统一换成 `’`。
+10. **按长度倒序替换**，否则短串先替换会把长串拆碎（`最低` → `最low`）。
+11. **三种字符串都要抓**：单引号 / 双引号 / 模板字面量；模板里的 `${k}` 要原样保留。
+12. **`<html lang>` 决定界面文案**，`CHAPTER.language` 只决定音频目录。英文版必须
+    `<html lang="en">`，否则画面英文、封面按钮还是「播放」。
+
+### 4.4 worker 相关
+13. **并发上限 3**：一次性派 8 条会让执行器整体挂掉（8 条同时 `executor_lost`）。
+14. **派活前先探活**：一条「只回 ok」的任务，60 秒不回就自己上。
+15. **worker 的产出质量可核**：mark 位置偏差 0.012–0.027，画面串 100% 逐字命中，
+    而且它两次主动纠正了我在派活简报里写反的章节标题。
+
+## 五、工具清单（`algorithms/en/` 与 `algorithms/scripts/`）
+
+| 文件 | 作用 |
+|---|---|
+| `en/build_audio.py <ch>` | 英文 TTS（en-US-AndrewNeural）+ WordBoundary 时间轴 |
+| `en/pad_tail.py <ch> [--ratio R] [--check]` | 按「最晚 mark 占 dur」自适应补/裁尾部静音 |
+| `en/merge_parts.py <ch>` | 分段旁白合并 + 四重校验（段数 / mark 顺序 / 中文 / 重排） |
+| `en/build_index.py` | 英文目录页从各章 timings 自动生成 |
+| `en/pipeline.sh <ch...>` | 音频 → 装配 → 门禁 一条命令 |
+| `scripts/build-en-chapter.js <ch>` | 按 strings.en.json 装配（倒序替换 / 路径 / 钳位 / 残留检查） |
+| `scripts/build-course-seo.js` | robots + sitemap + 中文目录页的 `<noscript>` 静态索引 |
+| `scripts/play-smoke.js <ch...>` | 真实播放冒烟（含界面语言检查） |
+
+## 六、门禁六项（每章必须全绿）
+
+`verify_ch`（比值/覆盖/变色）· `visual-audit --strict`（重叠/出界/原点）·
+`dead-elements`（从未显示）· `contrast-audit`（WCAG <2.0）·
+`play-smoke`（真实播放 + 界面语言）· `tween-args`（t0/dur 写反）
+
+另有 `ship-check.js chNN` 一键跑 11 项（含音频真实性、timings 格式、目录登记、DESIGN.md 对账），
+但 `ship-check` 的目录登记/设计文档两项对 `en/chNN` 不适用，英文版用上面六项。

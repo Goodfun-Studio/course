@@ -1,0 +1,16 @@
+{
+  "__title": "Segment Intersection",
+  "intro": "In map drawing, collision detection for games, and CAD design, we constantly need to decide whether two line segments intersect. That is a foundational problem in computational geometry.",
+  "problem-def": "Two segments, determined by four endpoints. The question: do these two segments intersect? We want an efficient and accurate test.",
+  "cross-product": "The cross product is the key tool. The cross product of two vectors reveals which way you turn: positive means counter-clockwise, negative means clockwise.",
+  "segment-intersection-demo": "The core is the straddle test. Compute which side each segment's endpoints fall on for the other segment. If both straddle, the segments intersect.",
+  "special-cases": "Special cases matter: when segments are collinear, check whether they overlap. Shared endpoints count as intersecting. None of these can be skipped.",
+  "quick-reject": "A bounding-box test prunes early. Compare the two segments' bounding boxes. If the boxes do not overlap, the segments cannot intersect.",
+  "multi-segments": "In practice you must test many segments against each other. Brute force costs O of n squared comparisons. We need something better.",
+  "sweep-line-demo": "The sweep line is the classic answer. Imagine a vertical line sweeping the plane left to right, keeping the set of segments it currently crosses.",
+  "sweep-events": "Handle events at each endpoint: a left endpoint joins the active set, a right endpoint leaves it. Only check neighbouring segments for intersection.",
+  "complexity": "The sweep line runs in O of n log n plus k, where k counts intersections. Space is O of n. Far better than brute force.",
+  "applications": "Segment intersection is widely used: map rendering avoids overlapping roads, games test bullet collisions, CAD validates designs.",
+  "advanced": "Bentley-Ottmann handles the harder cases. It supports polygon boolean operations and reports every intersection point. That is the industrial version.",
+  "summary": "Segment intersection is a cornerstone of computational geometry. With the cross-product test and the sweep line, most geometric problems become tractable."
+}

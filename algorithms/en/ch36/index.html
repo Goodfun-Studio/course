@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 36 · Segment Intersection</title>
+<link rel="stylesheet" href="../../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../../lib/engine.js"></script>
+<script src="../../lib/math.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 36, title: 'Segment Intersection', language: 'en', minutes: 2 };
+
+/* ---------- colours ---------- */
+const SEGMENT_COLOR = '#3498db';      // 蓝色（线段）
+const POINT_COLOR = '#e74c3c';        // 红色（端点）
+const VECTOR_COLOR = '#f39c12';       // 橙色（向量）
+const CROSS_COLOR = '#2ecc71';        // 绿色（叉积/相交）
+const SWEEP_COLOR = '#9b59b6';        // 紫色（sweep line）
+const ACTIVE_COLOR = '#e67e22';       // 深橙（活动线段）
+const BBOX_COLOR = '#95a5a6';         // 灰色（包围盒）
+const DIM_COLOR = '#7f8c8d';          // 暗灰（辅助）
+
+/* ---------- helper functions ---------- */
+function drawSegment(p, x1, y1, x2, y2, color, width = 3) {
+  return L(p, x1, y1, x2, y2, { stroke: color, 'stroke-width': width, o: 0 });
+}
+
+function drawPoint(p, x, y, color, r = 6) {
+  return C(p, x, y, r, { fill: color, o: 0 });
+}
+
+function drawArrow(p, x1, y1, x2, y2, color) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.sqrt(dx * dx + dy * dy);
+  const ux = dx / len;
+  const uy = dy / len;
+  
+  const arrowLen = 12;
+  const arrowWidth = 8;
+  
+  const line = L(p, x1, y1, x2, y2, { stroke: color, 'stroke-width': 2, o: 0 });
+  
+  const ax = x2 - arrowLen * ux + arrowWidth * uy;
+  const ay = y2 - arrowLen * uy - arrowWidth * ux;
+  const bx = x2 - arrowLen * ux - arrowWidth * uy;
+  const by = y2 - arrowLen * uy + arrowWidth * ux;
+  
+  const arrow = Poly(p, [x2, y2, ax, ay, bx, by], { fill: color, o: 0 });
+  
+  return { line, arrow };
+}
+
+function drawBBox(p, x1, y1, x2, y2, color) {
+  const minX = Math.min(x1, x2);
+  const maxX = Math.max(x1, x2);
+  const minY = Math.min(y1, y2);
+  const maxY = Math.max(y1, y2);
+  
+  // o: 0 作为「起始不透明度」必须走 put：mk 只 setAttribute，SVG 没 o 属性，
+  // 写在 attrs 里等于没写，线会从第 0 帧就实色，调用方 tw(..,{o:1}) 的起点也变成默认的 1。
+  return put(mk('rect', {
+    x: minX, y: minY, width: maxX - minX, height: maxY - minY,
+    stroke: color, 
+    'stroke-width': 2, 
+    'stroke-dasharray': '5,5',
+    fill: 'none'
+  }, p), { o: 0 });
+}
+
+/* ---------- beats ---------- */
+
+/* ---------- helpers ---------- */
+function L(parent, x1, y1, x2, y2, attrs = {}) {
+  return mk('line', Object.assign({ x1, y1, x2, y2 }, attrs), parent);
+}
+
+
+/* ---------- helpers ---------- */
+function C(parent, x, y, r, attrs = {}) {
+  return mk('circle', Object.assign({ cx: x, cy: y, r }, attrs), parent);
+}
+
+
+function Poly(parent, pts, attrs = {}){
+  const points = [];
+  for (let i = 0; i < pts.length; i += 2) points.push(`${pts[i]},${pts[i+1]}`);
+  return mk('polygon', Object.assign({ points: points.join(' ') }, attrs), parent);
+}
+
+let BEATS = [
+
+['intro', 'The problem', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Segment Intersection', { x: 800, y: 100, size: 56, weight: 700, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6, out);
+  
+  const subtitle = T(p, 'Line Segment Intersection', { x: 800, y: 170, size: 30, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(subtitle, { o: 1 }, Math.min(0.91, 11.72), 0.5);
+  
+  const app1 = T(p, 'Where it is used', { x: 300, y: 260, size: 36, fill: CROSS_COLOR, weight: 600, o: 0 });
+  tw(app1, { o: 1 }, Math.min(2.83, 11.72), 0.6);
+  
+  const case1 = T(p, '• map drawing: road networks', { x: 320, y: 330, size: 28, fill: COL.chalk, o: 0 });
+  tw(case1, { o: 1 }, Math.min(4.3, 11.72), 0.5);
+  
+  const case2 = T(p, '• collision: game physics', { x: 320, y: 390, size: 28, fill: COL.chalk, o: 0 });
+  tw(case2, { o: 1 }, Math.min(5.89, 11.72), 0.5);
+  
+  const case3 = T(p, '• CAD: design validation', { x: 320, y: 450, size: 28, fill: COL.chalk, o: 0 });
+  tw(case3, { o: 1 }, Math.min(7.47, 11.72), 0.5);
+  
+  const seg1 = drawSegment(p, 1000, 300, 1350, 450, SEGMENT_COLOR);
+  tw(seg1, { o: 1 }, Math.min(9.06, 11.72), 0.6);
+  
+  const seg2 = drawSegment(p, 1050, 450, 1400, 300, POINT_COLOR);
+  tw(seg2, { o: 1 }, Math.min(10.19, 11.72), 0.6);
+  
+  const intersect = T(p, 'intersect?', { x: 1200, y: 500, size: 32, fill: CROSS_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  tw(intersect, { o: 1 }, Math.min(11.89, 11.72), 0.7);
+}],
+
+['problem-def', 'Definition', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Definition', { x: 800, y: 80, size: 52, weight: 600, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6, out);
+  
+  const p1 = drawPoint(p, 300, 250, POINT_COLOR);
+  const p1Label = T(p, 'P1', { x: 280, y: 245, size: 24, fill: POINT_COLOR, anchor: 'end', o: 0 });
+  tw(p1, { o: 1 }, Math.min(1.37, 8.53), 0.4);
+  tw(p1Label, { o: 1 }, Math.min(1.37, 8.53), 0.4);
+  
+  const p2 = drawPoint(p, 600, 450, POINT_COLOR);
+  const p2Label = T(p, 'P2', { x: 620, y: 455, size: 24, fill: POINT_COLOR, o: 0 });
+  tw(p2, { o: 1 }, Math.min(2.01, 8.53), 0.4);
+  tw(p2Label, { o: 1 }, Math.min(2.01, 8.53), 0.4);
+  
+  const seg1 = drawSegment(p, 300, 250, 600, 450, SEGMENT_COLOR);
+  tw(seg1, { o: 1 }, Math.min(2.74, 8.53), 0.5);
+  const seg1Label = T(p, 'segment 1', { x: 450, y: 320, size: 26, fill: SEGMENT_COLOR, anchor: 'middle', o: 0 });
+  tw(seg1Label, { o: 1 }, Math.min(3.2, 8.53), 0.4);
+  
+  const p3 = drawPoint(p, 550, 250, '#e67e22');
+  const p3Label = T(p, 'P3', { x: 530, y: 245, size: 24, fill: '#e67e22', anchor: 'end', o: 0 });
+  tw(p3, { o: 1 }, Math.min(4.57, 8.53), 0.4);
+  tw(p3Label, { o: 1 }, Math.min(4.57, 8.53), 0.4);
+  
+  const p4 = drawPoint(p, 350, 450, '#e67e22');
+  const p4Label = T(p, 'P4', { x: 330, y: 455, size: 24, fill: '#e67e22', anchor: 'end', o: 0 });
+  tw(p4, { o: 1 }, Math.min(5.21, 8.53), 0.4);
+  tw(p4Label, { o: 1 }, Math.min(5.21, 8.53), 0.4);
+  
+  const seg2 = drawSegment(p, 550, 250, 350, 450, '#e67e22');
+  tw(seg2, { o: 1 }, Math.min(5.95, 8.53), 0.5);
+  const seg2Label = T(p, 'segment 2', { x: 450, y: 380, size: 26, fill: '#e67e22', anchor: 'middle', o: 0 });
+  tw(seg2Label, { o: 1 }, Math.min(6.4, 8.53), 0.4);
+  
+  const question = T(p, 'do they intersect?', { x: 800, y: 300, size: 40, fill: CROSS_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  tw(question, { o: 1 }, Math.min(7.78, 8.53), 0.6);
+  
+  const method = T(p, 'Method: cross product + straddle test', { x: 800, y: 400, size: 32, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(method, { o: 1 }, Math.min(9.15, 8.53), 0.7);
+}],
+
+['cross-product', 'What the cross product means', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'The cross product gives the turn', { x: 800, y: 80, size: 52, weight: 600, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6, out);
+  
+  const origin = drawPoint(p, 400, 400, POINT_COLOR);
+  const originLabel = T(p, 'O', { x: 380, y: 405, size: 24, fill: POINT_COLOR, anchor: 'end', o: 0 });
+  tw(origin, { o: 1 }, Math.min(0.88, 9.56), 0.4);
+  tw(originLabel, { o: 1 }, Math.min(0.88, 9.56), 0.4);
+  
+  const vecA = drawArrow(p, 400, 400, 600, 300, VECTOR_COLOR);
+  tw(vecA.line, { o: 1 }, Math.min(1.76, 9.56), 0.5);
+  tw(vecA.arrow, { o: 1 }, Math.min(1.76, 9.56), 0.5);
+  const vecALabel = T(p, 'vector A', { x: 650, y: 295, size: 26, fill: VECTOR_COLOR, o: 0 });
+  tw(vecALabel, { o: 1 }, Math.min(2.2, 9.56), 0.4);
+  
+  const vecB = drawArrow(p, 400, 400, 550, 500, CROSS_COLOR);
+  tw(vecB.line, { o: 1 }, Math.min(3.08, 9.56), 0.5);
+  tw(vecB.arrow, { o: 1 }, Math.min(3.08, 9.56), 0.5);
+  const vecBLabel = T(p, 'vector B', { x: 600, y: 505, size: 26, fill: CROSS_COLOR, o: 0 });
+  tw(vecBLabel, { o: 1 }, Math.min(3.52, 9.56), 0.4);
+  
+  const formula = T(p, 'A × B = Ax·By - Ay·Bx', { x: 1100, y: 280, size: 30, fill: COL.chalk, family: 'monospace', o: 0 });
+  tw(formula, { o: 1 }, Math.min(4.85, 9.56), 0.6);
+  
+  const positive = T(p, '> 0: B left of A (counter-clockwise)', { x: 1050, y: 350, size: 26, fill: CROSS_COLOR, o: 0 });
+  tw(positive, { o: 1 }, Math.min(6.17, 9.56), 0.5);
+  
+  const negative = T(p, '< 0: B right of A (clockwise)', { x: 1050, y: 410, size: 26, fill: POINT_COLOR, o: 0 });
+  tw(negative, { o: 1 }, Math.min(7.49, 9.56), 0.5);
+  
+  const zero = T(p, '= 0: collinear', { x: 1050, y: 470, size: 26, fill: DIM_COLOR, o: 0 });
+  tw(zero, { o: 1 }, Math.min(8.81, 9.56), 0.5);
+  
+  const arc = L(p, 500, 350, 480, 450, { stroke: CROSS_COLOR, 'stroke-width': 2, 'stroke-dasharray': '3,3', o: 0 });
+  tw(arc, { o: 1 }, Math.min(9.69, 9.56), 0.5);
+}],
+
+['segment-intersection-demo', 'Straddle test animation', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Straddle test', { x: 800, y: 70, size: 48, weight: 600, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.05, 0.5, out);
+  
+  // segment 1: P1(200,250) to P2(600,250)
+  const p1 = drawPoint(p, 200, 250, POINT_COLOR, 7);
+  const p1Label = T(p, 'P1', { x: 180, y: 255, size: 22, fill: POINT_COLOR, anchor: 'end', o: 0 });
+  tw(p1, { o: 1 }, 0.4, 0.4);
+  tw(p1Label, { o: 1 }, 0.4, 0.4);
+  
+  const p2 = drawPoint(p, 600, 250, POINT_COLOR, 7);
+  const p2Label = T(p, 'P2', { x: 620, y: 255, size: 22, fill: POINT_COLOR, o: 0 });
+  tw(p2, { o: 1 }, Math.min(0.57, 8.58), 0.4);
+  tw(p2Label, { o: 1 }, Math.min(0.57, 8.58), 0.4);
+  
+  const seg1 = drawSegment(p, 200, 250, 600, 250, SEGMENT_COLOR, 4);
+  tw(seg1, { o: 1 }, Math.min(0.79, 8.58), 0.5);
+  
+  // segment 2: P3(300,150) to P4(500,350)
+  const p3 = drawPoint(p, 300, 150, ACTIVE_COLOR, 7);
+  const p3Label = T(p, 'P3', { x: 280, y: 145, size: 22, fill: ACTIVE_COLOR, anchor: 'end', o: 0 });
+  tw(p3, { o: 1 }, Math.min(1.23, 8.58), 0.4);
+  tw(p3Label, { o: 1 }, Math.min(1.23, 8.58), 0.4);
+  
+  const p4 = drawPoint(p, 500, 350, ACTIVE_COLOR, 7);
+  const p4Label = T(p, 'P4', { x: 520, y: 355, size: 22, fill: ACTIVE_COLOR, o: 0 });
+  tw(p4, { o: 1 }, Math.min(1.45, 8.58), 0.4);
+  tw(p4Label, { o: 1 }, Math.min(1.45, 8.58), 0.4);
+  
+  const seg2 = drawSegment(p, 300, 150, 500, 350, ACTIVE_COLOR, 4);
+  tw(seg2, { o: 1 }, Math.min(1.67, 8.58), 0.5);
+  
+  // 向量P1P2
+  const vec12 = drawArrow(p, 250, 300, 450, 300, VECTOR_COLOR);
+  tw(vec12.line, { o: 1 }, Math.min(2.19, 8.58), 0.4);
+  tw(vec12.arrow, { o: 1 }, Math.min(2.19, 8.58), 0.4);
+  const vec12Label = T(p, 'P1P2', { x: 350, y: 315, size: 20, fill: VECTOR_COLOR, anchor: 'middle', o: 0 });
+  tw(vec12Label, { o: 1 }, Math.min(2.37, 8.58), 0.3);
+  
+  // 向量P1P3
+  const vec13 = drawArrow(p, 250, 380, 350, 330, CROSS_COLOR);
+  tw(vec13.line, { o: 1 }, Math.min(2.72, 8.58), 0.4);
+  tw(vec13.arrow, { o: 1 }, Math.min(2.72, 8.58), 0.4);
+  const vec13Label = T(p, 'P1P3', { x: 250, y: 390, size: 20, fill: CROSS_COLOR, o: 0 });
+  tw(vec13Label, { o: 1 }, Math.min(2.89, 8.58), 0.3);
+  
+  const cross1 = T(p, 'P1P2 × P1P3 > 0', { x: 900, y: 200, size: 26, fill: CROSS_COLOR, family: 'monospace', o: 0 });
+  tw(cross1, { o: 1 }, Math.min(3.29, 8.58), 0.5);
+  tw(vec13.line, { o: 0.3 }, Math.min(3.73, 8.58), 0.3);
+  tw(vec13.arrow, { o: 0.3 }, Math.min(3.73, 8.58), 0.3);
+  tw(vec13Label, { o: 0.3 }, Math.min(3.73, 8.58), 0.3);
+  
+  // 向量P1P4
+  const vec14 = drawArrow(p, 250, 380, 480, 410, POINT_COLOR);
+  tw(vec14.line, { o: 1 }, Math.min(3.94, 8.58), 0.4);
+  tw(vec14.arrow, { o: 1 }, Math.min(3.94, 8.58), 0.4);
+  const vec14Label = T(p, 'P1P4', { x: 480, y: 425, size: 20, fill: POINT_COLOR, o: 0 });
+  tw(vec14Label, { o: 1 }, Math.min(4.12, 8.58), 0.3);
+  
+  const cross2 = T(p, 'P1P2 × P1P4 < 0', { x: 900, y: 260, size: 26, fill: POINT_COLOR, family: 'monospace', o: 0 });
+  tw(cross2, { o: 1 }, Math.min(4.6, 8.58), 0.5);
+  
+  const straddle1 = T(p, '✓ P3, P4 on opposite sides of segment 1', { x: 900, y: 330, size: 28, fill: CROSS_COLOR, weight: 600, o: 0 });
+  tw(straddle1, { o: 1 }, Math.min(5.17, 8.58), 0.6);
+  // 判定“两侧跨立”成立时，两条线段本身变绿（原来看不出结论已经成立）
+  tw(seg1, { c_stroke: CROSS_COLOR }, Math.min(5.17, 8.58), 0.5);
+  tw(seg2, { c_stroke: CROSS_COLOR }, Math.min(5.17, 8.58), 0.5);
+  tw(p3, { c_fill: CROSS_COLOR }, Math.min(5.17, 8.58), 0.5);
+  tw(p4, { c_fill: CROSS_COLOR }, Math.min(5.17, 8.58), 0.5);
+  
+  // 清理向量，测试反向
+  tw(vec12.line, { o: 0 }, Math.min(5.7, 8.58), 0.2);
+  tw(vec12.arrow, { o: 0 }, Math.min(5.7, 8.58), 0.2);
+  tw(vec12Label, { o: 0 }, Math.min(5.7, 8.58), 0.2);
+  tw(vec14.line, { o: 0 }, Math.min(5.7, 8.58), 0.2);
+  tw(vec14.arrow, { o: 0 }, Math.min(5.7, 8.58), 0.2);
+  tw(vec14Label, { o: 0 }, Math.min(5.7, 8.58), 0.2);
+  
+  // 向量P3P4
+  const vec34 = drawArrow(p, 750, 300, 950, 300, '#9b59b6');
+  tw(vec34.line, { o: 1 }, Math.min(5.92, 8.58), 0.4);
+  tw(vec34.arrow, { o: 1 }, Math.min(5.92, 8.58), 0.4);
+  const vec34Label = T(p, 'P3P4', { x: 850, y: 315, size: 20, fill: '#9b59b6', anchor: 'middle', o: 0 });
+  tw(vec34Label, { o: 1 }, Math.min(6.09, 8.58), 0.3);
+  
+  const cross3 = T(p, 'P3P4 × P3P1 and P3P4 × P3P2', { x: 1100, y: 380, size: 24, fill: COL.chalk, o: 0 });
+  tw(cross3, { o: 1 }, Math.min(6.49, 8.58), 0.5);
+  
+  const straddle2 = T(p, '✓ P1, P2 on opposite sides of segment 2', { x: 1100, y: 440, size: 28, fill: CROSS_COLOR, weight: 600, o: 0 });
+  tw(straddle2, { o: 1 }, Math.min(7.01, 8.58), 0.6);
+  tw(seg1, { c_stroke: CROSS_COLOR }, Math.min(7.01, 8.58), 0.4);
+  tw(seg2, { c_stroke: CROSS_COLOR }, Math.min(7.01, 8.58), 0.4);
+  
+  // 交点
+  const intersectPt = drawPoint(p, 400, 250, '#ffeb3b', 10);
+  tw(intersectPt, { o: 1 }, Math.min(7.67, 8.58), 0.5, out);
+  tw(intersectPt, { r: 15 }, Math.min(7.89, 8.58), 0.4, out);
+  tw(intersectPt, { r: 10 }, Math.min(8.11, 8.58), 0.3);
+  
+  const result = T(p, 'Both straddle ⇒ they intersect!', { x: 800, y: 550, size: 40, fill: CROSS_COLOR, anchor: 'middle', weight: 700, o: 0 });
+  tw(result, { o: 1 }, Math.min(8.33, 8.58), 0.7, out);
+}],
+
+['special-cases', 'Special cases', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Edge cases', { x: 800, y: 80, size: 52, weight: 600, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.07, 0.6, out);
+  
+  // 共线情况
+  const case1Title = T(p, 'Case 1: collinear', { x: 300, y: 200, size: 32, fill: VECTOR_COLOR, weight: 600, o: 0 });
+  tw(case1Title, { o: 1 }, Math.min(1.28, 8.98), 0.5);
+  
+  const collinear1 = drawSegment(p, 200, 280, 400, 280, SEGMENT_COLOR, 4);
+  const collinear2 = drawSegment(p, 350, 280, 550, 280, ACTIVE_COLOR, 4);
+  tw(collinear1, { o: 1 }, Math.min(1.91, 8.98), 0.4);
+  tw(collinear2, { o: 1 }, Math.min(2.23, 8.98), 0.4);
+  
+  const overlap = T(p, 'check whether the projections overlap', { x: 375, y: 330, size: 24, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(overlap, { o: 1 }, Math.min(2.87, 8.98), 0.5);
+  
+  // 端点重合
+  const case2Title = T(p, 'Case 2: shared endpoint', { x: 300, y: 420, size: 32, fill: POINT_COLOR, weight: 600, o: 0 });
+  tw(case2Title, { o: 1 }, Math.min(4.15, 8.98), 0.5);
+  
+  const touch1 = drawSegment(p, 200, 500, 400, 500, SEGMENT_COLOR, 4);
+  const touch2 = drawSegment(p, 400, 500, 550, 600, ACTIVE_COLOR, 4);
+  tw(touch1, { o: 1 }, Math.min(4.79, 8.98), 0.4);
+  tw(touch2, { o: 1 }, Math.min(5.1, 8.98), 0.4);
+  
+  const touchPt = drawPoint(p, 400, 500, '#ffeb3b', 8);
+  tw(touchPt, { o: 1 }, Math.min(5.61, 8.98), 0.4, out);
+  
+  const touchLabel = T(p, 'counts as intersecting', { x: 375, y: 550, size: 24, fill: CROSS_COLOR, anchor: 'middle', o: 0 });
+  tw(touchLabel, { o: 1 }, Math.min(6.06, 8.98), 0.5);
+  
+  // 平行不相交
+  const case3Title = T(p, 'Case 3: parallel', { x: 1100, y: 200, size: 32, fill: DIM_COLOR, weight: 600, o: 0 });
+  tw(case3Title, { o: 1 }, Math.min(7.02, 8.98), 0.5);
+  
+  const parallel1 = drawSegment(p, 900, 280, 1100, 280, SEGMENT_COLOR, 4);
+  const parallel2 = drawSegment(p, 920, 340, 1120, 340, ACTIVE_COLOR, 4);
+  tw(parallel1, { o: 1 }, Math.min(7.66, 8.98), 0.4);
+  tw(parallel2, { o: 1 }, Math.min(7.98, 8.98), 0.4);
+  
+  const noIntersect = T(p, 'cross product 0, no overlap', { x: 1010, y: 390, size: 24, fill: DIM_COLOR, anchor: 'middle', o: 0 });
+  tw(noIntersect, { o: 1 }, Math.min(8.61, 8.98), 0.5);
+}],
+
+['quick-reject', 'Bounding-box rejection', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Bounding-box pruning', { x: 800, y: 80, size: 52, weight: 600, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.05, 0.6, out);
+  
+  const idea = T(p, 'Idea: test the boxes first', { x: 800, y: 170, size: 32, fill: VECTOR_COLOR, anchor: 'middle', o: 0 });
+  tw(idea, { o: 1 }, Math.min(0.81, 8.91), 0.6);
+  
+  // segment 1
+  const seg1 = drawSegment(p, 250, 250, 550, 400, SEGMENT_COLOR, 4);
+  tw(seg1, { o: 1 }, Math.min(1.63, 8.91), 0.5);
+  
+  const bbox1 = drawBBox(p, 250, 250, 550, 400, BBOX_COLOR);
+  tw(bbox1, { o: 1 }, Math.min(2.19, 8.91), 0.6);
+  
+  const bbox1Label = T(p, 'box 1', { x: 400, y: 440, size: 24, fill: BBOX_COLOR, anchor: 'middle', o: 0 });
+  tw(bbox1Label, { o: 1 }, Math.min(2.44, 8.91), 0.4);
+  
+  // segment 2（相交情况）
+  const seg2a = drawSegment(p, 300, 150, 500, 450, ACTIVE_COLOR, 4);
+  tw(seg2a, { o: 1 }, Math.min(3.25, 8.91), 0.5);
+  
+  const bbox2a = drawBBox(p, 300, 150, 500, 450, BBOX_COLOR);
+  tw(bbox2a, { o: 1 }, Math.min(3.81, 8.91), 0.6);
+  
+  const check1 = T(p, 'boxes overlap ⇒ keep testing', { x: 400, y: 520, size: 28, fill: CROSS_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  tw(check1, { o: 1 }, Math.min(4.63, 8.91), 0.7);
+  
+  /* 这一行说的是一条规则（相交 ⇒ 继续检测），不是第一组线框的注解，
+     所以下面换例子时只清线框，规则留在场上 —— 后面 check2 正好和它凑成一正一反。
+     原来连它一起 5.35 秒淡出，0.8 秒的寿命谁也看不清。 */
+  tw(seg2a, { o: 0 }, Math.min(5.44, 8.91), 0.3);
+  tw(bbox2a, { o: 0 }, Math.min(5.44, 8.91), 0.3);
+  
+  const seg2b = drawSegment(p, 700, 250, 1000, 400, POINT_COLOR, 4);
+  tw(seg2b, { o: 1 }, Math.min(6, 8.91), 0.5);
+  
+  const bbox2b = drawBBox(p, 700, 250, 1000, 400, BBOX_COLOR);
+  tw(bbox2b, { o: 1 }, Math.min(6.56, 8.91), 0.6);
+  
+  const check2 = T(p, 'boxes apart ⇒ skip outright', { x: 850, y: 440, size: 28, fill: POINT_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  tw(check2, { o: 1 }, Math.min(7.37, 8.91), 0.7);
+  
+  const efficiency = T(p, 'O(1) pruning of most non-intersections', { x: 800, y: 600, size: 30, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(efficiency, { o: 1 }, Math.min(8.49, 8.91), 0.6);
+}],
+
+['multi-segments', 'Many segments', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Test many segments', { x: 800, y: 80, size: 52, weight: 600, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.07, 0.6, out);
+  
+  // 绘制多条线段
+  const segments = [
+    { x1: 200, y1: 200, x2: 500, y2: 250 },
+    { x1: 300, y1: 150, x2: 350, y2: 400 },
+    { x1: 450, y1: 180, x2: 600, y2: 350 },
+    { x1: 250, y1: 300, x2: 550, y2: 300 },
+    { x1: 400, y1: 250, x2: 500, y2: 420 }
+  ];
+  
+  const segEls = [];
+  segments.forEach((seg, i) => {
+    const el = drawSegment(p, seg.x1, seg.y1, seg.x2, seg.y2, SEGMENT_COLOR, 3);
+    tw(el, { o: 1 }, 1.05 + i * 0.28, 0.4);
+    segEls.push(el);
+  });
+  
+  const count = T(p, '5 segments', { x: 400, y: 480, size: 28, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(count, { o: 1 }, Math.min(2.38, 7.98), 0.5);
+  
+  const brute = T(p, 'Brute force: compare pairs', { x: 1000, y: 220, size: 32, fill: VECTOR_COLOR, weight: 600, o: 0 });
+  tw(brute, { o: 1 }, Math.min(3.57, 7.98), 0.6);
+  
+  const bruteFormula = T(p, 'C(5,2) = 10 comparisons', { x: 1050, y: 290, size: 28, fill: COL.chalk, o: 0 });
+  tw(bruteFormula, { o: 1 }, Math.min(4.46, 7.98), 0.5);
+  
+  const bruteComplexity = T(p, 'time: O(n²)', { x: 1050, y: 350, size: 28, fill: POINT_COLOR, o: 0 });
+  tw(bruteComplexity, { o: 1 }, Math.min(5.35, 7.98), 0.5);
+  
+  const problem = T(p, 'at n = 10000, that is 50 million', { x: 1000, y: 430, size: 26, fill: DIM_COLOR, o: 0 });
+  tw(problem, { o: 1 }, Math.min(6.54, 7.98), 0.6);
+  
+  const solution = T(p, 'Answer: the sweep line', { x: 1000, y: 530, size: 36, fill: CROSS_COLOR, weight: 700, o: 0 });
+  tw(solution, { o: 1 }, Math.min(7.73, 7.98), 0.7, out);
+}],
+
+['sweep-line-demo', 'Sweep line animation', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Sweep line algorithm', { x: 800, y: 60, size: 48, weight: 600, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.05, 0.5, out);
+  
+  // 定义线段（按左端点x坐标排序）
+  const segments = [
+    { x1: 200, y1: 250, x2: 500, y2: 300, id: 'A' },
+    { x1: 250, y1: 400, x2: 550, y2: 380, id: 'B' },
+    { x1: 350, y1: 200, x2: 600, y2: 450, id: 'C' },
+    { x1: 480, y1: 150, x2: 700, y2: 250, id: 'D' }
+  ];
+  
+  const segEls = {};
+  segments.forEach((seg, i) => {
+    const el = drawSegment(p, seg.x1, seg.y1, seg.x2, seg.y2, SEGMENT_COLOR, 3);
+    tw(el, { o: 1 }, 0.55 + i * 0.16, 0.4);
+    segEls[seg.id] = el;
+    
+    const label = T(p, seg.id, { x: seg.x1 - 20, y: seg.y1, size: 22, fill: COL.chalk, o: 0 });
+    tw(label, { o: 1 }, 0.55 + i * 0.16, 0.4);
+  });
+  
+  // sweep line
+  const sweepLine = L(p, 150, 100, 150, 500, { stroke: SWEEP_COLOR, 'stroke-width': 3, o: 0 });
+  tw(sweepLine, { o: 1 }, Math.min(1.47, 8.41), 0.5, out);
+  
+  const sweepLabel = T(p, 'sweep line', { x: 150, y: 80, size: 24, fill: SWEEP_COLOR, anchor: 'middle', o: 0 });
+  tw(sweepLabel, { o: 1 }, Math.min(1.69, 8.41), 0.4);
+  
+  const activeLabel = T(p, 'active set', { x: 1050, y: 150, size: 28, fill: ACTIVE_COLOR, weight: 600, o: 0 });
+  tw(activeLabel, { o: 1 }, Math.min(2.18, 8.41), 0.5);
+  
+  const activeSet = T(p, '{ }', { x: 1050, y: 210, size: 32, fill: COL.chalk, family: 'monospace', o: 0 });
+  tw(activeSet, { o: 1 }, Math.min(2.4, 8.41), 0.4);
+  
+  let t = 3.3;
+  
+  // 扫到A的左端点
+  tw(sweepLine, { x1: 200, x2: 200 }, t, 0.6);
+  tw(sweepLabel, { x: 200 }, t, 0.6);
+  tw(segEls.A, { c_stroke: ACTIVE_COLOR, 'stroke-width': 5 }, t + 0.38, 0.4);
+  tw(activeSet, { o: 0 }, t + 0.34, 0.2);
+  const activeSet1 = T(p, '{ A }', { x: 1050, y: 210, size: 32, fill: ACTIVE_COLOR, family: 'monospace', o: 0 });
+  tw(activeSet1, { o: 1 }, t + 0.60, 0.4);
+  t += 1.1;
+  
+  // 扫到B的左端点
+  tw(sweepLine, { x1: 250, x2: 250 }, t, 0.6);
+  tw(sweepLabel, { x: 250 }, t, 0.6);
+  tw(segEls.B, { c_stroke: ACTIVE_COLOR, 'stroke-width': 5 }, t + 0.38, 0.4);
+  tw(activeSet1, { o: 0 }, t + 0.34, 0.2);
+  const activeSet2 = T(p, '{ A, B }', { x: 1050, y: 210, size: 32, fill: ACTIVE_COLOR, family: 'monospace', o: 0 });
+  tw(activeSet2, { o: 1 }, t + 0.60, 0.4);
+  
+  /* 「检测 …」这一行是随sweep line推进而换的读数：原来每次新建一枚 text、下一拍就淡出，
+     每枚只有 0.5 秒寿命（10 点采样必然漏采，人也只看到一闪）。
+     改成一个元素换文字，读数连续，和左边活动集合同步。 */
+  const checkLine = T(p, '', { x: 1050, y: 270, size: 26, fill: CROSS_COLOR, o: 0 });
+  tw(checkLine, { o: 1, _text: 'check A-B' }, t + 0.71, 0.4);
+  t += 1.2;
+  
+  // 扫到C的左端点
+  tw(sweepLine, { x1: 350, x2: 350 }, t, 0.6);
+  tw(sweepLabel, { x: 350 }, t, 0.6);
+  tw(segEls.C, { c_stroke: ACTIVE_COLOR, 'stroke-width': 5 }, t + 0.38, 0.4);
+  tw(activeSet2, { o: 0 }, t + 0.34, 0.2);
+  const activeSet3 = T(p, '{ A, B, C }', { x: 1050, y: 210, size: 30, fill: ACTIVE_COLOR, family: 'monospace', o: 0 });
+  tw(activeSet3, { o: 1 }, t + 0.60, 0.4);
+  
+  tw(checkLine, { _text: 'check B-C, A-C' }, t + 0.71);
+  
+  // 标记交点
+  const intersect1 = drawPoint(p, 380, 320, '#ffeb3b', 8);
+  tw(intersect1, { o: 1 }, t + 1.1, 0.4, out);
+  t += 1.53;
+  
+  // 扫到D的左端点
+  tw(sweepLine, { x1: 480, x2: 480 }, t, 0.6);
+  tw(sweepLabel, { x: 480 }, t, 0.6);
+  tw(segEls.D, { c_stroke: ACTIVE_COLOR, 'stroke-width': 5 }, t + 0.38, 0.4);
+  tw(activeSet3, { o: 0 }, t + 0.34, 0.2);
+  const activeSet4 = T(p, '{ A, B, C, D }', { x: 1050, y: 210, size: 28, fill: ACTIVE_COLOR, family: 'monospace', o: 0 });
+  tw(activeSet4, { o: 1 }, t + 0.60, 0.4);
+  t += 1.1;
+  
+  // 扫到A的右端点
+  tw(sweepLine, { x1: 500, x2: 500 }, t, 0.6);
+  tw(sweepLabel, { x: 500 }, t, 0.6);
+  tw(segEls.A, { c_stroke: DIM_COLOR, 'stroke-width': 3 }, t + 0.38, 0.4);
+  tw(activeSet4, { o: 0 }, t + 0.34, 0.2);
+  const activeSet5 = T(p, '{ B, C, D }', { x: 1050, y: 210, size: 30, fill: ACTIVE_COLOR, family: 'monospace', o: 0 });
+  tw(activeSet5, { o: 1 }, t + 0.60, 0.4);
+  
+  tw(checkLine, { _text: 'remove A', c_fill: DIM_COLOR }, t + 0.66);
+  t += 1.1;
+  
+  const summary = T(p, 'only check neighbours', { x: 1050, y: 380, size: 28, fill: CROSS_COLOR, weight: 600, o: 0 });
+  tw(summary, { o: 1 }, Math.min(t, dur - 2.0), 0.6);   // 手写时间轴可能超出 dur（英文旁白更短时）
+}],
+
+['sweep-events', 'Event handling', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Processing events', { x: 800, y: 80, size: 52, weight: 600, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.07, 0.6, out);
+  
+  const event1 = T(p, 'Event 1: left endpoint', { x: 300, y: 200, size: 34, fill: CROSS_COLOR, weight: 600, o: 0 });
+  tw(event1, { o: 1 }, Math.min(1.41, 8.74), 0.5);
+  
+  const action1 = T(p, '• add the segment to the active set', { x: 320, y: 260, size: 26, fill: COL.chalk, o: 0 });
+  tw(action1, { o: 1 }, Math.min(2.12, 8.74), 0.5);
+  
+  const action2 = T(p, '• check it against neighbours', { x: 320, y: 310, size: 26, fill: COL.chalk, o: 0 });
+  tw(action2, { o: 1 }, Math.min(2.82, 8.74), 0.5);
+  
+  const event2 = T(p, 'Event 2: right endpoint', { x: 300, y: 390, size: 34, fill: POINT_COLOR, weight: 600, o: 0 });
+  tw(event2, { o: 1 }, Math.min(4.24, 8.74), 0.5);
+  
+  const action3 = T(p, '• remove the segment from the set', { x: 320, y: 450, size: 26, fill: COL.chalk, o: 0 });
+  tw(action3, { o: 1 }, Math.min(4.94, 8.74), 0.5);
+  
+  const action4 = T(p, '• check the new neighbours', { x: 320, y: 500, size: 26, fill: COL.chalk, o: 0 });
+  tw(action4, { o: 1 }, Math.min(5.65, 8.74), 0.5);
+  
+  const dataStruct = T(p, 'Data structures', { x: 1000, y: 200, size: 34, fill: VECTOR_COLOR, weight: 600, o: 0 });
+  tw(dataStruct, { o: 1 }, Math.min(7.06, 8.74), 0.5);
+  
+  const heap = T(p, '• event queue: priority queue', { x: 1020, y: 270, size: 26, fill: COL.chalk, o: 0 });
+  tw(heap, { o: 1 }, Math.min(7.77, 8.74), 0.5);
+  
+  const bst = T(p, '• active set: balanced tree', { x: 1020, y: 330, size: 26, fill: COL.chalk, o: 0 });
+  tw(bst, { o: 1 }, Math.min(8.47, 8.74), 0.5);
+  
+  const order = T(p, '• ordered by y', { x: 1020, y: 390, size: 26, fill: COL.chalk, o: 0 });
+  tw(order, { o: 1 }, Math.min(9.18, 8.74), 0.5);
+}],
+
+['complexity', 'Complexity', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Complexity analysis', { x: 800, y: 100, size: 52, weight: 600, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.07, 0.6, out);
+  
+  const timeTitle = T(p, 'Time', { x: 400, y: 220, size: 36, fill: CROSS_COLOR, weight: 600, o: 0 });
+  tw(timeTitle, { o: 1 }, Math.min(1.16, 8.72), 0.6);
+  
+  const sort = T(p, '• sort events: O(n log n)', { x: 420, y: 290, size: 28, fill: COL.chalk, o: 0 });
+  tw(sort, { o: 1 }, Math.min(2.03, 8.72), 0.5);
+  
+  const process = T(p, '• process events: O(n log n)', { x: 420, y: 350, size: 28, fill: COL.chalk, o: 0 });
+  tw(process, { o: 1 }, Math.min(2.9, 8.72), 0.5);
+  
+  const report = T(p, '• report intersections: O(k)', { x: 420, y: 410, size: 28, fill: COL.chalk, o: 0 });
+  tw(report, { o: 1 }, Math.min(3.77, 8.72), 0.5);
+  
+  const total = T(p, 'total: O(n log n + k)', { x: 420, y: 490, size: 32, fill: CROSS_COLOR, weight: 600, o: 0 });
+  tw(total, { o: 1 }, Math.min(4.93, 8.72), 0.7);
+  
+  const kNote = T(p, 'k = number of intersections', { x: 420, y: 550, size: 24, fill: DIM_COLOR, o: 0 });
+  tw(kNote, { o: 1 }, Math.min(5.51, 8.72), 0.4);
+  
+  const spaceTitle = T(p, 'Space', { x: 1100, y: 220, size: 36, fill: VECTOR_COLOR, weight: 600, o: 0 });
+  tw(spaceTitle, { o: 1 }, Math.min(6.37, 8.72), 0.6);
+  
+  const queue = T(p, '• event queue: O(n)', { x: 1120, y: 290, size: 28, fill: COL.chalk, o: 0 });
+  tw(queue, { o: 1 }, Math.min(6.95, 8.72), 0.5);
+  
+  const active = T(p, '• active set: O(n)', { x: 1120, y: 350, size: 28, fill: COL.chalk, o: 0 });
+  tw(active, { o: 1 }, Math.min(7.53, 8.72), 0.5);
+  
+  const spaceTotal = T(p, 'total: O(n)', { x: 1120, y: 430, size: 32, fill: VECTOR_COLOR, weight: 600, o: 0 });
+  tw(spaceTotal, { o: 1 }, Math.min(8.4, 8.72), 0.7);
+}],
+
+['applications', 'Where it is used', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Real applications', { x: 800, y: 100, size: 52, weight: 600, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.08, 0.6, out);
+  
+  const app1Title = T(p, '1. map rendering', { x: 300, y: 220, size: 34, fill: SEGMENT_COLOR, weight: 600, o: 0 });
+  tw(app1Title, { o: 1 }, Math.min(1.45, 9.13), 0.5);
+  
+  const app1Desc = T(p, 'find road crossings, optimise drawing', { x: 320, y: 280, size: 26, fill: COL.chalk, o: 0 });
+  tw(app1Desc, { o: 1 }, Math.min(2.21, 9.13), 0.5);
+  
+  const app2Title = T(p, '2. game collision', { x: 300, y: 360, size: 34, fill: ACTIVE_COLOR, weight: 600, o: 0 });
+  tw(app2Title, { o: 1 }, Math.min(3.28, 9.13), 0.5);
+  
+  const app2Desc = T(p, 'bullet paths against walls', { x: 320, y: 420, size: 26, fill: COL.chalk, o: 0 });
+  tw(app2Desc, { o: 1 }, Math.min(4.04, 9.13), 0.5);
+  
+  const app3Title = T(p, '3. CAD design', { x: 300, y: 500, size: 34, fill: CROSS_COLOR, weight: 600, o: 0 });
+  tw(app3Title, { o: 1 }, Math.min(5.12, 9.13), 0.5);
+  
+  const app3Desc = T(p, 'validate designs, avoid overlap', { x: 320, y: 560, size: 26, fill: COL.chalk, o: 0 });
+  tw(app3Desc, { o: 1 }, Math.min(5.87, 9.13), 0.5);
+  
+  const app4Title = T(p, '4. polygon operations', { x: 1000, y: 220, size: 34, fill: VECTOR_COLOR, weight: 600, o: 0 });
+  tw(app4Title, { o: 1 }, Math.min(6.95, 9.13), 0.5);
+  
+  const app4Desc = T(p, 'boolean ops: union, intersection, difference', { x: 1020, y: 280, size: 26, fill: COL.chalk, o: 0 });
+  tw(app4Desc, { o: 1 }, Math.min(7.7, 9.13), 0.5);
+  
+  const app5Title = T(p, '5. path planning', { x: 1000, y: 360, size: 34, fill: POINT_COLOR, weight: 600, o: 0 });
+  tw(app5Title, { o: 1 }, Math.min(8.78, 9.13), 0.5);
+  
+  const app5Desc = T(p, 'obstacle avoidance, visibility graphs', { x: 1020, y: 420, size: 26, fill: COL.chalk, o: 0 });
+  tw(app5Desc, { o: 1 }, Math.min(9.53, 9.13), 0.5);
+}],
+
+['advanced', 'Beyond the basics', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Bentley-Ottmann', { x: 800, y: 100, size: 52, weight: 600, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.06, 0.6, out);
+  
+  const subtitle = T(p, 'industrial strength', { x: 800, y: 170, size: 30, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(subtitle, { o: 1 }, Math.min(0.65, 9.46), 0.5);
+  
+  const feature1 = T(p, '1. reports every intersection', { x: 400, y: 260, size: 32, fill: CROSS_COLOR, weight: 600, o: 0 });
+  tw(feature1, { o: 1 }, Math.min(1.95, 9.46), 0.6);
+  
+  const feature1Desc = T(p, 'not just yes/no: exact coordinates', { x: 420, y: 320, size: 26, fill: COL.chalk, o: 0 });
+  tw(feature1Desc, { o: 1 }, Math.min(2.6, 9.46), 0.5);
+  
+  const feature2 = T(p, '2. handles degeneracies', { x: 400, y: 400, size: 32, fill: VECTOR_COLOR, weight: 600, o: 0 });
+  tw(feature2, { o: 1 }, Math.min(3.9, 9.46), 0.6);
+  
+  const feature2Desc = T(p, 'many segments at one point, collinear overlap', { x: 420, y: 460, size: 26, fill: COL.chalk, o: 0 });
+  tw(feature2Desc, { o: 1 }, Math.min(4.55, 9.46), 0.5);
+  
+  const feature3 = T(p, '3. numerical stability', { x: 400, y: 540, size: 32, fill: ACTIVE_COLOR, weight: 600, o: 0 });
+  tw(feature3, { o: 1 }, Math.min(5.84, 9.46), 0.6);
+  
+  const feature3Desc = T(p, 'exact arithmetic, no floating-point drift', { x: 420, y: 600, size: 26, fill: COL.chalk, o: 0 });
+  tw(feature3Desc, { o: 1 }, Math.min(6.49, 9.46), 0.5);
+  
+  const impl = T(p, 'Production libraries', { x: 1100, y: 260, size: 32, fill: SWEEP_COLOR, weight: 600, o: 0 });
+  tw(impl, { o: 1 }, Math.min(7.79, 9.46), 0.5);
+  
+  const lib1 = T(p, '• CGAL (C++)', { x: 1120, y: 330, size: 28, fill: COL.chalk, o: 0 });
+  tw(lib1, { o: 1 }, Math.min(8.44, 9.46), 0.4);
+  
+  const lib2 = T(p, '• shapely (Python)', { x: 1120, y: 390, size: 28, fill: COL.chalk, o: 0 });
+  tw(lib2, { o: 1 }, Math.min(9.09, 9.46), 0.4);
+  
+  const lib3 = T(p, '• JTS (Java)', { x: 1120, y: 450, size: 28, fill: COL.chalk, o: 0 });
+  tw(lib3, { o: 1 }, Math.min(9.74, 9.46), 0.4);
+}],
+
+['summary', 'Recap', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Segment intersection', { x: 800, y: 100, size: 56, weight: 700, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6, out);
+  
+  const key1 = T(p, 'Core tool: the cross product', { x: 800, y: 220, size: 36, fill: VECTOR_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  tw(key1, { o: 1 }, Math.min(2.27, 9.63), 0.7);
+  
+  const key2 = T(p, 'Basic test: straddling', { x: 800, y: 300, size: 36, fill: CROSS_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  tw(key2, { o: 1 }, Math.min(4.08, 9.63), 0.7);
+  
+  const key3 = T(p, 'Efficient: sweep line O(n log n)', { x: 800, y: 380, size: 36, fill: SWEEP_COLOR, anchor: 'middle', weight: 600, o: 0 });
+  tw(key3, { o: 1 }, Math.min(5.9, 9.63), 0.7);
+  
+  /* 本 beat 旁白 11.5 秒，原来尾巴排到 9 / 11 / 12.5 —— 最后一行完全在 beat 之外，
+     「继续探索」也只剩 0.5 秒。三行一起前移到 8.4 / 9.9 / 10.8。 */
+  const foundation = T(p, 'A cornerstone of computational geometry', { x: 800, y: 490, size: 40, fill: COL.chalk, anchor: 'middle', o: 0 });
+  tw(foundation, { o: 1 }, Math.min(7.62, 9.63), 0.7);
+  
+  const next = T(p, 'Keep exploring geometric algorithms', { x: 800, y: 580, size: 32, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(next, { o: 1 }, Math.min(8.98, 9.63), 0.6);
+  
+  const end = T(p, '🎯', { x: 800, y: 660, size: 60, anchor: 'middle', o: 0 });
+  tw(end, { o: 1 }, Math.min(9.8, 9.63), 0.7, out);
+}]
+
+];
+
+/* ---------- boot ---------- */
+BEATS = BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+window.BEATS = BEATS;
+
+if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
+else boot();
+</script>
+<script src="../../analytics-config.js"></script>
+<script src="../../analytics.js"></script>
+</body>
+</html>

@@ -152,8 +152,11 @@ function scaleAbsoluteTimes(src, ch) {
     // 只有「纯绝对时间」的节才能用拉伸：如果这一节里还有 m('...') 驱动的动画，
     // 字面时间的最大值就不是最后一处动画（ch06 best_case：最大字面 8.0，但 mark 到 97 秒），
     // 拉伸会把整节乘成 11 倍，动画全跑到结尾去。
-    const hasMarks = /\bm\(\s*'[a-z0-9_-]+'\s*\)/.test(block);
-    if (!hasMarks && maxT > 0 && enDur && maxT * factor < 0.85 * enDur) {
+    const hasMarks = /\b[A-Za-z_]\w*\(\s*'[a-z0-9_-]+'\s*\)/.test(block);
+    // 手写时间轴（`let t = 3.3; t += 1.1` 之类）不能整体拉伸：字面量被放大后排到了
+    // 那些未被放大的 `t + 0.34` 之后，顺序就反了（ch36 sweep-line-demo 就是这个坑）。
+    const hasVarTime = /\bt\s*\+=|\bt\s*\+\s*[0-9]/.test(block);
+    if (!hasMarks && !hasVarTime && maxT > 0 && enDur && maxT * factor < 0.85 * enDur) {
       const target = 0.9 * enDur;
       factor = target / maxT;
     }

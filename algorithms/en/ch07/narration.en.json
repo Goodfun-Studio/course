@@ -1,0 +1,15 @@
+{
+  "__title": "Minimum Spanning Trees",
+  "intro": "Minimum spanning tree: given a weighted undirected graph, find a tree that connects every vertex with the smallest possible total edge weight. It is the central problem of network design.",
+  "definition": "A spanning tree is an acyclic subgraph that touches every vertex. A minimum spanning tree makes the total weight smallest. One property matters throughout: a tree on n vertices has exactly n minus one edges.",
+  "applications": "The applications are everywhere: laying cable, designing road networks, building communication networks. The goal is always the same — connect every node at minimum cost.",
+  "boruvka-intro": "In nineteen twenty-six, Boruvka proposed the first algorithm. The idea is simple: every connected component simultaneously picks its lightest outgoing edge. It is a parallel strategy.",
+  "boruvka-demo": "Watch it run. Initially each vertex is its own component. Each round, every component picks its lightest outgoing edge. Then components merge. Repeat until only one remains.",
+  "prim-intro": "In nineteen thirty, Jarnik proposed another line of thought: start from a single vertex and grow. Prim rediscovered it in nineteen fifty-seven. This is the greedy strategy.",
+  "prim-demo": "Start from any vertex. Each step, take the lightest edge that connects the tree to a vertex outside it. The tree grows one step at a time, until it covers every vertex.",
+  "kruskal-intro": "In nineteen fifty-six, Kruskal proposed the classic algorithm: sort the edges by weight, smallest first, and try to add them in order.",
+  "kruskal-demo": "Everything hinges on avoiding cycles. A union-find structure tracks connectivity. If both ends of an edge are already in the same set, reject it; otherwise accept. Let's watch the whole process.",
+  "comparison": "Each of the three has its place. Boruvka suits parallel computation. Prim suits dense graphs. Kruskal is the most intuitive, and suits sparse graphs.",
+  "complexity": "With a heap, Prim runs in O of m log n. Kruskal needs a sort, O of m log m. Union-find is essentially constant time.",
+  "finish": "Nicely done. You now have three classic minimum spanning tree algorithms, and they are the basic tools of graph algorithms."
+}

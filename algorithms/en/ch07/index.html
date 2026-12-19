@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 7 · Minimum Spanning Trees</title>
+<link rel="stylesheet" href="../../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../../lib/engine.js"></script>
+<script src="../../lib/math.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 7, title: 'Minimum Spanning Trees', language: 'en', minutes: 2 };
+
+/* ---------- colours ---------- */
+const NODE_FILL = '#4facfe';
+const NODE_STROKE = '#3a8cd9';
+const EDGE_DEFAULT = '#8a8f98';
+const EDGE_SELECTED = '#43e97b';
+const EDGE_TRYING = '#f5a623';
+const EDGE_REJECTED = '#f5576c';
+const TEXT_WEIGHT = '#667eea';
+
+/* ---------- graph data ---------- */
+// Graph: 7 nodes positioned in a nice layout
+const NODES = [
+  { id: 'A', x: 300, y: 300 },
+  { id: 'B', x: 600, y: 250 },
+  { id: 'C', x: 900, y: 300 },
+  { id: 'D', x: 450, y: 500 },
+  { id: 'E', x: 750, y: 500 },
+  { id: 'F', x: 300, y: 650 },
+  { id: 'G', x: 900, y: 650 }
+];
+
+// Edges with weights (for Kruskal demo)
+const EDGES = [
+  { from: 'A', to: 'B', weight: 7 },
+  { from: 'A', to: 'D', weight: 5 },
+  { from: 'B', to: 'C', weight: 8 },
+  { from: 'B', to: 'D', weight: 9 },
+  { from: 'B', to: 'E', weight: 7 },
+  { from: 'C', to: 'E', weight: 5 },
+  { from: 'D', to: 'E', weight: 15 },
+  { from: 'D', to: 'F', weight: 6 },
+  { from: 'E', to: 'G', weight: 8 },
+  { from: 'F', to: 'G', weight: 11 }
+];
+
+// Helper: find node position
+function nodePos(id) {
+  const n = NODES.find(n => n.id === id);
+  return n ? { x: n.x, y: n.y } : { x: 0, y: 0 };
+}
+
+// Draw a graph with nodes and edges
+function drawGraph(parent, options = {}) {
+  const { 
+    showWeights = true, 
+    edgeOpacity = 1,
+    nodeOpacity = 1,
+    offsetX = 0,
+    offsetY = 0
+  } = options;
+  
+  const g = G(parent);
+  const edgeEls = {};
+  const nodeEls = {};
+  const weightEls = {};
+  
+  // Draw edges first (background)
+  EDGES.forEach((e, i) => {
+    const from = nodePos(e.from);
+    const to = nodePos(e.to);
+    const line = mk('line', {
+      x1: from.x + offsetX,
+      y1: from.y + offsetY,
+      x2: to.x + offsetX,
+      y2: to.y + offsetY,
+      stroke: EDGE_DEFAULT,
+      'stroke-width': 3,
+      opacity: edgeOpacity
+    }, g);
+    edgeEls[`${e.from}-${e.to}`] = line;
+    
+    // Weight label
+    if (showWeights) {
+      const mx = (from.x + to.x) / 2 + offsetX;
+      const my = (from.y + to.y) / 2 + offsetY;
+      const bg = mk('circle', {
+        cx: mx, cy: my, r: 16,
+        fill: COL.board, opacity: edgeOpacity
+      }, g);
+      const wt = T(g, e.weight.toString(), {
+        x: mx, y: my + 1,
+        size: 18, fill: TEXT_WEIGHT,
+        anchor: 'middle', baseline: 'middle',
+        o: edgeOpacity
+      });
+      weightEls[`${e.from}-${e.to}`] = { bg, text: wt };
+    }
+  });
+  
+  // Draw nodes (foreground)
+  NODES.forEach(n => {
+    const circle = mk('circle', {
+      cx: n.x + offsetX,
+      cy: n.y + offsetY,
+      r: 28,
+      fill: NODE_FILL,
+      stroke: NODE_STROKE,
+      'stroke-width': 3,
+      opacity: nodeOpacity
+    }, g);
+    nodeEls[n.id] = circle;
+    
+    const label = T(g, n.id, {
+      x: n.x + offsetX,
+      y: n.y + offsetY + 2,
+      size: 24,
+      fill: '#fff',
+      weight: 700,
+      anchor: 'middle',
+      baseline: 'middle',
+      o: nodeOpacity
+    });
+  });
+  
+  return { g, edgeEls, nodeEls, weightEls };
+}
+
+/* ---------- beats ---------- */
+let BEATS = [
+
+['intro', 'The problem', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Minimum spanning tree', { x: 800, y: 130, size: 64, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, .1, .8, out);
+  
+  const sub = T(p, 'connect every vertex with the smallest total weight', { x: 800, y: 200, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(sub, { o: 1 }, .6, .6);
+  
+  // Draw a simple graph
+  // 原来传 nodeOpacity:0/edgeOpacity:0，子元素本身是 0，而 graph.g 自己 opacity=1，
+  // 于是 tw(graph.g,{o:1}) 是空转、乘积恒 0——整张图从头到尾不显示。
+  const graph = drawGraph(p, { nodeOpacity: 1, edgeOpacity: 1, offsetX: 100 });
+  put(graph.g, { o: 0 });
+  tw(graph.g, { o: 1 }, Math.min(1.99, 11.00), .8, out);
+  
+  const note = T(p, 'the central problem of network design', { x: 800, y: 730, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(note, { o: 1 }, Math.min(10.62, 11.00), .6);
+}],
+
+['definition', 'Definition and properties', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'What is a spanning tree?', { x: 800, y: 150, size: 46, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.20, 1.21, out);
+  
+  const def1 = T(p, '• a subgraph touching every vertex', { x: 400, y: 300, size: 32, fill: COL.chalk, o: 0 });
+  tw(def1, { o: 1 }, Math.min(4.23, 13.28), 1.01);
+  
+  const def2 = T(p, '• acyclic (it is a tree)', { x: 400, y: 370, size: 32, fill: COL.chalk, o: 0 });
+  tw(def2, { o: 1 }, Math.min(6.19, 13.28), 1.01);
+  
+  const def3 = T(p, '• n vertices → n−1 edges', { x: 400, y: 440, size: 32, fill: COL.chalk, o: 0 });
+  tw(def3, { o: 1 }, Math.min(8.16, 13.28), 1.01);
+  
+  const def4 = T(p, 'MST = the spanning tree of least total weight', { x: 800, y: 580, size: 36, fill: '#43e97b', weight: 600, anchor: 'middle', o: 0 });
+  tw(def4, { o: 1 }, Math.min(12.67, 13.28), 1.41, out);
+}],
+
+['applications', 'Where it is used', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Applications are everywhere', { x: 800, y: 150, size: 46, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.13, 0.81, out);
+  
+  const app1 = T(p, '🔌 laying cable', { x: 400, y: 300, size: 36, fill: COL.chalk, o: 0 });
+  tw(app1, { o: 1 }, Math.min(2.61, 10.83), 0.67);
+  
+  const app2 = T(p, '🛣️ road networks', { x: 400, y: 380, size: 36, fill: COL.chalk, o: 0 });
+  tw(app2, { o: 1 }, Math.min(4.36, 10.83), 0.67);
+  
+  const app3 = T(p, '📡 communication networks', { x: 400, y: 460, size: 36, fill: COL.chalk, o: 0 });
+  tw(app3, { o: 1 }, Math.min(6.11, 10.83), 0.67);
+  
+  const goal = T(p, 'Goal: connect all nodes at minimum cost', { x: 800, y: 640, size: 32, fill: '#f5a623', weight: 600, anchor: 'middle', o: 0 });
+  tw(goal, { o: 1 }, Math.min(10.47, 10.83), 0.94, out);
+}],
+
+['boruvka-intro', 'Borůvka', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Borůvka (1926)', { x: 800, y: 150, size: 46, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.11, 0.68, out);
+  
+  const idea = T(p, 'Idea: pick edges in parallel', { x: 800, y: 230, size: 32, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(idea, { o: 1 }, Math.min(1.15, 12.01), 0.56);
+  
+  const step1 = T(p, '1. each component picks its lightest edge at once', { x: 400, y: 350, size: 30, fill: COL.chalk, o: 0 });
+  tw(step1, { o: 1 }, Math.min(2.88, 12.01), 0.56);
+  
+  const step2 = T(p, '2. merge components', { x: 400, y: 420, size: 30, fill: COL.chalk, o: 0 });
+  tw(step2, { o: 1 }, Math.min(4.32, 12.01), 0.56);
+  
+  const step3 = T(p, '3. repeat until one component remains', { x: 400, y: 490, size: 30, fill: COL.chalk, o: 0 });
+  tw(step3, { o: 1 }, Math.min(5.76, 12.01), 0.56);
+  
+  const note = T(p, 'the first MST algorithm', { x: 800, y: 680, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(note, { o: 1 }, Math.min(11.53, 12.01), 0.56);
+}],
+
+['boruvka-demo', 'Borůvka demo', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Borůvka: parallel edge picking', { x: 800, y: 100, size: 38, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.16, 0.94, out);
+  
+  // Draw graph
+  const graph = drawGraph(p, { nodeOpacity: 1, edgeOpacity: 1, offsetY: -30 });
+  put(graph.g, { o: 0 });
+  tw(graph.g, { o: 1 }, Math.min(11.03, 11.46), 0.94, out);
+  
+  // Boruvka animation: each node picks its lightest edge in parallel
+  let t = 2.36;
+  
+  // Round 1: Each node picks lightest edge
+  const round1Edges = [
+    { from: 'A', to: 'D', weight: 5 },  // A picks A-D (5)
+    { from: 'B', to: 'A', weight: 7 },  // B picks B-A (7) 
+    { from: 'C', to: 'E', weight: 5 },  // C picks C-E (5)
+    { from: 'D', to: 'A', weight: 5 },  // D picks D-A (5) - same as A
+    { from: 'E', to: 'C', weight: 5 },  // E picks E-C (5) - same as C
+    { from: 'F', to: 'D', weight: 6 },  // F picks F-D (6)
+    { from: 'G', to: 'E', weight: 8 }   // G picks G-E (8)
+  ];
+  
+  // Show all nodes selecting simultaneously (yellow)
+  round1Edges.forEach(edge => {
+    const key1 = `${edge.from}-${edge.to}`;
+    const key2 = `${edge.to}-${edge.from}`;
+    const edgeEl = graph.edgeEls[key1] || graph.edgeEls[key2];
+    if (edgeEl) {
+      tw(edgeEl, { c_stroke: EDGE_TRYING, 'stroke-width': 5 }, t, 0.47);
+    }
+  });
+  
+  // Accept unique edges (green)
+  const accepted1 = ['A-D', 'B-A', 'C-E', 'F-D', 'G-E'];
+  t += 0.79;
+  accepted1.forEach(key => {
+    const [a, b] = key.split('-');
+    const key1 = `${a}-${b}`;
+    const key2 = `${b}-${a}`;
+    const edgeEl = graph.edgeEls[key1] || graph.edgeEls[key2];
+    if (edgeEl) {
+      tw(edgeEl, { c_stroke: EDGE_SELECTED, 'stroke-width': 4 }, t, 0.47);
+    }
+  });
+  
+  t += 1.89;
+  const hint1 = T(p, 'Round 1: every vertex picks its lightest edge → 5 edges', { 
+    x: 800, y: 680, size: 26, fill: COL.dim, anchor: 'middle', o: 0 
+  });
+  tw(hint1, { o: 1 }, t, 0.79);
+  
+  // Round 2: Components merge, pick more edges
+  t += 2.36;
+  const key = 'B-E';
+  const [a, b] = key.split('-');
+  const edgeEl = graph.edgeEls[`${a}-${b}`] || graph.edgeEls[`${b}-${a}`];
+  if (edgeEl) {
+    tw(edgeEl, { c_stroke: EDGE_TRYING, 'stroke-width': 5 }, t, 0.47);
+    tw(edgeEl, { c_stroke: EDGE_SELECTED, 'stroke-width': 4 }, t + 0.63, 0.47);
+  }
+  
+  t += 1.89;
+  const hint2 = T(p, 'Round 2: merged components pick again → 6 edges, done!', { 
+    x: 800, y: 720, size: 26, fill: '#43e97b', weight: 600, anchor: 'middle', o: 0 
+  });
+  tw(hint2, { o: 1 }, t, 0.79);
+}],
+
+['prim-intro', 'Prim', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Jarník–Prim (1930 / 1957)', { x: 800, y: 130, size: 42, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.12, 0.71, out);
+  
+  const idea = T(p, 'Idea: start at one vertex, grow', { x: 800, y: 210, size: 30, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(idea, { o: 1 }, Math.min(1.03, 10.64), 0.59);
+  
+  const step1 = T(p, '1. start from any vertex', { x: 400, y: 330, size: 30, fill: COL.chalk, o: 0 });
+  tw(step1, { o: 1 }, Math.min(3.22, 10.64), 0.59);
+  
+  const step2 = T(p, '2. take the lightest edge leaving the tree', { x: 400, y: 400, size: 30, fill: COL.chalk, o: 0 });
+  tw(step2, { o: 1 }, Math.min(4.51, 10.64), 0.59);
+  
+  const step3 = T(p, '3. repeat until every vertex is in', { x: 400, y: 470, size: 30, fill: COL.chalk, o: 0 });
+  tw(step3, { o: 1 }, Math.min(5.8, 10.64), 0.59);
+  
+  const note = T(p, 'Greedy: take the best available step', { x: 800, y: 650, size: 28, fill: '#f5a623', anchor: 'middle', o: 0 });
+  tw(note, { o: 1 }, Math.min(10.3, 10.64), 0.71);
+}],
+
+['prim-demo', 'Prim demo', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Prim: growing step by step', { x: 800, y: 100, size: 38, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, .1, .6, out);
+  
+  // Draw graph
+  const graph = drawGraph(p, { nodeOpacity: 1, edgeOpacity: 1, offsetY: -30 });
+  put(graph.g, { o: 0 });
+  tw(graph.g, { o: 1 }, .5, .6, out);
+  
+  // Prim animation: start from A, grow the tree step by step
+  let t = 1.5;
+  
+  // Highlight starting node A
+  const nodeA = graph.nodeEls['A'];
+  if (nodeA) {
+    tw(nodeA, { c_fill: EDGE_SELECTED }, t, .3);
+  }
+  
+  // Step-by-step edge selection (always pick lightest edge connecting tree to non-tree)
+  const primSteps = [
+    { edge: 'A-D', weight: 5, hint: 'start at A, take A-D (5)' },
+    { edge: 'D-F', weight: 6, hint: 'tree = {A,D}, take D-F (6)' },
+    { edge: 'A-B', weight: 7, hint: 'tree = {A,D,F}, take A-B (7)' },
+    { edge: 'B-E', weight: 7, hint: 'tree = {A,B,D,F}, take B-E (7)' },
+    { edge: 'E-C', weight: 5, hint: 'tree = {A,B,D,E,F}, take E-C (5)' },
+    { edge: 'E-G', weight: 8, hint: 'tree = {A,B,C,D,E,F}, take E-G (8)' }
+  ];
+  
+  primSteps.forEach((step, i) => {
+    t += 1.2;
+    const [a, b] = step.edge.split('-');
+    const key1 = `${a}-${b}`;
+    const key2 = `${b}-${a}`;
+    const edgeEl = graph.edgeEls[key1] || graph.edgeEls[key2];
+    const nodeEl = graph.nodeEls[b]; // highlight the newly added node
+    
+    if (edgeEl) {
+      // Try edge (yellow)
+      tw(edgeEl, { c_stroke: EDGE_TRYING, 'stroke-width': 5 }, t, .2);
+      // Accept edge (green)
+      tw(edgeEl, { c_stroke: EDGE_SELECTED, 'stroke-width': 4 }, t + .3, .2);
+    }
+    
+    if (nodeEl && i > 0) {
+      tw(nodeEl, { c_fill: EDGE_SELECTED }, t + .3, .2);
+    }
+  });
+  
+  t += .8;
+  const result = T(p, 'from one vertex it snowballs → 6 edges', { 
+    x: 800, y: 720, size: 26, fill: '#43e97b', 
+    weight: 600, anchor: 'middle', o: 0 
+  });
+  // t 累加到 9.5，而本 beat 只有 9.26 秒 —— 补间落在 beat 结束之后，这句话永远不出现。
+  // 用 TIMINGS 取真实时长并留 1.2 秒余量。
+  const _dur = (window.TIMINGS && TIMINGS['prim-demo'] && TIMINGS['prim-demo'].dur) || 9;
+  tw(result, { o: 1 }, Math.min(t, _dur - 1.2), .5);
+}],
+
+['kruskal-intro', 'Kruskal', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Kruskal (1956)', { x: 800, y: 150, size: 46, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, .1, .6, out);
+  
+  const idea = T(p, 'Idea: sort by weight, try in order', { x: 800, y: 230, size: 30, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(idea, { o: 1 }, .8, .5);
+  
+  const step1 = T(p, '1. sort all edges by weight', { x: 400, y: 350, size: 30, fill: COL.chalk, o: 0 });
+  tw(step1, { o: 1 }, Math.min(2.59, 8.55), .5);
+  
+  const step2 = T(p, '2. consider each edge in turn', { x: 400, y: 420, size: 30, fill: COL.chalk, o: 0 });
+  tw(step2, { o: 1 }, Math.min(3.88, 8.55), .5);
+  
+  const step3 = T(p, '3. accept if no cycle, reject otherwise', { x: 400, y: 490, size: 30, fill: COL.chalk, o: 0 });
+  tw(step3, { o: 1 }, Math.min(5.18, 8.55), .5);
+  
+  const note = T(p, 'union-find tracks connectivity', { x: 800, y: 680, size: 28, fill: '#f5a623', anchor: 'middle', o: 0 });
+  tw(note, { o: 1 }, Math.min(8.41, 8.55), .5);
+}],
+
+['kruskal-demo', 'Kruskal walkthrough', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Kruskal: pick in weight order', { x: 800, y: 100, size: 38, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, .1, .6, out);
+  
+  // Draw graph
+  // 同一文件里第四处同型 bug（上一轮只替换掉了第一处，因为两处写法完全相同）
+  const graph = drawGraph(p, { nodeOpacity: 1, edgeOpacity: 1, offsetY: -30 });
+  put(graph.g, { o: 0 });
+  tw(graph.g, { o: 1 }, .5, .6, out);
+  
+  // 排序 + 真的并查集。
+  // 旧版这里是 `selected.length < 6 && edge.weight !== 15` —— 既没有并查集，也没有"成环"
+  // 这个概念，只是"收够 6 条就停"。用本章真实边集跑出来：前 6 条轻边里 B-C(8) 与
+  // B-E(7)、C-E(5) 已成环（B、C 本来就通过 E 连通），而真正该进的 E-G(8) 被挤掉，
+  // 于是 G 点孤立——屏上写着"Minimum spanning tree"却是一棵带环、还漏点的图。
+  // 两棵树总权都是 38（B-C 与 E-G 同权），所以只核总重的检查也照样通过。
+  const sortedEdges = [...EDGES].sort((a, b) => a.weight - b.weight);
+  const parent = {};
+  NODES.forEach(n => { parent[n.id] = n.id; });
+  const find = x => (parent[x] === x ? x : (parent[x] = find(parent[x])));
+  
+  // 右栏：逐边判定记录（颜色只能表达"选/不选"，成环的理由要写出来）
+  const log = G(p, { x: 1150, y: 150, o: 0 });
+  T(log, 'consider edges by weight', { x: 0, y: 0, size: 22, fill: COL.dim, anchor: 'start' });
+  tw(log, { o: 1 }, Math.min(11.85, 12.37), .5);
+  
+  let t = 1.6;
+  let row = 0;
+  const picked = [], rejected = [];
+  
+  for (const edge of sortedEdges) {
+    if (picked.length === NODES.length - 1) break;   // n-1 条边 = 生成树已完整
+    const key = `${edge.from}-${edge.to}`;
+    const edgeEl = graph.edgeEls[key];
+    if (!edgeEl) continue;
+    
+    const ra = find(edge.from), rb = find(edge.to);
+    const cycle = ra === rb;
+    
+    // Trying this edge (yellow)
+    tw(edgeEl, { c_stroke: EDGE_TRYING, 'stroke-width': 5 }, t, .3);
+    
+    const rowY = 46 + row * 50;
+    const line = T(log, `${edge.from}-${edge.to}`, { x: 0, y: rowY, size: 21, fill: COL.chalk, anchor: 'start', o: 0 });
+    const wgt = T(log, `w=${edge.weight}`, { x: 92, y: rowY, size: 21, fill: COL.dim, anchor: 'start', o: 0 });
+    tw(line, { o: 1 }, t + .05, .3);
+    tw(wgt, { o: 1 }, t + .05, .3);
+    
+    if (cycle) {
+      rejected.push(edge);
+      tw(edgeEl, { c_stroke: EDGE_REJECTED }, t + .35, .2);
+      tw(edgeEl, { c_stroke: EDGE_DEFAULT, 'stroke-width': 3 }, t + .7, .3);
+      const mark = T(log, '✗ makes a cycle', { x: 168, y: rowY, size: 21, fill: EDGE_REJECTED, anchor: 'start', o: 0 });
+      tw(mark, { o: 1 }, t + .35, .3);
+    } else {
+      parent[ra] = rb;
+      picked.push(edge);
+      tw(edgeEl, { c_stroke: EDGE_SELECTED, 'stroke-width': 4 }, t + .35, .3);
+      const mark = T(log, '✓ accept', { x: 168, y: rowY, size: 21, fill: EDGE_SELECTED, anchor: 'start', o: 0 });
+      tw(mark, { o: 1 }, t + .35, .3);
+    }
+    row++;
+    t += 1.0;
+  }
+  
+  // 结论：边数与总权都从实际选中的边算出来，不写死。
+  const total = picked.reduce((s, e) => s + e.weight, 0);
+  const result = T(p, `MST: ${picked.length} edges, total ${total}`, { 
+    x: 800, y: 700, size: 30, fill: '#43e97b', 
+    weight: 600, anchor: 'middle', o: 0 
+  });
+  const cyc = rejected.map(e => `${e.from}-${e.to}`).join('、');
+  const why = T(p, `${cyc} skipped as cycles; E-G finally joins G`, { 
+    x: 800, y: 748, size: 24, fill: COL.dim, anchor: 'middle', o: 0 
+  });
+  // 同 prim-demo：t 是累加器，可能超过 beat 时长（本 beat 10.46s），
+  // 那样这句结论的补间落在 beat 结束之后，永远不出现。
+  const _durK = (window.TIMINGS && TIMINGS['kruskal-demo'] && TIMINGS['kruskal-demo'].dur) || 10;
+  const _tR = Math.min(t + .2, _durK - 1.9);
+  tw(result, { o: 1 }, _tR, .5);
+  tw(why, { o: 1 }, _tR + .35, .5);
+}],
+
+['comparison', 'Comparing the three', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'What each is good for', { x: 800, y: 130, size: 46, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.12, 0.73, out);
+  
+  const c1 = T(p, 'Borůvka: parallel computation', { x: 400, y: 280, size: 32, fill: COL.chalk, o: 0 });
+  tw(c1, { o: 1 }, Math.min(2.08, 9.99), 0.61);
+  
+  const c2 = T(p, 'Prim: dense graphs (many edges)', { x: 400, y: 360, size: 32, fill: COL.chalk, o: 0 });
+  tw(c2, { o: 1 }, Math.min(3.88, 9.99), 0.61);
+  
+  const c3 = T(p, 'Kruskal: clearest, suits sparse graphs', { x: 400, y: 440, size: 32, fill: COL.chalk, o: 0 });
+  tw(c3, { o: 1 }, Math.min(5.69, 9.99), 0.61);
+  
+  const note = T(p, 'All three are guaranteed to find an MST', { x: 800, y: 640, size: 28, fill: '#43e97b', anchor: 'middle', o: 0 });
+  tw(note, { o: 1 }, Math.min(9.71, 9.99), 0.73);
+}],
+
+['complexity', 'Complexity', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Time complexity', { x: 800, y: 150, size: 46, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.16, 0.96, out);
+  
+  const comp1 = T(p, 'Prim (with a heap): O(m log n)', { x: 400, y: 300, size: 32, fill: COL.chalk, o: 0 });
+  tw(comp1, { o: 1 }, Math.min(2.54, 8.60), 0.80);
+  
+  const comp2 = T(p, 'Kruskal：O(m log m)', { x: 400, y: 380, size: 32, fill: COL.chalk, o: 0 });
+  tw(comp2, { o: 1 }, Math.min(4.22, 8.60), 0.80);
+  
+  const comp3 = T(p, 'union-find is essentially constant', { x: 400, y: 460, size: 32, fill: COL.chalk, o: 0 });
+  tw(comp3, { o: 1 }, Math.min(5.92, 8.60), 0.80);
+  
+  const note = T(p, 'm = edges, n = vertices', { x: 800, y: 620, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(note, { o: 1 }, Math.min(8.46, 8.60), 0.80);
+}],
+
+['finish', 'Recap', () => {
+  const p = panel(0);
+  
+  const title = T(p, 'Nicely done.', { x: 800, y: 200, size: 64, weight: 700, fill: '#43e97b', anchor: 'middle', o: 0 });
+  tw(title, { o: 1, s: 1.1 }, 0.17, 1.40, out);
+  
+  // 三句结尾原在 x=800 居中（y=320/400/480），而图（offsetY 80）横跨 x 250…840、
+  // y 285…745 —— 第一句横穿 B 节点，第二句横穿 C 节点，第三句埋在边线里。
+  // 图左侧不挤，右侧 x>900 整块是空的：三句改为右侧竖排左对齐，图不动。
+  const msg = T(p, 'You now know three classic MST algorithms', { x: 960, y: 380, size: 32, fill: COL.chalk, anchor: 'start', o: 0 });
+  tw(msg, { o: 1 }, Math.min(2.18, 7.69), 1.05);
+  
+  const msg2 = T(p, 'They are the basic tools of graph algorithms', { x: 960, y: 440, size: 32, fill: COL.chalk, anchor: 'start', o: 0 });
+  tw(msg2, { o: 1 }, Math.min(4.37, 7.69), 1.05);
+  
+  const msg3 = T(p, 'Borůvka · Prim · Kruskal', { x: 960, y: 500, size: 28, fill: COL.dim, anchor: 'start', o: 0 });
+  tw(msg3, { o: 1 }, Math.min(6.24, 7.69), 0.80);
+  
+  // Draw final graph with MST highlighted (no weights to avoid invisible text)
+  // 原来传 nodeOpacity:0 + edgeOpacity:0，子元素本身就是 0，再把组淡入也只是 0×组=0，
+  // 整张图从头到尾不显示（覆盖只有 0.686 就是这个原因）。改成子元素正常、由组控透明度。
+  const graph = drawGraph(p, { showWeights: false, nodeOpacity: 1, edgeOpacity: 1, offsetY: 80 });
+  put(graph.g, { o: 0 });
+  tw(graph.g, { o: 1 }, Math.min(7.64, 7.69), 1.22, out);
+}]
+
+];
+
+// Normalize BEATS structure
+BEATS = BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+window.BEATS = BEATS;
+
+// Initialize the player
+boot();
+
+if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
+</script>
+<script src="../../analytics-config.js"></script>
+<script src="../../analytics.js"></script>
+</body>
+</html>

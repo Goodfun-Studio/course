@@ -73,7 +73,8 @@ def adjust(ch, ratio):
         f.write(json.dumps(T, ensure_ascii=False, indent=2))
         f.write(';\n')
     total = sum(v['dur'] for v in T.values())
-    worst = max((max(v['marks'].values()) / v['dur']) for v in T.values() if v['marks'])
+    ratios = [max(v['marks'].values()) / v['dur'] for v in T.values() if v['marks'] and v['dur']]
+    worst = max(ratios) if ratios else 0.0
     print(f'{ch}: 调整 {n} 条 → {total:.1f}s = {total/60:.2f} 分钟，最晚 mark 占比 {worst:.2f}')
 
 

@@ -1,8 +1,8 @@
 # 英文版进度与操作手册（交接用）
 
-> 最后更新：2026-12-20 · 英文版 23 章 / 192.1 分钟 · 中文站零改动
+> 最后更新：2026-12-20 · 英文版 24 章 / 200.7 分钟 · 中文站零改动
 
-## 一、已完成（23 章，全部 6 道门禁通过、已上线）
+## 一、已完成（24 章，全部 6 道门禁通过、已上线）
 
 | 章 | 主题 | beats | 时长 | 旁白来源 | 画面串来源 |
 |---|---|---|---|---|---|
@@ -29,12 +29,13 @@
 | 51 | The Fast Fourier Transform | 10 | 6.6 | worker | worker |
 | 52 | Linear Programming | 11 | 7.7 | worker | worker |
 | 10 | Merge Sort: The Model of Divide and Conquer | 11 | 2.8 | 我 | 我 |
+| 11 | Binary Search | 11 | 8.6 | 我 | 我 |
 
-## 二、剩余（30 章）
+## 二、剩余（28 章）
 
-`ch01 ch02 ch03 ch04 ch08 ch09 ch11 ch12 ch13 ch15 ch16 ch17 ch18 ch19 ch20 ch21 ch22 ch23 ch25 ch26 ch27 ch28 ch29 ch30 ch31 ch32 ch33 ch34 ch35`
+`ch01 ch02 ch03 ch04 ch08 ch09 ch12 ch13 ch15 ch16 ch17 ch18 ch19 ch20 ch21 ch22 ch23 ch25 ch26 ch27 ch28 ch29 ch30 ch31 ch32 ch33 ch34 ch35`
 
-进度顺序：按本行从左到右（ch11 是下一个）。
+进度顺序：按本行从左到右（ch12 是下一个）。
 
 **注意 ch01–ch03 特殊**：没有 `narration.zh.json`，旁白文本就是画面上的字（`T(p, '...')`），
 需要从 index.html 抽中文串当旁白，且它们的 `generate_audio.py` 可能是老版本（跳过已有 mp3、无 WordBoundary）。
@@ -155,7 +156,17 @@ git push origin main
     （`✓ O(n log n) guaranteed`）就压上右边项。改短即过：
     `✓ Always O(n log n)` + `✓ External sort`，`visual-audit` 从 OVERLAP 2 → 0。
     这种情况只改译文措辞，不动源码布局。
-24. **`build-course-seo.js` 曾经每跑一次给 `algorithms/index.html` 多加 2 个空行**（已修）：
+24. **中文 mark 名必须保留，且装配器的「残留中文」检查要放过它**（ch11 首次遇到）：
+    `m('防溢出')` / `{ mark: '简洁' }` 里的中文是时间轴锚点名，必须和中文旁白 `[[防溢出]]` 逐字一致，
+    **不能当画面文字去译**，否则 mark 永远对不上、那一行字永远不出现。
+    `strings.en.json` 里不要出现这些裸键（只给含它的完整画面串一个键）。
+    装配器的残留检查曾经把 `m('简洁')` 当成「残留中文 1 条」报错，已在检查前先抹掉
+    `m('…')` 与 `mark: '…'` 两处标识符位置（标识符不是屏幕文案）。
+25. **「名字双语」题头的章，英文版会出现重影**（ch11）：中文版标题「二分查找」+ 副标题
+    「Binary Search」是教学性对照；英文化后标题与副标题都是 `Binary Search`。
+    画面串只认中文键，改不了这行（源码里本来就是英文），暂时保留。
+    若要治，得给装配器加一个小钩子（如 `__fixups`），否则手改 `en/chNN/index.html` 会被下次装配覆盖。
+26. **`build-course-seo.js` 曾经每跑一次给 `algorithms/index.html` 多加 2 个空行**（已修）：
     它只摘 `<noscript>` 块本体，块前后残留的空行越积越多（实测积了 36 行）。
     现在摘块时一并吃掉前后空行、插回时统一写成 `</main>\n\n<块>\n\n`，已验二遍幂等。
     注意：该脚本会重写中文目录页的空白，**但不动任何章节内容**。

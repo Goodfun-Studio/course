@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 11 · Binary Search: Divide and Conquer at Work</title>
+<link rel="stylesheet" href="../../lib/engine.css">
+</head>
+<body>
+<script src="../../lib/engine.js"></script>
+<script src="../../lib/math.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 11, title: 'Binary Search: Divide and Conquer at Work', language: 'en', minutes: 9 };
+
+/* ---------- 颜色方案 ---------- */
+const PRIMARY = '#3498db';           // 主蓝色
+const SECONDARY = '#2ecc71';         // 绿色
+const SEARCH_SPACE = '#3498db';      // 搜索区间（蓝色）
+const MID_POSITION = '#f39c12';      // mid 位置（橙色）
+const DISCARDED = '#95a5a6';         // 已丢弃（灰色）
+const FOUND = '#2ecc71';             // 找到目标（绿色）
+const NOT_FOUND = '#e74c3c';         // 未找到（红色）
+const HIGHLIGHT = '#f39c12';         // 高亮色
+const DIM = '#95a5a6';               // 次要文字
+
+/* ---------- 辅助函数 ---------- */
+function drawArrayElement(parent, value, x, y, width = 55, height = 55) {
+  const g = G(parent, { x, y, o: 0 });
+  
+  const rect = mk('rect', { 
+    x: 0, y: 0, width, height, 
+    fill: PRIMARY, stroke: '#fff', 'stroke-width': 2, rx: 4 
+  }, g);
+  
+  const text = T(g, String(value), { 
+    x: width / 2, y: height / 2, 
+    size: 20, weight: 600, fill: '#fff', anchor: 'middle' 
+  });
+  text.setAttribute('dominant-baseline', 'central');
+  
+  return { g, rect, text };
+}
+
+function drawPointer(parent, label, x, y, color = HIGHLIGHT, dx = 0) {
+  const g = G(parent, { x, y, o: 0 });
+  
+  // 箭头
+  const arrowY = -15;
+  mk('polygon', {
+    points: `0,${arrowY} -8,${arrowY - 12} 8,${arrowY - 12}`,
+    fill: color
+  }, g);
+  
+  // 标签（dx 把 L/R 的标签推向两边：三只指针最终会落在同一格，居中会叠成一个字）
+  T(g, label, {
+    x: dx, y: arrowY - 25,
+    size: 18, weight: 600, fill: color, anchor: 'middle'
+  });
+  
+  return g;
+}
+
+/* ---------- Beats ---------- */
+let BEATS = [
+
+// beat 0: intro
+['intro', 'Binary Search in Brief', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Binary Search', { x: 800, y: 120, size: 60, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6, out);
+  
+  const subtitle = T(p, 'Binary Search', { x: 800, y: 200, size: 36, fill: DIM, anchor: 'middle', o: 0 });
+  tw(subtitle, { o: 1 }, Math.min(0.48, 34.81), 0.5);
+  
+  const question = T(p, 'How do we search a sorted array efficiently?', 
+    { x: 800, y: 280, size: 32, weight: 600, anchor: 'middle', o: 0 });
+  tw(question, { o: 1 }, m('prob') - 1.2, 0.6);
+  
+  // 对比：Linear search vs Binary Search
+  const compare = G(p, { x: 400, y: 400, o: 0 });
+  T(compare, 'Linear search', { x: 0, y: 0, size: 28, weight: 600, anchor: 'middle', fill: NOT_FOUND });
+  T(compare, '1M elements', { x: 0, y: 40, size: 22, fill: DIM, anchor: 'middle' });
+  T(compare, '500k comparisons on average', { x: 0, y: 75, size: 22, fill: DIM, anchor: 'middle' });
+  tw(compare, { o: 1 }, m('linear'), 0.7);
+  
+  const vs = T(p, 'VS', { x: 800, y: 440, size: 40, weight: 700, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(vs, { o: 1 }, m('binary') - 0.8, 0.5);
+  
+  const binary = G(p, { x: 1200, y: 400, o: 0 });
+  T(binary, 'Binary Search', { x: 0, y: 0, size: 28, weight: 600, anchor: 'middle', fill: FOUND });
+  T(binary, '1M elements', { x: 0, y: 40, size: 22, fill: DIM, anchor: 'middle' });
+  T(binary, 'at most 20 comparisons', { x: 0, y: 75, size: 22, fill: DIM, anchor: 'middle' });
+  tw(binary, { o: 1 }, m('binary'), 0.7);
+  
+  const apps = T(p, 'Uses: dictionaries · database indexes · version control', 
+    { x: 800, y: 530, size: 26, fill: SECONDARY, anchor: 'middle', o: 0 });
+  tw(apps, { o: 1 }, m('apps'), 0.7);
+  
+  const features = [
+    { text: '✓ Uses the sorted order', y: 600 },
+    { text: '✓ Halves the range each time', y: 655 },
+    { text: '✓ O(log n) time', y: 710 }
+  ];
+  
+  features.forEach((f, i) => {
+    const t = T(p, f.text, { x: 800, y: f.y, size: 28, fill: PRIMARY, weight: 600, anchor: 'middle', o: 0 });
+    tw(t, { o: 1 }, m('feature') + i * 1.0, 0.7);
+  });
+  
+  const elegant = T(p, 'short, elegant, deeply divide-and-conquer', 
+    { x: 800, y: 775, size: 28, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(elegant, { o: 1 }, m('elegant'), 0.7);
+  
+  clockRun(t => {
+    if (t > m('linear')) {
+      const pulse = 1 + Math.sin(t * 1.5) * 0.06;
+      put(vs, { s: pulse });
+    }
+  }, 36, { tail: true });
+}],
+
+// beat 1: problem
+['problem', 'The Problem', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'The Problem', { x: 800, y: 90, size: 44, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.5);
+  
+  const prob = T(p, 'Given: a sorted array + a target value', 
+    { x: 800, y: 170, size: 32, weight: 600, anchor: 'middle', o: 0 });
+  tw(prob, { o: 1 }, Math.min(0.46, 33.78), 0.6);
+  
+  const goal = T(p, 'Return: the index of the target (-1 if absent)', 
+    { x: 800, y: 228, size: 26, fill: DIM, anchor: 'middle', o: 0 });
+  tw(goal, { o: 1 }, Math.min(1.29, 33.78), 0.6);
+  
+  // 示例数组（左移，给右列旁白留位置）
+  const arrValues = [2, 5, 8, 12, 16, 23, 38, 45, 56];
+  const startX = 620 - (arrValues.length * 60) / 2;
+  const arrY = 330;
+  
+  const arrGroup = G(p, { o: 0 });
+  const arrElems = [];
+  arrValues.forEach((val, i) => {
+    arrElems.push(drawArrayElement(arrGroup, val, startX + i * 60, arrY));
+  });
+  tw(arrGroup, { o: 1 }, Math.min(2.21, 33.78), 0.8);
+  arrElems.forEach((elem, i) => tw(elem.g, { o: 1 }, 2.4 + i * 0.06, 0.3));
+  
+  const arrLabel = T(p, 'sorted array', 
+    { x: 620, y: 415, size: 24, fill: DIM, anchor: 'middle', o: 0 });
+  tw(arrLabel, { o: 1 }, Math.min(2.76, 33.78), 0.5);
+  
+  const target = T(p, 'target: 23', 
+    { x: 620, y: 470, size: 28, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(target, { o: 1 }, Math.min(3.5, 33.78), 0.7);
+  
+  const notfound = T(p, 'absent → return -1', 
+    { x: 620, y: 530, size: 26, weight: 600, fill: NOT_FOUND, anchor: 'middle', o: 0 });
+  tw(notfound, { o: 1 }, m('notfound'), 0.6);
+  
+  // 右列：旁白推进的四个要点
+  const rightCol = [
+    { text: 'Plain way: linear search, one by one', mark: 'naive' },
+    { text: 'O(n) time, too slow at scale', mark: 'slow' },
+    { text: 'It is sorted. Can we use that?', mark: 'think' },
+    { text: 'sorted → middle > target means left half', mark: 'key' }
+  ];
+  rightCol.forEach((c, i) => {
+    const t = T(p, c.text, { x: 1220, y: 200 + i * 65, size: 22, weight: 600, fill: PRIMARY, anchor: 'middle', o: 0 });
+    tw(t, { o: 1 }, m(c.mark), 0.6);
+  });
+  
+  const insight = T(p, 'That insight leads to binary search', 
+    { x: 800, y: 640, size: 30, weight: 700, fill: FOUND, anchor: 'middle', o: 0 });
+  tw(insight, { o: 1 }, m('insight'), 0.8);
+  
+  clockRun(t => {
+    if (t > 3.8) {
+      const pulse = 1 + Math.sin(t * 2) * 0.08;
+      put(target, { s: pulse });
+    }
+  }, 37, { tail: true });
+}],
+
+// beat 2: naive
+['naive', 'Why Linear Search Hurts', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Linear Search: One by One', { x: 800, y: 100, size: 44, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.5);
+  
+  // 数组
+  const arrValues = [2, 5, 8, 12, 16, 23, 38, 45, 56];
+  const startX = 800 - (arrValues.length * 60) / 2;
+  const arrY = 250;
+  
+  const elements = [];
+  arrValues.forEach((val, i) => {
+    const elem = drawArrayElement(p, val, startX + i * 60, arrY);
+    tw(elem.g, { o: 1 }, 0.5 + i * 0.1, 0.3);
+    elements.push(elem);
+  });
+  
+  const pointer = drawPointer(p, 'scan', startX + 27.5, arrY - 4, HIGHLIGHT);
+  tw(pointer, { o: 1 }, m('scan') - 0.6, 0.4);
+  
+  // 模拟scan：从 scan 走到 worst
+  clockRun(t => {
+    if (t >= m('scan') && t < m('worst') + 2.00) {
+      const progress = (t - m('scan')) / (m('worst') + 2.00 - m('scan'));
+      const idx = Math.floor(progress * arrValues.length);
+      const x = startX + idx * 60 + 27.5;
+      put(pointer, { x });
+    }
+  }, 32, { tail: true });
+  
+  const found = T(p, 'match → return the index', 
+    { x: 800, y: 355, size: 24, weight: 600, fill: FOUND, anchor: 'middle', o: 0 });
+  tw(found, { o: 1 }, m('found'), 0.5);
+  
+  const cont = T(p, 'no match → keep going right', 
+    { x: 800, y: 412, size: 24, fill: DIM, anchor: 'middle', o: 0 });
+  tw(cont, { o: 1 }, m('continue'), 0.5);
+  
+  const worst = T(p, 'worst case: scan it all → O(n)', 
+    { x: 800, y: 480, size: 28, weight: 600, fill: NOT_FOUND, anchor: 'middle', o: 0 });
+  tw(worst, { o: 1 }, m('worst'), 0.7);
+  
+  const examples = [
+    { text: '1,000 elements → 500 comparisons', mark: 'example1', y: 552 },
+    { text: '1,000,000 elements → 500,000 comparisons', mark: 'example2', y: 610 }
+  ];
+  
+  examples.forEach(ex => {
+    const t = T(p, ex.text, { x: 800, y: ex.y, size: 24, fill: DIM, anchor: 'middle', o: 0 });
+    tw(t, { o: 1 }, m(ex.mark), 0.6);
+  });
+  
+  const scale = T(p, 'the more data, the slower it gets', 
+    { x: 800, y: 675, size: 26, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(scale, { o: 1 }, m('scale'), 0.7);
+  
+  const better = T(p, 'Can we do better? Yes, we can', 
+    { x: 800, y: 740, size: 28, weight: 600, fill: PRIMARY, anchor: 'middle', o: 0 });
+  tw(better, { o: 1 }, m('better'), 0.8);
+}],
+
+// beat 3: divide-idea
+['divide-idea', 'Divide and Conquer', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Divide and Conquer: Halve It Every Time', { x: 800, y: 90, size: 44, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.5);
+  
+  // 三步流程图
+  const step1 = G(p, { x: 400, y: 220, o: 0 });
+  mk('circle', { cx: 0, cy: 0, r: 65, fill: '#2d4263', stroke: PRIMARY, 'stroke-width': 3 }, step1);
+  T(step1, '①', { x: 0, y: 0, size: 40, weight: 700, anchor: 'middle', fill: PRIMARY })
+    .setAttribute('dominant-baseline', 'central');
+  T(step1, 'look middle', { x: 0, y: 95, size: 24, weight: 600, anchor: 'middle' });
+  tw(step1, { o: 1 }, m('mid') - 1.4, 0.5);
+  
+  const step2 = G(p, { x: 800, y: 220, o: 0 });
+  mk('circle', { cx: 0, cy: 0, r: 65, fill: '#2d4263', stroke: PRIMARY, 'stroke-width': 3 }, step2);
+  T(step2, '②', { x: 0, y: 0, size: 40, weight: 700, anchor: 'middle', fill: PRIMARY })
+    .setAttribute('dominant-baseline', 'central');
+  T(step2, 'compare', { x: 0, y: 95, size: 24, weight: 600, anchor: 'middle' });
+  tw(step2, { o: 1 }, m('mid') - 1.0, 0.5);
+  
+  const step3 = G(p, { x: 1200, y: 220, o: 0 });
+  mk('circle', { cx: 0, cy: 0, r: 65, fill: '#2d4263', stroke: PRIMARY, 'stroke-width': 3 }, step3);
+  T(step3, '③', { x: 0, y: 0, size: 40, weight: 700, anchor: 'middle', fill: PRIMARY })
+    .setAttribute('dominant-baseline', 'central');
+  T(step3, 'drop half', { x: 0, y: 95, size: 24, weight: 600, anchor: 'middle' });
+  tw(step3, { o: 1 }, m('mid') - 0.6, 0.5);
+  
+  // 三种compare情况，随旁白逐条出现
+  const case1 = T(p, 'middle = target → found!', 
+    { x: 800, y: 370, size: 26, fill: FOUND, weight: 600, anchor: 'middle', o: 0 });
+  tw(case1, { o: 1 }, m('compare1'), 0.6);
+  
+  const case2 = T(p, 'middle > target → go left', 
+    { x: 800, y: 430, size: 26, fill: DIM, anchor: 'middle', o: 0 });
+  tw(case2, { o: 1 }, m('compare2'), 0.6);
+  
+  const case3 = T(p, 'middle < target → go right', 
+    { x: 800, y: 490, size: 26, fill: DIM, anchor: 'middle', o: 0 });
+  tw(case3, { o: 1 }, m('compare3'), 0.6);
+  
+  const discard = T(p, 'every comparison halves the range', 
+    { x: 800, y: 560, size: 26, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(discard, { o: 1 }, m('discard'), 0.7);
+  
+  const repeat = T(p, 'repeat until found or the range is empty', 
+    { x: 800, y: 620, size: 24, anchor: 'middle', o: 0 });
+  tw(repeat, { o: 1 }, m('repeat'), 0.6);
+  
+  const power = T(p, 'search space: n → n/2 → n/4 → … → 1', 
+    { x: 800, y: 682, size: 26, fill: DIM, anchor: 'middle', o: 0 });
+  tw(power, { o: 1 }, m('power'), 0.7);
+  
+  const log = T(p, 'only log₂(n) comparisons in total', 
+    { x: 800, y: 748, size: 30, weight: 700, fill: PRIMARY, anchor: 'middle', o: 0 });
+  tw(log, { o: 1 }, m('log'), 0.8);
+  
+  clockRun(t => {
+    if (t > m('log')) {
+      const pulse = 1 + Math.sin(t * 1.5) * 0.05;
+      put(log, { s: pulse });
+    }
+  }, 42, { tail: true });
+}],
+
+// beat 4: algorithm
+['algorithm', 'The Algorithm', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'The Algorithm', { x: 800, y: 80, size: 44, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.5);
+  
+  const code = [
+    'def binary_search(arr, target):',
+    '    left, right = 0, len(arr)-1',
+    '    while left <= right:',
+    '        mid = left + (right-left)//2',
+    '        if arr[mid] == target:',
+    '            return mid',
+    '        elif arr[mid] < target:',
+    '            left = mid + 1',
+    '        else:',
+    '            right = mid - 1',
+    '    return -1'
+  ];
+  
+  const codeGroup = G(p, { x: 200, y: 150, o: 0 });
+  code.forEach((line, i) => {
+    let color = '#fff';
+    if (line.includes('left') || line.includes('right') || line.includes('mid')) color = HIGHLIGHT;
+    if (line.includes('return')) color = SECONDARY;
+    if (line.includes('if') || line.includes('while')) color = PRIMARY;
+    T(codeGroup, line, { x: 0, y: i * 32, size: 20, fill: color, family: 'Monaco, monospace' });
+  });
+  tw(codeGroup, { o: 1 }, m('vars') - 1.6, 1.0);
+  
+  // 七条注解，逐条对应旁白
+  const notes = [
+    { text: '① set the left and right bounds', y: 160, mark: 'vars' },
+    { text: '② left ≤ right keeps the range closed', y: 215, mark: 'loop' },
+    { text: '③ compute the middle index mid', y: 270, mark: 'mid' },
+    { text: '④ overflow-safe: left + (right-left)//2', y: 325, mark: '防溢出' },
+    { text: '⑤ equal → return mid', y: 380, mark: 'cmp1' },
+    { text: '⑥ smaller → left = mid + 1', y: 435, mark: 'cmp2' },
+    { text: '⑦ larger → right = mid - 1', y: 490, mark: 'cmp3' },
+    { text: '⑧ no match → return -1', y: 545, mark: 'notfound' }
+  ];
+  
+  notes.forEach(n => {
+    const t = T(p, n.text, { x: 1050, y: n.y, size: 24, fill: DIM, o: 0 });
+    tw(t, { o: 1 }, m(n.mark), 0.6);
+  });
+  
+  const summary = T(p, 'short and fast: about a dozen lines', 
+    { x: 800, y: 640, size: 30, weight: 600, fill: PRIMARY, anchor: 'middle', o: 0 });
+  tw(summary, { o: 1 }, m('简洁'), 0.8);
+}],
+
+// beat 5: demo (重点Walkthrough)
+['demo', 'Walkthrough', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Walkthrough', { x: 800, y: 60, size: 44, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.5);
+  
+  // 数组
+  const arrValues = [2, 5, 8, 12, 16, 23, 38, 45, 56, 67, 78];
+  const startX = 800 - (arrValues.length * 60) / 2;
+  const arrY = 150;
+  const cmd = i => startX + i * 60 + 27.5;   // 第 i 格中心（指针落点）
+  
+  const elements = [];
+  arrValues.forEach((val, i) => {
+    const elem = drawArrayElement(p, val, startX + i * 60, arrY);
+    tw(elem.g, { o: 1 }, m('arr') - 1.4 + i * 0.06, 0.3);
+    elements.push(elem);
+  });
+  
+  const arrLabel = T(p, 'sorted array [2, 5, 8, 12, 16, 23, 38, 45, 56, 67, 78]', 
+    { x: 800, y: 235, size: 22, fill: DIM, anchor: 'middle', o: 0 });
+  tw(arrLabel, { o: 1 }, m('arr') - 0.4, 0.5);
+  
+  const target1 = T(p, 'target: 56', 
+    { x: 800, y: 285, size: 28, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(target1, { o: 1 }, m('target1') - 1.2, 0.6);
+  
+  // 指针组：标签要落在数组**上方**的板底上。原先放在 arrY+55（格子内部），
+  // 蓝指针压在蓝格子上对比度 1.0（L/R 直接看不见），橙指针 1.44。
+  const leftPtr = drawPointer(p, 'L', cmd(0), arrY - 4, PRIMARY, -17);
+  const rightPtr = drawPointer(p, 'R', cmd(10), arrY - 4, PRIMARY, 26);   // 比 L/M 再开一点：末轮三者同格
+  const midPtr = drawPointer(p, 'M', cmd(5), arrY - 4, MID_POSITION);
+  
+  const statusText = T(p, 'start: left=0, right=10 → mid=5', 
+    { x: 800, y: 335, size: 26, weight: 600, fill: '#fff', anchor: 'middle', o: 0 });
+  const efficiency = T(p, 'only 2 comparisons!', 
+    { x: 800, y: 385, size: 28, weight: 600, fill: FOUND, anchor: 'middle', o: 0 });
+  const target2 = T(p, 'target: 20 (absent)', 
+    { x: 800, y: 445, size: 28, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  
+  // ── 示例 1：查 56 —— mid=5（23<56，丢左半）→ mid=8（命中），2 次compare ──
+  // 这一段的每个时间点都挂在本 beat 自己的 [[mark]] 上，不再写死秒数：
+  // 旁白一旦改动（本轮就给示例 2 加了缺失的第 4 轮），marks 全都会平移。
+  tw(leftPtr, { o: 1 }, m('init') - 1.6, 0.4);
+  tw(rightPtr, { o: 1 }, m('init') - 1.1, 0.4);
+  tw(midPtr, { o: 1 }, m('init') - 0.5, 0.4);
+  tw(statusText, { o: 1 }, m('init') - 0.5, 0.3);
+  
+  tw(elements[5].rect, { c_fill: MID_POSITION }, m('r1start') + 0.30, 0.3);
+  tw(statusText, { _text: 'round 1: mid=5, arr[5]=23 < 56 → go right' }, m('r1start') + 0.50, 0.2);
+  tw(elements[5].g, { s: 1.12 }, m('r1cmp'), 0.3, back);      // compare时刻：中间格放大强调
+  tw(elements[5].g, { s: 1.0 }, m('r1cmp') + 0.40, 0.3);
+  
+  tw(elements[5].rect, { c_fill: DISCARDED }, m('r1update'), 0.3);
+  for (let i = 0; i <= 4; i++) {                                             // 丢弃左半边 0..5
+    tw(elements[i].rect, { c_fill: DISCARDED }, m('r1update'), 0.5);
+    tw(elements[i].text, { o: 0.3 }, m('r1update'), 0.5);
+  }
+  tw(elements[5].text, { o: 0.3 }, m('r1update'), 0.5);
+  tw(leftPtr, { x: cmd(6) }, m('r1update') + 0.30, 0.6);
+  tw(midPtr, { o: 0 }, m('r1update') + 0.90, 0.3);
+  tw(statusText, { _text: 'left = 6, discard 0..5' }, m('r1update') + 0.80, 0.2);
+  
+  tw(midPtr, { x: cmd(8), o: 1 }, m('r2start') + 0.30, 0.4);
+  tw(statusText, { _text: 'round 2: mid=8, arr[8]=56 = 56 → found!' }, m('r2start') + 0.60, 0.2);
+  tw(elements[8].rect, { c_fill: FOUND }, m('r2cmp'), 0.5);
+  tw(elements[8].g, { s: 1.15 }, m('r2cmp') + 0.60, 0.4, back);
+  tw(elements[8].g, { s: 1.0 }, m('r2cmp') + 1.10, 0.4);
+  tw(efficiency, { o: 1 }, m('r2done'), 0.7);
+  
+  // ── 重置，准备示例 2 ──
+  elements.forEach(elem => {
+    tw(elem.rect, { c_fill: PRIMARY }, m('contrast') - 1.3, 0.4);
+    tw(elem.text, { o: 1 }, m('contrast') - 1.3, 0.4);
+    tw(elem.g, { s: 1.0 }, m('contrast') - 1.3, 0.3);
+  });
+  tw(efficiency, { o: 0 }, m('contrast') - 1.3, 0.3);
+  tw(midPtr, { o: 0 }, m('contrast') - 1.3, 0.2);
+  tw(leftPtr, { x: cmd(0) }, m('contrast') - 1.0, 0.4);
+  tw(rightPtr, { x: cmd(10) }, m('contrast') - 1.0, 0.4);
+  tw(target1, { o: 0 }, m('target2') - 2.2, 0.3);
+  tw(target2, { o: 1 }, m('target2') - 1.6, 0.6);
+  tw(statusText, { _text: 'search 20: left=0, right=10' }, m('target2'), 0.2);
+  
+  // ── 示例 2：查 20 —— 真值 4 次compare，第 4 轮不能省 ──
+  // 旧版只演示 mid=5、mid=2、mid=3 三轮就跳到「left > right」，漏掉 mid=4（arr[4]=16）；
+  // 可 left=3, right=4 时 mid 只能是 3，之后 left=4, right=4，mid 必然是 4 ——
+  // 这一轮跳不过去，少了它就把「4 次compare」教成「3 次」。
+  const rounds = [
+    { mark: 's1', mid: 5, nextL: 0, nextR: 4, dropL: null,   dropR: [6, 10], label: 'round 1: mid=5, arr[5]=23 > 20 → go left' },
+    { mark: 's2', mid: 2, nextL: 3, nextR: 4, dropL: [0, 2], dropR: null,    label: 'round 2: mid=2, arr[2]=8 < 20 → go right' },
+    { mark: 's3', mid: 3, nextL: 4, nextR: 4, dropL: null,   dropR: null,    label: 'round 3: mid=3, arr[3]=12 < 20 → go right' },
+    { mark: 's4', mid: 4, nextL: 5, nextR: 4, dropL: null,   dropR: null,    label: 'round 4: mid=4, arr[4]=16 < 20 → go right' }
+  ];
+  rounds.forEach((r, k) => {
+    const t0 = m(r.mark);
+    const t1 = (rounds[k + 1] ? m(rounds[k + 1].mark) : m('s5')) - 0.9;   // 本轮收尾
+    tw(midPtr, { x: cmd(r.mid), o: 1 }, t0 + 0.3, 0.4);
+    tw(elements[r.mid].rect, { c_fill: MID_POSITION }, t0 + 0.7, 0.3);
+    tw(statusText, { _text: r.label }, t0 + 0.8, 0.2);
+    // 收尾：本轮 mid 格与丢掉的那一半一起置灰，指针跟到新区间
+    tw(elements[r.mid].rect, { c_fill: DISCARDED }, t1, 0.4);
+    tw(elements[r.mid].text, { o: 0.3 }, t1, 0.4);
+    [r.dropL, r.dropR].filter(Boolean).forEach(([a, b]) => {
+      for (let i = a; i <= b; i++) {
+        if (i === r.mid) continue;
+        tw(elements[i].rect, { c_fill: DISCARDED }, t1, 0.4);
+        tw(elements[i].text, { o: 0.3 }, t1, 0.4);
+      }
+    });
+    tw(leftPtr, { x: cmd(r.nextL) }, t1 + 0.2, 0.5);
+    tw(rightPtr, { x: cmd(r.nextR) }, t1 + 0.2, 0.5);
+    tw(midPtr, { o: 0 }, t1 + 0.5, 0.25);
+  });
+  
+  // 第 5 次不再进入循环：left=5 > right=4，搜索空间为空
+  const tEnd = m('s5');
+  tw(leftPtr, { x: cmd(5) }, tEnd + 0.2, 0.5);
+  tw(rightPtr, { x: cmd(4) }, tEnd + 0.2, 0.5);
+  tw(statusText, { c_fill: NOT_FOUND }, tEnd + 0.6, 0.5);
+  tw(statusText, { _text: 'left=5 > right=4 → 20 is absent (4 comparisons)' }, tEnd + 0.7, 0.2);
+  tw(elements[4].rect, { c_fill: NOT_FOUND }, tEnd + 0.9, 0.5);
+  
+  const conclusion = T(p, 'the range keeps shrinking: fast and exact', 
+    { x: 800, y: 495, size: 28, weight: 600, fill: PRIMARY, anchor: 'middle', o: 0 });
+  tw(conclusion, { o: 1 }, m('efficiency'), 0.8);
+}],
+
+// beat 6: boundary
+['boundary', 'Boundaries', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Boundary Points to Watch', { x: 800, y: 90, size: 44, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.5);
+  
+  // 七条要点，逐条对应旁白
+  const rows = [
+    { text: '① loop while left ≤ right (closed range, check both ends)', mark: 'cond', y: 190, color: PRIMARY },
+    { text: '② mid = left + (right - left) // 2 (no overflow)', mark: 'mid', y: 265, color: HIGHLIGHT },
+    { text: '③ left = mid + 1 (mid is already checked)', mark: 'update1', y: 340, color: PRIMARY },
+    { text: '　　└ likewise: right = mid - 1', mark: 'update2', y: 408, color: PRIMARY },
+    { text: '④ loop invariant: the range stays the closed [left, right]', mark: 'inv', y: 483, color: SECONDARY },
+    { text: 'stay consistent and nothing goes wrong', mark: 'consistent', y: 553, size: 26, color: DIM },
+    { text: 'test empty / one element / two elements', mark: 'test', y: 633, color: SECONDARY }
+  ];
+  
+  rows.forEach(r => {
+    const t = T(p, r.text, { x: 800, y: r.y, size: r.size || 26, weight: 600, fill: r.color, anchor: 'middle', o: 0 });
+    tw(t, { o: 1 }, m(r.mark), 0.7);
+  });
+}],
+
+// beat 7: complexity
+['complexity', 'Complexity', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Complexity', { x: 800, y: 90, size: 44, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.5);
+  
+  const timeTitle = T(p, 'time: O(log n)', 
+    { x: 800, y: 185, size: 36, weight: 700, fill: PRIMARY, anchor: 'middle', o: 0 });
+  tw(timeTitle, { o: 1 }, m('time'), 0.7);
+  
+  const why = T(p, 'why? the range halves every time', 
+    { x: 800, y: 245, size: 26, fill: DIM, anchor: 'middle', o: 0 });
+  tw(why, { o: 1 }, m('why'), 0.6);
+  
+  // 搜索空间缩小演示
+  const sizes = [
+    { text: 'n', x: 300, scale: 1.0 },
+    { text: 'n/2', x: 500, scale: 0.7 },
+    { text: 'n/4', x: 700, scale: 0.5 },
+    { text: 'n/8', x: 900, scale: 0.35 },
+    { text: '...', x: 1100, scale: 0.25 },
+    { text: '1', x: 1300, scale: 0.15 }
+  ];
+  
+  sizes.forEach((sz, i) => {
+    const g = G(p, { x: sz.x, y: 350, o: 0 });
+    const r = 50 * sz.scale;
+    mk('circle', { cx: 0, cy: 0, r, fill: PRIMARY, opacity: 0.3 }, g);
+    T(g, sz.text, { x: 0, y: 0, size: 20, weight: 600, anchor: 'middle', fill: '#fff' })
+      .setAttribute('dominant-baseline', 'central');
+    tw(g, { o: 1 }, m('math') + 0.50 + i * 0.7, 0.5);
+    
+    if (sz.x < 1300) {
+      const arrow = T(p, '→', { x: sz.x + 70, y: 350, size: 30, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+      arrow.setAttribute('dominant-baseline', 'central');
+      tw(arrow, { o: 1 }, m('math') + 1.00 + i * 0.7, 0.3);
+    }
+  });
+  
+  const math = T(p, 'after k rounds: n / 2ᵏ = 1  ⟹  k = log₂(n)', 
+    { x: 800, y: 460, size: 28, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(math, { o: 1 }, m('end'), 0.8);
+  
+  const examples = [
+    { text: '1,000 elements → at most 10 comparisons', mark: 'calc1', y: 545 },
+    { text: '1,000,000 elements → at most 20 comparisons', mark: 'calc2', y: 605 }
+  ];
+  
+  examples.forEach(ex => {
+    const t = T(p, ex.text, { x: 800, y: ex.y, size: 26, fill: FOUND, weight: 600, anchor: 'middle', o: 0 });
+    tw(t, { o: 1 }, m(ex.mark), 0.7);
+  });
+  
+  const amazing = T(p, '1000× the data, only 10 more comparisons', 
+    { x: 800, y: 670, size: 28, weight: 600, fill: PRIMARY, anchor: 'middle', o: 0 });
+  tw(amazing, { o: 1 }, m('amazing'), 0.8);
+  
+  const space = T(p, 'space: O(1) (iterative version)', 
+    { x: 800, y: 730, size: 24, fill: DIM, anchor: 'middle', o: 0 });
+  tw(space, { o: 1 }, m('space'), 0.7);
+  
+  const rec = T(p, 'recursive version: O(log n) call stack', 
+    { x: 800, y: 790, size: 24, fill: DIM, anchor: 'middle', o: 0 });
+  tw(rec, { o: 1 }, m('rec'), 0.7);
+}],
+
+// beat 8: variants
+['variants', 'Variants', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Variants', { x: 800, y: 80, size: 44, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.5);
+  
+  const dup = T(p, 'What if there are duplicates?', 
+    { x: 800, y: 180, size: 26, weight: 600, anchor: 'middle', fill: DIM, o: 0 });
+  tw(dup, { o: 1 }, m('dup'), 0.6);
+  
+  const left = T(p, '① left boundary: first position equal to the target', 
+    { x: 800, y: 245, size: 26, fill: PRIMARY, anchor: 'middle', o: 0 });
+  tw(left, { o: 1 }, m('left'), 0.7);
+  
+  const leftImpl = T(p, '　keep shrinking left to the leftmost one', 
+    { x: 800, y: 305, size: 22, fill: DIM, anchor: 'middle', o: 0 });
+  tw(leftImpl, { o: 1 }, m('leftImpl'), 0.6);
+  
+  const right = T(p, '② right boundary: last position equal to the target', 
+    { x: 800, y: 375, size: 26, fill: PRIMARY, anchor: 'middle', o: 0 });
+  tw(right, { o: 1 }, m('right'), 0.7);
+  
+  const ge = T(p, '③ first position ≥ the target (insertion point)', 
+    { x: 800, y: 440, size: 26, fill: PRIMARY, anchor: 'middle', o: 0 });
+  tw(ge, { o: 1 }, m('ge'), 0.7);
+  
+  const rotate = T(p, '④ rotated array: find the pivot [4,5,6,7,0,1,2]', 
+    { x: 800, y: 505, size: 26, fill: PRIMARY, anchor: 'middle', o: 0 });
+  tw(rotate, { o: 1 }, m('rotate'), 0.7);
+  
+  const key = T(p, 'the key: know the invariant, adapt the bounds', 
+    { x: 800, y: 590, size: 28, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(key, { o: 1 }, m('key'), 0.8);
+  
+  const practice = T(p, 'practise enough and it becomes easy', 
+    { x: 800, y: 665, size: 26, fill: DIM, anchor: 'middle', o: 0 });
+  tw(practice, { o: 1 }, m('practice'), 0.7);
+}],
+
+// beat 9: pitfalls
+['pitfalls', 'Pitfalls', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Pitfalls', { x: 800, y: 80, size: 44, weight: 600, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.5);
+  
+  // 四个陷阱 + 后果，逐条对应旁白
+  const rows = [
+    { text: '① the array must be sorted', y: 190, color: NOT_FOUND },
+    { text: '　unsorted → wrong answer or endless loop', y: 250, color: DIM },
+    { text: '② a bad bound update → endless loop', y: 320, color: NOT_FOUND },
+    { text: '　left = mid instead of mid + 1 loops on 2 elements', y: 380, color: DIM },
+    { text: '③ integer overflow', y: 450, color: NOT_FOUND },
+    { text: '　(left+right)/2 overflows → use left+(right-left)/2', y: 510, color: DIM },
+    { text: '④ edge conditions', y: 580, color: NOT_FOUND },
+    { text: '　empty / 1 / 2 elements need testing', y: 640, color: DIM },
+    { text: 'debug: print left, right, mid each round', y: 720, color: PRIMARY }
+  ];
+  
+  rows.forEach((r, i) => {
+    const t = T(p, r.text, { x: 800, y: r.y, size: i % 2 === 0 ? 26 : 22, weight: i % 2 === 0 ? 600 : 400, fill: r.color, anchor: 'middle', o: 0 });
+    // 九条对应九个 mark：sorted, sortedWhy, loop, loopEx, overflow, overflowEx, edge, edgeEx, debug
+    const marks = ['sorted', 'sortedWhy', 'loop', 'loopEx', 'overflow', 'overflowEx', 'edge', 'edgeEx', 'debug'];
+    tw(t, { o: 1 }, m(marks[i]), 0.6);
+  });
+}],
+
+// beat 10: summary
+['summary', 'Summary', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'What We Covered', { x: 800, y: 100, size: 48, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6);
+  
+  const points = [
+    { text: 'core: use the order, drop half each time', y: 190, mark: 'core' },
+    { text: 'time O(log n), far better than O(n)', y: 260, mark: 'comp' },
+    { text: 'reliable, fast, used everywhere', y: 330, mark: 'stable' },
+    { text: 'watch the bounds, overflow and loops', y: 400, mark: 'boundary' },
+    { text: 'extends to all the variants', y: 470, mark: 'variants' },
+    { text: 'the loop invariant is the key', y: 540, mark: 'master' },
+    { text: 'simple in looks, subtle in detail: practise', y: 615, mark: 'practice' },
+    { text: 'I hope this shows you the essence of binary search!', y: 700, mark: 'end' }
+  ];
+  
+  points.forEach(pt => {
+    const t = T(p, pt.text, { x: 800, y: pt.y, size: 28, weight: 600, fill: pt.mark === 'end' ? SECONDARY : PRIMARY, anchor: 'middle', o: 0 });
+    tw(t, { o: 1 }, m(pt.mark), 0.8);
+  });
+  
+  clockRun(t => {
+    if (t > m('core')) {
+      const pulse = 1 + Math.sin(t * 1.2) * 0.05;
+      put(title, { s: pulse });
+    }
+  }, 40, { tail: true });
+}]
+
+];
+
+// 转换 BEATS 格式
+BEATS = BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+window.BEATS = BEATS;
+boot();
+if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
+</script>
+<script src="../../analytics-config.js"></script>
+<script src="../../analytics.js"></script>
+</body>
+</html>

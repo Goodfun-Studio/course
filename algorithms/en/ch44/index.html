@@ -1,0 +1,1077 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 44 · Weighted Bipartite Matching (KM)</title>
+<link rel="stylesheet" href="../../lib/engine.css">
+</head>
+<body>
+<script src="../../lib/engine.js"></script>
+<script src="../../lib/math.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 44, title: 'Weighted Bipartite Matching (KM)', language: 'en', minutes: 14 };
+
+/* ---------- 配色 ---------- */
+const INK    = '#ecf0f1';
+const DIM    = '#8fa3b0';
+const PANEL  = '#22303f';
+const CELL   = '#1b2733';
+const BLUE   = '#4facfe';
+const GREEN  = '#43e97b';
+const RED    = '#ff6b6b';
+const GOLD   = '#f9c74f';
+const PURPLE = '#b388ff';
+const CYAN   = '#22d3ee';
+const ORANGE = '#fb923c';
+const PINK   = '#f472b6';
+
+/* ---------- 基础工具 ---------- */
+const cen = e => { e.setAttribute('dominant-baseline', 'central'); return e; };
+
+// t 省略 = 立刻可见（由父组淡入控制）；给定 t 则淡入
+function txt(p, str, x, y, t, o = {}) {
+  const { size = 22, fill = INK, anchor = 'middle', weight = 500 } = o;
+  const e = T(p, str, { x, y, size, fill, anchor, weight, o: t === undefined ? 1 : 0 });
+  cen(e);
+  if (t !== undefined) tw(e, { o: 1 }, t, o.dur ?? .5);
+  return e;
+}
+function card(p, x, y, w, h, color, o = {}) {
+  const g = G(p, { x, y, o: 0 });
+  mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 14,
+    fill: o.fill ?? PANEL, stroke: color, 'stroke-width': o.sw ?? 2 }, g);
+  return g;
+}
+function chip(p, x, y, str, color, t, o = {}) {
+  const size = o.size ?? 22, h = o.h ?? 46;
+  const w = o.w ?? (uiW(str, size) + 38);
+  const g = G(p, { x, y, o: 0 });
+  mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 10,
+    fill: '#1a2634', stroke: color, 'stroke-width': 2 }, g);
+  cen(T(g, str, { x: 0, y: 0, size, fill: color, anchor: 'middle', weight: 600 }));
+  if (t !== undefined) tw(g, { o: 1 }, t, .45);
+  return g;
+}
+function node(p, x, y, label, color, r) {
+  r = r ?? 26;
+  const g = G(p, { x, y, o: 0 });
+  mk('circle', { cx: 0, cy: 0, r, fill: '#1a2634', stroke: color, 'stroke-width': 2.5 }, g);
+  cen(T(g, label, { x: 0, y: 0, size: r > 24 ? 18 : 15, fill: INK, anchor: 'middle', weight: 700 }));
+  return g;
+}
+function ln(p, x1, y1, x2, y2, color, t, o = {}) {
+  const e = mk('line', { x1, y1, x2, y2, stroke: color, 'stroke-width': o.sw ?? 2, 'stroke-linecap': 'round' }, p);
+  put(e, { o: 0 });
+  if (o.dash) e.setAttribute('stroke-dasharray', o.dash);
+  if (t !== undefined) tw(e, { o: o.o ?? 1 }, t, o.dur ?? .5);
+  return e;
+}
+function tip(p, x, y, size, color, t, dir) {
+  const g = G(p, { x, y, o: 0 });
+  const s = size;
+  const pts = dir === 'down'
+    ? `0,${s} ${s * .8},${-s} ${-s * .8},${-s}`
+    : dir === 'left'
+      ? `${-s},0 ${s},${-s * .8} ${s},${s * .8}`
+      : `${s},0 ${-s},${-s * .8} ${-s},${s * .8}`;
+  mk('polygon', { points: pts, fill: color }, g);
+  if (t !== undefined) tw(g, { o: 1 }, t, .4);
+  return g;
+}
+function ring(p, x, y, r, color, t, o = {}) {
+  const c = mk('circle', { cx: x, cy: y, r, fill: 'none', stroke: color, 'stroke-width': o.sw ?? 3 }, p);
+  if (o.dash) c.setAttribute('stroke-dasharray', o.dash);
+  put(c, { o: 0 });
+  if (t !== undefined) tw(c, { o: o.o ?? 1 }, t, .4);
+  return c;
+}
+
+/* ================= 演示棋盘：权重矩阵 + 二分图 ================= */
+const WM = [[7, 4, 3, 3], [9, 7, 2, 4], [7, 7, 3, 9], [3, 8, 2, 9]];
+const ROWS = ['A', 'B', 'C', 'D'];
+const MX = 200, MY = 330, CW = 110, CH = 68;      // 矩阵原点、格宽高
+const GX = 1030, RX = 1330, GY = 330, GAP = 100;  // 左右两列节点
+const TIGHT_FILL = '#123a2a', DIM_FILL = '#151c24', GRID_STROKE = '#31465c';
+
+function board44(p) {
+  const b = { cells: [], rowG: [], colG: [], rowC: [], colC: [], nl: [], nr: [], edges: {}, mk: {} };
+  // 边要压在节点/矩阵下面，所以图层先开一个空组占住 z 序；但线只在 edgeOn 真正用到时才建。
+  // 16 条边里每 beat 只有少数是等号边，其余建成就是 opacity 0 永远不露面的死元素。
+  const edgeLayer = G(p);
+  const edgeOf = (i, j) => {
+    const k = i + ',' + j;
+    if (!b.edges[k]) {
+      const e = mk('line', { x1: GX + 26, y1: GY + i * GAP, x2: RX - 26, y2: GY + j * GAP,
+        stroke: CELL, 'stroke-width': 2 }, edgeLayer);
+      b.edges[k] = put(e, { o: 0 });
+    }
+    return b.edges[k];
+  };
+  // 矩阵
+  for (let i = 0; i < 4; i++) {
+    const cy = MY + i * CH + CH / 2;
+    const rg = G(p, { x: MX - 118, y: cy, o: 0 });
+    b.rowC.push(mk('circle', { cx: 0, cy: 0, r: 20, fill: '#243447', stroke: DIM, 'stroke-width': 2 }, rg));
+    cen(T(rg, ROWS[i], { x: 0, y: 0, size: 19, fill: INK, anchor: 'middle', weight: 700 }));
+    b.rowG.push(rg);
+    for (let j = 0; j < 4; j++) {
+      const cg = G(p, { x: MX + j * CW, y: MY + i * CH, o: 0 });
+      const rect = mk('rect', { x: 3, y: 3, width: CW - 6, height: CH - 6, rx: 8,
+        fill: CELL, stroke: GRID_STROKE, 'stroke-width': 2 }, cg);
+      const t = T(cg, String(WM[i][j]), { x: CW / 2, y: CH / 2 + 2, size: 26, fill: INK, anchor: 'middle', weight: 600, o: 0 });
+      cen(t);
+      b.cells.push({ g: cg, rect, t, i, j });
+    }
+  }
+  for (let j = 0; j < 4; j++) {
+    const cg = G(p, { x: MX + j * CW + CW / 2, y: MY - 46, o: 0 });
+    b.colC.push(mk('circle', { cx: 0, cy: 0, r: 20, fill: '#243447', stroke: DIM, 'stroke-width': 2 }, cg));
+    cen(T(cg, String(j + 1), { x: 0, y: 0, size: 19, fill: INK, anchor: 'middle', weight: 700 }));
+    b.colG.push(cg);
+  }
+  // 二分图节点
+  for (let i = 0; i < 4; i++) b.nl.push(node(p, GX, GY + i * GAP, ROWS[i], BLUE, 26));
+  for (let j = 0; j < 4; j++) b.nr.push(node(p, RX, GY + j * GAP, String(j + 1), CYAN, 26));
+
+  b.cellAt = (i, j) => b.cells[i * 4 + j];
+  b.rowY = i => MY + i * CH + CH / 2;
+  b.lxAt = (i, val, color, t, prev) => {
+    const g = G(p, { x: MX - 62, y: b.rowY(i), o: 0 });
+    cen(T(g, String(val), { x: 0, y: 0, size: 25, fill: color, anchor: 'middle', weight: 700 }));
+    tw(g, { o: 1 }, t, .4);
+    if (prev) tw(prev, { o: 0 }, t, .35);
+    return g;
+  };
+  b.lyAt = (j, val, color, t, prev) => {
+    const g = G(p, { x: MX + j * CW + CW / 2, y: MY - 92, o: 0 });
+    cen(T(g, String(val), { x: 0, y: 0, size: 25, fill: color, anchor: 'middle', weight: 700 }));
+    tw(g, { o: 1 }, t, .4);
+    if (prev) tw(prev, { o: 0 }, t, .35);
+    return g;
+  };
+  b.slackAt = (j, val, t, color) => {
+    const g = G(p, { x: MX + j * CW + CW / 2, y: MY + 4 * CH + 42, o: 0 });
+    cen(T(g, String(val), { x: 0, y: 0, size: 24, fill: color ?? GOLD, anchor: 'middle', weight: 700 }));
+    tw(g, { o: 1 }, t, .4);
+    return g;
+  };
+  b.tag = (i, j, str, color, t) => {
+    const g = G(p, { x: MX + j * CW + 18, y: MY + i * CH + 18, o: 0 });
+    cen(T(g, str, { x: 0, y: 0, size: 14, fill: color, anchor: 'middle', weight: 700 }));
+    tw(g, { o: 1 }, t, .3);
+    return g;
+  };
+  b.mark = (i, j, t, color) => {
+    const c = b.cellAt(i, j);
+    const g = G(p, { x: MX + j * CW + CW - 18, y: MY + i * CH + CH - 17, o: 0 });
+    cen(T(g, '✓', { x: 0, y: 0, size: 18, fill: color ?? GOLD, anchor: 'middle', weight: 700 }));
+    tw(g, { o: 1 }, t, .3);
+    tw(c.rect, { c_stroke: color ?? GOLD, a_stroke_width: 3.5 }, t, .35);
+    b.mk[i + ',' + j] = g;
+    return g;
+  };
+  b.unmark = (i, j, t) => {
+    const c = b.cellAt(i, j), g = b.mk[i + ',' + j];
+    if (g) { tw(g, { o: 0 }, t, .3); delete b.mk[i + ',' + j]; }
+    tw(c.rect, { c_stroke: GRID_STROKE, a_stroke_width: 2 }, t, .35);
+  };
+  b.edgeOn = (i, j, t, color, w) => tw(edgeOf(i, j),
+    { o: 1, c_stroke: color ?? GREEN, a_stroke_width: w ?? 2.5 }, t, .4);
+  b.edgeOff = (i, j, t) => { const e = b.edges[i + ',' + j]; if (e) tw(e,
+    { o: .1, c_stroke: '#2a3a49', a_stroke_width: 2 }, t, .35); };
+  return b;
+}
+
+// 演示 beat 通用的标题
+function demoTitle(p, str, t, color) {
+  txt(p, str, 800, 74, t, { size: 36, weight: 700, fill: color ?? INK });
+}
+// 底部一行状态/注释（会替换）
+function statusLine(p, box, str, t, color, size) {
+  const old = box[0];
+  const g = G(p, { x: 800, y: 812, o: 0 });
+  cen(T(g, str, { x: 0, y: 0, size: size ?? 24, fill: color ?? INK, anchor: 'middle', weight: 600 }));
+  tw(g, { o: 1 }, t, .45);
+  if (old) tw(old, { o: 0 }, t, .3);
+  box[0] = g;
+  return g;
+}
+// 矩阵外框 + 说明
+function frameNote(p, str, x, y, t, color, size) {
+  return txt(p, str, x, y, t, { size: size ?? 21, fill: color ?? DIM });
+}
+
+/* =========================================
+   BEATS
+   ========================================= */
+window.BEATS = [
+
+['intro', 'From unweighted to weighted matching', (m, dur) => {
+  const p = panel(0);
+  txt(p, 'Weighted bipartite matching', 800, 116, m('recap'), { size: 64, weight: 800 });
+  txt(p, 'KM · optimal matching', 800, 194, m('recap') + .45, { size: 28, fill: BLUE });
+
+  txt(p, '4 engineers × 4 tasks: every pairing pays differently', 800, 262, m('example'), { size: 26 });
+  [['A→1', 7], ['B→1', 9], ['C→4', 9], ['D→2', 8]].forEach((d, i) => {
+    chip(p, 500 + i * 200, 312, d[0] + ' payoff ' + d[1], GOLD, m('example') + .5 + i * .22, { size: 20 });
+  });
+
+  const lc = card(p, 420, 440, 660, 190, DIM);
+  tw(lc, { o: 1 }, m('difference'), .6);
+  txt(lc, 'Unweighted', 0, -52, undefined, { size: 30, weight: 700, fill: DIM });
+  txt(lc, 'just: how many pairs at most', 0, 8, undefined, { size: 24 });
+  txt(lc, 'Hungarian · O(VE)', 0, 58, undefined, { size: 21, fill: DIM });
+
+  const rc = card(p, 1180, 440, 660, 190, GREEN);
+  tw(rc, { o: 1 }, m('difference') + .7, .6);
+  txt(rc, 'Weighted (optimal) matching', 0, -52, undefined, { size: 30, weight: 700, fill: GREEN });
+  txt(rc, 'we ask: how large can the total be', 0, 8, undefined, { size: 24 });
+  txt(rc, 'KM · O(n³)', 0, 58, undefined, { size: 21, fill: GREEN });
+
+  const goal = card(p, 800, 588, 800, 72, GOLD);
+  tw(goal, { o: 1 }, m('goal'), .55);
+  txt(goal, 'maximise Σ w(x, y) over perfect matchings', 0, 0, undefined, { size: 26, weight: 700, fill: GOLD });
+
+  // 一句话说明 + 后续替换的说明行
+  const cap = { };
+  const capLine = (str, t, color, size) => {
+    const old = cap.g;
+    const g = G(p, { x: 800, y: 662, o: 0 });
+    cen(T(g, str, { x: 0, y: 0, size: size ?? 24, fill: color ?? INK, anchor: 'middle', weight: 600 }));
+    tw(g, { o: 1 }, t, .4);
+    if (old) tw(old, { o: 0 }, t, .3);
+    cap.g = g;
+  };
+  capLine('optimal matching, a.k.a. the assignment problem', m('name'), INK, 24);
+
+  // KM 三步链
+  const chainY = 722;
+  const c1 = chip(p, 400, chainY, 'Hungarian skeleton: find augmenting paths', DIM, m('km'), { size: 20 });
+  const c2 = chip(p, 800, chainY, '+ top labels l(x), l(y)', GOLD, m('km') + .5, { size: 20 });
+  const c3 = chip(p, 1180, chainY, 'KM algorithm', GREEN, m('km') + 1.00, { size: 20 });
+  tip(p, 620, chainY, 11, DIM, m('km') + .35, 'right');
+  tip(p, 1000, chainY, 11, DIM, m('km') + .85, 'right');
+
+  capLine('One thing extra versus Hungarian: the labels', m('recap2'), INK, 23);
+  ring(p, 800, chainY, 52, GOLD, m('toplabel_intro'), { dash: '6 5', sw: 2.5 });
+  capLine('Labels: one number per vertex', m('toplabel_intro'), GOLD, 23);
+  capLine('Among n! pairings only a few are optimal', m('sneak'), RED, 23);
+
+  const steps = [['① Labels', BLUE], ['② The theorem', GREEN], ['③ 4×4 walkthrough', GOLD], ['④ Complexity and uses', PURPLE]];
+  steps.forEach((s, i) => {
+    chip(p, 330 + i * 320, 830, s[0], s[1], m('roadmap') + i * .25, { size: 21, w: 250 });
+  });
+}, {}],
+
+['problem', 'Formalised: max-weight perfect matching', (m, dur) => {
+  const p = panel(0);
+  txt(p, 'The problem: max-weight perfect matching', 420, 82, m('title'), { size: 36, weight: 700 });
+
+  // 左：小完全二分图
+  const LW = [[8, 5, 6], [4, 7, 9], [7, 6, 5]];
+  const lx0 = 200, rx0 = 560, ys = [300, 430, 560];
+  const edges = [], wl = [];
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+    const e = mk('line', { x1: lx0 + 26, y1: ys[i], x2: rx0 - 26, y2: ys[j], stroke: '#3a4d5e', 'stroke-width': 2 }, p);
+    put(e, { o: 0 });
+    edges.push(e);
+    const tt = .26 + .2 * j;
+    const t = T(p, String(LW[i][j]), { x: lx0 + 26 + (rx0 - 26 - lx0 - 26) * tt,
+      y: ys[i] + (ys[j] - ys[i]) * tt - 9, size: 16, fill: DIM, anchor: 'middle', o: 0 });
+    cen(t);
+    wl.push(t);
+  }
+  const nodesL = [], nodesR = [];
+  for (let i = 0; i < 3; i++) nodesL.push(node(p, lx0, ys[i], 'x' + (i + 1), BLUE, 24));
+  for (let j = 0; j < 3; j++) nodesR.push(node(p, rx0, ys[j], 'y' + (j + 1), CYAN, 24));
+
+  edges.forEach((e, k) => tw(e, { o: 1 }, m('setup') + .1 + k * .09, .4));
+  wl.forEach((t, k) => tw(t, { o: 1 }, m('setup') + .2 + k * .09, .4));
+  nodesL.forEach((g, i) => tw(g, { o: 1 }, m('setup') + i * .12, .4));
+  nodesR.forEach((g, i) => tw(g, { o: 1 }, m('setup') + .2 + i * .12, .4));
+  frameNote(p, 'complete bipartite: every pair has w(x, y)', 380, 640, m('setup') + 1.10, DIM, 20);
+
+  // 完美匹配
+  const mt = [[0, 1], [1, 2], [2, 0]];
+  mt.forEach(([i, j], k) => {
+    tw(edges[i * 3 + j], { c_stroke: GOLD, a_stroke_width: 4.5 }, m('perfect') + k * .45, .45);
+  });
+  frameNote(p, 'perfect M: each vertex appears exactly once', 380, 690, m('perfect') + .6, GOLD, 21);
+
+  // 右：Goal
+  txt(p, 'objective', 1200, 150, m('objective'), { size: 28, weight: 700, fill: GREEN });
+  txt(p, 'sum of chosen edge weights', 1200, 195, m('objective') + .4, { size: 22, fill: INK });
+
+  const f1 = card(p, 1200, 300, 620, 110, GREEN);
+  tw(f1, { o: 1 }, m('formula'), .55);
+  txt(f1, 'max  Σ w(x, y)', 0, -10, undefined, { size: 38, weight: 700, fill: GREEN });
+  txt(f1, '(x, y) ∈ M, M perfect', 0, 36, undefined, { size: 19, fill: DIM });
+
+  const f2 = card(p, 1200, 428, 620, 96, PURPLE);
+  tw(f2, { o: 1 }, m('min'), .55);
+  txt(f2, 'min  Σ c(x, y)', 0, -12, undefined, { size: 32, weight: 700, fill: PURPLE });
+  txt(f2, 'negate the weights: the same problem', 0, 30, undefined, { size: 19, fill: DIM });
+
+  // 暴力
+  txt(p, 'Brute force: enumerate n! perfect matchings', 1200, 530, m('brute'), { size: 26, weight: 700, fill: RED });
+  const rows = [['n = 4', '4! = 24', GREEN], ['n = 10', '10! ≈ 3.6 × 10⁶', GOLD], ['n = 20', '20! ≈ 2.4 × 10¹⁸', RED]];
+  rows.forEach((r, i) => {
+    const g = G(p, { x: 1200, y: 585 + i * 54, o: 0 });
+    cen(T(g, r[0], { x: -230, y: 0, size: 22, fill: INK, anchor: 'start' }));
+    cen(T(g, r[1], { x: 120, y: 0, size: 22, fill: r[2], anchor: 'middle', weight: 700 }));
+    tw(g, { o: 1 }, m('brute') + .45 + i * .3, .4);
+  });
+
+  const pr = card(p, 1200, 770, 460, 68, GREEN);
+  tw(pr, { o: 1 }, m('promise'), .5);
+  txt(pr, 'KM：O(n³)', 0, 0, undefined, { size: 32, weight: 800, fill: GREEN });
+
+  frameNote(p, 'Explosion: judging one means comparing all', 380, 742, m('why_hard'), DIM, 19);
+  frameNote(p, 'Both sides equal, all edges present', 380, 786, m('shape'), BLUE, 19);
+}, {}],
+
+['toplabel', 'Core: labels and the equality graph', (m, dur) => {
+  const p = panel(0);
+  txt(p, 'Labels and the equality graph', 800, 80, m('core'), { size: 38, weight: 700 });
+
+  const PX = [400, 880], PY = [370, 560];
+  const W2 = [[8, 5], [4, 7]];
+  const es = [], esT = [];
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+    const e = mk('line', { x1: PX[0] + 26, y1: PY[i], x2: PX[1] - 26, y2: PY[j], stroke: '#3a4d5e', 'stroke-width': 2 }, p);
+    put(e, { o: 0 });
+    es.push(e);
+    const tt = .3 + .26 * j;
+    const lb = T(p, String(W2[i][j]), { x: PX[0] + 26 + (PX[1] - 26 - PX[0] - 26) * tt,
+      y: PY[i] + (PY[j] - PY[i]) * tt - 10, size: 20, fill: INK, anchor: 'middle', weight: 700, o: 0 });
+    cen(lb);
+    esT.push(lb);
+  }
+  const nl = [node(p, PX[0], PY[0], 'x1', BLUE, 26), node(p, PX[0], PY[1], 'x2', BLUE, 26)];
+  const nr = [node(p, PX[1], PY[0], 'y1', CYAN, 26), node(p, PX[1], PY[1], 'y2', CYAN, 26)];
+  nl.forEach((g, i) => tw(g, { o: 1 }, m('def') + i * .2, .45));
+  nr.forEach((g, i) => tw(g, { o: 1 }, m('def') + .1 + i * .2, .45));
+  es.forEach((e, k) => tw(e, { o: 1 }, m('def') + .4 + k * .1, .4));
+  esT.forEach((e, k) => tw(e, { o: 1 }, m('def') + .5 + k * .1, .4));
+
+  frameNote(p, 'one number per vertex: l(x) left, l(y) right', 640, 230, m('def') + .5, INK, 21);
+
+  // feasible labels不等式
+  const fq = card(p, 1290, 300, 560, 100, GOLD);
+  tw(fq, { o: 1 }, m('feasible'), .55);
+  txt(fq, 'l(x) + l(y) ≥ w(x, y)', 0, -8, undefined, { size: 34, weight: 700, fill: GOLD });
+  txt(fq, 'holds for every edge → feasible labels', 0, 34, undefined, { size: 18, fill: DIM });
+
+  // 初始化规则
+  const ini = card(p, 1290, 440, 560, 108, BLUE);
+  tw(ini, { o: 1 }, m('init'), .55);
+  txt(ini, 'init: l(x) = row max, l(y) = 0', 0, -12, undefined, { size: 21, weight: 700, fill: BLUE });
+  txt(ini, 'so every row has at least one equality edge', 0, 28, undefined, { size: 18, fill: DIM });
+
+  // 顶标数值
+  const lxV = [8, 7].map((v, i) => {
+    const g = G(p, { x: PX[0] - 66, y: PY[i], o: 0 });
+    cen(T(g, String(v), { x: 0, y: 0, size: 30, fill: GOLD, anchor: 'middle', weight: 800 }));
+    tw(g, { o: 1 }, m('init') + .5 + i * .25, .4);
+    return g;
+  });
+  [0, 1].forEach(j => {
+    const g = G(p, { x: PX[1] + 62, y: PY[j], o: 0 });
+    cen(T(g, '0', { x: 0, y: 0, size: 30, fill: GOLD, anchor: 'middle', weight: 800 }));
+    tw(g, { o: 1 }, m('init') + 1.00 + j * .25, .4);
+  });
+
+  // 等号边 / 松弛边
+  tw(es[0], { c_stroke: GREEN, a_stroke_width: 5, o: 1 }, m('tight'), .5);       // x1-y1
+  tw(es[3], { c_stroke: GREEN, a_stroke_width: 5, o: 1 }, m('tight') + .35, .5); // x2-y2
+  tw(es[1], { c_stroke: RED, a_stroke_width: 2, o: .35 }, m('tight') + .7, .4);  // x1-y2 (r=3)
+  tw(es[2], { c_stroke: RED, a_stroke_width: 2, o: .35 }, m('tight') + 1.00, .4); // x2-y1 (r=3)
+  frameNote(p, 'l(x)+l(y) = w → equality edge', 640, 690, m('tight') + .4, GREEN, 21);
+  frameNote(p, 'other edges: slack > 0 → unusable for now', 640, 732, m('tight') + 1.10, RED, 21);
+
+  // equality graph：虚线框 + 角标
+  const glBox = mk('rect', { x: PX[0] - 90, y: PY[0] - 70, width: PX[1] - PX[0] + 180, height: PY[1] - PY[0] + 140,
+    rx: 18, fill: 'none', stroke: GREEN, 'stroke-width': 2.5, 'stroke-dasharray': '9 7' }, p);
+  put(glBox, { o: 0 });
+  tw(glBox, { o: 1 }, m('equal_graph'), .6);
+  const glTag = G(p, { x: PX[0] - 90 + 18, y: PY[0] - 70 + 26, o: 0 });
+  cen(T(glTag, 'G_l', { x: 0, y: 0, size: 26, fill: GREEN, anchor: 'start', weight: 800 }));
+  tw(glTag, { o: 1 }, m('equal_graph') + .3, .4);
+  frameNote(p, 'equality edges form the subgraph G_l', 640, 786, m('equal_graph') + .5, GREEN, 22);
+
+  const why = card(p, 1290, 640, 560, 150, PURPLE);
+  tw(why, { o: 1 }, m('why'), .55);
+  txt(why, 'weighted problem → unweighted on equality edges', 0, -34, undefined, { size: 21, weight: 700, fill: PURPLE });
+  txt(why, 'with feasible labels, equality weights come free', 0, 4, undefined, { size: 17, fill: INK });
+  txt(why, 'matching G_l is plain Hungarian on an unweighted graph', 0, 38, undefined, { size: 17, fill: DIM });
+
+  const ins = card(p, 1290, 790, 560, 80, CYAN);
+  tw(ins, { o: 1 }, m('insight'), .55);
+  txt(ins, 'Labels are a ruler: equality vs slack edges', 0, -8, undefined, { size: 19, weight: 700, fill: CYAN });
+  txt(ins, 'slack r = l(x) + l(y) − w(x, y)', 0, 26, undefined, { size: 18, fill: DIM });
+}, {}],
+
+['theorem', 'Theorem: a perfect matching in G_l is optimal', (m, dur) => {
+  const p = panel(0);
+  txt(p, 'The key theorem', 800, 78, m('theorem'), { size: 36, weight: 700 });
+
+  const st = card(p, 800, 210, 1260, 130, GREEN);
+  tw(st, { o: 1 }, m('statement'), .6);
+  txt(st, 'If G_l has a perfect matching M, M is optimal', 0, -18, undefined, { size: 28, weight: 700, fill: GREEN });
+  txt(st, '(no search over matchings, no comparing values)', 0, 34, undefined, { size: 19, fill: DIM });
+
+  txt(p, 'Proof', 180, 300, m('proof'), { size: 26, weight: 700, fill: PURPLE, anchor: 'start' });
+
+  const proof = [
+    ['Let M ⊆ G_l be perfect, M′ any perfect matching', m('setup2'), INK],
+    ['feasible ⇒ w(x, y) ≤ l(x) + l(y)', m('feasible_use'), INK],
+    ['summing over M′: w(M′) ≤ Σl(x) + Σl(y) = C', m('sum'), INK],
+    ['C depends only on n ⇒ w(M′) ≤ C', m('bound'), INK],
+    ['M is all equality ⇒ w(M) = C; the bound is met', m('achieve'), GREEN]
+  ];
+  proof.forEach((r, i) => {
+    const g = G(p, { x: 180, y: 360 + i * 66, o: 0 });
+    cen(T(g, '·', { x: 0, y: 0, size: 26, fill: PURPLE, anchor: 'start' }));
+    cen(T(g, r[0], { x: 26, y: 0, size: 25, fill: r[2], anchor: 'start' }));
+    tw(g, { o: 1 }, r[1], .5);
+  });
+
+  const opt = card(p, 1230, 380, 480, 84, GREEN);
+  tw(opt, { o: 1 }, m('optimal'), .5);
+  txt(opt, '⇒ M is optimal', 0, 0, undefined, { size: 28, weight: 800, fill: GREEN });
+  pulse(opt, m('optimal') + .6);
+
+  // 策略：循环
+  txt(p, 'Solution strategy', 1230, 470, m('strategy'), { size: 24, weight: 700, fill: GOLD });
+  ['find an augmenting path in G_l', 'fail → compute d, adjust labels', 'G_l grows → try again'].forEach((s, i) => {
+    chip(p, 1230, 530 + i * 66, s, i === 1 ? RED : GOLD, m('strategy') + .4 + i * .35, { size: 19, w: 400 });
+  });
+  tip(p, 1230, 563, 8, DIM, m('strategy') + .9, 'down');
+  tip(p, 1230, 629, 8, DIM, m('strategy') + 1.25, 'down');
+  frameNote(p, 'until G_l holds a perfect matching', 1230, 730, m('strategy') + 1.50, GOLD, 20);
+
+  frameNote(p, 'Every adjustment turns slack into equality', 800, 830, m('tail'), GREEN, 23);
+  frameNote(p, 'The proof uses two facts: feasibility, equality', 800, 780, m('note'), DIM, 20);
+}, {}],
+
+['init_demo', 'Demo: initial labels and slack', (m, dur) => {
+  const p = panel(0);
+  demoTitle(p, '4×4 example: initial state', m('example'), GOLD);
+  const b = board44(p);
+  frameNote(p, 'rows = workers A–D    cols = tasks 1–4', 420, 200, m('layout'), DIM, 21);
+
+  b.cells.forEach(c => tw(c.g, { o: 1 }, m('layout') + (c.i * 4 + c.j) * .03, .35));
+  b.rowG.forEach((g, i) => tw(g, { o: 1 }, m('layout') + .6 + i * .12, .4));
+  b.colG.forEach((g, j) => tw(g, { o: 1 }, m('layout') + 1.00 + j * .12, .4));
+
+  // 权重逐格出现
+  const step = (m('init_left') - m('weights') - 1.4) / 16;
+  b.cells.forEach(c => tw(c.t, { o: 1 }, m('weights') + .1 + (c.i * 4 + c.j) * step, .35));
+
+  frameNote(p, 'each cell is the payoff w for that pairing', 420, 630, m('weights') + .6, DIM, 20);
+
+  // 顶标初始化
+  const lx = [7, 9, 9, 9].map((v, i) => b.lxAt(i, v, GOLD, m('init_left') + i * .32));
+  frameNote(p, 'l(x) = the row maximum', 138, 300, m('init_left'), GOLD, 18);
+  [0, 1, 2, 3].forEach(j => {
+    b.lyAt(j, 0, CYAN, m('init_right') + j * .22);
+  });
+  frameNote(p, 'l(y) = 0', 760, 236, m('init_right'), CYAN, 19);
+  frameNote(p, 'left = row max, right = 0 → feasible', 800, 616, m('check'), GREEN, 21);
+
+  // 角标松弛量
+  const tightSet = [[0, 0], [1, 0], [2, 3], [3, 3]];
+  const isTight = (i, j) => tightSet.some(([a, c]) => a === i && c === j);
+
+  // 非等号格子变暗
+  b.cells.forEach(c => {
+    if (isTight(c.i, c.j)) {
+      tw(c.rect, { c_fill: TIGHT_FILL, c_stroke: GREEN, a_stroke_width: 2.5 }, m('relax') + .05 * (c.i * 4 + c.j), .4);
+    } else {
+      tw(c.rect, { c_fill: DIM_FILL, c_stroke: '#28323d' }, m('relax') + .05 * (c.i * 4 + c.j), .4);
+      tw(c.t, { c_fill: DIM }, m('relax') + .05 * (c.i * 4 + c.j), .4);
+    }
+  });
+  frameNote(p, 'grey cells have slack > 0: outside G_l', 800, 690, m('relax') + 1.20, RED, 21);
+
+  // 松弛量角标 + 汇总行
+  const LXV = [7, 9, 9, 9], LYV = [0, 0, 0, 0];
+  b.cells.forEach(c => {
+    const r = LXV[c.i] + LYV[c.j] - WM[c.i][c.j];
+    const col = r === 0 ? GREEN : DIM;
+    b.tag(c.i, c.j, 'r=' + r, col, m('slack_def') + .06 * (c.i * 4 + c.j));
+  });
+  txt(p, 'r = l(x) + l(y) − w', 96, MY + 4 * CH + 42, m('slack_def') + .3, { size: 19, fill: GOLD, anchor: 'start' });
+
+  // 右图：等号边
+  b.nl.forEach((g, i) => tw(g, { o: 1 }, m('legend') + i * .1, .35));
+  b.nr.forEach((g, j) => tw(g, { o: 1 }, m('legend') + .2 + j * .1, .35));
+  tightSet.forEach(([i, j], k) => b.edgeOn(i, j, m('legend') + .5 + k * .25, GREEN, 2.5));
+  frameNote(p, 'the graph draws equality edges only = G_l', 1180, 700, m('legend') + .8, GREEN, 20);
+
+  frameNote(p, 'Watch the matrix; the graph fills in as edges appear', 1180, 745, m('matrix_only'), DIM, 19);
+  const mBox = mk('rect', { x: MX - 8, y: MY - 8, width: 4 * CW + 16, height: 4 * CH + 16, rx: 12,
+    fill: 'none', stroke: GOLD, 'stroke-width': 2.5, 'stroke-dasharray': '8 7' }, p);
+  put(mBox, { o: 0 });
+  tw(mBox, { o: 1 }, m('matrix_only') + .3, .6);
+}, {}],
+
+['km_demo_round1', 'Demo 1: rows A, B, d = 2', (m, dur) => {
+  const p = panel(0);
+  demoTitle(p, 'Round 1: match A and B', m('start'), BLUE);
+  const b = board44(p);
+  const LXV = [7, 9, 9, 9], LYV = [0, 0, 0, 0];
+  // 初始状态
+  b.cells.forEach(c => {
+    const tight = LXV[c.i] + LYV[c.j] === WM[c.i][c.j];
+    tw(c.g, { o: 1 }, 0, 0);
+    tw(c.t, { o: 1 }, 0, 0);
+    tw(c.rect, { c_fill: tight ? TIGHT_FILL : DIM_FILL, c_stroke: tight ? GREEN : '#28323d' }, 0, 0);
+    if (!tight) tw(c.t, { c_fill: DIM }, 0, 0);
+  });
+  b.rowG.forEach(g => tw(g, { o: 1 }, 0, 0));
+  b.colG.forEach(g => tw(g, { o: 1 }, 0, 0));
+  const lxR = [7, 9, 9, 9].map((v, i) => b.lxAt(i, v, GOLD, 0));
+  const lyR = [0, 0, 0, 0].map((v, j) => b.lyAt(j, v, CYAN, 0));
+  b.nl.forEach(g => tw(g, { o: 1 }, 0, 0));
+  b.nr.forEach(g => tw(g, { o: 1 }, 0, 0));
+  const tight0 = [[0, 0], [1, 0], [2, 3], [3, 3]];
+  tight0.forEach(([i, j]) => b.edgeOn(i, j, 0, GREEN, 2.5));
+  txt(p, 'S = visited left, T = visited right', 1180, 690, m('start') + .8, { size: 19, fill: DIM });
+
+  const st = { };
+
+  // A 行
+  tw(b.rowC[0], { c_stroke: GOLD, a_stroke_width: 3 }, m('row_a'), .4);
+  b.mark(0, 0, m('row_a') + .4);
+  b.edgeOn(0, 0, m('row_a') + .4, GOLD, 5);
+  ring(p, GX, GY, 34, GOLD, m('row_a') + .2, { sw: 2.5 });
+  ring(p, RX, GY, 34, GOLD, m('row_a') + .4, { sw: 2.5 });
+  statusLine(p, st, 'A → task 1 (its only equality edge)', m('row_a') + .5, GREEN);
+
+  // B 行（冲突）
+  tw(b.rowC[1], { c_stroke: RED, a_stroke_width: 3 }, m('row_b'), .4);
+  b.edgeOn(1, 0, m('row_b') + .3, RED, 3);
+  statusLine(p, st, 'B’s only equality edge is also task 1 — taken', m('row_b') + .5, RED);
+
+  // 交错树
+  b.edgeOn(1, 0, m('tree'), BLUE, 3.5);
+  ring(p, GX, GY + GAP, 34, BLUE, m('tree') + .2, { sw: 2.5 });
+  ring(p, RX, GY, 30, BLUE, m('tree') + .45, { sw: 2.5, dash: '4 4' });
+  ln(p, RX - 30, GY - 4, GX + 30, GY + GAP - 6, BLUE, m('tree') + .7, { sw: 2.5, dash: '6 5' });
+  statusLine(p, st, 'tree: B → task 1 → A; no augmenting path', m('tree') + .8, BLUE);
+
+  const fail = card(p, 1180, 760, 520, 58, RED);
+  tw(fail, { o: 1 }, m('fail'), .45);
+  txt(fail, '✗ no augmenting path in G_l', 0, 0, undefined, { size: 22, weight: 700, fill: RED });
+
+  // 计算 d
+  const slackNow = { 1: 2, 2: 4, 3: 4 };   // 列 2,3,4 的松弛量（调整前）
+  const slackEls = {};
+  txt(p, 'slack', 74, MY + 4 * CH + 42, m('d_calc'), { size: 19, fill: GOLD, anchor: 'start' });
+  [0, 1, 2, 3].forEach(j => {
+    if (j === 0) {
+      const g = G(p, { x: MX + j * CW + CW / 2, y: MY + 4 * CH + 42, o: 0 });
+      cen(T(g, 'in T', { x: 0, y: 0, size: 17, fill: BLUE, anchor: 'middle' }));
+      tw(g, { o: 1 }, m('d_calc') + .2, .35);
+    } else {
+      slackEls[j] = b.slackAt(j, slackNow[j], m('d_calc') + .2 + j * .2, GOLD);
+    }
+  });
+  const dBadge = card(p, 780, 700, 300, 66, GOLD);
+  tw(dBadge, { o: 1 }, m('d_calc') + 1.00, .5);
+  txt(dBadge, 'd = 2', 0, 0, undefined, { size: 30, weight: 800, fill: GOLD });
+  frameNote(p, 'd = min slack over unvisited columns', 780, 754, m('d_calc') + 1.20, DIM, 18);
+
+  // 调整顶标
+  const nlxA = b.lxAt(0, 5, GOLD, m('update') + .1, lxR[0]);
+  const nlxB = b.lxAt(1, 7, GOLD, m('update') + .35, lxR[1]);
+  const nly1 = b.lyAt(0, 2, CYAN, m('update') + .6, lyR[0]);
+  statusLine(p, st, 'A: 7→5   B: 9→7   task1: 0→2', m('update') + .4, GOLD);
+
+  // 顶标调整后：slack 同步变化（B→任务2 降为 0）
+  const newSlack = { 1: 0, 2: 2, 3: 2 };
+  [1, 2, 3].forEach(j => {
+    const t = m('update') + .5 + (j - 1) * .18;
+    const g = G(p, { x: MX + j * CW + CW / 2, y: MY + 4 * CH + 42, o: 0 });
+    cen(T(g, String(newSlack[j]), { x: 0, y: 0, size: 24, fill: newSlack[j] === 0 ? GREEN : DIM,
+      anchor: 'middle', weight: 700 }));
+    tw(g, { o: 1 }, t, .4);
+    if (slackEls[j]) tw(slackEls[j], { o: 0 }, t, .3);
+  });
+
+  // 新等号边 B-任务2
+  const c11 = b.cellAt(1, 1);
+  tw(c11.rect, { c_fill: TIGHT_FILL, c_stroke: GREEN, a_stroke_width: 2.5 }, m('new_tight'), .45);
+  tw(c11.t, { c_fill: INK }, m('new_tight'), .45);
+  b.edgeOn(1, 1, m('new_tight') + .2, GREEN, 3);
+  pulse(c11.g, m('new_tight') + .5);
+  statusLine(p, st, 'B + task2: 7 + 0 − 7 = 0 → new equality edge', m('new_tight') + .5, GREEN);
+
+  // 增广成功
+  tw(fail, { o: 0 }, m('augment') - .6, .4);
+  b.mark(1, 1, m('augment'), GREEN);
+  b.edgeOn(1, 1, m('augment'), GOLD, 5);
+  b.edgeOn(1, 0, m('augment') + .2, GREEN, 2);
+  ring(p, RX, GY + GAP, 34, GOLD, m('augment') + .35, { sw: 2.5 });
+  statusLine(p, st, 'B → task 2 succeeds; matching size = 2', m('augment') + .6, GREEN);
+  frameNote(p, '→ adjust, then augment: KM’s only way forward', 800, 856, m('check2'), GOLD, 18);
+}, {}],
+
+['km_demo_round2', 'Demo 2: C matches directly, D triggers a fix', (m, dur) => {
+  const p = panel(0);
+  demoTitle(p, 'Round 2: match C, then D', m('row_c'), BLUE);
+  const b = board44(p);
+  const LXV = [5, 7, 9, 9], LYV = [2, 0, 0, 0];
+  b.cells.forEach(c => {
+    const tight = LXV[c.i] + LYV[c.j] === WM[c.i][c.j];
+    tw(c.g, { o: 1 }, 0, 0);
+    tw(c.t, { o: 1 }, 0, 0);
+    tw(c.rect, { c_fill: tight ? TIGHT_FILL : DIM_FILL, c_stroke: tight ? GREEN : '#28323d' }, 0, 0);
+    if (!tight) tw(c.t, { c_fill: DIM }, 0, 0);
+  });
+  b.rowG.forEach(g => tw(g, { o: 1 }, 0, 0));
+  b.colG.forEach(g => tw(g, { o: 1 }, 0, 0));
+  const lxR = [5, 7, 9, 9].map((v, i) => b.lxAt(i, v, GOLD, 0));
+  const lyR = [2, 0, 0, 0].map((v, j) => b.lyAt(j, v, CYAN, 0));
+  b.nl.forEach(g => tw(g, { o: 1 }, 0, 0));
+  b.nr.forEach(g => tw(g, { o: 1 }, 0, 0));
+  [[0, 0], [1, 0], [1, 1], [2, 3], [3, 3]].forEach(([i, j]) => b.edgeOn(i, j, 0, GREEN, 2.5));
+  // 已完成的匹配
+  b.mark(0, 0, 0, GOLD); b.mark(1, 1, 0, GOLD);
+  b.edgeOn(0, 0, 0, GOLD, 5); b.edgeOn(1, 1, 0, GOLD, 5);
+  const st = { };
+  // 原本是第一条 statusLine，但它 0.6s 出现、3.4s 就被下一句顶掉，短到取样都抓不到；
+  // 而且这一行的语义是「本轮起始状态」，整轮都成立 —— 改成常驻底注，让旁白讲它的时候它一直在。
+  frameNote(p, 'A→1 and B→2 are settled', 800, 856, 0.6, DIM, 21);
+
+  // C 直接匹配
+  tw(b.rowC[2], { c_stroke: GOLD, a_stroke_width: 3 }, m('c_match'), .4);
+  b.mark(2, 3, m('c_match') + .3, GOLD);
+  b.edgeOn(2, 3, m('c_match') + .3, GOLD, 5);
+  ring(p, GX, GY + 2 * GAP, 34, GOLD, m('c_match') + .2, { sw: 2.5 });
+  ring(p, RX, GY + 3 * GAP, 34, GOLD, m('c_match') + .4, { sw: 2.5 });
+  statusLine(p, st, 'C → task 4 (equality edge, free)', m('c_match') + .5, GREEN);
+  const noAdj = frameNote(p, 'no conflict ⇒ no label adjustment', 1180, 664, m('no_adjust'), GREEN, 20);
+
+  // D 受阻
+  tw(noAdj, { o: 0 }, m('row_d'), .35);
+  tw(b.rowC[3], { c_stroke: RED, a_stroke_width: 3 }, m('row_d'), .4);
+  b.edgeOn(3, 3, m('row_d') + .4, RED, 3);
+  ring(p, GX, GY + 3 * GAP, 34, RED, m('row_d') + .2, { sw: 2.5 });
+  statusLine(p, st, 'D’s only equality edge is task 4 — held by C', m('row_d') + .6, RED);
+
+  // 交错树
+  ring(p, RX, GY + 3 * GAP, 30, BLUE, m('tree2') + .2, { sw: 2.5, dash: '4 4' });
+  ln(p, RX - 30, GY + 300 - 4, GX + 30, GY + 2 * GAP + 4, BLUE, m('tree2') + .5, { sw: 2.5, dash: '6 5' });
+  statusLine(p, st, 'tree: D → task4 → C; still no path', m('tree2') + .7, BLUE);
+
+  // d = 1
+  txt(p, 'slack', 96, MY + 4 * CH + 42, m('d1'), { size: 19, fill: GOLD, anchor: 'start' });
+  const slackEls7 = {};
+  [[0, 4], [1, 1], [2, 6], [3, 'T']].forEach(([j, v], k) => {
+    const g = G(p, { x: MX + j * CW + CW / 2, y: MY + 4 * CH + 42, o: 0 });
+    // 'T' 是「无穷」的内部哨兵值；直接 String(v) 会把字母 T 打到画面上，
+  // 而同一章的 mcmf 页里 T 又是汇点，一个字母两个意思。这里统一渲染成 ∞。
+  cen(T(g, v === 'T' ? '∞' : String(v), { x: 0, y: 0, size: 24, fill: v === 'T' ? BLUE : GOLD, anchor: 'middle', weight: 700 }));
+    tw(g, { o: 1 }, m('d1') + .2 + k * .18, .35);
+    slackEls7[j] = g;
+  });
+  const db = card(p, 790, 700, 300, 64, GOLD);
+  tw(db, { o: 1 }, m('d1') + 1.00, .5);
+  txt(db, 'd = 1', 0, 0, undefined, { size: 30, weight: 800, fill: GOLD });
+
+  // 调整顶标
+  const nC = b.lxAt(2, 8, GOLD, m('after_d1') + .1, lxR[2]);
+  const nD = b.lxAt(3, 8, GOLD, m('after_d1') + .3, lxR[3]);
+  const n4 = b.lyAt(3, 1, CYAN, m('after_d1') + .5, lyR[3]);
+  statusLine(p, st, 'C: 9→8   D: 9→8   task4: 0→1', m('after_d1') + .3, GOLD);
+  const c31 = b.cellAt(3, 1);
+  tw(c31.rect, { c_fill: TIGHT_FILL, c_stroke: GREEN, a_stroke_width: 2.5 }, m('after_d1') + .9, .45);
+  tw(c31.t, { c_fill: INK }, m('after_d1') + .9, .45);
+  b.edgeOn(3, 1, m('after_d1') + 1.10, GREEN, 3);
+  // 旧 slack 作废（顶标已改），闪一下再变暗
+  Object.keys(slackEls7).forEach((j, k) => {
+    tw(slackEls7[j], { o: .22 }, m('after_d1') + 1.20 + k * .12, .4);
+  });
+
+  // 扩树到 B
+  ring(p, RX, GY + GAP, 30, BLUE, m('grow') + .2, { sw: 2.5, dash: '4 4' });
+  ln(p, RX - 30, GY + GAP - 4, GX + 30, GY + GAP + 4, BLUE, m('grow') + .45, { sw: 2.5, dash: '6 5' });
+  ring(p, GX, GY + GAP, 34, BLUE, m('grow') + .65, { sw: 2.5 });
+  statusLine(p, st, 'D → task2 → B: the tree grows a step', m('grow') + .7, BLUE);
+
+  // B 的等号边：任务1
+  tw(b.cellAt(1, 0).rect, { c_stroke: GOLD, a_stroke_width: 3.5 }, m('b_tight'), .45);
+  b.edgeOn(1, 0, m('b_tight') + .2, BLUE, 3.5);
+  statusLine(p, st, 'B + task1: 7 + 2 − 9 = 0 → also equality', m('b_tight') + .5, GOLD);
+
+  // 扩到 A
+  ring(p, RX, GY, 30, BLUE, m('to_a') + .2, { sw: 2.5, dash: '4 4' });
+  ring(p, GX, GY, 34, BLUE, m('to_a') + .5, { sw: 2.5 });
+  ln(p, RX - 30, GY - 4, GX + 30, GY + 4, BLUE, m('to_a') + .45, { sw: 2.5, dash: '6 5' });
+  statusLine(p, st, 'A, B, C, D all in the tree; only task 3 missing', m('to_a') + .8, BLUE);
+
+  const sn = card(p, 1240, 730, 520, 76, GOLD);
+  tw(sn, { o: 1 }, m('slack_now'), .5);
+  txt(sn, 'unvisited: task 3, slack = 2', 0, -12, undefined, { size: 21, weight: 700, fill: GOLD });
+  txt(sn, '→ next d = 2', 0, 22, undefined, { size: 18, fill: DIM });
+}, {}],
+
+['km_demo_round3', 'Demo 3: d = 2 gives the optimal matching', (m, dur) => {
+  const p = panel(0);
+  demoTitle(p, 'Round 3: the final adjustment → perfect matching', m('tree_state'), GREEN);
+  const b = board44(p);
+  const LXV = [5, 7, 8, 8], LYV = [2, 0, 0, 1];
+  const tightNow = [];
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if (LXV[i] + LYV[j] === WM[i][j]) tightNow.push([i, j]);
+  b.cells.forEach(c => {
+    const tight = tightNow.some(([a, d]) => a === c.i && d === c.j);
+    tw(c.g, { o: 1 }, 0, 0);
+    tw(c.t, { o: 1 }, 0, 0);
+    tw(c.rect, { c_fill: tight ? TIGHT_FILL : DIM_FILL, c_stroke: tight ? GREEN : '#28323d' }, 0, 0);
+    if (!tight) tw(c.t, { c_fill: DIM }, 0, 0);
+  });
+  b.rowG.forEach(g => tw(g, { o: 1 }, 0, 0));
+  b.colG.forEach(g => tw(g, { o: 1 }, 0, 0));
+  const lxR = [5, 7, 8, 8].map((v, i) => b.lxAt(i, v, GOLD, 0));
+  const lyR = [2, 0, 0, 1].map((v, j) => b.lyAt(j, v, CYAN, 0));
+  b.nl.forEach(g => tw(g, { o: 1 }, 0, 0));
+  b.nr.forEach(g => tw(g, { o: 1 }, 0, 0));
+  tightNow.forEach(([i, j]) => b.edgeOn(i, j, 0, GREEN, 2.5));
+  b.mark(0, 0, 0, GOLD); b.mark(1, 1, 0, GOLD); b.mark(2, 3, 0, GOLD);
+  b.edgeOn(0, 0, 0, GOLD, 5); b.edgeOn(1, 1, 0, GOLD, 5); b.edgeOn(2, 3, 0, GOLD, 5);
+  const st = { };
+
+  // 交错树全貌
+  [0, 1, 2, 3].forEach((i, k) => ring(p, GX, GY + i * GAP, 34, BLUE, m('tree_state') + .2 + k * .18, { sw: 2.5 }));
+  [0, 1, 3].forEach((j, k) => ring(p, RX, GY + j * GAP, 30, BLUE, m('tree_state') + .8 + k * .18, { sw: 2.5, dash: '4 4' }));
+  statusLine(p, st, 'S = {A,B,C,D}，T = {1,2,4}', m('tree_state') + .9, BLUE);
+
+  // d = 2
+  txt(p, 'slack', 74, MY + 4 * CH + 42, m('d2'), { size: 19, fill: GOLD, anchor: 'start' });
+  [[0, 'T'], [1, 'T'], [2, 2], [3, 'T']].forEach(([j, v], k) => {
+    const g = G(p, { x: MX + j * CW + CW / 2, y: MY + 4 * CH + 42, o: 0 });
+    // 'T' 是「无穷」的内部哨兵值；直接 String(v) 会把字母 T 打到画面上，
+  // 而同一章的 mcmf 页里 T 又是汇点，一个字母两个意思。这里统一渲染成 ∞。
+  cen(T(g, v === 'T' ? '∞' : String(v), { x: 0, y: 0, size: 24, fill: v === 'T' ? BLUE : GOLD, anchor: 'middle', weight: 700 }));
+    tw(g, { o: 1 }, m('d2') + .2 + k * .18, .35);
+  });
+  const db = card(p, 780, 700, 320, 64, GOLD);
+  tw(db, { o: 1 }, m('d2') + .9, .5);
+  txt(db, 'd = 2', 0, 0, undefined, { size: 30, weight: 800, fill: GOLD });
+  const dCap = frameNote(p, 'task 3 has slack 2 under all four left labels', 780, 754, m('d2') + 1.10, DIM, 18);
+  tw(dCap, { o: 0 }, m('free_col'), .4);
+  tw(db, { o: 0 }, m('free_col'), .4);
+  prog(q => { if (q === 1) db.style.display = 'none'; }, m('free_col') + .4, 0, lin);
+
+  // 顶标更新
+  const nlx = [3, 5, 6, 6].map((v, i) => b.lxAt(i, v, GOLD, m('lx_final') + i * .3, lxR[i]));
+  statusLine(p, st, 'l(x): 5,7,8,8 → 3,5,6,6 (−2 each)', m('lx_final') + .5, GOLD);
+  const nly = [4, 2, 0, 3].map((v, j) => b.lyAt(j, v, CYAN, m('ly_final') + j * .28, lyR[j]));
+  statusLine(p, st, 'l(y): 2,0,0,1 → 4,2,0,3 (+2 in T)', m('ly_final') + .5, CYAN);
+
+  // 任务 3 成为自由列
+  const c02 = b.cellAt(0, 2), c12 = b.cellAt(1, 2), c22 = b.cellAt(2, 2), c32 = b.cellAt(3, 2);
+  [[c02, 0], [c12, 1], [c22, 2], [c32, 3]].forEach(([c, i]) => {
+    const r = [3, 5, 6, 6][i] + 0 - WM[i][2];
+    tw(c.rect, { c_fill: r === 0 ? TIGHT_FILL : DIM_FILL, c_stroke: r === 0 ? GREEN : '#28323d' }, m('free_col') + i * .12, .4);
+  });
+  b.edgeOn(0, 2, m('free_col') + .5, GREEN, 4);
+  ring(p, RX, GY + 2 * GAP, 34, GREEN, m('free_col') + .6, { sw: 3 });
+  statusLine(p, st, 'A + task3: 3 + 0 − 3 = 0 → new equality edge', m('free_col') + .7, GREEN);
+
+  // 增广：重排
+  b.unmark(0, 0, m('augment_final'));
+  b.unmark(1, 1, m('augment_final') + .1);
+  b.edgeOn(0, 0, m('augment_final') + .1, GREEN, 2.5);
+  b.edgeOn(1, 1, m('augment_final') + .1, GREEN, 2.5);
+  b.mark(3, 1, m('augment_final') + .4, GOLD);
+  b.mark(1, 0, m('augment_final') + .7, GOLD);
+  b.mark(0, 2, m('augment_final') + 1.00, GOLD);
+  b.edgeOn(3, 1, m('augment_final') + .4, GOLD, 5);
+  b.edgeOn(1, 0, m('augment_final') + .7, GOLD, 5);
+  b.edgeOn(0, 2, m('augment_final') + 1.00, GOLD, 5);
+  statusLine(p, st, 'D→2, B→1, A→3, C keeps 4', m('augment_final') + .8, GOLD);
+
+  // 完美匹配
+  const pf = card(p, 1360, 690, 460, 66, GREEN);
+  tw(pf, { o: 1 }, m('perfect_found'), .5);
+  txt(pf, '✓ G_l now holds a perfect matching', 0, 0, undefined, { size: 22, weight: 700, fill: GREEN });
+  pulse(pf, m('perfect_found') + .7);
+  frameNote(p, 'By the theorem ⇒ it is optimal', 1360, 748, m('perfect_found') + .4, GREEN, 18);
+
+  // 总权重
+  const tot = card(p, 800, 706, 620, 96, GOLD);
+  tw(tot, { o: 1 }, m('total'), .5);
+  // 底部状态行（y=812）和后面的强Duality卡片同位，总和卡上场时让它退场，
+  // 否则「D→2, B→1, A→3, C keeps 4」会整行压在「Σ l(x) + Σ l(y) = 」上。
+  if (st[0]) tw(st[0], { o: 0 }, m('total'), .4);
+  txt(tot, '3 + 9 + 9 + 8 = 29', 0, -12, undefined, { size: 30, weight: 800, fill: GOLD });
+  txt(tot, 'A→3　B→1　C→4　D→2', 0, 26, undefined, { size: 19, fill: INK });
+
+  // 强Duality
+  const dual = card(p, 800, 812, 980, 76, CYAN);
+  tw(dual, { o: 1 }, m('dual_check'), .5);
+  txt(dual, 'Σ l(x) + Σ l(y) = 20 + 9 = 29 = w(M)', 0, -12, undefined, { size: 22, weight: 700, fill: CYAN });
+  txt(dual, 'Equal on both sides — strong duality, the certificate', 0, 20, undefined, { size: 17, fill: DIM });
+}, {}],
+
+['slack_detail', 'Implementation: maintaining the slack array', (m, dur) => {
+  const p = panel(0);
+  txt(p, 'Detail: slack and d', 800, 78, m('detail'), { size: 36, weight: 700 });
+
+  const cf = card(p, 500, 350, 720, 340, '#3a4d5e');
+  tw(cf, { o: 1 }, m('cache'), .55);
+  const code = [
+    ['for x in S:', 0],
+    ['    for y not in T:', 1],
+    ['        slack[y] = min(slack[y], lx[x] + ly[y] - W[x][y])', 2],
+    ['d = min(slack[y] for y not in T)', 0],
+    ['for x in S:  lx[x] -= d', 0],
+    ['for y in T:  ly[y] += d', 0],
+    ['for y not in T:  slack[y] -= d', 0]
+  ];
+  code.forEach((c, i) => {
+    const g = G(cf, { x: -320, y: -128 + i * 36, o: 0 });
+    cen(T(g, c[0], { x: c[1] * 24, y: 0, size: 18, fill: i < 3 ? INK : (i === 6 ? GOLD : CYAN),
+      anchor: 'start', font: MATH, weight: 500 }));
+    const t = i < 3 ? m('update_slack') + i * .35 : m('minus_d') + (i - 3) * .3;
+    tw(g, { o: 1 }, t, .4);
+  });
+
+  const nv = card(p, 1190, 250, 620, 130, RED);
+  tw(nv, { o: 1 }, m('naive'), .55);
+  txt(nv, 'Naive: recompute every cell each round', 0, -34, undefined, { size: 22, weight: 700, fill: RED });
+  txt(nv, 'l(x) + l(y) − w(x, y) → O(n²) per round', 0, 2, undefined, { size: 18, fill: INK });
+  txt(nv, 'one full augmentation degrades to O(n³)', 0, 38, undefined, { size: 18, fill: DIM });
+
+  const ca = card(p, 1190, 400, 620, 120, GREEN);
+  tw(ca, { o: 1 }, m('cache') + .3, .55);
+  txt(ca, 'cache slack[y], initialised to ∞', 0, -30, undefined, { size: 22, weight: 700, fill: GREEN });
+  txt(ca, 'update incrementally; subtract d per column', 0, 6, undefined, { size: 17, fill: INK });
+  txt(ca, 'one augmentation = O(n²)', 0, 40, undefined, { size: 18, fill: GREEN });
+
+  const sp = card(p, 1190, 545, 640, 84, GOLD);
+  tw(sp, { o: 1 }, m('speed'), .5);
+  txt(sp, 'still O(n³) total, constant an order smaller', 0, 0, undefined, { size: 20, weight: 700, fill: GOLD });
+
+  const dm = card(p, 760, 630, 700, 76, PURPLE);
+  tw(dm, { o: 1 }, m('d_min'), .5);
+  txt(dm, 'd = min { slack[y] : y not in T }', 0, 0, undefined, { size: 25, weight: 700, fill: PURPLE });
+
+  const ex1 = card(p, 450, 745, 560, 96, ORANGE);
+  tw(ex1, { o: 1 }, m('exact'), .5);
+  txt(ex1, 'd too large', 0, -22, undefined, { size: 20, weight: 700, fill: ORANGE });
+  txt(ex1, 'skips zero-slack edges; feasibility breaks', 0, 14, undefined, { size: 17, fill: INK });
+  const ex2 = card(p, 1060, 745, 520, 96, RED);
+  tw(ex2, { o: 1 }, m('exact') + .3, .5);
+  txt(ex2, 'd too small', 0, -22, undefined, { size: 20, weight: 700, fill: RED });
+  txt(ex2, 'G_l does not grow; a wasted round', 0, 14, undefined, { size: 17, fill: INK });
+
+  frameNote(p, 'd minimal ⇒ some edge hits equality ⇒ G_l grows', 800, 838, m('why_min'), GREEN, 20);
+  frameNote(p, 'Aliases: min slack d, alternating / Hungarian tree', 800, 874, m('alias'), DIM, 18);
+}, {}],
+
+['complexity', 'Complexity: O(n³) and optimisations', (m, dur) => {
+  const p = panel(0);
+  txt(p, 'Complexity', 800, 84, m('title'), { size: 38, weight: 700 });
+
+  const rows = [
+    ['Outer loop', 'n left vertices → n augmentations', m('outer'), BLUE],
+    ['Per round', '≤ n label fixes × O(n²) scan', m('inner'), GOLD],
+    ['Naive implementation', 'O(n³)', m('cubic'), RED]
+  ];
+  rows.forEach((r, i) => {
+    const g = G(p, { x: 500, y: 210 + i * 84, o: 0 });
+    mk('rect', { x: -310, y: -34, width: 620, height: 68, rx: 12, fill: PANEL, stroke: r[3], 'stroke-width': 2 }, g);
+    cen(T(g, r[0], { x: -284, y: 0, size: 21, fill: r[3], anchor: 'start', weight: 700 }));
+    cen(T(g, r[1], { x: -20, y: 0, size: 20, fill: INK, anchor: 'middle' }));
+    tw(g, { o: 1 }, r[2], .5);
+  });
+
+  const big = card(p, 500, 520, 380, 96, RED);
+  tw(big, { o: 1 }, m('cubic') + .5, .5);
+  txt(big, 'O(n³)', 0, 0, undefined, { size: 42, weight: 800, fill: RED });
+
+  const cd = card(p, 1270, 250, 600, 120, GREEN);
+  tw(cd, { o: 1 }, m('cached'), .55);
+  txt(cd, 'With slack cache', 0, -32, undefined, { size: 22, weight: 700, fill: GREEN });
+  txt(cd, 'O(n²) per round → O(n³) total', 0, 4, undefined, { size: 20, fill: INK });
+  txt(cd, 'constant an order smaller', 0, 36, undefined, { size: 18, fill: DIM });
+
+  const pr = card(p, 1270, 405, 600, 120, GOLD);
+  tw(pr, { o: 1 }, m('practical'), .55);
+  txt(pr, 'n = 500', 0, -30, undefined, { size: 22, weight: 700, fill: GOLD });
+  txt(pr, '≈ 1.25 × 10⁸ basic operations', 0, 4, undefined, { size: 19, fill: INK });
+  txt(pr, 'measured: 0.1–1 s', 0, 36, undefined, { size: 18, fill: DIM });
+
+  const fa = card(p, 1270, 555, 600, 110, PURPLE);
+  tw(fa, { o: 1 }, m('faster'), .55);
+  txt(fa, 'Faster: Dijkstra with potentials', 0, -26, undefined, { size: 21, weight: 700, fill: PURPLE });
+  txt(fa, 'sparse graph + heap → O(n² log n)', 0, 12, undefined, { size: 18, fill: INK });
+
+  const en = card(p, 500, 680, 640, 76, GREEN);
+  tw(en, { o: 1 }, m('enough'), .5);
+  txt(en, 'For n ≤ a few hundred, O(n³) is plenty', 0, 0, undefined, { size: 22, weight: 700, fill: GREEN });
+
+  frameNote(p, 'space: O(n²) matrix + O(n) labels and slack', 500, 780, m('space'), DIM, 20);
+}, {}],
+
+['mcmf', 'How it relates to min-cost flow', (m, dur) => {
+  const p = panel(0);
+  txt(p, 'KM ≡ min-cost flow (dual)', 800, 78, m('relate'), { size: 36, weight: 700 });
+
+  const SX = 110, WX = 420, TX = 770, EX = 1080, NY = [250, 400, 550];
+  const sN = node(p, SX, 400, 'S', GREEN, 28);
+  const tN = node(p, EX, 400, 'T', RED, 28);
+  const wN = NY.map((y, i) => node(p, WX, y, 'W' + (i + 1), BLUE, 24));
+  const jN = NY.map((y, i) => node(p, TX, y, 'J' + (i + 1), CYAN, 24));
+  tw(sN, { o: 1 }, m('transform'), .4);
+  tw(tN, { o: 1 }, m('transform') + .3, .4);
+  wN.forEach((g, i) => tw(g, { o: 1 }, m('transform') + .5 + i * .1, .4));
+  jN.forEach((g, i) => tw(g, { o: 1 }, m('transform') + .7 + i * .1, .4));
+
+  NY.forEach((y, i) => ln(p, SX + 28, 400, WX - 26, y, GREEN, m('source') + i * .2, { sw: 2.5 }));
+  frameNote(p, 'S → worker: capacity 1, cost 0', 420, 700, m('source') + .3, GREEN, 20);
+
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+    const e = mk('line', { x1: WX + 26, y1: NY[i], x2: TX - 26, y2: NY[j], stroke: '#3a4d5e', 'stroke-width': 2 }, p);
+    put(e, { o: 0 });
+    tw(e, { o: 1 }, m('middle') + (i * 3 + j) * .12, .4);
+  }
+  frameNote(p, 'worker → task: capacity 1, cost −w(x, y)', 420, 740, m('middle') + .5, BLUE, 20);
+
+  NY.forEach((y, i) => ln(p, TX + 26, y, EX - 28, 400, RED, m('sink') + i * .2, { sw: 2.5 }));
+  frameNote(p, 'task → T: capacity 1, cost 0', 420, 780, m('sink') + .3, RED, 20);
+
+  frameNote(p, 'negate for cost; one pairing each → capacity 1', 800, 640, m('transform') + .8, GOLD, 21);
+
+  const eq = card(p, 800, 850, 900, 62, GOLD);
+  tw(eq, { o: 1 }, m('mcmf'), .5);
+  txt(eq, 'min-cost max-flow = max-weight perfect matching', 0, 0, undefined, { size: 24, weight: 700, fill: GOLD });
+
+  const du = card(p, 1350, 240, 470, 140, CYAN);
+  tw(du, { o: 1 }, m('dual'), .55);
+  txt(du, 'labels = dual variables (potentials)', 0, -38, undefined, { size: 20, weight: 700, fill: CYAN });
+  txt(du, 'l(x)+l(y) ≥ w ↔ non-negative cost', 0, -2, undefined, { size: 18, fill: INK });
+  txt(du, 'equality edge ↔ zero-cost edge', 0, 32, undefined, { size: 18, fill: DIM });
+
+  const eq2 = card(p, 1350, 430, 470, 140, PURPLE);
+  tw(eq2, { o: 1 }, m('equivalent'), .55);
+  txt(eq2, 'KM is the dual of min-cost flow', 0, -38, undefined, { size: 20, weight: 700, fill: PURPLE });
+  txt(eq2, 'label adjustment = potential update', 0, -2, undefined, { size: 18, fill: INK });
+  txt(eq2, '= relaxation along the augmenting path', 0, 32, undefined, { size: 18, fill: DIM });
+
+  frameNote(p, 'KM O(n³); generic flow: 1–2 orders slower', 1350, 560, m('vs'), RED, 18);
+  frameNote(p, 'row-max initial labels ⇔ a valid initial potential', 1350, 600, m('insight2'), DIM, 18);
+}, {}],
+
+['applications', 'Uses: assignment, tracking, ads', (m, dur) => {
+  const p = panel(0);
+  txt(p, 'Where KM really runs', 800, 78, m('apps'), { size: 36, weight: 700 });
+
+  const cards = [
+    [430, 300, 'Task assignment', 'worker ↔ task, one to one', 'max Σ output / min Σ time', BLUE, m('assign')],
+    [1170, 300, 'Multi-object tracking', 'last frame’s boxes ↔ this frame’s', 'weight = IoU / appearance similarity', GREEN, m('tracking')],
+    [430, 540, 'Ad delivery', 'slot ↔ creative / audience', 'weight = predicted click revenue', GOLD, m('ads')],
+    [1170, 540, 'Others', 'shifts, reviewing, organ matching, registration', 'Shared: one-to-one, globally optimal', PURPLE, m('other')]
+  ];
+  cards.forEach(c => {
+    const g = card(p, c[0], c[1], 660, 180, c[5]);
+    tw(g, { o: 1 }, c[6], .55);
+    txt(g, c[2], 0, -50, undefined, { size: 28, weight: 700, fill: c[5] });
+    txt(g, c[3], 0, 2, undefined, { size: 21 });
+    txt(g, c[4], 0, 50, undefined, { size: 19, fill: DIM });
+  });
+
+  frameNote(p, 'Both sides similar size; global, not greedy', 800, 672, m('common'), GOLD, 22);
+
+  // Greedy counter-example 2×2
+  const GW = [[10, 9], [10, 1]];
+  txt(p, 'Greedy counter-example', 250, 730, m('greedy_bad'), { size: 20, weight: 700, fill: RED, anchor: 'middle' });
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+    const g = G(p, { x: 180 + j * 78, y: 770 + i * 66, o: 0 });
+    mk('rect', { x: 3, y: 3, width: 72, height: 60, rx: 6,
+      fill: (i === 0 && j === 0) ? '#3a2626' : CELL,
+      stroke: (i === 0 && j === 0) ? RED : GRID_STROKE, 'stroke-width': 2 }, g);
+    cen(T(g, String(GW[i][j]), { x: 39, y: 33, size: 22, fill: INK, anchor: 'middle', weight: 700 }));
+    tw(g, { o: 1 }, m('greedy_bad') + (i * 2 + j) * .12, .35);
+  }
+  frameNote(p, 'greedy takes 10 → 10+1 = 11', 560, 730, m('greedy_bad') + .6, RED, 19);
+  frameNote(p, 'optimal: 9 + 10 = 19', 560, 778, m('greedy_bad') + .9, GREEN, 19);
+
+  frameNote(p, 'n in the thousands → auction / sparse approximations', 1120, 730, m('scale'), GOLD, 19);
+  frameNote(p, 'Not generic max flow: specialised is faster, steadier', 1120, 782, m('compete'), DIM, 19);
+}, {}],
+
+['pitfalls', 'Six implementation traps', (m, dur) => {
+  const p = panel(0);
+  txt(p, 'Seven implementation traps', 800, 78, m('pitfalls'), { size: 36, weight: 700 });
+
+  const rows = [
+    ['1', 'initial labels at 0 — feasibility breaks at once', 'They must be the row maxima', m('init_pit'), RED],
+    ['2', 'Unequal sides / missing edges', 'add zero edges to complete the graph (or dummy vertices)', m('complete'), GOLD],
+    ['3', 'Minimising by flipping the comparison', 'Negate the weights and run max — one edit', m('negate'), ORANGE],
+    ['4', 'Carrying on when d is 0', 'Assert d > 0; it catches a wrong label at once', m('d_zero'), PURPLE],
+    ['5', 'Trusting the algorithm without checking', 'Sum the original weights and check l(x)+l(y) ≥ w', m('verify'), GREEN],
+    ['6', 'Index and vertex numbering drift', 'Get a hand-worked n = 3 right before scaling', m('debug'), BLUE],
+    ['7', 'Changing a line without regressing', 'Regress on this 4×4 example; total 29', m('test'), CYAN]
+  ];
+  rows.forEach((r, i) => {
+    const y = 180 + i * 92;
+    const g = G(p, { x: 800, y, o: 0 });
+    mk('rect', { x: -640, y: -40, width: 1280, height: 80, rx: 12, fill: PANEL, stroke: r[5], 'stroke-width': 1.6 }, g);
+    mk('circle', { cx: -594, cy: 0, r: 22, fill: '#1a2634', stroke: r[5], 'stroke-width': 2 }, g);
+    cen(T(g, r[0], { x: -594, y: 0, size: 20, fill: r[5], anchor: 'middle', weight: 800 }));
+    cen(T(g, r[1], { x: -540, y: 0, size: 22, fill: INK, anchor: 'start', weight: 600 }));
+    cen(T(g, r[2], { x: 620, y: 0, size: 19, fill: r[5], anchor: 'end' }));
+    tw(g, { o: 1 }, r[3], .5);
+  });
+
+  frameNote(p, 'Assertions, back-substitution, a small example', 800, 860, m('test') + .5, GOLD, 21);
+}, {}],
+
+['summary', 'Recap: the trio', (m, dur) => {
+  const p = panel(0);
+  txt(p, 'What to take away', 800, 82, m('summary'), { size: 38, weight: 700 });
+
+  const items = [
+    ['Goal', 'perfect matching with max total weight', m('goal'), GOLD],
+    ['Core', 'feasible labels + the equality graph G_l', m('core'), GREEN],
+    ['Main loop', 'augment → fail → compute d → G_l grows', m('loop'), BLUE],
+    ['Theorem', 'G_l has a perfect matching ⇒ it is optimal', m('theorem'), PURPLE],
+    ['Complexity', 'O(n³); the slack cache shrinks constants', m('complexity'), CYAN],
+    ['Duality', 'KM ≡ the dual of min-cost flow', m('dual'), ORANGE]
+  ];
+  items.forEach((r, i) => {
+    const col = i % 2, row = (i - col) / 2;
+    const x = 430 + col * 740, y = 210 + row * 118;
+    const g = card(p, x, y, 680, 96, r[3]);
+    txt(g, r[0], -240, 0, undefined, { size: 24, weight: 700, fill: r[3], anchor: 'middle' });
+    txt(g, r[1], 50, 0, undefined, { size: 20, fill: INK });
+    tw(g, { o: 1 }, r[2], .55);
+  });
+
+  frameNote(p, 'Next: another model in network flow', 800, 640, m('next'), DIM, 22);
+
+  txt(p, 'Just remember the trio', 800, 700, m('end'), { size: 24, weight: 700, fill: GOLD });
+  [['feasible labels', GOLD], ['equality graph', GREEN], ['augment + adjust d', BLUE]].forEach((s, i) => {
+    chip(p, 480 + i * 320, 762, s[0], s[1], m('again') + i * .25, { size: 23, w: 260 });
+  });
+  frameNote(p, 'Labels are prices; KM keeps repricing until all clear', 800, 850, m('finish'), GREEN, 21);
+}, {}]
+
+];
+
+BEATS = BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+window.BEATS = BEATS;
+boot();
+</script>
+<script src="../../analytics-config.js"></script>
+<script src="../../analytics.js"></script>
+</body>
+</html>

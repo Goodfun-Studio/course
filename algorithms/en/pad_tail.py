@@ -58,9 +58,17 @@ def adjust(ch, ratio):
         last = max(v['marks'].values()) if v['marks'] else 0
         if not last:
             continue
+        # 画面很早就演完的 beat（如 ch12 intro：唯一的 mark 在 1 秒处，后面还有 8 秒旁白）
+        # 不能按 ratio 去裁：want = last/0.9 会把旁白拦腰截断。直接放过。
+        if last < 0.5 * v['dur']:
+            print(f'  · {k}: 最晚 mark 只占 {last/v["dur"]:.2f}，画面早于旁白结束，跳过裁剪')
+            continue
         want = last / ratio
         want = max(want, last + 1.2)          # 至少给 1.2 秒余量
         mp3 = os.path.join(here, f'{k}.mp3')
+        # 兜底：一次不要裁掉当前时长的 25% 以上（旁白语速低于视觉节奏的 beat 很容易被误伤）
+        cur = probe(mp3)
+        want = max(want, (cur + 1.0) * 0.75)
         tmp = mp3 + '.adj.mp3'
         ok, err = set_len(mp3, tmp, want - 1.0)
         if not ok:

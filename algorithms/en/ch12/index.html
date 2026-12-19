@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 12 · Heap Sort: Guaranteed, In Place</title>
+<link rel="stylesheet" href="../../lib/engine.css">
+</head>
+<body>
+<script src="../../lib/engine.js"></script>
+<script src="../../lib/math.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 12, title: 'Heap Sort: Guaranteed, In Place', language: 'en', minutes: 8 };
+
+/* ---------- 颜色方案 ---------- */
+const PRIMARY = '#3498db';           // 主蓝色
+const HEAPIFYING = '#f39c12';        // 橙色（正在堆化）
+const COMPARING = '#3498db';         // 蓝色（比较中）
+const SWAPPING = '#e74c3c';          // 红色（交换）
+const SORTED = '#2ecc71';            // 绿色（已排序）
+const NORMAL = '#95a5a6';            // 灰色（普通节点）
+const HIGHLIGHT = '#f39c12';         // 高亮色
+const DIM = '#95a5a6';               // 次要文字
+
+/* ---------- 辅助函数 ---------- */
+// 绘制树节点
+function drawTreeNode(parent, value, x, y, r = 28, color = NORMAL) {
+  const g = G(parent, { x, y });
+  
+  const circle = mk('circle', { 
+    cx: 0, cy: 0, r, 
+    fill: color, stroke: '#fff', 'stroke-width': 2.5 
+  }, g);
+  
+  const text = T(g, String(value), { 
+    x: 0, y: 0, 
+    size: 20, weight: 700, fill: '#fff', anchor: 'middle' 
+  });
+  text.setAttribute('dominant-baseline', 'central');
+  
+  return { g, circle, text };
+}
+
+// 绘制树的连线
+function drawTreeEdge(parent, x1, y1, x2, y2, color = '#ddd') {
+  return mk('line', {
+    x1, y1, x2, y2,
+    stroke: color, 'stroke-width': 2.5
+  }, parent);
+}
+
+// 绘制数组元素
+function drawArrayElement(parent, value, x, y, width = 50, height = 50) {
+  const g = G(parent, { x, y, o: 0 });
+  
+  const rect = mk('rect', { 
+    x: 0, y: 0, width, height, 
+    fill: PRIMARY, stroke: '#fff', 'stroke-width': 2, rx: 4 
+  }, g);
+  
+  const text = T(g, String(value), { 
+    x: width / 2, y: height / 2, 
+    size: 18, weight: 600, fill: '#fff', anchor: 'middle' 
+  });
+  text.setAttribute('dominant-baseline', 'central');
+  
+  return { g, rect, text };
+}
+
+/* ---------- Beats ---------- */
+let BEATS = [
+
+// beat 0: intro
+['intro', 'Heap Sort in Brief', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Heap Sort', { x: 800, y: 120, size: 60, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6, out);
+  
+  const subtitle = T(p, 'Heap Sort', { x: 800, y: 200, size: 36, fill: DIM, anchor: 'middle', o: 0 });
+  tw(subtitle, { o: 1 }, Math.min(0.78, 9.51), 0.5);
+  
+  const feature1 = T(p, '✓ Guaranteed O(n log n)', { x: 800, y: 320, size: 28, weight: 600, anchor: 'middle', fill: SORTED, o: 0 });
+  tw(feature1, { o: 1 }, m('heap'), 0.6);
+  
+  const feature2 = T(p, '✓ In place, O(1) space', { x: 800, y: 390, size: 28, weight: 600, anchor: 'middle', fill: SORTED, o: 0 });
+  tw(feature2, { o: 1 }, m('heap') + 1.50, 0.6);
+  
+  const feature3 = T(p, '✓ Built on the heap', { x: 800, y: 460, size: 28, weight: 600, anchor: 'middle', fill: SORTED, o: 0 });
+  tw(feature3, { o: 1 }, m('heap') + 3.00, 0.6);
+  
+  const question = T(p, 'a guarantee plus no extra space: the classic', 
+    { x: 800, y: 580, size: 26, fill: DIM, anchor: 'middle', o: 0 });
+  tw(question, { o: 1 }, m('heap') + 5.50, 0.7);
+  
+  // 添加装饰线
+  const line1 = put(mk('line', { x1: 400, y1: 540, x2: 1200, y2: 540, stroke: PRIMARY, 'stroke-width': 2 }, p), { o: 0 });
+  tw(line1, { o: 0.3 }, m('heap') + 7.50, 0.5);
+}, { audio: 'intro' }],
+
+// beat 1: motivation
+['motivation', 'Why We Need Heap Sort', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Sorting Algorithms So Far', { x: 800, y: 100, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6);
+  
+  // QuickSort
+  const quick = G(p, { x: 300, y: 260, o: 0 });
+  T(quick, 'QuickSort', { x: 0, y: 0, size: 28, weight: 600, anchor: 'middle' });
+  T(quick, 'O(n log n) average', { x: 0, y: 45, size: 22, fill: SORTED, anchor: 'middle' });
+  T(quick, 'O(n²) worst case', { x: 0, y: 80, size: 22, fill: SWAPPING, anchor: 'middle' });
+  T(quick, 'sorts in place', { x: 0, y: 115, size: 20, fill: DIM, anchor: 'middle' });
+  tw(quick, { o: 1 }, m('quick'), 0.7);
+  
+  // Merge sort
+  const merge = G(p, { x: 800, y: 260, o: 0 });
+  T(merge, 'Merge sort', { x: 0, y: 0, size: 28, weight: 600, anchor: 'middle' });
+  T(merge, 'guaranteed O(n log n)', { x: 0, y: 45, size: 22, fill: SORTED, anchor: 'middle' });
+  T(merge, 'needs O(n) space', { x: 0, y: 80, size: 22, fill: SWAPPING, anchor: 'middle' });
+  T(merge, 'not in place', { x: 0, y: 115, size: 20, fill: DIM, anchor: 'middle' });
+  tw(merge, { o: 1 }, m('merge'), 0.7);
+  
+  // 问题
+  const question = G(p, { x: 800, y: 480, o: 0 });
+  T(question, 'What if we could have', { x: 0, y: 0, size: 32, weight: 600, anchor: 'middle', fill: HIGHLIGHT });
+  T(question, 'O(n log n) guaranteed + in place?', { x: 0, y: 50, size: 28, weight: 600, anchor: 'middle' });
+  tw(question, { o: 1 }, m('question'), 0.7);
+  
+  // 答案
+  const answer = G(p, { x: 800, y: 640, o: 0 });
+  // o: 0.2 是无效属性（mk() 只写 attribute，不认动画态），块实际是实色 #2ecc71，字压上去 1.72。
+  // 作者的意图是深色板上一层 20% 的绿，白字压在上面——改成 fill-opacity 还原这个意图。
+  const answerBg = mk('rect', { x: -150, y: -30, width: 300, height: 70, fill: SORTED, rx: 8, 'fill-opacity': 0.2 }, answer);
+  T(answer, 'The answer: heap sort', { x: 0, y: 0, size: 36, weight: 700, anchor: 'middle', fill: '#ecf0f1' });  // 白色文字
+  tw(answer, { o: 1 }, m('answer'), 0.8, back);
+}, { audio: 'motivation' }],
+
+// beat 2: heap-intro
+['heap-intro', 'What a Heap Is', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'The Heap Property', { x: 800, y: 100, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6);
+  
+  // complete mark 落在「堆是一种完全二叉树…」句首
+  const complete = T(p, 'complete binary tree: full except the last level', 
+    { x: 800, y: 200, size: 24, anchor: 'middle', o: 0 });
+  tw(complete, { o: 1 }, m('complete'), 0.6);
+  
+  // 绘制Max-heap示例
+  const heapG = G(p, { x: 350, y: 320, o: 0 });
+  
+  // 连线（先画，在底层）
+  drawTreeEdge(heapG, 0, 0, -120, 90);
+  drawTreeEdge(heapG, 0, 0, 120, 90);
+  drawTreeEdge(heapG, -120, 90, -180, 180);
+  drawTreeEdge(heapG, -120, 90, -60, 180);
+  drawTreeEdge(heapG, 120, 90, 60, 180);
+  drawTreeEdge(heapG, 120, 90, 180, 180);
+  
+  // 节点
+  const nodes = [
+    { val: 10, x: 0, y: 0 },
+    { val: 8, x: -120, y: 90 },
+    { val: 6, x: 120, y: 90 },
+    { val: 5, x: -180, y: 180 },
+    { val: 3, x: -60, y: 180 },
+    { val: 4, x: 60, y: 180 },
+    { val: 2, x: 180, y: 180 }
+  ];
+  
+  nodes.forEach(({ val, x, y }) => {
+    drawTreeNode(heapG, val, x, y, 28, PRIMARY);
+  });
+  
+  // max-heap mark 落在「Max-heap中，每个父节点都大于等于子节点」句首
+  tw(heapG, { o: 1 }, m('max-heap'), 0.7);
+  
+  T(heapG, 'Max-heap', { x: 0, y: 250, size: 24, weight: 600, anchor: 'middle', fill: PRIMARY });
+  T(heapG, 'parent ≥ children', { x: 0, y: 285, size: 20, anchor: 'middle', fill: DIM });
+  
+  // 绘制Min-heap示例
+  const minHeapG = G(p, { x: 1250, y: 320, o: 0 });
+  
+  // 连线
+  drawTreeEdge(minHeapG, 0, 0, -120, 90);
+  drawTreeEdge(minHeapG, 0, 0, 120, 90);
+  drawTreeEdge(minHeapG, -120, 90, -180, 180);
+  drawTreeEdge(minHeapG, -120, 90, -60, 180);
+  drawTreeEdge(minHeapG, 120, 90, 60, 180);
+  drawTreeEdge(minHeapG, 120, 90, 180, 180);
+  
+  // 节点
+  const minNodes = [
+    { val: 2, x: 0, y: 0 },
+    { val: 3, x: -120, y: 90 },
+    { val: 4, x: 120, y: 90 },
+    { val: 5, x: -180, y: 180 },
+    { val: 8, x: -60, y: 180 },
+    { val: 6, x: 60, y: 180 },
+    { val: 10, x: 180, y: 180 }
+  ];
+  
+  minNodes.forEach(({ val, x, y }) => {
+    drawTreeNode(minHeapG, val, x, y, 28, SORTED);
+  });
+  
+  // min-heap mark 落在「Min-heap则相反」句首
+  tw(minHeapG, { o: 1 }, m('min-heap'), 0.7);
+  
+  T(minHeapG, 'Min-heap', { x: 0, y: 250, size: 24, weight: 600, anchor: 'middle', fill: SORTED });
+  T(minHeapG, 'parent ≤ children', { x: 0, y: 285, size: 20, anchor: 'middle', fill: DIM });
+  
+  // note mark 落在「注意，堆不要求左右子节点的大小关系」句首
+  const note = T(p, 'note: siblings need no order', 
+    { x: 800, y: 680, size: 22, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(note, { o: 1 }, m('note'), 0.6);
+}, { audio: 'heap-intro' }],
+
+// beat 3: heap-array
+['heap-array', 'A Heap in an Array', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'A Heap in an Array', { x: 800, y: 100, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6);
+  
+  // 绘制树
+  const treeG = G(p, { x: 800, y: 280, o: 0 });
+  
+  // 连线
+  drawTreeEdge(treeG, 0, 0, -100, 80);
+  drawTreeEdge(treeG, 0, 0, 100, 80);
+  drawTreeEdge(treeG, -100, 80, -150, 160);
+  drawTreeEdge(treeG, -100, 80, -50, 160);
+  drawTreeEdge(treeG, 100, 80, 50, 160);
+  drawTreeEdge(treeG, 100, 80, 150, 160);
+  
+  // 节点
+  const node0 = drawTreeNode(treeG, 10, 0, 0, 28, PRIMARY);
+  const idx0 = T(treeG, '[0]', { x: 0, y: 50, size: 16, fill: HIGHLIGHT, anchor: 'middle', weight: 600 });
+  
+  const node1 = drawTreeNode(treeG, 8, -100, 80, 28, PRIMARY);
+  const idx1 = T(treeG, '[1]', { x: -100, y: 130, size: 16, fill: HIGHLIGHT, anchor: 'middle', weight: 600 });
+  
+  const node2 = drawTreeNode(treeG, 6, 100, 80, 28, PRIMARY);
+  const idx2 = T(treeG, '[2]', { x: 100, y: 130, size: 16, fill: HIGHLIGHT, anchor: 'middle', weight: 600 });
+  
+  const node3 = drawTreeNode(treeG, 5, -150, 160, 28, PRIMARY);
+  const idx3 = T(treeG, '[3]', { x: -150, y: 210, size: 16, fill: HIGHLIGHT, anchor: 'middle', weight: 600 });
+  
+  const node4 = drawTreeNode(treeG, 3, -50, 160, 28, PRIMARY);
+  const idx4 = T(treeG, '[4]', { x: -50, y: 210, size: 16, fill: HIGHLIGHT, anchor: 'middle', weight: 600 });
+  
+  const node5 = drawTreeNode(treeG, 4, 50, 160, 28, PRIMARY);
+  const idx5 = T(treeG, '[5]', { x: 50, y: 210, size: 16, fill: HIGHLIGHT, anchor: 'middle', weight: 600 });
+  
+  const node6 = drawTreeNode(treeG, 2, 150, 160, 28, PRIMARY);
+  const idx6 = T(treeG, '[6]', { x: 150, y: 210, size: 16, fill: HIGHLIGHT, anchor: 'middle', weight: 600 });
+  
+  tw(treeG, { o: 1 }, m('compact'), 0.7);
+  
+  // 数组表示
+  const arrayG = G(p, { x: 450, y: 530, o: 0 });
+  const values = [10, 8, 6, 5, 3, 4, 2];
+  values.forEach((val, i) => {
+    const elem = drawArrayElement(arrayG, val, i * 60, 0, 55, 55);
+    tw(elem.g, { o: 1 }, m('compact'), 0.7);
+    
+    const idx = T(arrayG, String(i), { x: i * 60 + 27.5, y: 70, size: 16, fill: DIM, anchor: 'middle' });
+  });
+  
+  tw(arrayG, { o: 1 }, m('compact'), 0.7);
+  
+  // 公式
+  const formula1 = T(p, 'left child: 2i + 1', { x: 800, y: 650, size: 24, anchor: 'middle', fill: HIGHLIGHT, o: 0 });
+  tw(formula1, { o: 1 }, m('left'), 0.6);
+  
+  const formula2 = T(p, 'right child: 2i + 2', { x: 800, y: 690, size: 24, anchor: 'middle', fill: HIGHLIGHT, o: 0 });
+  tw(formula2, { o: 1 }, m('right'), 0.6);
+  
+  const formula3 = T(p, 'parent: ⌊(i - 1) / 2⌋', { x: 800, y: 730, size: 24, anchor: 'middle', fill: HIGHLIGHT, o: 0 });
+  tw(formula3, { o: 1 }, m('parent'), 0.6);
+  
+  const example = T(p, 'e.g. index 1 has children at 3 and 4', { x: 800, y: 770, size: 20, anchor: 'middle', fill: DIM, o: 0 });
+  tw(example, { o: 1 }, m('example'), 0.6);
+  
+  // 高亮示例节点
+  tw(node1.circle, { c_fill: HEAPIFYING }, m('example') + 1.00, 0.4);
+  tw(node3.circle, { c_fill: COMPARING }, m('example') + 1.00, 0.4);
+  tw(node4.circle, { c_fill: COMPARING }, m('example') + 1.00, 0.4);
+  
+  // 恢复颜色
+  tw(node1.circle, { c_fill: PRIMARY }, m('example') + 3.00, 0.4);
+  tw(node3.circle, { c_fill: PRIMARY }, m('example') + 3.00, 0.4);
+  tw(node4.circle, { c_fill: PRIMARY }, m('example') + 3.00, 0.4);
+  
+  // 添加装饰元素
+  const note = T(p, 'array storage makes heap ops cheap', { x: 800, y: 810, size: 20, fill: DIM, anchor: 'middle', o: 0 });
+  tw(note, { o: 1 }, m('example') + 4.50, 0.5);
+}, { audio: 'heap-array' }],
+
+// beat 4: heapify-concept
+['heapify-concept', 'Heapify', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Heapify (sift down)', { x: 800, y: 100, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6);
+  
+  // sift mark 落在「也叫下沉操作，sift down」句首
+  const subtitle = T(p, 'sift down', { x: 800, y: 170, size: 28, fill: DIM, anchor: 'middle', o: 0 });
+  tw(subtitle, { o: 1 }, m('sift'), 0.5);
+  
+  // 演示堆化过程
+  const heapG = G(p, { x: 800, y: 350, o: 0 });
+  
+  // 连线
+  drawTreeEdge(heapG, 0, 0, -100, 90);
+  drawTreeEdge(heapG, 0, 0, 100, 90);
+  drawTreeEdge(heapG, -100, 90, -150, 180);
+  drawTreeEdge(heapG, -100, 90, -50, 180);
+  
+  // 初始状态：3 在根，需要下沉
+  const node0 = drawTreeNode(heapG, 3, 0, 0, 30, HEAPIFYING);
+  const node1 = drawTreeNode(heapG, 8, -100, 90, 30, NORMAL);
+  const node2 = drawTreeNode(heapG, 6, 100, 90, 30, NORMAL);
+  const node3 = drawTreeNode(heapG, 5, -150, 180, 30, NORMAL);
+  const node4 = drawTreeNode(heapG, 3, -50, 180, 30, NORMAL);
+  
+  // start mark 落在「从某个节点开始向下调整」句首
+  tw(heapG, { o: 1 }, m('start'), 0.7);
+  
+  // 步骤说明：start/compare/swap/repeat 四个 mark 各落各的句首
+  const steps = [
+    { text: '1. start at the node holding 3', y: 600, delay: m('start') + 0.30 },
+    { text: '2. compare with children 8 and 6', y: 645, delay: m('compare') },
+    { text: '3. 8 is largest → swap 3 and 8', y: 690, delay: m('swap') },
+    { text: '4. repeat until the heap property holds', y: 735, delay: m('repeat') }
+  ];
+  
+  steps.forEach(({ text, y, delay }) => {
+    const step = T(p, text, { x: 800, y, size: 22, anchor: 'middle', o: 0 });
+    tw(step, { o: 1 }, delay, 0.6);
+  });
+  
+  // 比较动画（compare mark：「与左右子节点比较，找出三者中的最大值」）
+  tw(node1.circle, { c_fill: COMPARING }, m('compare'), 0.3);
+  tw(node2.circle, { c_fill: COMPARING }, m('compare'), 0.3);
+  
+  // 交换动画（swap mark：「如果子节点更大，就交换」）
+  tw(node0.circle, { c_fill: SWAPPING }, m('swap'), 0.4);
+  tw(node1.circle, { c_fill: SWAPPING }, m('swap'), 0.4);
+  
+  // time mark 落在「Time是 O(log n)」句首
+  const complexity = T(p, 'time: O(log n)', 
+    { x: 800, y: 780, size: 24, fill: SORTED, weight: 600, anchor: 'middle', o: 0 });
+  tw(complexity, { o: 1 }, m('time'), 0.7);
+}, { audio: 'heapify-concept' }],
+
+// beat 5: build-heap
+['build-heap', 'Building the Heap', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'How do we build a heap?', { x: 800, y: 100, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6);
+  
+  // 方法对比（naive mark 落在「Naive way是逐个插入」句首）
+  const naive = G(p, { x: 400, y: 250, o: 0 });
+  T(naive, 'Naive way', { x: 0, y: 0, size: 26, weight: 600, anchor: 'middle' });
+  T(naive, 'insert one by one', { x: 0, y: 40, size: 20, fill: DIM, anchor: 'middle' });
+  T(naive, 'O(n log n)', { x: 0, y: 75, size: 22, fill: SWAPPING, weight: 600, anchor: 'middle' });
+  tw(naive, { o: 1 }, m('naive'), 0.7);
+  
+  // smart mark 落在「但有更聪明的方法，时间只要 O(n)」句首
+  const smart = G(p, { x: 1200, y: 250, o: 0 });
+  T(smart, 'Smart way', { x: 0, y: 0, size: 26, weight: 600, anchor: 'middle' });
+  T(smart, 'heapify back to front', { x: 0, y: 40, size: 20, fill: DIM, anchor: 'middle' });
+  T(smart, 'O(n)', { x: 0, y: 75, size: 22, fill: SORTED, weight: 600, anchor: 'middle' });
+  tw(smart, { o: 1 }, m('smart'), 0.7);
+  
+  // 示意图
+  const processG = G(p, { x: 800, y: 450, o: 0 });
+  
+  // 数组表示（last mark 落在「start at the last non-leaf node，也就是索引 n/2 - 1」句首）
+  const values = [4, 10, 3, 5, 1, 8, 2];
+  const startX = -180;
+  values.forEach((val, i) => {
+    const elem = drawArrayElement(processG, val, startX + i * 55, 0, 50, 50);
+    tw(elem.g, { o: 1 }, m('last') + 0.40 + i * 0.12, 0.5);
+  });
+  
+  T(processG, 'start at the last non-leaf node', { x: 0, y: 100, size: 22, anchor: 'middle', fill: HIGHLIGHT });
+  T(processG, 'index: n/2 - 1 = 2', { x: 0, y: 135, size: 20, anchor: 'middle', fill: DIM });
+  
+  tw(processG, { o: 1 }, m('last'), 0.7);
+  
+  // 步骤
+  /* 步骤按 mark 对齐：why→「叶子节点满足堆性质」句，forward→「逐个向前堆化」句。
+     注意显示顺序是 3→1→2（叶子句先落），因为旁白先问「为什么从后往前」。 */
+  const steps = [
+    { text: '1. start at index 2, move left', y: 650, delay: m('forward') },
+    { text: '2. heapify every node', y: 690, delay: m('forward') + 1.30 },
+    { text: '3. leaves already satisfy it', y: 730, delay: m('why') }
+  ];
+  
+  steps.forEach(({ text, y, delay }) => {
+    const step = T(p, text, { x: 800, y, size: 22, anchor: 'middle', o: 0 });
+    tw(step, { o: 1 }, delay, 0.6);
+  });
+  
+  // magic mark 落在「神奇的是，这样Time是 O(n)」句首
+  const magic = T(p, 'a surprising O(n)!', 
+    { x: 800, y: 780, size: 26, fill: SORTED, weight: 600, anchor: 'middle', o: 0 });
+  tw(magic, { o: 1 }, m('magic'), 0.8, back);
+  
+  // reason mark 落在「因为most nodes sit low, so they sink little」句首
+  const reason = T(p, 'most nodes sit low, so they sink little', 
+    { x: 800, y: 830, size: 24, fill: COL.dim, anchor: 'middle', o: 0 });
+  tw(reason, { o: 1 }, m('reason'), 0.7);
+}, { audio: 'build-heap' }],
+
+// beat 6: heap-sort-demo (核心动画演示)
+['heap-sort-demo', 'Heap Sort, Step by Step', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Heap Sort in Full', { x: 800, y: 80, size: 38, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6);
+  
+  // ── 演示的“真相” ──────────────────────────────────────────────────
+  // 这个 beat 以前是把每一步的时间写死（t += 3.0、t += 2.0…），而堆化的下沉链
+  // 只做了一层：交换根节点后不再继续下坠，于是第二轮/第三轮的「堆」其实不满足
+  // 堆性质（ch12 的第三次交换更彻底 —— 只改了颜色，节点上的数字根本没换）。
+  // 现在改成：值放在 val 里，画面只负责把它显示出来；每次交换都从 val 取值，
+  // 下沉链一次不漏。初值 [4,10,3,5,1,8,2] 的真值序列（demo-truth.js 独立算过）：
+  //   建堆   → [10,5,8,4,1,3,2]
+  //   抽取6次 → 10, 8, 5, 4, 3, 2 依次归位，最终 [1,2,3,4,5,8,10]
+  const initialArray = [4, 10, 3, 5, 1, 8, 2];
+  const val = initialArray.slice();
+  
+  const arrayLabel = T(p, 'initial array', { x: 250, y: 150, size: 22, weight: 600, o: 0 });
+  tw(arrayLabel, { o: 1 }, m('array'), 0.5);
+  
+  const arrayG = G(p, { x: 500, y: 140, o: 0 });
+  initialArray.forEach((v, i) => {
+    const elem = drawArrayElement(arrayG, v, i * 50, 0, 45, 45);
+    tw(elem.g, { o: 1 }, m('array'), 0.5);
+  });
+  tw(arrayG, { o: 1 }, m('array'), 0.5);
+  
+  const phase1 = T(p, 'phase 1: build the max-heap', { x: 800, y: 240, size: 28, weight: 600, fill: HEAPIFYING, anchor: 'middle', o: 0 });
+  tw(phase1, { o: 1 }, m('build-start'), 0.6);
+  
+  // 树形结构
+  const treeG = G(p, { x: 800, y: 400, o: 0 });
+  drawTreeEdge(treeG, 0, 0, -120, 85);
+  drawTreeEdge(treeG, 0, 0, 120, 85);
+  drawTreeEdge(treeG, -120, 85, -180, 170);
+  drawTreeEdge(treeG, -120, 85, -60, 170);
+  drawTreeEdge(treeG, 120, 85, 60, 170);
+  drawTreeEdge(treeG, 120, 85, 180, 170);
+  
+  const nodes = [];
+  nodes.push(drawTreeNode(treeG, val[0], 0, 0, 28, NORMAL));      // [0]
+  nodes.push(drawTreeNode(treeG, val[1], -120, 85, 28, NORMAL));  // [1]
+  nodes.push(drawTreeNode(treeG, val[2], 120, 85, 28, NORMAL));   // [2]
+  nodes.push(drawTreeNode(treeG, val[3], -180, 170, 28, NORMAL)); // [3]
+  nodes.push(drawTreeNode(treeG, val[4], -60, 170, 28, NORMAL));  // [4]
+  nodes.push(drawTreeNode(treeG, val[5], 60, 170, 28, NORMAL));   // [5]
+  nodes.push(drawTreeNode(treeG, val[6], 180, 170, 28, NORMAL));  // [6]
+  tw(treeG, { o: 1 }, m('last-parent') - 1.2, 0.7);
+  
+  /* ── 画面动作 ──────────────────────────────────────────────────── */
+  // 交换两个节点里的值（值的真相在 val，画面只是显示）
+  const doSwap = (i, j, t) => {
+    [val[i], val[j]] = [val[j], val[i]];
+    const vi = val[i], vj = val[j];   // 快照：prog 回调执行时 val 早已被后续交换改写
+    tw(nodes[i].circle, { c_fill: SWAPPING }, t, 0.25);
+    tw(nodes[j].circle, { c_fill: SWAPPING }, t, 0.25);
+    tw(nodes[i].text, { o: 0 }, t, 0.18);
+    tw(nodes[j].text, { o: 0 }, t, 0.18);
+    prog(() => {
+      nodes[i].text.textContent = String(vi);
+      nodes[j].text.textContent = String(vj);
+    }, t + 0.2, 0.01);
+    tw(nodes[i].text, { o: 1 }, t + 0.2, 0.2);
+    tw(nodes[j].text, { o: 1 }, t + 0.2, 0.2);
+    tw(nodes[i].circle, { c_fill: NORMAL }, t + 0.5, 0.25);
+    tw(nodes[j].circle, { c_fill: NORMAL }, t + 0.5, 0.25);
+  };
+  // 比较：父节点橙色、子节点蓝色
+  const cmp = (i, kids, t) => {
+    tw(nodes[i].circle, { c_fill: HEAPIFYING }, t, 0.4);
+    kids.forEach(k => tw(nodes[k].circle, { c_fill: COMPARING }, t, 0.4));
+  };
+  const cmpOff = (i, kids, t) => {
+    tw(nodes[i].circle, { c_fill: NORMAL }, t, 0.3);
+    kids.forEach(k => tw(nodes[k].circle, { c_fill: NORMAL }, t, 0.3));
+  };
+  const markSorted = (i, t) => tw(nodes[i].circle, { c_fill: SORTED }, t, 0.4);
+  
+  /* ── 阶段一：建堆（每个非叶子节点下沉到底）─────────────────────── */
+  // 索引 2（值 3）：子节点 8 > 3 → 交换
+  cmp(2, [5, 6], m('heapify-1'));
+  doSwap(2, 5, m('heapify-1') + 1.90);
+  
+  // 索引 1（值 10）：子节点 5、1，10 最大 → 不动
+  cmp(1, [3, 4], m('heapify-2'));
+  cmpOff(1, [3, 4], m('heapify-2') + 2.40);
+  
+  // 索引 0（值 4）：子节点 10、8 → 与 10 交换，再让 4 继续下沉
+  cmp(0, [1, 2], m('heapify-3'));
+  doSwap(0, 1, m('heapify-3') + 2.00);
+  cmp(1, [3, 4], m('heapify-4'));
+  doSwap(1, 3, m('heapify-4') + 1.00);
+  
+  const heapDone = T(p, '✓ max-heap built: [10, 5, 8, 4, 1, 3, 2]', 
+    { x: 800, y: 690, size: 22, fill: SORTED, weight: 600, anchor: 'middle', o: 0 });
+  tw(heapDone, { o: 1 }, m('heap-done'), 0.7);
+  
+  /* ── 阶段二：排序（6 次「换根 → 下沉」，一次不省）────────────────── */
+  const phase2 = T(p, 'phase 2: the sorting', { x: 800, y: 730, size: 28, weight: 600, fill: HEAPIFYING, anchor: 'middle', o: 0 });
+  tw(phase2, { o: 1 }, m('sort-start') - 1.2, 0.6);
+  tw(phase1, { o: 0 }, m('sort-start') - 1.2, 0.5);   // 阶段一标题退场，别和「阶段二」同屏挂着
+  
+  // 第 1 次：10 归位，2 到根，堆大小 6
+  doSwap(0, 6, m('swap-1'));                 // → [2,5,8,4,1,3 | 10]
+  markSorted(6, m('swap-1') + 0.50);
+  cmp(0, [1, 2], m('heapify-root-1'));
+  doSwap(0, 2, m('heapify-root-1') + 0.90);   // → [8,5,2,4,1,3]
+  doSwap(2, 5, m('heapify-root-1') + 2.20);   // → [8,5,3,4,1,2]（继续下沉，旧版漏了这一步）
+  
+  // 第 2 次：8 归位，堆大小 5
+  doSwap(0, 5, m('swap-2'));                 // → [2,5,3,4,1 | 8,10]
+  markSorted(5, m('swap-2') + 0.50);
+  cmp(0, [1, 2], m('heapify-root-2'));
+  doSwap(0, 1, m('heapify-root-2') + 0.90);   // → [5,2,3,4,1]
+  doSwap(1, 3, m('heapify-root-2') + 2.10);   // → [5,4,3,2,1]
+  
+  // 第 3 次：5 归位，堆大小 4（旧版到这里只把颜色换了，数字没换）
+  doSwap(0, 4, m('swap-3'));                 // → [1,4,3,2 | 5,8,10]
+  markSorted(4, m('swap-3') + 0.50);
+  cmp(0, [1, 2], m('heapify-root-3'));
+  doSwap(0, 1, m('heapify-root-3') + 0.70);   // → [4,1,3,2]
+  doSwap(1, 3, m('heapify-root-3') + 1.90);   // → [4,2,3,1]
+  
+  // 剩下的 3 次抽取：旁白只说「重复这个过程」，这里按每次抽取后的**真实状态**
+  // 快速刷新（不再一步步画下沉，但每个快照都是algorithm真走过的一帧）。
+  const ffNote = T(p, 'fast forward: the rest follow the same rule', 
+    { x: 800, y: 650, size: 20, fill: DIM, anchor: 'middle', o: 0 });
+  tw(ffNote, { o: 1 }, m('continue'), 0.5);
+  
+  const snap = (idxVals, t) => {
+    const pairs = idxVals.map(([i, v]) => [i, v]);
+    pairs.forEach(([i]) => tw(nodes[i].text, { o: 0 }, t, 0.15));
+    prog(() => pairs.forEach(([i, v]) => { nodes[i].text.textContent = String(v); }), t + 0.17, 0.01);
+    pairs.forEach(([i]) => tw(nodes[i].text, { o: 1 }, t + 0.17, 0.18));
+  };
+  // 第 4 次：[4,2,3,1] → 换根 1/4、下沉 0↔2 之后 → [3,2,1 | 4,5,8,10]
+  snap([[0, 3], [1, 2], [2, 1], [3, 4]], m('continue'));
+  markSorted(3, m('continue') + 0.20);
+  // 第 5 次：[2,1 | 3,...]
+  snap([[0, 2], [1, 1], [2, 3]], m('continue') + 0.20);
+  markSorted(2, m('continue') + 0.20);
+  // 第 6 次：[1,2,3,...] 全部归位
+  snap([[0, 1], [1, 2]], m('continue') + 0.20);
+  markSorted(1, m('continue') + 0.20);
+  markSorted(0, m('continue') + 0.20);
+  
+  const done = T(p, 'result: [1, 2, 3, 4, 5, 8, 10]', 
+    { x: 800, y: 810, size: 20, fill: DIM, anchor: 'middle', o: 0 });
+  tw(done, { o: 1 }, m('complete') - 0.5, 0.5);
+  const complete = T(p, '✓ sorted!', 
+    { x: 800, y: 770, size: 28, fill: SORTED, weight: 700, anchor: 'middle', o: 0 });
+  tw(complete, { o: 1 }, m('complete'), 0.8, back);
+}, { audio: 'heap-sort-demo' }],
+
+// beat 7: algorithm
+['algorithm', 'The Steps', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'The Heap Sort Algorithm', { x: 800, y: 100, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6);
+  
+  // 步骤一（step1 mark 落在「第一步：构建Max-heap」句首）
+  const step1Box = G(p, { x: 800, y: 240, o: 0 });
+  // 同上：o: 0.15 不生效 → 实色 #3498db；改成 fill-opacity 才是“深色板上 15% 蓝卡片”的原设计。
+  const box1 = mk('rect', { x: -300, y: -50, width: 600, height: 120, fill: PRIMARY, rx: 8, 'fill-opacity': 0.15 }, step1Box);
+  T(step1Box, 'step 1: build the max-heap', { x: 0, y: -20, size: 28, weight: 600, anchor: 'middle' });
+  T(step1Box, 'start at the last non-leaf node', { x: 0, y: 15, size: 20, fill: DIM, anchor: 'middle' });
+  T(step1Box, 'heapify towards the front → O(n)', { x: 0, y: 45, size: 22, anchor: 'middle', fill: SORTED, weight: 600 });
+  tw(step1Box, { o: 1 }, m('step1'), 0.7);
+  
+  // 步骤二（step2 mark 落在「第二步：逐个取出最大元素」句首）
+  const step2Box = G(p, { x: 800, y: 420, o: 0 });
+  const box2 = mk('rect', { x: -300, y: -50, width: 600, height: 180, fill: HEAPIFYING, rx: 8, 'fill-opacity': 0.15 }, step2Box);
+  T(step2Box, 'step 2: take the maximum out one by one', { x: 0, y: -20, size: 28, weight: 600, anchor: 'middle' });
+  // 四个子步骤行：swap/reduce/heapify-again/repeat-sort 四个 mark 各落各的句首，尾部呼吸提示
+  const l1 = T(step2Box, '① swap the root and the last element', { x: 0, y: 15, size: 20, fill: DIM, anchor: 'middle' });
+  const l2 = T(step2Box, '② shrink the heap', { x: 0, y: 45, size: 20, fill: DIM, anchor: 'middle' });
+  const l3 = T(step2Box, '③ heapify the new root', { x: 0, y: 75, size: 20, fill: DIM, anchor: 'middle' });
+  const l4 = T(step2Box, '④ repeat n-1 times → O(n log n)', { x: 0, y: 105, size: 22, anchor: 'middle', fill: SORTED, weight: 600 });
+  tw(step2Box, { o: 1 }, m('step2'), 0.7);
+  
+  // Summary（total-time mark 落在「两步相加，总时间 O(n log n)」句首）
+  const total = T(p, 'total: O(n) + O(n log n) = O(n log n)', 
+    { x: 800, y: 660, size: 26, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(total, { o: 1 }, m('total-time'), 0.8);
+  
+  // 伪代码
+  const code = `def heap_sort(arr):
+    n = len(arr)
+    # build the max-heap
+    for i in range(n//2 - 1, -1, -1):
+        heapify(arr, n, i)
+    # sort
+    for i in range(n-1, 0, -1):
+        arr[0], arr[i] = arr[i], arr[0]
+        heapify(arr, i, 0)`;
+  
+  // 伪代码（step2 mark 窗口内出现：旁白进入第二步时展示完整代码）
+  const codeText = T(p, code, 
+    { x: 200, y: 700, size: 16, fill: COL.chalk, family: 'Consolas, monospace', o: 0 });
+  tw(codeText, { o: 1 }, m('step2'), 0.7);
+  
+  // 四个子步骤 mark：各自句首过后给对应行一个轻量呼吸提示
+  clockRun(t => {
+    const breathe = (el, mark) => {
+      if (t > m(mark)) { const ph = Math.sin(t * 2.5) * 0.05 + 1; put(el, { s: ph }); }
+    };
+    breathe(l1, 'swap');
+    breathe(l2, 'reduce');
+    breathe(l3, 'heapify-again');
+    breathe(l4, 'repeat-sort');
+  }, dur, { tail: true });
+}, { audio: 'algorithm' }],
+
+// beat 8: complexity
+['complexity', 'Complexity', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Complexity', { x: 800, y: 100, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6);
+  
+  // Time（build mark 落在「Building the Heap的时间是 O(n)」句首）
+  const timeTitle = T(p, 'Time', { x: 800, y: 200, size: 32, weight: 600, anchor: 'middle', fill: PRIMARY, o: 0 });
+  tw(timeTitle, { o: 1 }, m('build'), 0.6);
+  
+  const buildTime = G(p, { x: 400, y: 300, o: 0 });
+  T(buildTime, 'Building the Heap', { x: 0, y: 0, size: 24, weight: 600, anchor: 'middle' });
+  T(buildTime, 'O(n)', { x: 0, y: 40, size: 28, fill: SORTED, weight: 700, anchor: 'middle' });
+  T(buildTime, 'most nodes sit low', { x: 0, y: 75, size: 18, fill: DIM, anchor: 'middle' });
+  tw(buildTime, { o: 1 }, m('build') + 0.80, 0.7);
+  
+  // math mark 落在「精确计算是 n 减去树高，约等于 O(n)」句首
+  const mathNote = T(p, 'exactly: n - height ≈ O(n)', 
+    { x: 400, y: 415, size: 20, fill: DIM, anchor: 'middle', o: 0 });
+  tw(mathNote, { o: 1 }, m('math'), 0.6);
+  
+  // extract mark 落在「n-1 次取出最大值」句首
+  const extractTime = G(p, { x: 1200, y: 300, o: 0 });
+  T(extractTime, 'sort phase', { x: 0, y: 0, size: 24, weight: 600, anchor: 'middle' });
+  T(extractTime, 'O(n log n)', { x: 0, y: 40, size: 28, fill: HEAPIFYING, weight: 700, anchor: 'middle' });
+  T(extractTime, 'n-1 heapifies', { x: 0, y: 75, size: 18, fill: DIM, anchor: 'middle' });
+  tw(extractTime, { o: 1 }, m('extract'), 0.7);
+  
+  // total mark 落在「总Time：O(n) 加 O(n log n)」句首
+  const totalTime = T(p, 'total: O(n log n)', 
+    { x: 800, y: 440, size: 32, weight: 700, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(totalTime, { o: 1 }, m('total'), 0.8);
+  
+  // best-worst mark 落在「最好、平均、最坏情况都是 O(n log n)」句首
+  const cases = T(p, 'best = average = worst', 
+    { x: 800, y: 490, size: 24, fill: SORTED, anchor: 'middle', o: 0 });
+  tw(cases, { o: 1 }, m('best-worst'), 0.7);
+  
+  // Space（space mark 落在「Space O(1)」句首）
+  const spaceTitle = T(p, 'Space', { x: 800, y: 580, size: 32, weight: 600, anchor: 'middle', fill: PRIMARY, o: 0 });
+  tw(spaceTitle, { o: 1 }, m('space'), 0.6);
+  
+  const space = G(p, { x: 800, y: 660, o: 0 });
+  T(space, 'O(1)', { x: 0, y: 0, size: 32, fill: SORTED, weight: 700, anchor: 'middle' });
+  T(space, 'sorts in place', { x: 0, y: 40, size: 22, fill: DIM, anchor: 'middle' });
+  tw(space, { o: 1 }, m('space') + 1.50, 0.7);
+  
+  // unstable mark 落在「缺点是unstable」句首
+  const unstable = T(p, '⚠️ unstable', 
+    { x: 800, y: 760, size: 24, fill: SWAPPING, weight: 600, anchor: 'middle', o: 0 });
+  tw(unstable, { o: 1 }, m('unstable'), 0.7);
+}, { audio: 'complexity' }],
+
+// beat 9: comparison
+['comparison', 'Comparing the Three', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Three O(n log n) Sorts Compared', { x: 800, y: 100, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6);
+  
+  // 表格头
+  const headers = ['algorithm', 'worst', 'space', 'stable?', 'in practice'];
+  const headerY = 200;
+  headers.forEach((h, i) => {
+    const header = T(p, h, { x: 250 + i * 280, y: headerY, size: 20, weight: 600, fill: DIM, anchor: 'middle', o: 0 });
+    tw(header, { o: 1 }, Math.min(1.05, 48.85), 0.5);
+  });
+  
+  // QuickSort（quick mark 落在「QuickSort：O(n log n) average」句首）
+  const quickRow = G(p, { x: 0, y: 280, o: 0 });
+  T(quickRow, 'QuickSort', { x: 250, y: 0, size: 22, weight: 600, anchor: 'middle' });
+  T(quickRow, 'O(n²)', { x: 530, y: 0, size: 20, fill: SWAPPING, anchor: 'middle' });
+  T(quickRow, 'O(log n)', { x: 810, y: 0, size: 20, fill: SORTED, anchor: 'middle' });
+  T(quickRow, 'unstable', { x: 1090, y: 0, size: 20, fill: DIM, anchor: 'middle' });
+  T(quickRow, '⭐ fastest', { x: 1370, y: 0, size: 20, fill: SORTED, weight: 600, anchor: 'middle' });
+  tw(quickRow, { o: 1 }, m('quick'), 0.7);
+  
+  // Merge sort（merge mark 落在「Merge sort：guaranteed O(n log n)」句首）
+  const mergeRow = G(p, { x: 0, y: 360, o: 0 });
+  T(mergeRow, 'Merge sort', { x: 250, y: 0, size: 22, weight: 600, anchor: 'middle' });
+  T(mergeRow, 'O(n log n)', { x: 530, y: 0, size: 20, fill: SORTED, anchor: 'middle' });
+  T(mergeRow, 'O(n)', { x: 810, y: 0, size: 20, fill: SWAPPING, anchor: 'middle' });
+  T(mergeRow, 'stable', { x: 1090, y: 0, size: 20, fill: SORTED, weight: 600, anchor: 'middle' });
+  T(mergeRow, 'medium', { x: 1370, y: 0, size: 20, fill: DIM, anchor: 'middle' });
+  tw(mergeRow, { o: 1 }, m('merge'), 0.7);
+  
+  // Heap Sort（heap mark 落在「Heap Sort：guaranteed O(n log n)」句首）
+  const heapRow = G(p, { x: 0, y: 440, o: 0 });
+  T(heapRow, 'Heap Sort', { x: 250, y: 0, size: 22, weight: 600, anchor: 'middle', fill: HEAPIFYING });
+  T(heapRow, 'O(n log n)', { x: 530, y: 0, size: 20, fill: SORTED, anchor: 'middle' });
+  T(heapRow, 'O(1)', { x: 810, y: 0, size: 20, fill: SORTED, weight: 600, anchor: 'middle' });
+  T(heapRow, 'unstable', { x: 1090, y: 0, size: 20, fill: DIM, anchor: 'middle' });
+  T(heapRow, 'slower', { x: 1370, y: 0, size: 20, fill: SWAPPING, anchor: 'middle' });
+  tw(heapRow, { o: 1 }, m('heap'), 0.7);
+  
+  // 关键差异（cache mark 落在「关键差异在缓存性能」句首）
+  const keyTitle = T(p, 'the key difference: cache', { x: 800, y: 560, size: 28, weight: 600, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(keyTitle, { o: 1 }, m('cache'), 0.7);
+  
+  const cache1 = T(p, 'QuickSort / merge sort: in order, cache friendly', 
+    { x: 800, y: 620, size: 22, anchor: 'middle', fill: SORTED, o: 0 });
+  tw(cache1, { o: 1 }, m('cache') + 2.50, 0.6);
+  
+  // heap-cache mark 落在「Heap Sort是跳跃式访问」句首
+  const cache2 = T(p, 'heap sort: jumps around, poor cache hits', 
+    { x: 800, y: 665, size: 22, anchor: 'middle', fill: SWAPPING, o: 0 });
+  tw(cache2, { o: 1 }, m('heap-cache'), 0.6);
+  
+  // practice mark 落在「in practice QuickSort is usually fastest」句首
+  const practice = T(p, 'in practice QuickSort is usually fastest', 
+    { x: 800, y: 730, size: 24, weight: 600, fill: PRIMARY, anchor: 'middle', o: 0 });
+  tw(practice, { o: 1 }, m('practice'), 0.7);
+}, { audio: 'comparison' }],
+
+// beat 10: applications
+['applications', 'Heap Applications', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Where Heaps Are Used', { x: 800, y: 100, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6);
+  
+  // 优先队列（priority-queue mark 落在「第一，优先队列」句首）
+  const app1 = G(p, { x: 800, y: 240, o: 0 });
+  T(app1, '① priority queue', { x: 0, y: 0, size: 28, weight: 600, anchor: 'middle', fill: HEAPIFYING });
+  T(app1, 'O(log n) insert and peek', { x: 0, y: 40, size: 22, anchor: 'middle' });
+  T(app1, 'the OS scheduler uses it', { x: 0, y: 70, size: 19, fill: DIM, anchor: 'middle' });
+  tw(app1, { o: 1 }, m('priority-queue'), 0.7);
+  
+  // Top K 问题
+  const app2 = G(p, { x: 800, y: 380, o: 0 });
+  T(app2, '② top-K problem', { x: 0, y: 0, size: 28, weight: 600, anchor: 'middle', fill: HEAPIFYING });
+  T(app2, 'keep a heap of size K', { x: 0, y: 40, size: 22, anchor: 'middle' });
+  T(app2, 'find the largest K elements', { x: 0, y: 70, size: 19, fill: DIM, anchor: 'middle' });
+  tw(app2, { o: 1 }, m('topk'), 0.7);
+  
+  // 任务调度
+  const app3 = G(p, { x: 800, y: 520, o: 0 });
+  T(app3, '③ task scheduling', { x: 0, y: 0, size: 28, weight: 600, anchor: 'middle', fill: HEAPIFYING });
+  T(app3, 'run tasks by priority', { x: 0, y: 40, size: 22, anchor: 'middle' });
+  T(app3, 'high priority runs first', { x: 0, y: 70, size: 19, fill: DIM, anchor: 'middle' });
+  tw(app3, { o: 1 }, m('schedule'), 0.7);
+  
+  // 动态中位数
+  const app4 = G(p, { x: 800, y: 660, o: 0 });
+  T(app4, '④ running median', { x: 0, y: 0, size: 28, weight: 600, anchor: 'middle', fill: HEAPIFYING });
+  T(app4, 'two heaps: max + min', { x: 0, y: 40, size: 22, anchor: 'middle' });
+  T(app4, 'track a live stream median', { x: 0, y: 70, size: 19, fill: DIM, anchor: 'middle' });
+  tw(app4, { o: 1 }, m('median'), 0.7);
+  
+  // 添加Summary
+  const summary = T(p, 'the heap matters in many fields', { x: 800, y: 760, size: 22, fill: DIM, anchor: 'middle', o: 0 });
+  tw(summary, { o: 1 }, m('median') + 3.00, 0.6);
+  
+  // 装饰线
+  const line = put(mk('line', { x1: 400, y1: 730, x2: 1200, y2: 730, stroke: HEAPIFYING, 'stroke-width': 2 }, p), { o: 0 });
+  tw(line, { o: 0.3 }, m('median') + 5.00, 0.5);
+}, { audio: 'applications' }],
+
+// beat 11: why-not
+['why-not', 'Why It Is Rarely Used', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Where Heap Sort Falls Short', { x: 800, y: 100, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6);
+  
+  const theory = G(p, { x: 800, y: 220, o: 0 });
+  T(theory, 'perfect on paper', { x: 0, y: 0, size: 28, weight: 600, anchor: 'middle', fill: SORTED });
+  T(theory, 'O(n log n) time + O(1) space', { x: 0, y: 40, size: 22, fill: DIM, anchor: 'middle' });
+  tw(theory, { o: 1 }, m('theory'), 0.7);
+  
+  const but = T(p, 'but...', { x: 800, y: 340, size: 32, weight: 700, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(but, { o: 1 }, m('theory') + 2.00, 0.5);
+  
+  const reason1 = G(p, { x: 800, y: 420, o: 0 });
+  T(reason1, '① a large constant', { x: 0, y: 0, size: 26, weight: 600, anchor: 'middle', fill: SWAPPING });
+  T(reason1, 'heapify is heavier than partition', { x: 0, y: 35, size: 20, fill: DIM, anchor: 'middle' });
+  tw(reason1, { o: 1 }, m('constant'), 0.6);
+  
+  // cache-bad mark 落在「更重要的是缓存性能」句首
+  const reason2 = G(p, { x: 800, y: 520, o: 0 });
+  T(reason2, '② poor cache behaviour', { x: 0, y: 0, size: 26, weight: 600, anchor: 'middle', fill: SWAPPING });
+  T(reason2, 'jumps around, low hit rate', { x: 0, y: 35, size: 20, fill: DIM, anchor: 'middle' });
+  tw(reason2, { o: 1 }, m('cache-bad'), 0.6);
+  
+  // quick-better mark 落在「QuickSort虽然O(n²) worst case」句首
+  const reason3 = G(p, { x: 800, y: 620, o: 0 });
+  T(reason3, '③ QuickSort is faster', { x: 0, y: 0, size: 26, weight: 600, anchor: 'middle', fill: SWAPPING });
+  T(reason3, 'the cache dominates real speed', { x: 0, y: 35, size: 20, fill: DIM, anchor: 'middle' });
+  tw(reason3, { o: 1 }, m('quick-better'), 0.6);
+  
+  const when = G(p, { x: 800, y: 730, o: 0 });
+  T(when, 'When to Use It', { x: 0, y: 0, size: 24, weight: 600, anchor: 'middle', fill: HEAPIFYING });
+  T(when, 'tight memory + worst-case guarantee', { x: 0, y: 35, size: 20, anchor: 'middle' });
+  tw(when, { o: 1 }, m('when'), 0.7);
+  
+  // 添加Summary
+  const conclusion = T(p, 'there, heap sort is still the best', { x: 800, y: 795, size: 20, fill: DIM, anchor: 'middle', o: 0 });
+  tw(conclusion, { o: 1 }, m('when') + 3.00, 0.6);
+  
+  // 装饰线
+  const line = put(mk('line', { x1: 400, y1: 700, x2: 1200, y2: 700, stroke: SWAPPING, 'stroke-width': 2 }, p), { o: 0 });
+  tw(line, { o: 0.3 }, m('when') + 5.00, 0.5);
+}, { audio: 'why-not' }],
+
+// beat 12: summary
+['summary', 'Summary', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Summary', { x: 800, y: 100, size: 48, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6);
+  
+  // 六个要点按 marks 对齐：guarantee/heap-structure/two-phase/heapify/trade-off/choice
+  const points = [
+    { icon: '✓', text: 'O(n log n) time, O(1) space', y: 220, delay: m('guarantee'), color: SORTED },
+    { icon: '🏗️', text: 'built on a complete binary tree', y: 300, delay: m('heap-structure'), color: PRIMARY },
+    { icon: '⚡', text: 'two phases: build, then sort', y: 380, delay: m('two-phase'), color: HEAPIFYING },
+    { icon: '🔑', text: 'core operation: heapify (O(log n))', y: 460, delay: m('heapify'), color: HIGHLIGHT },
+    { icon: '⚖️', text: 'elegant on paper, a trade-off in life', y: 540, delay: m('trade-off'), color: SWAPPING },
+    { icon: '🎯', text: 'pick the algorithm for the need', y: 620, delay: m('choice'), color: PRIMARY }
+  ];
+  
+  points.forEach(({ icon, text, y, delay, color }) => {
+    const g = G(p, { x: 800, y, o: 0 });
+    T(g, icon, { x: -250, y: 0, size: 32, anchor: 'middle' });
+    T(g, text, { x: 20, y: 0, size: 26, weight: 600, anchor: 'middle', fill: color });
+    tw(g, { o: 1 }, delay, 0.7);
+  });
+  
+  // end mark 落在「理解Heap Sort，也就理解了algorithm设计中的权衡之道」句首
+  const end = T(p, 'understand the trade-offs', 
+    { x: 800, y: 730, size: 32, weight: 600, fill: SORTED, anchor: 'middle', o: 0 });
+  tw(end, { o: 1 }, m('end'), 0.8, back);
+  
+  const thanks = T(p, 'Thanks for watching!', 
+    { x: 800, y: 780, size: 28, fill: DIM, anchor: 'middle', o: 0 });
+  tw(thanks, { o: 1 }, m('end') + 1.60, 0.7);
+}, { audio: 'summary' }]
+
+];
+
+// 转换格式
+BEATS = BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+window.BEATS = BEATS;
+boot();
+if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
+</script>
+<script src="../../analytics-config.js"></script>
+<script src="../../analytics.js"></script>
+</body>
+</html>

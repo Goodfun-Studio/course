@@ -1,8 +1,8 @@
 # 英文版进度与操作手册（交接用）
 
-> 最后更新：2026-12-20 · 英文版 24 章 / 200.7 分钟 · 中文站零改动
+> 最后更新：2026-12-20 · 英文版 25 章 / 208.9 分钟 · 中文站零改动
 
-## 一、已完成（24 章，全部 6 道门禁通过、已上线）
+## 一、已完成（25 章，全部 6 道门禁通过、已上线）
 
 | 章 | 主题 | beats | 时长 | 旁白来源 | 画面串来源 |
 |---|---|---|---|---|---|
@@ -30,12 +30,13 @@
 | 52 | Linear Programming | 11 | 7.7 | worker | worker |
 | 10 | Merge Sort: The Model of Divide and Conquer | 11 | 2.8 | 我 | 我 |
 | 11 | Binary Search | 11 | 8.6 | 我 | 我 |
+| 12 | Heap Sort: Guaranteed and In Place | 13 | 8.2 | 我 | 我 |
 
-## 二、剩余（28 章）
+## 二、剩余（27 章）
 
-`ch01 ch02 ch03 ch04 ch08 ch09 ch12 ch13 ch15 ch16 ch17 ch18 ch19 ch20 ch21 ch22 ch23 ch25 ch26 ch27 ch28 ch29 ch30 ch31 ch32 ch33 ch34 ch35`
+`ch01 ch02 ch03 ch04 ch08 ch09 ch13 ch15 ch16 ch17 ch18 ch19 ch20 ch21 ch22 ch23 ch25 ch26 ch27 ch28 ch29 ch30 ch31 ch32 ch33 ch34 ch35`
 
-进度顺序：按本行从左到右（ch12 是下一个）。
+进度顺序：按本行从左到右（ch13 是下一个）。
 
 **注意 ch01–ch03 特殊**：没有 `narration.zh.json`，旁白文本就是画面上的字（`T(p, '...')`），
 需要从 index.html 抽中文串当旁白，且它们的 `generate_audio.py` 可能是老版本（跳过已有 mp3、无 WordBoundary）。
@@ -166,7 +167,11 @@ git push origin main
     「Binary Search」是教学性对照；英文化后标题与副标题都是 `Binary Search`。
     画面串只认中文键，改不了这行（源码里本来就是英文），暂时保留。
     若要治，得给装配器加一个小钩子（如 `__fixups`），否则手改 `en/chNN/index.html` 会被下次装配覆盖。
-26. **`build-course-seo.js` 曾经每跑一次给 `algorithms/index.html` 多加 2 个空行**（已修）：
+26. **`pad_tail.py --ratio` 会把「画面早于旁白结束」的 beat 拦腰截断**（ch12 intro 实例）：
+    intro 只有一个 mark 在 1.1s，而旁白还有 8 秒；`want = last/0.9` 会把 mp3 裁到 1.3s，
+    整段旁白消失。已加两道守卫：最晚 mark 占比 < 0.5 的 beat 直接跳过；一次不裁掉当前时长的 25% 以上。
+    推论：**不要对每章无脑跑 pad_tail**。先 `--check` 看一眼，只有「画面演完 ≈ 旁白说完」的章才该跑。
+27. **`build-course-seo.js` 曾经每跑一次给 `algorithms/index.html` 多加 2 个空行**（已修）：
     它只摘 `<noscript>` 块本体，块前后残留的空行越积越多（实测积了 36 行）。
     现在摘块时一并吃掉前后空行、插回时统一写成 `</main>\n\n<块>\n\n`，已验二遍幂等。
     注意：该脚本会重写中文目录页的空白，**但不动任何章节内容**。

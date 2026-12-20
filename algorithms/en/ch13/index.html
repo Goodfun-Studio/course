@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 13 · Topological Sort: Ordering Dependencies</title>
+<link rel="stylesheet" href="../../lib/engine.css">
+</head>
+<body>
+<script src="../../lib/engine.js"></script>
+<script src="../../lib/math.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 13, title: 'Topological Sort: Ordering Dependencies', language: 'en', minutes: 11 };
+
+/* ---------- 颜色方案 ---------- */
+const READY = '#3498db';           // 蓝色（可选）
+const PROCESSING = '#f39c12';      // 橙色（处理中）
+const DONE = '#2ecc71';            // 绿色（已完成）
+const PENDING = '#95a5a6';         // 灰色（未处理）
+const EDGE_ACTIVE = '#3498db';     // 蓝色（活跃边）
+const EDGE_DELETED = '#bdc3c7';    // 浅灰（已删除边，提高对比度）
+const HIGHLIGHT = '#e74c3c';       // 红色（高亮）
+const DIM = '#7f8c8d';             // 次要文字
+const READY_DARK = '#2c3e50';      // 深蓝灰（用于白背景标签）
+const PROCESSING_DARK = '#d68910'; // 深橙（用于白背景文字）
+const DONE_DARK = '#27ae60';       // 深绿（用于白背景文字）
+
+/* ---------- 辅助函数 ---------- */
+// 绘制图节点
+function drawGraphNode(parent, label, x, y, r = 32, color = PENDING) {
+  const g = G(parent, { x, y });
+  
+  const circle = mk('circle', { 
+    cx: 0, cy: 0, r, 
+    fill: color, stroke: '#fff', 'stroke-width': 2.5 
+  }, g);
+  
+  const text = T(g, label, { 
+    x: 0, y: 0, 
+    size: 18, weight: 700, fill: '#fff', anchor: 'middle' 
+  });
+  text.setAttribute('dominant-baseline', 'central');
+  
+  return { g, circle, text };
+}
+
+// 绘制有向边（带箭头）
+function drawDirectedEdge(parent, x1, y1, x2, y2, color = EDGE_ACTIVE) {
+  const g = G(parent, {});
+  
+  // 计算方向
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.sqrt(dx * dx + dy * dy);
+  const ux = dx / len;
+  const uy = dy / len;
+  
+  // 缩短边，不覆盖节点（半径 32）
+  const startX = x1 + ux * 35;
+  const startY = y1 + uy * 35;
+  const endX = x2 - ux * 35;
+  const endY = y2 - uy * 35;
+  
+  const line = mk('line', {
+    x1: startX, y1: startY, x2: endX, y2: endY,
+    stroke: color, 'stroke-width': 2.5
+  }, g);
+  
+  // 箭头
+  const arrowSize = 10;
+  const arrowX = endX - ux * arrowSize;
+  const arrowY = endY - uy * arrowSize;
+  const perpX = -uy * arrowSize * 0.4;
+  const perpY = ux * arrowSize * 0.4;
+  
+  const arrow = mk('polygon', {
+    points: `${endX},${endY} ${arrowX + perpX},${arrowY + perpY} ${arrowX - perpX},${arrowY - perpY}`,
+    fill: color
+  }, g);
+  
+  return { g, line, arrow };
+}
+
+// 绘制入度标签
+function drawDegreeLabel(parent, degree, x, y) {
+  const g = G(parent, { x, y });
+  
+  mk('rect', {
+    x: -18, y: -15, width: 36, height: 30,
+    fill: '#22322d', stroke: '#9aaba3', 'stroke-width': 2, rx: 4
+  }, g);
+  
+  const text = T(g, String(degree), {
+    x: 0, y: 0, size: 16, weight: 700, fill: '#ece8dc', anchor: 'middle'
+  });
+  text.setAttribute('dominant-baseline', 'central');
+  
+  return { g, text };
+}
+
+/* ---------- Beats ---------- */
+let BEATS = [
+
+['intro', 'Topological Sort in Brief', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Topological Sort', { x: 800, y: 120, size: 60, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0, 0.6, out);
+  
+  const subtitle = T(p, 'Topological Sort', { x: 800, y: 200, size: 36, fill: DIM, anchor: 'middle', o: 0 });
+  tw(subtitle, { o: 1 }, Math.min(0.5, 14.60), 0.5);
+  
+  const desc = T(p, 'a linear ordering of the nodes of a DAG', 
+    { x: 800, y: 280, size: 26, anchor: 'middle', fill: DIM, o: 0 });
+  tw(desc, { o: 1 }, Math.min(2, 14.60), 0.6);
+  
+  // 简单示意图
+  const demo = G(p, { x: 800, y: 450, o: 0 });
+  
+  // 三个节点成链
+  const n1 = drawGraphNode(demo, 'A', -150, 0, 28, READY);
+  const n2 = drawGraphNode(demo, 'B', 0, 0, 28, READY);
+  const n3 = drawGraphNode(demo, 'C', 150, 0, 28, READY);
+  
+  const e1 = drawDirectedEdge(demo, -150, 0, 0, 0);
+  const e2 = drawDirectedEdge(demo, 0, 0, 150, 0);
+  
+  tw(demo, { o: 1 }, m('topo'), 0.8);
+  
+  const result = T(p, '→  result: A → B → C', 
+    { x: 800, y: 580, size: 28, weight: 600, anchor: 'middle', fill: DONE, o: 0 });
+  tw(result, { o: 1 }, m('topo') + 3.00, dur - (m('topo') + 3.00));
+},
+
+{ audio: 'intro' }],
+
+['motivation', 'Real-world Cases', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Why do we need topological sort?', { x: 800, y: 100, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0, 0.6);
+  
+  // 四个场景
+  const scenarios = [
+    { icon: '📚', title: 'Course enrolment', desc: 'maths first, then algorithms', y: 220, mark: 'course' },
+    { icon: '⚙️', title: 'Compiling code', desc: 'base modules come first', y: 330, mark: 'compile' },
+    { icon: '📋', title: 'Project management', desc: 'tasks come in a fixed order', y: 440, mark: 'task' },
+    { icon: '🏗️', title: 'Renovating a flat', desc: 'wiring, then paint, then furniture', y: 550, mark: 'schedule' }
+  ];
+  
+  scenarios.forEach(({ icon, title, desc, y, mark }) => {
+    const g = G(p, { x: 800, y, o: 0 });
+    T(g, icon, { x: -250, y: 0, size: 32, anchor: 'middle' });
+    T(g, title, { x: -150, y: 0, size: 26, weight: 600, anchor: 'start' });
+    T(g, desc, { x: -150, y: 35, size: 20, fill: DIM, anchor: 'start' });
+    tw(g, { o: 1 }, m(mark), 0.7);
+  });
+  
+  const question = T(p, 'How do we find a legal order?', 
+    { x: 800, y: 680, size: 30, weight: 600, anchor: 'middle', fill: HIGHLIGHT, o: 0 });
+  tw(question, { o: 1 }, m('question'), Math.max(0.2, dur - m('question')), back);
+},
+
+{ audio: 'motivation' }],
+
+['dag-concept', 'DAG: directed acyclic graph', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'directed acyclic graph (DAG)', { x: 800, y: 100, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0, 0.6);
+  
+  const subtitle = T(p, 'Directed Acyclic Graph', 
+    { x: 800, y: 160, size: 24, fill: DIM, anchor: 'middle', o: 0 });
+  tw(subtitle, { o: 1 }, Math.min(0.48, 36.22), 0.5);
+  
+  // 左边：无环的有向图
+  const directed = G(p, { x: 350, y: 330, o: 0 });
+  const dA = drawGraphNode(directed, 'A', -120, -60);
+  const dB = drawGraphNode(directed, 'B', 0, 20);
+  const dC = drawGraphNode(directed, 'C', 120, -60);
+  drawDirectedEdge(directed, -120, -60, 0, 20);
+  drawDirectedEdge(directed, 0, 20, 120, -60);
+  T(directed, 'edges point: A → B means B needs A', { x: 0, y: 130, size: 20, fill: DIM, anchor: 'middle' });
+  tw(directed, { o: 1 }, m('dag'), 0.7);
+  
+  const acyclic = T(p, 'no cycles — that is the key ✓', 
+    { x: 350, y: 540, size: 26, weight: 600, anchor: 'middle', fill: DONE, o: 0 });
+  tw(acyclic, { o: 1 }, m('acyclic'), 0.6);
+  
+  // 右边：有环图（反例）
+  const cyclic = G(p, { x: 1250, y: 330, o: 0 });
+  const cA = drawGraphNode(cyclic, 'A', -100, -50, 32, HIGHLIGHT);
+  const cB = drawGraphNode(cyclic, 'B', 60, -80, 32, HIGHLIGHT);
+  const cC = drawGraphNode(cyclic, 'C', 60, 80, 32, HIGHLIGHT);
+  drawDirectedEdge(cyclic, -100, -50, 60, -80, HIGHLIGHT);
+  drawDirectedEdge(cyclic, 60, -80, 60, 80, HIGHLIGHT);
+  drawDirectedEdge(cyclic, 60, 80, -100, -50, HIGHLIGHT);
+  T(cyclic, 'a cycle: A → B → C → A', { x: 0, y: 150, size: 20, fill: HIGHLIGHT, anchor: 'middle' });
+  tw(cyclic, { o: 1 }, m('cycle'), 0.7);
+  
+  const impossible = T(p, 'circular dependency: nothing can start', 
+    { x: 1250, y: 560, size: 22, weight: 600, anchor: 'middle', fill: HIGHLIGHT, o: 0 });
+  tw(impossible, { o: 1 }, m('impossible'), 0.6);
+  
+  // 底部结论
+  const note = T(p, 'only a DAG can be sorted; cycle detection is free', 
+    { x: 800, y: 680, size: 26, weight: 600, anchor: 'middle', fill: DONE_DARK, o: 0 });
+  tw(note, { o: 1 }, m('valid'), 0.8);
+
+  clockRun(t => {
+    if (t > m('valid')) {
+      const pulse = 1 + Math.sin(t * 1.5) * 0.05;
+      put(note, { s: pulse });
+    }
+  }, m('valid'), { tail: true });
+},
+
+{ audio: 'dag-concept' }],
+
+['topo-definition', 'What It Means', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'What is a topological sort?', { x: 800, y: 90, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6);
+  
+  // 上面：图示例
+  const graph = G(p, { x: 800, y: 250, o: 0 });
+  const gA = drawGraphNode(graph, 'A', -200, 0);
+  const gB = drawGraphNode(graph, 'B', -60, 0);
+  const gC = drawGraphNode(graph, 'C', 80, 0);
+  const gD = drawGraphNode(graph, 'D', -60, 90);
+  drawDirectedEdge(graph, -200, 0, -60, 0);
+  drawDirectedEdge(graph, -60, 0, 80, 0);
+  drawDirectedEdge(graph, -200, 0, -60, 90);
+  drawDirectedEdge(graph, -60, 90, 80, 0);
+  T(graph, 'directed acyclic graph', { x: 0, y: 160, size: 20, fill: DIM, anchor: 'middle' });
+  tw(graph, { o: 1 }, m('linear') - 1.2, 0.7);
+  
+  const rule = T(p, 'rule: for every edge A → B, A comes before B', 
+    { x: 800, y: 470, size: 24, anchor: 'middle', fill: DIM, o: 0 });
+  tw(rule, { o: 1 }, m('rule'), 0.6);
+  
+  const sequence = G(p, { x: 800, y: 560, o: 0 });
+  ['A', 'B', 'C', 'D'].forEach((ch, i) => {
+    mk('rect', { x: -150 + i * 80, y: -25, width: 60, height: 50, fill: DONE, rx: 8 }, sequence);
+    T(sequence, ch, { x: -120 + i * 80, y: 0, size: 24, weight: 700, anchor: 'middle', fill: '#fff' })
+      .setAttribute('dominant-baseline', 'central');
+  });
+  T(sequence, 'a linear order that satisfies every dependency', { x: 0, y: 55, size: 20, fill: DIM, anchor: 'middle' });
+  tw(sequence, { o: 1 }, m('satisfy'), 0.8);
+  
+  const unique = T(p, 'note: the order is usually not unique', 
+    { x: 800, y: 690, size: 26, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(unique, { o: 1 }, m('unique'), 0.7);
+  
+  const example = T(p, 'two independent nodes may come either way', 
+    { x: 800, y: 760, size: 24, fill: DIM, anchor: 'middle', o: 0 });
+  tw(example, { o: 1 }, m('example'), 0.7);
+},
+
+{ audio: 'topo-definition' }],
+
+['kahn-concept', 'Kahn’s Algorithm', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Kahn’s algorithm', { x: 800, y: 80, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6);
+  
+  const subtitle = T(p, 'Arthur Kahn, 1962', 
+    { x: 800, y: 140, size: 22, fill: DIM, anchor: 'middle', o: 0 });
+  tw(subtitle, { o: 1 }, Math.min(0.48, 53.31), 0.5);
+  
+  // the key idea: in-degree
+  const concept = G(p, { x: 400, y: 240, o: 0 });
+  T(concept, 'the key idea: in-degree', { x: 0, y: 0, size: 28, weight: 600, anchor: 'middle' });
+  
+  const example = G(concept, { x: 0, y: 90 });
+  const en = drawGraphNode(example, 'A', 0, 0, 28, READY);
+  drawDirectedEdge(example, -90, -40, -5, -3, READY);
+  drawDirectedEdge(example, -90, 45, -5, 5, READY);
+  drawDirectedEdge(example, 90, 0, 32, 0, READY);
+  T(example, 'in-degree = 3', { x: 0, y: 62, size: 20, fill: DIM, anchor: 'middle' });
+  tw(concept, { o: 1 }, m('degree'), 0.7);
+  
+  const zero = T(p, 'in-degree 0 → no prerequisites → run it now', 
+    { x: 400, y: 460, size: 22, anchor: 'middle', fill: DONE, o: 0 });
+  tw(zero, { o: 1 }, m('zero'), 0.6);
+  
+  const idea = T(p, 'the idea is very direct:', 
+    { x: 400, y: 520, size: 24, weight: 600, anchor: 'middle', fill: PROCESSING, o: 0 });
+  tw(idea, { o: 1 }, m('idea'), 0.6);
+  
+  // AL步骤（右列），随旁白逐条出现
+  const steps = [
+    { text: '1. count every in-degree', mark: 'step1' },
+    { text: '2. enqueue the zero in-degree nodes', mark: 'step2' },
+    { text: '3. dequeue a node, append it', mark: 'step3' },
+    { text: '4. delete all its out-edges', mark: 'step4' },
+    { text: '5. update the neighbours', mark: 'step5' },
+    { text: '6. repeat until the queue is empty', mark: 'repeat' }
+  ];
+  
+  steps.forEach((s, i) => {
+    const t = T(p, s.text, { x: 1200, y: 220 + i * 55, size: 22, anchor: 'middle', o: 0 });
+    tw(t, { o: 1 }, m(s.mark), 0.6);
+  });
+  
+  const check = T(p, 'check: output size = node count ✓ (less ⇒ a cycle)', 
+    { x: 800, y: 620, size: 24, weight: 600, anchor: 'middle', fill: DONE, o: 0 });
+  tw(check, { o: 1 }, m('check'), 0.7);
+  
+  clockRun(t => {
+    if (t > m('check')) {
+      const pulse = 1 + Math.sin(t * 1.5) * 0.05;
+      put(check, { s: pulse });
+    }
+  }, 56, { tail: true });
+},
+
+{ audio: 'kahn-concept' }],
+
+['kahn-example', 'A Small Kahn Example', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Kahn Example', { x: 800, y: 80, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6);
+  
+  const positions = {
+    A: { x: -250, y: -80 },
+    B: { x: -250, y: 40 },
+    C: { x: -80, y: -20 },
+    D: { x: 100, y: -20 },
+    E: { x: 250, y: -20 }
+  };
+  const edges = [['A','C'],['A','D'],['B','D'],['B','E'],['D','E']];
+  
+  const gEdges = G(p, { x: 800, y: 300, o: 0 });
+  edges.forEach(([from, to]) => {
+    drawDirectedEdge(gEdges, positions[from].x, positions[from].y, positions[to].x, positions[to].y);
+  });
+  
+  const gNodes = G(p, { x: 800, y: 300, o: 0 });
+  const nodes = {};
+  Object.keys(positions).forEach(key => {
+    nodes[key] = drawGraphNode(gNodes, key, positions[key].x, positions[key].y);
+  });
+  
+  tw(gNodes, { o: 1 }, m('nodes'), 0.7);
+  tw(gEdges, { o: 1 }, m('edges'), 0.7);
+  
+  // 入度标签（degree-calc 时逐个出现）
+  const degrees = { A: 0, B: 0, C: 1, D: 2, E: 2 };
+  Object.keys(degrees).forEach((key, i) => {
+    const pos = positions[key];
+    const lab = drawDegreeLabel(gNodes, degrees[key], pos.x, pos.y - 55);
+    put(lab.g, { o: 0 });
+    tw(lab.g, { o: 1 }, m('degree-calc') + i * 0.5, 0.5);
+  });
+  
+  // 队列显示
+  const queue = T(p, 'queue: [ A, B ]', 
+    { x: 800, y: 470, size: 24, weight: 600, anchor: 'middle', fill: PROCESSING, o: 0 });
+  tw(queue, { o: 1 }, m('queue-init'), 0.6);
+  
+  // 每轮状态行 + 节点变绿
+  const status = T(p, '', { x: 800, y: 540, size: 22, fill: DIM, anchor: 'middle', o: 0 });
+  const stepTexts = [
+    { mark: 'step1', text: '① take A → output; C and D drop by 1', node: 'A' },
+    { mark: 'step2', text: '② take B → output; D, E drop; D joins', node: 'B' },
+    { mark: 'step3', text: '③ take C (no out-edges)', node: 'C' },
+    { mark: 'step4', text: '④ take D → E hits 0, joins', node: 'D' },
+    { mark: 'step5', text: '⑤ take E → queue empty, done', node: 'E' }
+  ];
+  tw(status, { o: 1 }, m('step1'), 0.3);
+  stepTexts.forEach(s => {
+    tw(status, { _text: s.text }, m(s.mark) + 0.05, 0.2);
+    tw(nodes[s.node].circle, { c_fill: DONE }, m(s.mark) + 0.5, 0.4);
+  });
+  
+  // 输出序列
+  const output = T(p, 'out: A → B → C → D → E', 
+    { x: 800, y: 620, size: 28, weight: 600, anchor: 'middle', fill: DONE, o: 0 });
+  tw(output, { o: 1 }, m('result'), 0.8);
+  
+  const alt = T(p, 'or: B → A → C → D → E (not unique)', 
+    { x: 800, y: 685, size: 24, fill: DIM, anchor: 'middle', o: 0 });
+  tw(alt, { o: 1 }, m('result') + 1.87, 0.6);
+},
+
+{ audio: 'kahn-example' }],
+
+['kahn-demo', 'Kahn on the Course Graph', (m, dur) => {
+  const p = panel(0);
+  
+  const UNVISITED = '#95a5a6';
+  const CURRENT = '#f39c12';
+  const VISITED = '#2ecc71';
+  
+  const title = T(p, 'Sorting the Course Graph', { x: 800, y: 60, size: 36, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6);
+  
+  const courses = {
+    'MA': { x: 250, y: 200 },
+    'PG': { x: 250, y: 340 },
+    'DS': { x: 550, y: 270 },
+    'AL': { x: 850, y: 270 },
+    'OS': { x: 1150, y: 180 },
+    'CP': { x: 1150, y: 290 },
+    'AA': { x: 1150, y: 400 }
+  };
+  
+  const deps = [
+    ['MA', 'DS'], ['MA', 'AL'],
+    ['PG', 'DS'],
+    ['DS', 'AL'], ['DS', 'OS'],
+    ['AL', 'CP'], ['AL', 'AA']
+  ];
+  
+  const gEdges = G(p, { o: 0 });
+  const edgeElems = {};
+  deps.forEach(([from, to]) => {
+    edgeElems[`${from}-${to}`] = drawDirectedEdge(gEdges, courses[from].x, courses[from].y, courses[to].x, courses[to].y);
+  });
+  
+  const gNodes = G(p, { o: 0 });
+  const nodeElems = {};
+  Object.keys(courses).forEach(name => {
+    const pos = courses[name];
+    nodeElems[name] = drawGraphNode(gNodes, name.length > 2 ? name.substring(0, 2) : name, pos.x, pos.y, 30, UNVISITED);
+  });
+  
+  tw(gNodes, { o: 1 }, m('graph'), 0.7);
+  tw(gEdges, { o: 1 }, m('relationships'), 0.7);
+  
+  // 入度标签（degree-show 时逐个出现）
+  const initDegrees = { 'MA': 0, 'PG': 0, 'DS': 2, 'AL': 2, 'OS': 1, 'CP': 1, 'AA': 1 };
+  const degreeElems = {};
+  Object.keys(courses).forEach((name, i) => {
+    const pos = courses[name];
+    degreeElems[name] = drawDegreeLabel(gNodes, initDegrees[name], pos.x, pos.y + 52);
+    put(degreeElems[name].g, { o: 0 });
+    tw(degreeElems[name].g, { o: 1 }, m('degree-show') + i * 0.6, 0.5);
+  });
+  
+  // 队列 / 输出区域
+  const queueBg = mk('rect', { x: 200, y: 520, width: 1200, height: 60, fill: '#22322d', stroke: '#3a5047', 'stroke-width': 2, rx: 8 }, p);
+  const resultBg = mk('rect', { x: 200, y: 620, width: 1200, height: 60, fill: '#22322d', stroke: VISITED, 'stroke-width': 2, rx: 8 }, p);
+  const queueLabel = T(p, 'queue:', { x: 220, y: 550, size: 22, weight: 600, fill: '#ece8dc', anchor: 'start' });
+  const resultLabel = T(p, 'output:', { x: 220, y: 650, size: 22, weight: 600, fill: '#ece8dc', anchor: 'start' });
+  let queueText = T(p, '[ MA, PG ]', { x: 320, y: 550, size: 22, fill: CURRENT, anchor: 'start' });
+  let resultText = T(p, '', { x: 320, y: 650, size: 20, fill: VISITED, weight: 600, anchor: 'start' });
+  queueLabel.setAttribute('dominant-baseline', 'central');
+  resultLabel.setAttribute('dominant-baseline', 'central');
+  queueText.setAttribute('dominant-baseline', 'central');
+  resultText.setAttribute('dominant-baseline', 'central');
+  
+  [queueBg, resultBg, queueLabel, resultLabel, queueText, resultText].forEach(el => {
+    put(el, { o: 0 });
+    tw(el, { o: 1 }, m('queue-start'), 0.5);
+  });
+  
+  // 每轮：出队(橙) → 删边 → 更新入度 → 变绿入输出 → 更新队列
+  // 前 4 轮间隔充裕（~9s），后 3 轮间隔短（~3-4s），内部动作压缩
+  const rounds = [
+    { mark: 'round1', node: 'MA', out: 'MA',
+      queue: '[ PG ]',
+      edges: ['MA-DS', 'MA-AL'],
+      degree: { 'DS': '1', 'AL': '1' },
+      long: true },
+    { mark: 'round2', node: 'PG', out: 'MA → PG',
+      queue: '[ DS ]',
+      edges: ['PG-DS'],
+      degree: { 'DS': '0' },
+      long: true },
+    { mark: 'round3', node: 'DS', out: 'MA → PG → DS',
+      queue: '[ AL, OS ]',
+      edges: ['DS-AL', 'DS-OS'],
+      degree: { 'AL': '0', 'OS': '0' },
+      long: true },
+    { mark: 'round4', node: 'AL', out: 'MA → PG → DS → AL',
+      queue: '[ OS, CP, AA ]',
+      edges: ['AL-CP', 'AL-AA'],
+      degree: { 'CP': '0', 'AA': '0' },
+      long: true },
+    { mark: 'round5', node: 'OS', out: 'MA → PG → DS → AL → OS',
+      queue: '[ CP, AA ]',
+      edges: [], degree: {}, long: false },
+    { mark: 'round6', node: 'CP', out: 'MA → PG → DS → AL → OS → CP',
+      queue: '[ AA ]',
+      edges: [], degree: {}, long: false },
+    { mark: 'round7', node: 'AA', out: 'MA → PG → DS → AL → OS → CP → AA',
+      queue: '[ ]',
+      edges: [], degree: {}, long: false }
+  ];
+  
+  rounds.forEach(r => {
+    const t0 = m(r.mark);
+    tw(nodeElems[r.node].circle, { c_fill: CURRENT }, t0, 0.4);
+    r.edges.forEach(key => {
+      tw(edgeElems[key].g, { o: 0 }, t0 + 0.8, 0.5);
+    });
+    Object.keys(r.degree).forEach(name => {
+      const lab = degreeElems[name];
+      prog(() => { lab.text.textContent = r.degree[name]; }, t0 + 1.6, 0.01);
+      if (r.degree[name] === '0') tw(lab.g, { o: 0 }, t0 + 1.8, 0.3);
+    });
+    const visitT = r.long ? t0 + 2.2 : t0 + 1.0;
+    tw(nodeElems[r.node].circle, { c_fill: VISITED }, visitT, 0.4);
+    const outT = r.long ? t0 + 2.6 : t0 + 1.4;
+    prog(() => { resultText.textContent = r.out; }, outT, 0.01);
+    prog(() => { queueText.textContent = r.queue; }, outT + 0.6, 0.01);
+  });
+  
+  const complete = T(p, '✓ sorted: here is a legal study path', { x: 800, y: 740, size: 28, weight: 700, fill: DONE_DARK, anchor: 'middle', o: 0 });
+  tw(complete, { o: 1 }, m('done'), 0.8);
+},
+
+{ audio: 'kahn-demo' }],
+
+['dfs-method', 'DFS Topological Sort', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'DFS Topological Sort', { x: 800, y: 80, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6);
+  
+  const rows = [
+    { text: 'a completely different line of thought', mark: 'dfs', y: 190, color: PROCESSING },
+    { text: '1. DFS from any unvisited node', mark: 'visit', y: 255, color: '#ece8dc' },
+    { text: '2. visit every successor recursively', mark: 'recursive', y: 315, color: '#ece8dc' },
+    { text: '3. when all are done, record the node', mark: 'finish', y: 375, color: '#ece8dc' },
+    { text: '4. this is post-order', mark: 'post-order', y: 435, color: '#ece8dc' },
+    { text: '5. reverse the record → the order', mark: 'reverse', y: 495, color: '#ece8dc' },
+    { text: 'why reverse? the needed node is recorded later', mark: 'why', y: 565, size: 22, color: DIM },
+    { text: 'states: unvisited / in progress / done', mark: 'mark', y: 630, size: 24, color: DIM },
+    { text: 'hitting “in progress” → a cycle', mark: 'cycle-detect', y: 700, size: 24, color: HIGHLIGHT }
+  ];
+  
+  rows.forEach(r => {
+    const t = T(p, r.text, { x: 800, y: r.y, size: r.size || 26, weight: 600, anchor: 'middle', fill: r.color, o: 0 });
+    tw(t, { o: 1 }, m(r.mark), 0.7);
+  });
+},
+
+{ audio: 'dfs-method' }],
+
+['dfs-example', 'DFS, Step by Step', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'DFS Example', { x: 800, y: 70, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6);
+  
+  // 课程图（与 kahn-demo 同一张图）
+  const courses = {
+    'MA': { x: 250, y: 190 },
+    'PG': { x: 250, y: 320 },
+    'DS': { x: 550, y: 255 },
+    'AL': { x: 850, y: 255 },
+    'OS': { x: 1150, y: 170 },
+    'CP': { x: 1150, y: 275 },
+    'AA': { x: 1150, y: 380 }
+  };
+  const deps = [
+    ['MA', 'DS'], ['MA', 'AL'],
+    ['PG', 'DS'],
+    ['DS', 'AL'], ['DS', 'OS'],
+    ['AL', 'CP'], ['AL', 'AA']
+  ];
+  
+  const gEdges = G(p, { o: 0 });
+  deps.forEach(([from, to]) => {
+    drawDirectedEdge(gEdges, courses[from].x, courses[from].y, courses[to].x, courses[to].y);
+  });
+  const gNodes = G(p, { o: 0 });
+  const nodeElems = {};
+  Object.keys(courses).forEach(name => {
+    const pos = courses[name];
+    nodeElems[name] = drawGraphNode(gNodes, name.length > 2 ? name.substring(0, 2) : name, pos.x, pos.y, 28, PENDING);
+  });
+  
+  tw(gNodes, { o: 1 }, m('start') - 2.4, 0.7);
+  tw(gEdges, { o: 1 }, m('start') - 2.0, 0.7);
+  
+  // 状态行（随旁白逐步更新）+ 节点变色
+  const status = T(p, '', { x: 800, y: 480, size: 24, weight: 600, anchor: 'middle', o: 0 });
+  const steps = [
+    { mark: 'start', text: '① start at maths basics', nodes: { 'MA': PROCESSING } },
+    { mark: 'go-deep', text: '② recurse into: data structures', nodes: { 'DS': PROCESSING } },
+    { mark: 'deeper', text: '③ then into: algorithms', nodes: { 'AL': PROCESSING } },
+    { mark: 'deepest', text: '④ then: compilers, adv algorithms', nodes: { 'CP': PROCESSING, 'AA': PROCESSING } },
+    { mark: 'back-track', text: '⑤ no successors → record them', nodes: { 'CP': DONE, 'AA': DONE } },
+    { mark: 'back-more', text: '⑥ back up: record algorithms', nodes: { 'AL': DONE } },
+    { mark: 'continue', text: '⑦ record OS, data structures', nodes: { 'OS': DONE, 'DS': DONE } },
+    { mark: 'finish-first', text: '⑧ the maths path is done', nodes: { 'MA': DONE } },
+    { mark: 'next-root', text: '⑨ record programming basics', nodes: { 'PG': DONE } }
+  ];
+  tw(status, { o: 1 }, m('start'), 0.3);
+  steps.forEach(s => {
+    tw(status, { _text: s.text }, m(s.mark) + 0.05, 0.2);
+    Object.keys(s.nodes).forEach(name => {
+      tw(nodeElems[name].circle, { c_fill: s.nodes[name] }, m(s.mark) + 0.4, 0.4);
+    });
+  });
+  
+  const postorder = T(p, 'post-order: adv algo, compilers, OS, algorithms, DS, maths, programming', 
+    { x: 800, y: 560, size: 22, fill: DIM, anchor: 'middle', o: 0 });
+  tw(postorder, { o: 1 }, m('reverse-order'), 0.7);
+  
+  const result = T(p, 'reversed → programming, maths, DS, algorithms, OS, compilers, adv algo ✓', 
+    { x: 800, y: 640, size: 24, weight: 600, fill: DONE, anchor: 'middle', o: 0 });
+  tw(result, { o: 1 }, m('final'), 0.8);
+  
+  clockRun(t => {
+    if (t > m('final')) {
+      const pulse = 1 + Math.sin(t * 1.5) * 0.05;
+      put(result, { s: pulse });
+    }
+  }, 64, { tail: true });
+},
+
+{ audio: 'dfs-example' }],
+
+['comparison', 'Two Methods Compared', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Kahn vs DFS', { x: 800, y: 90, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6);
+  
+  // 左侧：Kahn
+  const kahnHead = T(p, 'Kahn’s algorithm', { x: 400, y: 180, size: 28, weight: 600, anchor: 'middle', fill: READY, o: 0 });
+  tw(kahnHead, { o: 1 }, Math.min(1.09, 42.49), 0.6);
+  
+  const kahnFeatures = [
+    { text: '✓ in-degree: easy to follow', mark: 'kahn-pro' },
+    { text: '✓ iterative, no recursion', mark: 'kahn-iter' },
+    { text: '✓ cycle detection built in', mark: 'kahn-cycle' },
+    { text: '✓ pick the order (e.g. lexicographic)', mark: 'kahn-order' }
+  ];
+  kahnFeatures.forEach((f, i) => {
+    const t = T(p, f.text, { x: 400, y: 245 + i * 58, size: 22, anchor: 'middle', o: 0 });
+    tw(t, { o: 1 }, m(f.mark), 0.6);
+  });
+  
+  // 右侧：DFS
+  const dfsHead = T(p, 'DFS', { x: 1200, y: 180, size: 28, weight: 600, anchor: 'middle', fill: PROCESSING, o: 0 });
+  tw(dfsHead, { o: 1 }, Math.min(1.52, 42.49), 0.6);
+  
+  const dfsFeatures = [
+    { text: '✓ short code, elegant recursion', mark: 'dfs-pro' },
+    { text: '✓ follows the dependency chain', mark: 'dfs-natural' },
+    { text: '○ needs state marks for cycles', mark: 'dfs-cycle' },
+    { text: '○ output depends on traversal', mark: 'dfs-order' }
+  ];
+  dfsFeatures.forEach((f, i) => {
+    const t = T(p, f.text, { x: 1200, y: 245 + i * 58, size: 22, anchor: 'middle', o: 0 });
+    tw(t, { o: 1 }, m(f.mark), 0.6);
+  });
+  
+  const same = T(p, 'both are O(V + E)', 
+    { x: 800, y: 500, size: 22, fill: DIM, anchor: 'middle', o: 0 });
+  tw(same, { o: 1 }, Math.min(1.95, 42.49), 0.6);
+  
+  // 底部Summary
+  const practice = T(p, 'in practice Kahn wins: easier to read and debug', 
+    { x: 800, y: 580, size: 26, weight: 600, anchor: 'middle', fill: DONE, o: 0 });
+  tw(practice, { o: 1 }, m('practice'), 0.8);
+},
+
+{ audio: 'comparison' }],
+
+['complexity', 'Complexity', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Cost of the Algorithm', { x: 800, y: 90, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6);
+  
+  const assumption = T(p, 'V nodes and E edges', 
+    { x: 800, y: 170, size: 24, fill: DIM, anchor: 'middle', o: 0 });
+  tw(assumption, { o: 1 }, m('vertices'), 0.5);
+  
+  // Kahn 复杂度（空间一行在 kahn-space 时才出现）
+  const kahnBox = G(p, { x: 400, y: 340, o: 0 });
+  mk('rect', { x: -180, y: -105, width: 360, height: 210, fill: '#e8f4f8', stroke: READY, 'stroke-width': 2, rx: 8 }, kahnBox);
+  T(kahnBox, 'Kahn’s algorithm', { x: 0, y: -72, size: 26, weight: 600, anchor: 'middle', fill: READY });
+  T(kahnBox, 'each node in and out once', { x: 0, y: -30, size: 20, anchor: 'middle', fill: READY_DARK });
+  T(kahnBox, 'each edge checked once', { x: 0, y: 5, size: 20, anchor: 'middle', fill: READY_DARK });
+  T(kahnBox, 'time: O(V + E)', { x: 0, y: 45, size: 24, weight: 600, anchor: 'middle', fill: READY });
+  const kahnSpace = T(kahnBox, 'space: O(V) (degrees + queue + result)', { x: 0, y: 85, size: 18, anchor: 'middle', fill: READY_DARK, o: 0 });
+  tw(kahnBox, { o: 1 }, m('kahn-time'), 0.7);
+  tw(kahnSpace, { o: 1 }, m('kahn-space'), 0.6);
+  
+  // DFS 复杂度
+  const dfsBox = G(p, { x: 1200, y: 340, o: 0 });
+  mk('rect', { x: -180, y: -105, width: 360, height: 210, fill: '#e8f4f8', stroke: PROCESSING, 'stroke-width': 2, rx: 8 }, dfsBox);
+  T(dfsBox, 'DFS', { x: 0, y: -72, size: 26, weight: 600, anchor: 'middle', fill: PROCESSING_DARK });
+  T(dfsBox, 'each node visited once', { x: 0, y: -30, size: 20, anchor: 'middle', fill: READY_DARK });
+  T(dfsBox, 'each edge walked once', { x: 0, y: 5, size: 20, anchor: 'middle', fill: READY_DARK });
+  T(dfsBox, 'time: O(V + E)', { x: 0, y: 45, size: 24, weight: 600, anchor: 'middle', fill: PROCESSING_DARK });
+  const dfsSpace = T(dfsBox, 'space: O(V) (worst stack depth)', { x: 0, y: 85, size: 18, anchor: 'middle', fill: READY_DARK, o: 0 });
+  tw(dfsBox, { o: 1 }, m('dfs-time'), 0.7);
+  tw(dfsSpace, { o: 1 }, m('dfs-space'), 0.6);
+  
+  const conclusion = T(p, 'same cost, both linear, very efficient', 
+    { x: 800, y: 600, size: 28, weight: 600, anchor: 'middle', fill: DONE_DARK, o: 0 });
+  tw(conclusion, { o: 1 }, m('same'), 0.8);
+},
+
+{ audio: 'complexity' }],
+
+['applications', 'Applications', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Where It Is Used', { x: 800, y: 80, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6);
+  
+  const apps = [
+    { icon: '📚', name: 'Course timetabling', desc: 'order courses by prerequisites', y: 185, mark: 'course-schedule' },
+    { icon: '⚙️', name: 'Build systems', desc: 'Makefile / npm / Maven resolve', y: 262, mark: 'build-system' },
+    { icon: '📋', name: 'Project management', desc: 'critical path method', y: 339, mark: 'project-manage' },
+    { icon: '📊', name: 'Spreadsheets', desc: 'formula order across cells', y: 416, mark: 'excel' },
+    { icon: '🔄', name: 'Workflow engines', desc: 'schedule by dependency', y: 493, mark: 'workflow' },
+    { icon: '🖥️', name: 'Compiler optimisation', desc: 'instruction scheduling', y: 570, mark: 'compiler' }
+  ];
+  
+  apps.forEach(a => {
+    const g = G(p, { x: 800, y: a.y, o: 0 });
+    T(g, a.icon, { x: -280, y: 0, size: 32, anchor: 'middle' });
+    T(g, a.name, { x: -180, y: 0, size: 24, weight: 600, anchor: 'start' });
+    T(g, a.desc, { x: -180, y: 30, size: 18, fill: DIM, anchor: 'start' });
+    tw(g, { o: 1 }, m(a.mark), 0.6);
+  });
+  
+  const wide = T(p, 'used everywhere!', 
+    { x: 800, y: 680, size: 28, weight: 600, anchor: 'middle', fill: DONE, o: 0 });
+  tw(wide, { o: 1 }, m('compiler') + 2.76, 0.8);
+},
+
+{ audio: 'applications' }],
+
+['uniqueness', 'Uniqueness', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Is the Order Unique?', { x: 800, y: 100, size: 42, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0, 0.6);
+  
+  const general = T(p, 'usually: not unique', 
+    { x: 800, y: 200, size: 28, anchor: 'middle', fill: PROCESSING, o: 0 });
+  tw(general, { o: 1 }, m('general'), 0.6);
+  
+  // 示例：多个可选节点
+  const multiG = G(p, { x: 800, y: 320, o: 0 });
+  
+  const mn1 = drawGraphNode(multiG, 'A', -150, -40, 26, DONE);
+  const mn2 = drawGraphNode(multiG, 'B', 0, 40, 26, READY);
+  const mn3 = drawGraphNode(multiG, 'C', 150, 40, 26, READY);
+  
+  drawDirectedEdge(multiG, -150, -40, 0, 40);
+  drawDirectedEdge(multiG, -150, -40, 150, 40);
+  
+  // 说明文字放到图右侧同一行，原先压在图的标题下面
+  T(multiG, 'B and C in either order', { x: 240, y: 40, size: 20, fill: DIM, anchor: 'start' });
+  
+  tw(multiG, { o: 1 }, m('parallel'), 0.7);
+  
+  const example = T(p, 'many legal orders', 
+    { x: 800, y: 440, size: 22, anchor: 'middle', fill: DIM, o: 0 });
+  tw(example, { o: 1 }, m('example'), 0.5);
+  
+  const chain = T(p, 'unique when the graph is a chain', 
+    { x: 800, y: 510, size: 26, anchor: 'middle', fill: DONE, o: 0 });
+  tw(chain, { o: 1 }, m('chain'), 0.6);
+  
+  // 链示例
+  const chainG = G(p, { x: 800, y: 610, o: 0 });
+  
+  const cn1 = drawGraphNode(chainG, 'A', -200, 0, 26, DONE);
+  const cn2 = drawGraphNode(chainG, 'B', -60, 0, 26, DONE);
+  const cn3 = drawGraphNode(chainG, 'C', 80, 0, 26, DONE);
+  const cn4 = drawGraphNode(chainG, 'D', 220, 0, 26, DONE);
+  
+  drawDirectedEdge(chainG, -200, 0, -60, 0);
+  drawDirectedEdge(chainG, -60, 0, 80, 0);
+  drawDirectedEdge(chainG, 80, 0, 220, 0);
+  
+  T(chainG, 'one path → one order', { x: 0, y: 60, size: 20, fill: DIM, anchor: 'middle' });
+  
+  tw(chainG, { o: 1 }, m('count'), 0.7);
+  
+  const note = T(p, 'counting the orders is NP-hard', 
+    { x: 800, y: 720, size: 22, fill: HIGHLIGHT, anchor: 'middle', o: 0 });
+  tw(note, { o: 1 }, m('use'), Math.max(0.2, dur - m('use')));
+},
+
+{ audio: 'uniqueness' }],
+
+['summary', 'Summary', (m, dur) => {
+  const p = panel(0);
+  
+  const title = T(p, 'Topological Sort, Summed Up', { x: 800, y: 100, size: 48, weight: 700, anchor: 'middle', o: 0 });
+  tw(title, { o: 1 }, 0.1, 0.6);
+  
+  const points = [
+    { text: 'orders things by dependency', y: 190, mark: 'problem' },
+    { text: 'only for a DAG', y: 250, mark: 'dag-only' },
+    { text: 'Kahn: in-degree; DFS: post-order', y: 310, mark: 'two-methods' },
+    { text: 'time O(V+E), space O(V)', y: 370, mark: 'efficient' },
+    { text: 'usually not unique', y: 430, mark: 'not-unique' },
+    { text: 'builds, scheduling, dependencies', y: 490, mark: 'wide-use' },
+    { text: 'know this and you handle dependencies', y: 560, mark: 'understand' },
+    { text: 'Thanks for watching!', y: 650, mark: 'end' }
+  ];
+  
+  points.forEach(pt => {
+    const t = T(p, pt.text, { x: 800, y: pt.y, size: 26, weight: 600, fill: pt.mark === 'end' ? HIGHLIGHT : DONE_DARK, anchor: 'middle', o: 0 });
+    tw(t, { o: 1 }, m(pt.mark), 0.7);
+  });
+},
+
+{ audio: 'summary' }]
+
+]; // end of BEATS
+
+// 练习题
+const EXERCISES = [
+  {
+    question: 'Which graph can be topologically sorted?',
+    options: [
+      'directed acyclic graph (DAG)',
+      'directed, with a cycle',
+      'undirected graph',
+      'complete graph'
+    ],
+    answer: 0
+  },
+  {
+    question: 'What is the core idea of Kahn’s algorithm?',
+    options: [
+      'always take a node of in-degree 0',
+      'always take a node of out-degree 0',
+      'depth-first traversal',
+      'breadth-first traversal'
+    ],
+    answer: 0
+  },
+  {
+    question: 'What is the time cost (V nodes, E edges)?',
+    options: [
+      'O(V + E)',
+      'O(V²)',
+      'O(E²)',
+      'O(V log V)'
+    ],
+    answer: 0
+  }
+];
+
+// Normalize BEATS structure
+BEATS = BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+window.BEATS = BEATS;
+
+// Initialize the player
+boot();
+
+if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
+
+</script>
+<script src="../../analytics-config.js"></script>
+<script src="../../analytics.js"></script>
+</body>
+</html>

@@ -1189,5 +1189,60 @@ if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 9 章 · 约 12 分钟，有配音</p>
+    <h1>Floyd-Warshall 全源最短路径</h1>
+    <p class="lead">这一章分 15 节动画来讲，约 12 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 引入：全源最短路径</strong> — 单源最短路径算法我们学了两个： Dijkstra处理非负权边， Bellman-Ford处理负权边。</li>
+      <li><strong>2. 问题定义</strong> — 全源最短路径问题： 给定一个加权图，计算任意两点之间的最短距离。 一种方法是对每个节点跑一次Dijkstra， 时间复杂度O(V²logV + VE)。</li>
+      <li><strong>3. 应用场景</strong> — 应用场景非常广泛！ 网络路由表计算：路由器需要知道到所有目的地的最短路径。</li>
+      <li><strong>4. 4</strong> — 核心是动态规划！ 定义状态：dist[i][j][k]表示只经过前k个节点时， i到j的最短路径长度。</li>
+      <li><strong>5. 状态转移方程</strong> — 状态转移方程： dist[i][j][k]等于min括号， dist[i][j][k-1]逗号， dist[i][k][k-1]加dist[k][j][k-1]括号。</li>
+      <li><strong>6. 算法实现</strong> — 算法实现非常简洁！ 初始化：直接边权值，自环为0，无边为无穷大。</li>
+      <li><strong>7. 7</strong> — 来看动画演示！ 5个节点的加权有向图， 初始化5乘5的距离矩阵。</li>
+      <li><strong>8. 8</strong> — 第一轮：中转点k等于0，也就是节点A。 要判断经过A能不能更短，先看各点到A的距离。</li>
+      <li><strong>9. 9</strong> — 第二轮：中转点k等于1，节点B。 高亮B节点， 逐个检查点对能否通过B优化。</li>
+      <li><strong>10. 10</strong> — 第三轮：中转点k等于2，节点C。 C连接了几条关键边， 会触发多次更新！</li>
+      <li><strong>11. 11</strong> — 第四轮和第五轮： 继续用D和E做中转点。 矩阵逐步收敛， 最终得到完整的全源最短路径矩阵！</li>
+      <li><strong>12. 12</strong> — 负权环检测很简单！ 跑完算法后检查对角线： 如果dist[i][i]小于0， 说明存在负权环，i在环上。</li>
+      <li><strong>13. 复杂度分析</strong> — 时间复杂度：O(V³)，三重循环。 空间复杂度：O(V²)，距离矩阵。</li>
+      <li><strong>14. 算法对比</strong> — 三大最短路径算法对比！ Dijkstra：单源、贪心、O括号V加E括号logV、不支持负权边。</li>
+      <li><strong>15. init_sum</strong> — 总结Floyd-Warshall算法： 初始化距离矩阵：直接边和自环。 三重循环：枚举中转点k和点对i、j。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

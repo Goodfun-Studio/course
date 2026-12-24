@@ -1186,5 +1186,57 @@ if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 27 章 · 约 13 分钟，有配音</p>
+    <h1>A* 启发式搜索</h1>
+    <p class="lead">这一章分 12 节动画来讲，约 13 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 问题引入</strong> — A 星搜索，英文叫 A-Star Search，是一种智能的路径搜索算法。 想象你在玩游戏，角色要从起点走到终点。</li>
+      <li><strong>2. BFS 的局限</strong> — 先看普通的广度优先搜索。 BFS 从起点开始，像水波一样向四周均匀扩散。</li>
+      <li><strong>3. 启发式搜索</strong> — 什么是启发式搜索？ 启发式就是一种经验规则，用来估计某个节点离目标有多近。</li>
+      <li><strong>4. A* 搜索动画</strong> — 看 A 星搜索的动画演示。 我们有一个八乘八的网格地图，左上角是起点，右下角是终点。</li>
+      <li><strong>5. 曼哈顿距离</strong> — 启发函数的设计很关键。 最常用的是曼哈顿距离。</li>
+      <li><strong>6. 可接纳性</strong> — 启发函数有一个重要性质：可接纳性。 可接纳性是指 h(n) 永远不会高估实际代价。</li>
+      <li><strong>7. 算法实现</strong> — 看代码实现。 A 星算法需要一个优先队列，按 f 值排序。</li>
+      <li><strong>8. A* vs Dijkstra</strong> — A 星和 Dijkstra 算法有什么区别？ Dijkstra 也用优先队列，但只考虑 g(n)，不用启发函数。</li>
+      <li><strong>9. 应用场景</strong> — A 星算法应用非常广泛。 游戏 AI 寻路是最常见的场景。</li>
+      <li><strong>10. 算法优化</strong> — A 星还有一些优化技巧。 Jump Point Search 是 A 星的加速版本。</li>
+      <li><strong>11. 算法对比</strong> — 总结一下几种搜索算法的对比。 BFS 完整搜索，保证最短路径，但不利用目标信息，效率低。</li>
+      <li><strong>12. 总结</strong> — A 星搜索是路径规划的强大工具。 它结合了实际代价和启发估计，智能地朝目标方向搜索。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

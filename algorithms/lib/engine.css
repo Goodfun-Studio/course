@@ -37,6 +37,13 @@ button[hidden] { display: none; }
 .cover-k { margin: 0 0 10px; text-align: center; font-size: 22px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--quiz); }
 .cover-t { margin: 0 0 44px; max-width: 1200px; text-align: center; font: 500 64px/1.15 "Iowan Old Style", Palatino, Georgia, serif; color: var(--chalk); text-wrap: balance; }
 .cover > div > * { animation: rise .7s cubic-bezier(.2, .8, .2, 1) backwards; }
+/* 封面下方通往文字稿的链接：封面的播放键是 <button>，里面不能嵌套 <a>，
+   所以做成它的兄弟节点叠在同一块画幅上；一开播就随封面一起收起。 */
+.cover-tr { position: absolute; left: 0; top: 838px; width: 1600px; text-align: center;
+  font-size: 22px; font-weight: 600; color: var(--quiz); text-decoration: none; letter-spacing: .02em;
+  animation: rise .7s cubic-bezier(.2, .8, .2, 1) .3s backwards; }
+.cover-tr:hover { color: var(--chalk); text-decoration: underline; }
+.cover-tr[hidden] { display: none; }
 .cover-t { animation-delay: .08s; }
 .cover .go { animation-delay: .18s; }
 .cover small { animation-delay: .26s; }
@@ -109,6 +116,12 @@ button[hidden] { display: none; }
 .icon { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--edge); background: var(--panel); display: grid; place-items: center; flex: none; padding: 0; }
 .icon svg { width: 18px; height: 18px; fill: var(--chalk); }
 .icon .i-pause { display: none; }
+/* 文字稿入口：给搜索引擎和访客一条通往纯文字页的路（章节页整节课都在 <script> 里，
+   爬虫看不到正文）。位置在底部工具栏，和章节/播放按钮同一行，不占画幅。 */
+.bar-link { height: 44px; display: inline-flex; align-items: center; padding: 0 18px; border-radius: 999px;
+  border: 1px solid var(--edge); background: var(--panel); color: var(--chalk); text-decoration: none;
+  font-size: 18px; font-weight: 600; letter-spacing: .04em; flex: none; }
+.bar-link:hover { border-color: var(--chalk); }
 .is-playing .icon .i-play { display: none; }
 .is-playing .icon .i-pause { display: block; }
 .segs { flex: 1; display: flex; gap: 4px; height: 30px; align-items: center; min-width: 0; margin: 0 8px; }

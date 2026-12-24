@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 12 · Heap Sort: Guaranteed, In Place · Transcript</title>
+<meta name="description" content="Chapter 12 · Heap Sort: Guaranteed, In Place — Transcript · 13 sections · about 8 minutes.">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/en/ch12/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ Watch the animated version</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../../index.html">All courses</a>
+  </div>
+
+  <h1>Chapter 12 · Heap Sort: Guaranteed, In Place</h1>
+  <p class="meta">Transcript · 13 sections · about 8 minutes · 1405 words</p>
+  <p class="meta">This is the full narration for the chapter. The animated version pairs the same words with pictures and a timeline — use the button below to watch and listen.</p>
+  <a class="play" href="./index.html">▶ Play this chapter (with narration)</a>
+
+  <h2 class="toc">Contents</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>Heap Sort in Brief<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>Why We Need Heap Sort<span class="tc">0:10</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>What a Heap Is<span class="tc">0:36</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>A Heap in an Array<span class="tc">1:05</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>Heapify<span class="tc">1:30</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>Building the Heap<span class="tc">1:52</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>Heap Sort, Step by Step<span class="tc">2:22</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>worst<span class="tc">3:52</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>Complexity<span class="tc">4:27</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>Comparing the Three<span class="tc">5:13</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>Heap Applications<span class="tc">6:03</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>Why It Is Rarely Used<span class="tc">6:44</span></a></li>
+      <li><a href="#b13"><span class="no">13</span>Summary<span class="tc">7:32</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>Heap Sort in Brief<span class="tc">0:00</span></h2>
+      <p>Heap sort. A classic sorting algorithm with a guaranteed time bound and almost no extra space. Today we dig into how it works and how it is implemented.</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>Why We Need Heap Sort<span class="tc">0:10</span></h2>
+      <p>Let us recall the sorting algorithms we have already met. QuickSort takes O(n log n) on average and is the fastest in practice, but its worst case degrades to O(n²). Merge sort guarantees O(n log n), but it needs O(n) extra space, so it does not sort in place. Can we have both: a guaranteed O(n log n) and in-place sorting? The answer is heap sort.</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>What a Heap Is<span class="tc">0:36</span></h2>
+      <p>First, let us meet the data structure called the heap. A heap is a complete binary tree: every level is full except the last, and the last level is filled from left to right. In a max-heap every parent is greater than or equal to its children. It is used for sorting into ascending order. A min-heap is the opposite: every parent is less than or equal to its children. It is used for descending order. Note that a heap does not require any particular order between the left and the right child.</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>A Heap in an Array<span class="tc">1:05</span></h2>
+      <p>Storing a heap in an array is very efficient. No pointers are needed, and the storage is compact. The left child of node i sits at position 2i+1. The right child sits at position 2i+2. Conversely, the parent of node i is at (i-1) divided by 2. For example, index 5 has its parent at index 2, its left child at 11 and its right child at 12.</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>Heapify<span class="tc">1:30</span></h2>
+      <p>Heapify is the core operation. It is also called sift down. Start at some node and adjust downwards. Compare it with its left and right children and find the largest of the three. If a child is larger, swap the two. Repeat this process recursively until the heap property holds. It costs O(log n): the tree is log n deep.</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>Building the Heap<span class="tc">1:52</span></h2>
+      <p>How do we build a heap? The naive way is to insert the elements one by one, which takes O(n log n). But there is a smarter way that takes only O(n). Start at the last non-leaf node, that is index n/2 - 1. Why from the back? Because the leaves already satisfy the heap property. Move forward one node at a time and heapify each of them. The surprising part is that this costs O(n), not O(n log n). Because most nodes sit on the bottom levels, so the distance they sink is short.</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>Heap Sort, Step by Step<span class="tc">2:22</span></h2>
+      <p>Let us watch a complete example. An unsorted array: 4, 10, 3, 5, 1, 8, 2, seven elements in all. Phase one: build a max-heap. The last non-leaf node is index 2, holding the value 3. Heapify starting from index 2. The 3 is compared with its child 8, and they swap. Next is index 1, holding 10. The 10 is compared with the children 5 and 1; 10 is the largest, so nothing is swapped. Last is index 0, holding 4. The 4 is compared with the children 10 and 8; 10 is the largest, so they swap. The 4 sinks to index 1 and is compared with 5 and 1; 5 is larger, so they swap. The max-heap is built: 10, 5, 8, 4, 1, 3, 2. The root, 10, is the maximum. Phase two: the sorting itself. Swap the root 10 with the last element 2. The 2 moves to the root and the 10 is in its final place. Heapify the root 2, and the heap size shrinks to 6. Swap the root 8 with the last element 2 again. The 8 is in its place. Heapify the root, and the heap size shrinks to 5. Swap the root 5 with the last element again. The 5 is in its place. Heapify once more, and the heap size is 4. Repeat this process. In the end we get the sorted array 1, 2, 3, 4, 5, 8, 10. Sorting complete!</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>worst<span class="tc">3:52</span></h2>
+      <p>Let us sum up the steps of the algorithm. Step one: build the max-heap. Starting at the last non-leaf node, heapify one node at a time towards the front. Time O(n). Step two: take out the maximum element one by one. Swap the root with the last element; the root is the current maximum. Shrink the heap so the element already sorted is excluded. Heapify the new root to restore the heap property. Repeat this n-1 times. Each heapify costs O(log n), so O(n log n) in total. Adding the two steps, the total time is O(n log n).</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>Complexity<span class="tc">4:27</span></h2>
+      <p>Here is the detailed complexity analysis. Building the heap takes O(n). There are n/2 nodes to heapify, but most of them are near the bottom, so they sink only a short distance. The exact bound is n minus the height of the tree, which is about O(n). The n-1 extractions each cost O(log n), so that part is O(n log n). Total time: O(n) plus O(n log n), which equals O(n log n). Best, average and worst case are all O(n log n). That is the strength of heap sort: its performance is guaranteed. The space complexity is O(1): only a constant amount of extra space is used, so the sort is in place. The drawback is that it is unstable. Swaps may change the relative order of equal elements.</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>Comparing the Three<span class="tc">5:13</span></h2>
+      <p>Let us compare the three O(n log n) sorting algorithms. QuickSort: O(n log n) on average, O(n²) in the worst case. It sorts in place, it is the fastest in practice, and it is cache friendly. Merge sort: guarantees O(n log n) and is stable, but needs O(n) extra space. Heap sort: guarantees O(n log n) and sorts in place, but its constant factor is large. The key difference is cache performance. QuickSort and merge sort both walk memory in order, so the cache serves them well. Heap sort jumps around: a parent and its children are far apart in the array, so the cache hit rate is low. In practice QuickSort is usually the fastest. Heap sort is elegant in theory, but its real performance is held back by the cache.</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>Heap Applications<span class="tc">6:03</span></h2>
+      <p>Heaps are used in a great many places. First, priority queues. Both inserting an element and taking the maximum cost O(log n). Operating-system task scheduling uses priority queues. Second, the top-K problem: find the largest k of n elements. Keep a min-heap of size k, scan all the elements, and replace the top whenever a larger one shows up. Time O(n log k). Third, task scheduling: run tasks by priority, with the highest priority first. Fourth, maintaining a running median. Use two heaps: a max-heap for the smaller half and a min-heap for the larger half. The median is the average of the two tops, or one of them.</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>Why It Is Rarely Used<span class="tc">6:44</span></h2>
+      <p>If heap sort is so good, why is it rarely used in practice? In theory it looks perfect: O(n log n) time plus O(1) space. But real performance depends on the constant factor. Heapify is more intricate than the partitioning step of QuickSort. More important is cache behaviour. Heap sort reaches across memory in jumps, so the cache hit rate is low, and modern CPU caches matter enormously. QuickSort is O(n²) in the worst case, but that case is rare, and randomisation or a median-of-three pivot avoids it. It is also cache friendly, so it is the fastest in practice. So when does heap sort fit? When memory is strictly limited and the sort must be in place, and you also need a worst-case guarantee. Or when you need a heap anyway, as in a priority queue.</p>
+    </section>
+    <section id="b13">
+      <h2><span class="no">13</span>Summary<span class="tc">7:32</span></h2>
+      <p>Let us sum up heap sort. It guarantees O(n log n) time and O(1) space. It uses the heap, a complete binary tree stored compactly in an array. The algorithm has two phases: build the heap, then take out the maximum one by one. The core operation is heapify, which costs O(log n). Beautiful in theory, but practice has to reckon with cache performance. Choose the sorting algorithm according to what you actually need: merge sort for stability, QuickSort for speed, heap sort when memory is tight. Understand heap sort, and you understand the art of trade-offs in algorithm design. Thanks for watching!</p>
+    </section>
+
+  <footer>
+    <a href="../ch11/transcript.html">← Chapter 11</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../ch13/transcript.html">Chapter 13 →</a>
+  </footer>
+</div>
+</body>
+</html>

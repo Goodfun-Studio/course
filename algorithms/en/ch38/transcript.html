@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 38 · Bloom Filters · Transcript</title>
+<meta name="description" content="Chapter 38 · Bloom Filters — Transcript · 12 sections · about 10 minutes.">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/en/ch38/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ Watch the animated version</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../../index.html">All courses</a>
+  </div>
+
+  <h1>Chapter 38 · Bloom Filters</h1>
+  <p class="meta">Transcript · 12 sections · about 10 minutes · 1573 words</p>
+  <p class="meta">This is the full narration for the chapter. The animated version pairs the same words with pictures and a timeline — use the button below to watch and listen.</p>
+  <a class="play" href="./index.html">▶ Play this chapter (with narration)</a>
+
+  <h2 class="toc">Contents</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>The problem<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>Definition<span class="tc">0:49</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>Structure<span class="tc">1:44</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>Part 4<span class="tc">2:21</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>Part 5<span class="tc">3:04</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>Part 6<span class="tc">4:14</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>Parameter examples<span class="tc">5:05</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>Applications<span class="tc">5:57</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>Part 9<span class="tc">6:43</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>Variants<span class="tc">7:49</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>Implementation<span class="tc">8:32</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>Summary<span class="tc">9:30</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>The problem<span class="tc">0:00</span></h2>
+      <p>Imagine you're a website administrator who needs to block a million malicious URLs. Storing them in a hash table takes hundreds of megabytes of memory. But with a Bloom filter, you only need a few megabytes. Or maybe you're working with a Redis cache and need to prevent cache penetration. An attacker queries data that doesn't exist, punching straight through the cache to hit the database. A Bloom filter can quickly detect this and intercept those requests. Or perhaps you're building a web crawler and need to deduplicate tens of billions of URLs. The traditional approach needs hundreds of gigabytes, but a Bloom filter takes only a few gigabytes. Today we learn about the Bloom filter, a probabilistic data structure. It trades a small chance of false positives for huge space savings.</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>Definition<span class="tc">0:49</span></h2>
+      <p>Let's first look at the problem we need to solve. Traditional hash tables or sets are one hundred percent accurate when querying. But they take up a lot of space. One hundred million URLs, at an average of eighty bytes each, needs eight gigabytes of memory. For caching or deduplication, that cost is too high. The Bloom filter offers a different approach. It uses a tiny amount of space to quickly check whether an element exists. The trade-off is a small chance of a wrong answer. One hundred million URLs need only one hundred twenty megabytes, saving ninety-eight percent of the space. You can control the false positive rate, say set it to one percent. That means out of one hundred queries, on average one will be a false positive. The key point is: it can only wrongly say that something absent might be present. It will never wrongly say that something present is absent.</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>Structure<span class="tc">1:44</span></h2>
+      <p>A Bloom filter has two parts. The first part is a bit array. It has m bits, all initialized to zero. The second part is k independent hash functions. Each function maps its input to the range zero to m minus one. These three parameters, m, k, and n, determine the filter's performance. m is the size of the bit array, and k is the number of hash functions. n is the number of elements to insert. Choosing these parameters is critical, since they directly affect the false positive rate and space efficiency.</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>Part 4<span class="tc">2:21</span></h2>
+      <p>Let's watch an animation of the insert operation. Suppose we want to insert the string apple. First, we compute three hash functions. The first hash function h1 maps apple to position three. The second hash function h2 maps it to position seven. The third hash function h3 maps it to position twelve. Then we set all three of these positions in the bit array to one. Position three becomes one. Position seven becomes one. Position twelve becomes one. Insertion is complete. The time complexity is O(k), where k is the number of hash functions. Usually k is small, for example three to ten. So insertion is very fast.</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>Part 5<span class="tc">3:04</span></h2>
+      <p>Now let's look at a query. The bit array currently looks like this: positions three, seven, and twelve are one, and everything else is zero. This is the result after inserting apple. Now let's query whether banana exists. Again we compute the three hash functions. h1 gives position two, h2 gives position seven, and h3 gives position fifteen. We check these three positions. Position two is zero. If even one of the positions is zero, the element definitely doesn't exist. So banana was definitely never inserted. This answer is accurate; there's no chance of error. Now let's query cherry. The three hash functions give positions three, seven, and twelve. We check these three positions, and they're all one. By the usual reasoning, cherry should exist. But in fact, we never inserted cherry. This is a false positive. It happens because these three positions happened to be set by apple. So the Bloom filter returns: maybe present. These false positives are probabilistic, and you can control them through the parameters.</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>Part 6<span class="tc">4:14</span></h2>
+      <p>How is the false positive rate calculated? A false positive is defined as: the element was never inserted, but all of its hash positions are one. This happens because other elements happened to set those bits. There is an approximate formula in mathematics. The false positive rate P is approximately one minus e to the power of negative k n over m, all raised to the k. Here k is the number of hash functions, n is the number of inserted elements, and m is the size of the bit array. This formula helps us choose the optimal parameters. In theory, the false positive rate is lowest when k equals m divided by n times the natural log of two. That is approximately zero point six nine three times m over n. In practice, k is usually set to three to ten.</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>Parameter examples<span class="tc">5:05</span></h2>
+      <p>Let's look at a few parameter configurations. Suppose we want to store one hundred million URLs and tolerate a one percent false positive rate. The calculation gives a bit array of about one hundred twenty megabytes. And we need seven hash functions. That saves ninety-eight percent of the space compared to a traditional hash table. If it's ten million users, tolerating a zero point one percent false positive rate. We need about eighteen megabytes of space and ten hash functions. If it's one million products, tolerating a five percent false positive rate. Only about eight hundred kilobytes and four hash functions are needed. As you can see, the lower the false positive rate, the more space it takes. But even at a very low false positive rate, the space is still far smaller than a hash table.</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>Applications<span class="tc">5:57</span></h2>
+      <p>Bloom filters have many engineering applications. Redis cache penetration protection. Before querying the cache, first use a Bloom filter to check whether the key might exist. If it doesn't exist, return immediately without touching the database. Crawler URL deduplication. To deduplicate tens of billions of URLs, a Bloom filter needs only a few gigabytes. Spam filtering. Quickly check whether an email address or domain is on a blacklist. Blockchain light nodes. Bitcoin's SPV lightweight clients use Bloom filters to sync transactions. Database query optimization. HBase and Cassandra use Bloom filters to check whether a row exists. This avoids useless disk reads.</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>Part 9<span class="tc">6:43</span></h2>
+      <p>Let's summarize the pros and cons. The biggest advantage is space efficiency. For the same data, a Bloom filter is dozens of times smaller than a hash table. Queries are fast, with a time complexity of O(k). It doesn't store the original data, so privacy is protected. It parallelizes easily, since the hash functions can run in parallel. The downside is false positives. It can wrongly report an absent element as possibly present. It doesn't support deleting elements. Because a single bit may be shared by multiple elements. Deleting one element would affect the others. It can't retrieve the original data, only existence. It doesn't support counting, so you can't tell how many times something was inserted. Its capacity is fixed, so scaling up is difficult. But in many scenarios these drawbacks are acceptable. The key thing to remember: a Bloom filter has no false negatives. It never wrongly says a present element is absent. It only wrongly says an absent element might be present.</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>Variants<span class="tc">7:49</span></h2>
+      <p>There are several improved variants of the Bloom filter. The Counting Bloom Filter. It replaces bits with counters, storing a small integer at each position. Insertion increments the counter, and deletion decrements it. This makes deletion possible. The cost is three to four times more space. The Cuckoo Filter. Based on cuckoo hashing, it also supports deletion. Its space efficiency is similar to a Bloom filter, but queries are faster. The Scalable Bloom Filter. It chains multiple filters together, so capacity can grow dynamically. The Blocked Bloom Filter. It splits the bit array into multiple blocks to improve CPU cache hit rates.</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>Implementation<span class="tc">8:32</span></h2>
+      <p>Let's look at a simple code implementation. We define a BloomFilter class. The constructor takes the bit array size and the number of hash functions. It initializes the bit array, all zeros. Then define the hash functions. Here we use a simple string hash. Different seeds generate multiple hash functions. The insert method is add. For each hash function, compute the index and set it to one. The query method is contains. For each hash function, check the corresponding position. If any position is zero, return false: the element definitely doesn't exist. If all positions are one, return true: the element might exist. A usage example. Create a filter with a bit array of one thousand and three hash functions. Insert apple; querying apple returns true. Querying banana may return false. Querying cherry may be a false positive, returning true.</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>Summary<span class="tc">9:30</span></h2>
+      <p>Let's recap the Bloom filter. It consists of a bit array plus multiple hash functions. Its core strength is extremely high space efficiency and fast speed. Its key property is: no false negatives, but some false positives. It never misses, but it can give a false positive. The false positive rate is controlled by the three parameters m, k, and n. It's ideal for fast existence checks on massive data. For example, cache penetration protection, URL deduplication, and blacklist filtering. The core idea is trading a small chance of false positives for huge space savings. In big data scenarios, this is a very worthwhile trade. The Bloom filter is a powerful tool for big data processing. Mastering its principles and applications helps you solve many real-world problems.</p>
+    </section>
+
+  <footer>
+    <a href="../ch37/transcript.html">← Chapter 37</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../ch39/transcript.html">Chapter 39 →</a>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 50 · Randomized Algorithms · Transcript</title>
+<meta name="description" content="Chapter 50 · Randomized Algorithms — Transcript · 11 sections · about 8 minutes.">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/en/ch50/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ Watch the animated version</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../../index.html">All courses</a>
+  </div>
+
+  <h1>Chapter 50 · Randomized Algorithms</h1>
+  <p class="meta">Transcript · 11 sections · about 8 minutes · 1309 words</p>
+  <p class="meta">This is the full narration for the chapter. The animated version pairs the same words with pictures and a timeline — use the button below to watch and listen.</p>
+  <a class="play" href="./index.html">▶ Play this chapter (with narration)</a>
+
+  <h2 class="toc">Contents</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>Let the algorithm roll dice<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>Las Vegas vs Monte Carlo<span class="tc">0:39</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>Random quicksort: expectation on a fixed input<span class="tc">1:23</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>Deriving the expected O(n log n)<span class="tc">2:09</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>Karger min-cut: random contractions<span class="tc">3:02</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>Where it defies intuition<span class="tc">3:42</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>Success rate ≥ 2/(n(n−1))<span class="tc">4:16</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>Amplify it by repetition<span class="tc">5:20</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>Monte Carlo: one-sided error<span class="tc">6:02</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>Which of the three to use<span class="tc">6:51</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>Recap: three things<span class="tc">7:38</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>Let the algorithm roll dice<span class="tc">0:00</span></h2>
+      <p>In the past few dozen chapters, every algorithm was deterministic: the same input, always the same output. This chapter takes a different route — the algorithm rolls dice inside itself. There are two benefits. First, the worst case becomes an astronomically unlikely case: even if the adversary knows which algorithm you use, they cannot construct an input in advance that makes it slow. Second, some problems that look expensive suddenly become cheap once you add a little randomness. The price: time and outcome are no longer fixed, so we have to switch to the language of probability to analyze them.</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>Las Vegas vs Monte Carlo<span class="tc">0:39</span></h2>
+      <p>Randomized algorithms come in two big families. The first is called Las Vegas: the answer is always correct, but the running time is random. Take randomized quicksort: it always gives you a sorted array; only the time it takes is uncertain. The second is called Monte Carlo: the running time is fixed, but the answer may be wrong with some probability. Take primality testing: it always finishes within a fixed number of steps, but it may misjudge a composite as a prime. Which one to pick depends on how costly a single mistake is. If you can tolerate a tiny error rate and do not need a fixed time bound, use Monte Carlo; if the answer must never be wrong, use Las Vegas.</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>Random quicksort: expectation on a fixed input<span class="tc">1:23</span></h2>
+      <p>Let's start with the Las Vegas showcase: randomized quicksort. Ordinary quicksort picks the first element as the pivot. The problem: if the input is already sorted, every partition is badly unbalanced, and it degrades to O(n²). Randomized quicksort changes this: each time, it picks a pivot at random. The conclusion: for any fixed input, the expected running time is O(n log n). Note that this expectation is taken over the algorithm's own randomness, not over a distribution of inputs. So even an adversary who knows the algorithm inside out cannot construct an input that is guaranteed to slow it down. They can make it slow, but only with vanishingly small probability.</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>Deriving the expected O(n log n)<span class="tc">2:09</span></h2>
+      <p>How do we compute that expectation? We use indicator random variables. Label the sorted elements z₁ through zₙ. Define X subscript ij, equal to 1 if zᵢ and zⱼ were ever compared during this run. The total number of comparisons is the sum of all X subscript ij. The key observation: zᵢ and zⱼ get compared if and only if, among the elements from zᵢ to zⱼ, the first one chosen as a pivot happens to be one of the two endpoints. Since the range contains j minus i plus 1 elements, and each is equally likely to be the first pivot chosen in that range, the probability is 2 divided by j minus i plus 1. Sum over all pairs, and it adds up to O(n log n). This is linearity of expectation — you don't care whether the variables are correlated; the expectations still add up.</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>Karger min-cut: random contractions<span class="tc">3:02</span></h2>
+      <p>Now a more dazzling one: Karger's min-cut. The problem: split the vertices of a graph into two halves so that as few edges as possible cross between the two sides. The classic approach runs max-flow — min-cut equals max-flow, so it can be solved with a deterministic algorithm. Karger gave a different approach, absurdly simple: contract edges at random. Pick an edge, and merge its two endpoints into one supernode; every edge that used to touch either endpoint now touches the new supernode, and self-loops are simply deleted. Repeat this until only two supernodes remain. The edges between them form a cut.</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>Where it defies intuition<span class="tc">3:42</span></h2>
+      <p>Notice how shamelessly brute-force this algorithm is: it makes no decisions at all. It never compares weights, never looks at structure, never checks whether a cut is smaller — it just grabs an edge at random and contracts it. Different contraction orders give completely different results: it might contract down to the min-cut, or down to a terrible cut. So the question becomes: what is the probability that it actually outputs the min-cut? If that probability is not zero, we have a shot — repeat it enough times, and eventually we'll hit it.</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>Success rate ≥ 2/(n(n−1))<span class="tc">4:16</span></h2>
+      <p>The answer: the probability is at least 2 divided by n times n minus 1. The heart of the proof is a geometric observation. Let the size of the min-cut be c. While i supernodes remain, each supernode contributes at least one cut edge. Why? Suppose some supernode had no cut edges at all — that would mean it lies entirely on one side of the cut; moving it to the other side could only make the cut smaller or keep it the same, contradicting the assumption that it was already minimal. So every supernode has degree at least c, and the total number of edges m is at least i times c divided by 2. Edges are contracted uniformly at random, so the probability of picking a cut edge is at most c divided by m, that is, 2 divided by i. Flipping it around, the probability of not picking a cut edge is at least 1 minus 2 divided by i. Multiply these together from i equals n down to 3, and everything in the middle cancels, leaving just 2 divided by n times n minus 1.</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>Amplify it by repetition<span class="tc">5:20</span></h2>
+      <p>2 divided by n times n minus 1 is a very, very small number. For a hundred vertices, it's about one in 4950. But small doesn't mean useless — just repeat. Run it t times, and keep the smallest cut you find. Since the failure probability of one run is at most 1 minus that number, the probability of failing all t runs is that number raised to the t-th power. Take t equal to n squared times log n, and the failure probability drops below one over any polynomial. The total time is O(n squared m log n). This is the first time we solve a problem by repetition rather than by careful analysis.</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>Monte Carlo: one-sided error<span class="tc">6:02</span></h2>
+      <p>The last family: Monte Carlo. The showcase is the Miller-Rabin primality test. Given a number n, it quickly answers the question: is n composite? The guarantee works like this: if n is composite, it has a high chance of catching it right away; and if n is prime, it will never accuse you falsely — it always says at most might be prime. So this kind of algorithm has only one-sided error — it never calls a prime composite, but it may miss a composite. The probability of missing in a single round is at most one quarter; to miss k rounds in a row, the probability drops to 4 to the power of minus k. This is the property that matters most in engineering: the error rate can be pushed arbitrarily low, while the time grows only linearly in k.</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>Which of the three to use<span class="tc">6:51</span></h2>
+      <p>Let's line the three classes side by side. Deterministic algorithms: time is fixed, the result is guaranteed correct, but the worst case can be bad. Las Vegas: the result is guaranteed correct, the time is random; the classic example is randomized quicksort. Monte Carlo: the time is fixed, the result may be wrong with some probability; the classic example is Miller-Rabin. One more thing they share. Both randomized families depend on the random numbers actually being random. If you use a pseudo-random generator with a fixed seed, the adversary can reconstruct your sequence and turn the randomization back into a deterministic attack, which still works. So the seed must come from a true random source.</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>Recap: three things<span class="tc">7:38</span></h2>
+      <p>Let's wrap up. First: randomization replaces the worst case with an astronomically unlikely case, which the adversary cannot target in advance. Second: Las Vegas guarantees the result but randomizes the time; Monte Carlo fixes the time and allows a tiny error. Third: the error can be pushed arbitrarily low by repeating — this is the most practically useful point of all. And one final warning: the random source must be genuinely random, otherwise it all comes to nothing.</p>
+    </section>
+
+  <footer>
+    <a href="../ch49/transcript.html">← Chapter 49</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../ch51/transcript.html">Chapter 51 →</a>
+  </footer>
+</div>
+</body>
+</html>

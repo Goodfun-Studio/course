@@ -1023,5 +1023,57 @@ boot();
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 30 章 · 约 12 分钟，有配音</p>
+    <h1>凸包算法（Graham Scan）</h1>
+    <p class="lead">这一章分 12 节动画来讲，约 12 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 问题引入</strong> — 想象你是一个农场主，手里有一把钉子，要在平地上围出一个最小的围栏。 每个钉子都要在围栏里面或者边界上。</li>
+      <li><strong>2. 凸包定义</strong> — 什么是凸包？ 给定平面上一组点，凸包是包含所有点的最小凸多边形。</li>
+      <li><strong>3. Graham扫描算法</strong> — Graham 扫描算法的核心思想有三步。 第一步，找到最低点作为起点，如果有多个最低点，选最左边的。</li>
+      <li><strong>4. 4</strong> — 如何判断三个点是左转还是右转？ 这需要用到向量的叉积。</li>
+      <li><strong>5. 5</strong> — 看极角排序的动画演示。 我们有 10 个随机分布的点。</li>
+      <li><strong>6. 6</strong> — 看凸包构建的动画演示。 初始化一个栈，先把起点 p0 压入。</li>
+      <li><strong>7. 代码实现</strong> — 看代码实现。 首先定义一个函数计算叉积。</li>
+      <li><strong>8. 8</strong> — 再看一下叉积计算的几何意义。 给定两个向量 v1 = (x1, y1) 和 v2 = (x2, y2)。</li>
+      <li><strong>9. 复杂度分析</strong> — 分析一下时间复杂度。 第一步，找最低点需要遍历所有点，时间 O(n)。</li>
+      <li><strong>10. 实际应用</strong> — 凸包算法有很多实际应用。 在计算几何中，凸包是很多高级算法的基础。</li>
+      <li><strong>11. 其他凸包算法</strong> — 除了 Graham 扫描，还有其他凸包算法。 Jarvis March，也叫礼品包装算法。</li>
+      <li><strong>12. 总结</strong> — 总结一下凸包算法。 凸包是包含所有点的最小凸多边形。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 13 · Topological Sort: Ordering Dependencies · Transcript</title>
+<meta name="description" content="Chapter 13 · Topological Sort: Ordering Dependencies — Transcript · 14 sections · about 11 minutes.">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/en/ch13/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ Watch the animated version</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../../index.html">All courses</a>
+  </div>
+
+  <h1>Chapter 13 · Topological Sort: Ordering Dependencies</h1>
+  <p class="meta">Transcript · 14 sections · about 11 minutes · 1768 words</p>
+  <p class="meta">This is the full narration for the chapter. The animated version pairs the same words with pictures and a timeline — use the button below to watch and listen.</p>
+  <a class="play" href="./index.html">▶ Play this chapter (with narration)</a>
+
+  <h2 class="toc">Contents</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>Topological Sort in Brief<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>Real-world Cases<span class="tc">0:15</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>DAG: directed acyclic graph<span class="tc">0:49</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>What It Means<span class="tc">1:26</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>Kahn’s Algorithm<span class="tc">1:54</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>A Small Kahn Example<span class="tc">2:48</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>Kahn on the Course Graph<span class="tc">3:49</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>DFS Topological Sort<span class="tc">5:35</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>DFS, Step by Step<span class="tc">6:21</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>Two Methods Compared<span class="tc">7:30</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>Complexity<span class="tc">8:14</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>Applications<span class="tc">8:54</span></a></li>
+      <li><a href="#b13"><span class="no">13</span>Uniqueness<span class="tc">9:53</span></a></li>
+      <li><a href="#b14"><span class="no">14</span>Summary<span class="tc">10:38</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>Topological Sort in Brief<span class="tc">0:00</span></h2>
+      <p>Topological sort. An algorithm that puts the nodes of a directed acyclic graph into a linear order. It is used extremely widely in computer science. Today we take a deep look at its principle, its implementation and its applications.</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>Real-world Cases<span class="tc">0:15</span></h2>
+      <p>First, a few real situations. A university course system: you must finish the maths foundation before you may take the algorithms course. When compiling code you must build the base modules before the layers that depend on them. In project management some tasks cannot start until other tasks are done. Renovating a flat: first the wiring and plumbing, then the paint, and only then the furniture. The core question is this: given a pile of dependencies, how do we find a legal order of execution? That is exactly the problem topological sort solves.</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>DAG: directed acyclic graph<span class="tc">0:49</span></h2>
+      <p>First, meet the directed acyclic graph. A DAG, a Directed Acyclic Graph. Directed means the edges have a direction: an edge from A to B says that B depends on A, in other words A must be finished before B. Being acyclic is the key part. If there is a cycle, for instance A depends on B, B depends on C, and C depends on A again, then we have a circular dependency: no node can start first, and the problem has no solution. So only a directed graph without cycles can be topologically sorted. Detecting whether the graph has a cycle comes out of the same procedure for free.</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>What It Means<span class="tc">1:26</span></h2>
+      <p>So what is a topological sort? It arranges all the nodes of the graph into one linear sequence. The rule is: for every directed edge from A to B, A must come before B. Such a sequence satisfies all the dependencies, because every node's prerequisites are already done. Note that a topological sort is usually not unique. The same graph may have many legal orderings. For instance, two nodes that do not depend on each other may come in either order.</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>Kahn’s Algorithm<span class="tc">1:54</span></h2>
+      <p>Kahn's algorithm is the most classic method. It was given by Arthur Kahn in 1962. The core concept is the in-degree: the number of edges that point into a node. An in-degree of zero means there is no prerequisite, so the node can run immediately. The idea of the algorithm is very direct. Step one: compute the in-degree of every node. Step two: put all the nodes with in-degree zero into a queue. Those are the nodes that can run right now. Step three: take a node out of the queue and append it to the result. Step four: delete all the outgoing edges of that node. This amounts to finishing that task. Step five: update the in-degree of the affected nodes. If a node's in-degree falls to zero, enqueue it. Repeat this until the queue is empty. Finally, check: if the result holds as many nodes as the graph, the sort succeeded. If some are missing, the graph has a cycle.</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>A Small Kahn Example<span class="tc">2:48</span></h2>
+      <p>Here is a simple example. Five tasks: A, B, C, D and E. The dependencies: A must come before C, and A before D. B must come before D, and B before E. D must come before E. Now the in-degrees. A and B have in-degree zero. C has in-degree one. D has in-degree two. E has in-degree two. The initial queue holds A and B. Take A and output it. Delete A's outgoing edges; the in-degrees of C and D each drop by one. Take B and output it. Delete B's outgoing edges; D and E each drop by one. D reaches in-degree zero and joins the queue. Take C and output it. C has no outgoing edges. Take D and output it. Delete the edge from D to E, E reaches zero and joins the queue. Take E and output it. The queue is empty, and we are done. One legal topological order is A, B, C, D, E. Another is B, A, C, D, E.</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>Kahn on the Course Graph<span class="tc">3:49</span></h2>
+      <p>Now a bigger real case: a course dependency graph. Seven courses: maths basics, programming basics, data structures, algorithms, operating systems, compilers, and advanced algorithms. The dependencies are these. Maths basics is a prerequisite of data structures and of algorithms. Programming basics is a prerequisite of data structures. Data structures is a prerequisite of algorithms and of operating systems. Algorithms is a prerequisite of compilers and of advanced algorithms. Computing the in-degrees: maths 0, programming 0. Data structures 2, algorithms 2. Operating systems 1, compilers 1, advanced algorithms 1. The initial queue is maths basics and programming basics. Let us start. Take maths basics and output it. Delete its edges into data structures and algorithms. Data structures drops to 1, algorithms drops to 1. Take programming basics and output it. Delete its edge into data structures. Data structures drops to zero and joins the queue. Take data structures and output it. Delete its outgoing edges. Algorithms drops to zero and operating systems drops to zero. Both join the queue. Take algorithms and output it. Delete its outgoing edges. Compilers drops to zero and advanced algorithms drops to zero. Both join the queue. Take operating systems and output it. It has no outgoing edges. Take compilers and output it. Take advanced algorithms and output it. The queue is empty and the sort is complete. We get a legal study path: maths basics, programming basics, data structures, algorithms, operating systems, compilers, advanced algorithms.</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>DFS Topological Sort<span class="tc">5:35</span></h2>
+      <p>Another classic method is built on depth-first search. The DFS approach to topological sort follows a completely different line of thought. Start a depth-first traversal from any unvisited node. For each node, first visit all of its successors recursively. When all the successors of a node have been visited, record that node. This is called post-order traversal. Finally, reverse the order in which the nodes were recorded, and that gives the topological sort. Why reverse? Because in post-order a node is recorded after the things that depend on it; reversed, the node that is depended upon comes first. The DFS method needs three states: unvisited, in progress, and finished. If you reach a node that is in progress, the graph has a cycle.</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>DFS, Step by Step<span class="tc">6:21</span></h2>
+      <p>Let us run the DFS method on the course graph from before. Start at maths basics. Visit its successor recursively: data structures. Then visit the successor of data structures: algorithms. Then visit the successors of algorithms: compilers and advanced algorithms. Advanced algorithms has no successor, so it is recorded. Compilers has none either, so it is recorded. Back at algorithms, all successors are done, so algorithms is recorded. Continue with operating systems and record it. Back at data structures and record it. The path from maths basics is complete. Start at programming basics; its successor data structures has already been visited. Record programming basics. The post-order record is: advanced algorithms, compilers, operating systems, algorithms, data structures, maths basics, programming basics. Reversing gives the topological order: programming basics, maths basics, data structures, algorithms, operating systems, compilers, advanced algorithms. It differs from the Kahn result, but both are legal.</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>Two Methods Compared<span class="tc">7:30</span></h2>
+      <p>Let us compare the two methods. Kahn's algorithm is the more direct one; the idea of in-degree is easy to grasp. It uses a queue and is iterative, so no recursion is needed. Cycle detection comes free: if the output has fewer nodes than the graph, there is a cycle. You can control which node is picked, for instance preferring the smallest in lexicographic order. The DFS method has shorter code, and the recursion is elegant. It matches how people think, following a dependency chain down. Its cycle detection needs the extra state marks. The output order depends on the traversal order, which is less intuitive. In practice Kahn's algorithm is used more, because it is easier to understand and to debug.</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>Complexity<span class="tc">8:14</span></h2>
+      <p>Let us analyse the complexity. Suppose the graph has V nodes and E edges. In Kahn's algorithm each node is enqueued and dequeued once, and each edge is examined once. The time is O(V + E). We need the in-degree array, the queue and the result array, so the space is O(V). In the DFS method each node is visited once and each edge is traversed once, so the time is O(V + E) as well. It needs the recursion stack, the state array and the result array. The recursion goes O(V) deep in the worst case, so the space is O(V). Both methods have the same time and space complexity. Both are linear, which is very efficient.</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>Applications<span class="tc">8:54</span></h2>
+      <p>Topological sort is used very widely. First, university timetabling: courses are ordered automatically from the prerequisite relations, so no student is offered a course whose prerequisites are not met. Second, compilers and build tools. Makefile uses topological sort to decide the build order, npm install resolves the dependency tree, and Maven and Gradle manage Java project dependencies. Third, project management: the critical path method, CPM, is built on topological sort to find the critical path and the shortest completion time. Fourth, spreadsheets: the formula references between cells form dependencies, and topological sort decides the order of evaluation. Fifth, workflow engines: tasks depend on each other, and topological sort produces the execution plan. Sixth, compiler optimisation: instruction scheduling uses topological sort to reorder instructions for speed while respecting the dependencies.</p>
+    </section>
+    <section id="b13">
+      <h2><span class="no">13</span>Uniqueness<span class="tc">9:53</span></h2>
+      <p>The question of uniqueness is interesting. In general a topological sort is not unique. When several nodes reach in-degree zero at the same time, their relative order can be chosen freely. In the course graph above, operating systems, compilers and advanced algorithms are all runnable at one moment, and their relative order has several possibilities. When is the topological sort unique? When the graph is a chain: one successor per node, one path only, so the order is forced. Counting how many topological orders a graph has is hard: it is NP-hard. Some applications need a particular topological order, for instance the lexicographically smallest one. You can use a priority queue in Kahn's algorithm and always take the smallest node.</p>
+    </section>
+    <section id="b14">
+      <h2><span class="no">14</span>Summary<span class="tc">10:38</span></h2>
+      <p>Let us sum up topological sort. The problem it solves: given dependencies, find a legal order of execution. It only works on a directed acyclic graph; a graph with a cycle has no solution. Two classic methods: Kahn's algorithm based on in-degree, and the DFS method based on post-order. The time is O(V + E) and the space O(V), which is very efficient. The order is usually not unique: there can be many legal sorts. The uses are extremely wide: build systems, project management, task scheduling, dependency resolution. Understand topological sort, and you hold the core method for handling dependencies. It is a very practical technique in algorithm design. Thanks for watching!</p>
+    </section>
+
+  <footer>
+    <a href="../ch12/transcript.html">← Chapter 12</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../ch14/transcript.html">Chapter 14 →</a>
+  </footer>
+</div>
+</body>
+</html>

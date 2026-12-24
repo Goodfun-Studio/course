@@ -800,5 +800,59 @@ boot();
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 45 章 · 约 11 分钟，有配音</p>
+    <h1>Rabin-Karp 滚动哈希字符串匹配</h1>
+    <p class="lead">这一章分 14 节动画来讲，约 11 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 问题：为什么朴素匹配慢</strong> — 在长文本里找一个词，是每个编辑器、每个搜索引擎、每一台服务器每天都要做的事。 朴素的办法是：拿着模式串，从文本第一个字符开始，逐个比对。</li>
+      <li><strong>2. 演示：朴素匹配的浪费</strong> — 先把朴素匹配的代价看清楚。 文本是 31415926，要找的模式是 26。</li>
+      <li><strong>3. 把字符串变成数字</strong> — 把字符串变成数字，最自然的办法是把它当成一个进制数。 先给每个字符一个数字，数字字符就用它的面值，字母就用它在字母表里的位置。</li>
+      <li><strong>4. 滚动哈希：三步，与 m 无关</strong> — 现在是这一章最关键的一步，请跟紧。 下一个窗口，和当前窗口只差两个字符：左边走掉一个，右边进来一个。</li>
+      <li><strong>5. 演示：哈希跟着窗口滚</strong> — 用真实的数跑一遍。 文本是 31415926，模式是 26，基数 10，模数 97。</li>
+      <li><strong>6. 前缀哈希：任意区间 O(1)</strong> — 刚才我们假设只有一个模式串。 如果要查长度各不相同的很多模式，逐个滑不现实。</li>
+      <li><strong>7. 哈希碰撞：必要的，不是充分的</strong> — 哈希有一个躲不掉的问题：不同的字符串可能算出同一个数。 把模数换小一点，M 等于 13，两字符窗口只有十三种可能的哈希值。</li>
+      <li><strong>8. 命中之后必须回验</strong> — 解决办法只有一个字：验。 哈希相等之后，把窗口和模式串逐字符比一遍。</li>
+      <li><strong>9. 9</strong> — 拿它和 KMP 比一下，各自的定位就清楚了。 KMP 的最坏情况也是 O(n 加 m)，而且是确定性的。</li>
+      <li><strong>10. 优势：一次扫描，多个模式</strong> — Rabin-Karp 真正的优势在多个模式。 假设要在一篇文档里同时找一百个敏感词。</li>
+      <li><strong>11. 最坏情况：对抗输入</strong> — 期望线性有一个前提：输入是随机的。 如果输入是被人为构造的，Rabin-Karp 会退化。</li>
+      <li><strong>12. 实现：四段，逐行看</strong> — 看一下实现，一共四个部分。 第一部分：算模式的哈希，顺便算出基数的高次幂，也就是 b 的 m 减一次方。</li>
+      <li><strong>13. 五个坑</strong> — 五个坑。 第一个：溢出。</li>
+      <li><strong>14. 总结：三件套</strong> — 总结这一章。 第一件事：把字符串看成 b 进制数，比较字符串就变成比较整数。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

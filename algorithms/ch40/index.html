@@ -852,5 +852,57 @@ if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 40 章 · 约 12 分钟，有配音</p>
+    <h1>平衡二叉搜索树：AVL 树</h1>
+    <p class="lead">这一章分 12 节动画来讲，约 12 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 问题引入：BST 退化</strong> — 欢迎来到第四十章：平衡二叉搜索树——AVL 树。 先看一个普通 BST 的缺陷。</li>
+      <li><strong>2. 平衡因子与 AVL 定义</strong> — 1962 年，Adelson-Velsky 和 Landis 发明了 AVL 树，历史上第一棵自平衡二叉搜索树。</li>
+      <li><strong>3. LL 型：右旋</strong> — 失衡只有四种形态，第一种是 LL 型。 在节点 P 的左子节点 L 的左子树上插入新节点，P 的平衡因子变成正 2。</li>
+      <li><strong>4. RR 型：左旋</strong> — 第二种：RR 型，与 LL 完全镜像。 在节点 P 的右子节点 R 的右子树上插入，P 的平衡因子变成负 2。</li>
+      <li><strong>5. LR 型：双旋（先左后右）</strong> — 第三种：LR 型，更复杂。 在节点 P 的左子节点 L 的右子树上插入，P 的平衡因子正 2，但 L 的平衡因子是负 1，方向相反。</li>
+      <li><strong>6. RL 型：双旋（先右后左）</strong> — 第四种：RL 型，是 LR 的镜像。 在节点 P 的右子节点 R 的左子树上插入，P 平衡因子负 2，R 的平衡因子却是正 1，方向反了。</li>
+      <li><strong>7. 插入流程</strong> — 把插入的完整流程串起来。 第一步：按普通 BST 规则找到插入位置。</li>
+      <li><strong>8. 删除操作</strong> — 删除操作的框架与插入一致。 三种基本情形：删叶节点直接摘除； 删有一个孩子的节点，用孩子顶替； 删有两个孩子的节点，用中序后继顶替值再删后继。</li>
+      <li><strong>9. 复杂度分析</strong> — 复杂度分析。 高度方面：数学可证，n 个节点的 AVL 树高度不超过 1.</li>
+      <li><strong>10. 红黑树与 Treap 对比</strong> — 对比三个主流自平衡树。 红黑树：用颜色规则放宽平衡条件，树高约是 AVL 的 1.</li>
+      <li><strong>11. 实际应用</strong> — AVL 树在工业界的实际应用。 一：数据库内存索引。</li>
+      <li><strong>12. 总结</strong> — 总结这一章。 第一：动机，有序插入让 BST 退化成 O(n) 的链。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

@@ -800,5 +800,59 @@ boot();
 </script>
 <script src="../../analytics-config.js"></script>
 <script src="../../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.8 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">Chapter 45 · about 12 minutes, with narration</p>
+    <h1>Rabin-Karp Rolling Hash</h1>
+    <p class="lead">This chapter walks through the idea in 14 animated sections, about 12 minutes in all. Here is what each section covers.</p>
+    <h2>In this chapter</h2>
+    <ul>
+      <li><strong>1. Why naive matching is slow</strong> — Finding a word inside a long text is something every editor, every search engine and every server does all day.</li>
+      <li><strong>2. Demo: the waste of naive matching</strong> — First let's see the real cost of naive matching.</li>
+      <li><strong>3. Turning strings into numbers</strong> — The natural way to turn a string into a number is to read it as a number in some base.</li>
+      <li><strong>4. Rolling hash: three steps, independent of m</strong> — Now the crucial step of the chapter — follow closely.</li>
+      <li><strong>5. Demo: the hash rolls with the window</strong> — Let's run it with real numbers. Text 31415926, pattern 26, base 10, modulus 97.</li>
+      <li><strong>6. Prefix hash: any range in O(1)</strong> — So far we assumed a single pattern. If you need to look for many patterns of different lengths, sliding one at a time is hopeless.</li>
+      <li><strong>7. Collisions: necessary, not sufficient</strong> — Hashing has an unavoidable flaw: different strings can produce the same number.</li>
+      <li><strong>8. Every hit must be verified</strong> — The fix is one word: verify. When hashes agree, compare the window against the pattern character by character.</li>
+      <li><strong>9. 9</strong> — Compare it with KMP and each one's place becomes clear.</li>
+      <li><strong>10. The edge: one scan, many patterns</strong> — Rabin-Karp's real advantage is many patterns at once.</li>
+      <li><strong>11. Worst case: adversarial input</strong> — Expected linear time assumes random input.</li>
+      <li><strong>12. Implementation: four parts</strong> — Let's look at the implementation; four parts.</li>
+      <li><strong>13. Five traps</strong> — Five traps. First, overflow: the multiplication leaves the integer range easily; use 64-bit, or doubles with a prime modulus.</li>
+      <li><strong>14. Recap: the trio</strong> — Let's wrap up the chapter. First: read a string as a number in base b, and comparing strings becomes comparing integers.</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">Full transcript (plain text, searchable, copyable)</a>
+      <a href="index.html">Watch the animated version (with narration and captions)</a>
+      <a href="../index.html">Back to all chapters</a>
+    </div>
+    <p class="note">JavaScript is disabled in this browser, so this static text is shown instead. With JavaScript on, this chapter is an animated lesson with narration that draws the same ideas step by step.</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

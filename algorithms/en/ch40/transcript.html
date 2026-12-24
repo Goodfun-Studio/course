@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 40 · AVL Trees · Transcript</title>
+<meta name="description" content="Chapter 40 · AVL Trees — Transcript · 12 sections · about 12 minutes.">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/en/ch40/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ Watch the animated version</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../../index.html">All courses</a>
+  </div>
+
+  <h1>Chapter 40 · AVL Trees</h1>
+  <p class="meta">Transcript · 12 sections · about 12 minutes · 1796 words</p>
+  <p class="meta">This is the full narration for the chapter. The animated version pairs the same words with pictures and a timeline — use the button below to watch and listen.</p>
+  <a class="play" href="./index.html">▶ Play this chapter (with narration)</a>
+
+  <h2 class="toc">Contents</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>Problem: BST Degenerates<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>Balance Factor &amp; the AVL Rule<span class="tc">0:57</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>LL case: right rotate<span class="tc">1:52</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>RR case: left rotate<span class="tc">2:39</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>LR case: double rotate<span class="tc">3:21</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>RL case: double rotate<span class="tc">4:22</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>Insertion Flow<span class="tc">5:27</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>Deletion<span class="tc">6:33</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>Complexity Analysis<span class="tc">7:31</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>vs Red-Black Tree &amp; Treap<span class="tc">8:30</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>Real-World Uses<span class="tc">9:28</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>Summary<span class="tc">10:31</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>Problem: BST Degenerates<span class="tc">0:00</span></h2>
+      <p>Welcome to Chapter 40: Balanced Binary Search Trees — the AVL Tree. First, let's see a weakness of the plain BST. Insert the numbers 1, 2, 3, 4, 5 into a binary search tree, one after another. Since every new number is larger than the previous one, they all hang on the right, and the whole tree degenerates into a chain going down-right, with no branching at all. To search for 5 in this chain, you start at the root and walk all the way down, making five comparisons. With n elements, the worst-case search takes n steps. The time complexity degrades from the ideal O(log n) to O(n), and the tree structure offers no advantage. The root of the problem: the shape of a BST depends entirely on the insertion order. Sorted data or reverse-sorted data can both make it degenerate, and it has no way to correct itself. What we need is a mechanism that keeps the tree balanced even as it changes dynamically. That is exactly the problem the AVL tree solves.</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>Balance Factor &amp; the AVL Rule<span class="tc">0:57</span></h2>
+      <p>In 1962, Adelson-Velsky and Landis invented the AVL tree, the first self-balancing binary search tree in history. The core idea is the balance factor: the balance factor of a node equals the height of its left subtree minus the height of its right subtree. A leaf node has no subtrees, so its height is zero and its balance factor is zero too. The AVL tree requires that every node's balance factor have an absolute value of at most 1 — in other words, the left and right subtrees may differ in height by no more than one level. A tree satisfying this condition has a height strictly bounded by 1.44 times log n. So search, insertion, and deletion all stay at O(log n). This before-and-after height comparison will come up again and again, so understanding it is key to understanding the rotations that follow.</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>LL case: right rotate<span class="tc">1:52</span></h2>
+      <p>There are only four kinds of imbalance. The first is the LL case. You insert a new node into the left subtree of L, the left child of node P. Now P's balance factor becomes positive 2. The fix is a right rotation. It takes three steps: lift L up to be the new root; drop P down to become L's right child; and move L's original right subtree LR to P's left side — since every value in LR lies between L and P, that placement is perfectly valid. After the rotation, the balance factors of both L and P are zero, and the subtree height is back to normal. The right rotation only changes three pointers, so it runs in O(1) time, yet the result is a rebalanced tree.</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>RR case: left rotate<span class="tc">2:39</span></h2>
+      <p>The second kind: the RR case, an exact mirror of LL. You insert into the right subtree of R, the right child of node P. P's balance factor becomes negative 2. The fix is a left rotation: lift R up as the new root, drop P down to be R's left child, and move R's original left subtree RL to P's right side. The values in RL lie between P and R, so the swap is legal. After the rotation, the balance factors of R and P are both zero. A simple rule: LL rotates right, RR rotates left. Whichever side is heavy, lift that side up — a single rotation is enough.</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>LR case: double rotate<span class="tc">3:21</span></h2>
+      <p>The third kind: the LR case, a bit more complex. You insert into the right subtree of L, the left child of node P. P's balance factor is positive 2, but L's balance factor is negative 1 — the directions are opposite. So you can't just right-rotate P: doing so would leave L still leaning to one side. The correct approach is a double rotation. Step one: left-rotate at L, lifting M, L's right child, up. Now the situation becomes an LL case. P's left child is now M, and M's left child is L — a textbook LL pattern. Step two: right-rotate at P. M rises to become the new root, with P and L on either side. Finally, all three nodes have a balance factor of zero. M holds the middle value of the three nodes, so after a double rotation it must become the new root. The motto: first make one counter-rotation to straighten things out, then do the main rotation.</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>RL case: double rotate<span class="tc">4:22</span></h2>
+      <p>The fourth kind: the RL case, the mirror image of LR. You insert into the left subtree of R, the right child of node P. P's balance factor is negative 2, but R's balance factor is positive 1 — again, opposite directions. You cannot just left-rotate — R would still be tilted. Here too we need a double rotation: step one, right-rotate at R, lifting M, R's left child, up, turning it into an RR case; step two, left-rotate at P. M rises to become the new root, with P and R on either side. All three nodes end up with a balance factor of zero. A summary of the four cases: LL rotates right, RR rotates left — single rotations; LR rotates left then right, RL rotates right then left — double rotations. The decision procedure: from the unbalanced node, walk two steps along the taller subtree. The combination of those two directions gives you the case, and directly pins down the fix.</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>Insertion Flow<span class="tc">5:27</span></h2>
+      <p>Let's put together the full insertion flow. Step one: find the insertion position using the ordinary BST rule. Let's insert 8 into this tree: from the root 10, go left to 6, then right to an empty spot, and insert there. Step two: walk back from the insertion point toward the root, updating the height of every ancestor along the way. Step three: check the balance factor at each step, and the moment its absolute value exceeds 1, identify the case. At node 5 we find a balance factor of negative 2. Walking two steps along the taller direction: right, then left — that's the RL case. Perform the double rotation: first right-rotate at 10, then left-rotate at 5, and the imbalance is gone. Step four: the whole tree is back in AVL shape, and the insertion is done. One important conclusion: after each insertion, there is at most one imbalance along the backtrack path, and a single or double rotation fixes it — cascading imbalances never happen.</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>Deletion<span class="tc">6:33</span></h2>
+      <p>The deletion framework is the same as insertion. Three basic cases: deleting a leaf node, just remove it; deleting a node with one child, the child takes its place; deleting a node with two children, copy in the in-order successor's value and then delete the successor. After that, walk back from the deletion point toward the root, updating heights and checking balance. The key difference: insertion causes at most one imbalance, and one rotation restores the whole tree; deletion can create imbalances at multiple points along the path, so you may need repeated fixes — up to O(log n) rotations in the worst case. Each rotation is still O(1), so the overall complexity remains O(log n). Deciding the rotation type works exactly the same as with insertion: from the unbalanced node, walk two steps along the taller subtree — one of four outcomes.</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>Complexity Analysis<span class="tc">7:31</span></h2>
+      <p>Complexity analysis. On height: mathematics proves that an AVL tree with n nodes has a height of at most 1.44 log n — a tight bound derived from the Fibonacci sequence. A search descends the tree; the path length equals the height, so the complexity is O(log n). An insertion is one search plus one backtrack, with at most one rotation along the way — O(log n). A deletion is likewise one search plus a backtrack, with at most O(log n) rotations, each O(1), so overall O(log n). An intuitive comparison: with one million items, the AVL tree takes at most about 29 steps, while a degenerated linked list takes up to one million steps. Space: each node stores its height extra, giving O(n). The price is the maintenance overhead during insertions and deletions; in return you get a worst-case performance guarantee.</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>vs Red-Black Tree &amp; Treap<span class="tc">8:30</span></h2>
+      <p>Let's compare the three mainstream self-balancing trees. Red-black tree: it relaxes the balance condition with color rules. The tree height is about 1.5 times that of an AVL tree, so searches are slightly slower, but there are fewer rotations for insertions and deletions, making modifications cheaper. C++ map and Java TreeMap both use red-black trees. Treap: each node gets a randomly assigned priority, so it's balanced in probability. The code is extremely short, and it's popular in competitive programming. AVL tree: the strictest balance condition, the lowest tree height, the fastest searches — best suited to read-heavy workloads like read-only indexes and frequent range scans. A one-line rule of thumb: query-heavy workloads pick AVL, mutation-heavy workloads pick the red-black tree, and if you want a simple implementation, pick the Treap.</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>Real-World Uses<span class="tc">9:28</span></h2>
+      <p>Real-world uses of the AVL tree in industry. One: in-memory database indexes. When the index lives in memory, an AVL tree maintains the ordered set of keys, and range queries walk the in-order traversal to extract contiguous key ranges — something a hash table simply cannot do. Two: operating systems. Some versions of Linux use AVL trees to manage a process's virtual memory regions, kept ordered by address, so the system can quickly locate the region a process accesses, with rotations maintaining balance during dynamic insertions and deletions. Three: compiler symbol tables, storing identifiers in order and supporting prefix matching and sorted output. The general rule: if the data must be kept ordered, changes often, and needs range scans, choose an ordered tree over a hash table. The AVL tree and its variants have together supported ordered data management from databases all the way down to the kernel.</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>Summary<span class="tc">10:31</span></h2>
+      <p>Let's wrap up this chapter. Point one: the motivation — inserting sorted data degenerates a BST into an O(n) chain. Point two: the balance factor — left height minus right height; the AVL tree requires an absolute value of at most 1, which guarantees a height of 1.44 log n. Point three: four rotations — LL rotates right, RR rotates left, LR rotates left then right, RL rotates right then left; from the unbalanced node, walk two steps along the taller direction to identify the case. Point four: performance — search, insertion, and deletion are all O(log n); insertion needs at most one rotation, deletion at most O(log n). Point five: its niche — the strictest balance and the fastest search, the top choice for query-heavy, read-heavy workloads. The AVL tree was born in 1962 — the first self-balancing data structure ever devised, ten years before the red-black tree. Once you understand it, more complex structures like red-black trees, B trees, and skip lists all build on this same idea of balance. See you in the next chapter.</p>
+    </section>
+
+  <footer>
+    <a href="../ch39/transcript.html">← Chapter 39</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../ch41/transcript.html">Chapter 41 →</a>
+  </footer>
+</div>
+</body>
+</html>

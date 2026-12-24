@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 51 · The Fast Fourier Transform · Transcript</title>
+<meta name="description" content="Chapter 51 · The Fast Fourier Transform — Transcript · 10 sections · about 7 minutes.">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/en/ch51/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ Watch the animated version</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../../index.html">All courses</a>
+  </div>
+
+  <h1>Chapter 51 · The Fast Fourier Transform</h1>
+  <p class="meta">Transcript · 10 sections · about 7 minutes · 1059 words</p>
+  <p class="meta">This is the full narration for the chapter. The animated version pairs the same words with pictures and a timeline — use the button below to watch and listen.</p>
+  <a class="play" href="./index.html">▶ Play this chapter (with narration)</a>
+
+  <h2 class="toc">Contents</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>Turn O(n²) into O(n log n)<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>Two representations, two multiplications<span class="tc">0:40</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>Why n points suffice<span class="tc">1:19</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>Direct evaluation is still O(n²)<span class="tc">1:56</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>Roots of unity: the source of divide and conquer<span class="tc">2:31</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>Divide and conquer: T(n) = 2T(n/2) + O(n)<span class="tc">3:14</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>Butterfly operations<span class="tc">3:58</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>Inverse transform: switch to conjugate, then divide by n<span class="tc">4:29</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>FFT is a convolution accelerator<span class="tc">5:09</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>Review: three things<span class="tc">5:52</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>Turn O(n²) into O(n log n)<span class="tc">0:00</span></h2>
+      <p>This chapter introduces an algorithm that turns O(n²) into O(n log n): the Fast Fourier Transform. First, what problem does it solve — polynomial multiplication. Given two polynomials, each with n terms, you multiply term by term and merge like terms; the naive way pairs them up two at a time, O(n²). Why it is slow is very specific: we are using the coefficient representation. Switch to another representation, and multiplication suddenly becomes a single pass. And FFT is the machine that carries values back and forth between the two representations — one way in O(n log n).</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>Two representations, two multiplications<span class="tc">0:40</span></h2>
+      <p>A polynomial has two representations. The first is the coefficient representation: list a₀ through a with subscript n minus 1 — the polynomial we normally write down. The second is the point-value representation: give n points, plus the value of the polynomial at each of those points. The difference is the cost of multiplication. In coefficient form, multiplying two polynomials takes n-squared pair-wise multiplications. In point-value form, you just multiply the two values at the same point — a single pass. So the plan is clear: switch to point values, multiply, then switch back.</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>Why n points suffice<span class="tc">1:19</span></h2>
+      <p>Why is the point-value representation legitimate? Because n points uniquely determine a polynomial of degree less than n. This is a theorem, not an approximation — two different polynomials of degree below n can agree on at most n minus 1 points. So giving n distinct points locks down the unique polynomial. One detail to note: multiply two polynomials of n terms each, and the result has 2n minus 1 terms. So you must take 2n minus 1 points, not n. Take 2n points, evaluate 2n point values, point-multiply, then interpolate back — that is the full pipeline.</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>Direct evaluation is still O(n²)<span class="tc">1:56</span></h2>
+      <p>What does it cost to compute the point values directly? Take n points; at each point you substitute all n terms and sum them up. That is n times n, which is O(n²). We went a full circle and landed back on n-squared — only now it is evaluation instead of multiplication. The problem lies in the evaluation step. Ordinary points have no structure; computing each one means adding from scratch all over again. If we could pick a set of points that are related to each other, so that evaluation can be divided and conquered, then we have a chance. That set of points is the roots of unity.</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>Roots of unity: the source of divide and conquer<span class="tc">2:31</span></h2>
+      <p>The roots of unity are the n solutions of x to the power n equals 1, over the complex numbers. They are evenly spaced on a unit circle in the complex plane, with an angular gap of 2π divided by n. Let ω be the one with the smallest positive angle, other than 1; all the others are its powers. There are two key properties. First, ω to the power of n over 2 equals negative one — turning halfway around is the same as negating. Second, ω squared is exactly a root of unity of order n over 2. The second property is the source of divide and conquer: it means evaluating at n points can be split into evaluating at n over 2 points, then reusing the results.</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>Divide and conquer: T(n) = 2T(n/2) + O(n)<span class="tc">3:14</span></h2>
+      <p>The FFT's divide and conquer is built exactly on that property. Split the polynomial by index parity into two halves: one for the even terms, one for the odd terms. Then the value of the original polynomial at x equals the even part evaluated at x squared, plus x times the odd part evaluated at x squared. When x is a root of unity, x squared only runs over n over 2 roots of unity, and each value is used twice — once for x, once for negative x. So we only need to recurse into two DFTs of half the size, then combine the results — and the combining is linear. The recurrence is T of n equals 2 times T of n over 2 plus O(n); the standard solution gives O(n log n).</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>Butterfly operations<span class="tc">3:58</span></h2>
+      <p>In practice, this recursion is usually unrolled into an iterative loop, shaped like a pair of butterflies. Each layer pairs up neighboring blocks by a stride, and computes two values: one is the sum, the other is the difference times a twiddle factor. The twiddle factors come from powers of the root of unity, and they differ from layer to layer. There are log n layers, and each layer processes n elements, so the total is n log n basic operations. That is also why the constant is small and it can be packed into hardware.</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>Inverse transform: switch to conjugate, then divide by n<span class="tc">4:29</span></h2>
+      <p>After the point-wise product, we still have to convert back. The inverse transform is beautifully symmetric: replace ω with its conjugate — that is, ω to the power of negative one — run the same FFT once more, and finally divide every result by n. Since the conjugate of ω is its inverse, and the inverse of a root of unity is still a root of unity, we can reuse the exact same code. So one multiplication pipeline is: two forward FFTs, one point-wise product, one inverse FFT. The total cost is three runs of O(n log n) plus one run of O(n) — still O(n log n).</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>FFT is a convolution accelerator<span class="tc">5:09</span></h2>
+      <p>The reach of FFT goes far beyond polynomial multiplication. Any computation in convolution form can use this same framework. Polynomial multiplication is convolution; big-integer multiplication can be split into coefficients and convolved; filtering in signal processing is convolution; image blurring is also convolution. So it is not one algorithm, but the standard accelerator for a whole class of problems. Two engineering caveats. First, floating-point error: complex arithmetic is approximate, and precision drops as the numbers get long — big-integer multiplication should use fixed-point or blocking. Second, the length is best a power of two; pad with zeros when it is short.</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>Review: three things<span class="tc">5:52</span></h2>
+      <p>To wrap up. First: multiplying in the coefficient representation costs O(n²), multiplying in point-value form costs O(n) — the value lies between the two representations. Second: FFT uses the divide-and-conquer property of roots of unity to bring evaluation down from O(n²) to O(n log n). Third: the inverse transform only needs the conjugate and a division by n — the same code is reused. So the full multiplication is: pad zeros, two forward passes, a point-wise product, one inverse pass. The method of this chapter — change the representation and the operation becomes simple — is a classic example.</p>
+    </section>
+
+  <footer>
+    <a href="../ch50/transcript.html">← Chapter 50</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../ch52/transcript.html">Chapter 52 →</a>
+  </footer>
+</div>
+</body>
+</html>

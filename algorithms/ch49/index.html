@@ -533,5 +533,56 @@ boot();
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 49 章 · 约 7 分钟，有配音</p>
+    <h1>Treap 与跳表</h1>
+    <p class="lead">这一章分 11 节动画来讲，约 7 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 散列表丢了顺序</strong> — 上一章我们看到，散列表把查找做到了平均 O(1)，但它丢掉了一样东西：顺序。 一旦需要范围查询、前驱后继、按序遍历，散列表就没法用了。</li>
+      <li><strong>2. Treap = Tree + Heap</strong> — 先说 Treap。 这个名字是两个词的拼接：tree 和 heap。</li>
+      <li><strong>3. 为什么随机优先级就够了</strong> — 为什么这种组合有用？ 看树的形状。</li>
+      <li><strong>4. 插入：BST 插入 + 上浮旋转</strong> — 插入怎么做？ 分两步。</li>
+      <li><strong>5. split 与 merge：Treap 的核心</strong> — Treap 真正优雅的地方，是它有两个基本操作：split 和 merge。 split 把一棵树按一个键 k 切成两棵：一棵全部小于 k，一棵全部大于等于 k。</li>
+      <li><strong>6. 删除与复杂度边界</strong> — 删除也一样简单。 一种做法是旋转下沉：不断把这个节点和优先级更大的那个孩子交换，直到它变成叶子，直接摘掉。</li>
+      <li><strong>7. 跳表：多层链表</strong> — 第二条路是跳表，1989 年由 Pugh 提出。 它连树都不用，就一条链表——不过是有好几层的链表。</li>
+      <li><strong>8. 查找：能往右就往右</strong> — 查找怎么走？ 从最顶层的头节点开始。</li>
+      <li><strong>9. 插入与删除，以及它为什么被采用</strong> — 插入和删除也就顺理成章。 插入：先按查找的路径走到最底层，记下每一层「最后一个比它小的节点」的位置。</li>
+      <li><strong>10. 三个结构怎么选</strong> — 把三个结构摆在一起看。 红黑树：最坏 O(log n)，这是硬保证；但实现复杂，要处理颜色和五种旋转情形。</li>
+      <li><strong>11. 回顾：三件事</strong> — 收一下。 第一：散列表丢掉顺序，需要有序就用树或跳表。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

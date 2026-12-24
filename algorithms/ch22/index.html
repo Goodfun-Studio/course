@@ -882,5 +882,57 @@ if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 22 章 · 约 12 分钟，有配音</p>
+    <h1>霍夫曼编码（Huffman Coding）</h1>
+    <p class="lead">这一章分 12 节动画来讲，约 12 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 问题引入</strong> — 霍夫曼编码，是数据压缩领域最经典的算法之一。 每当你用 WinZip 压缩文件，或者发送一张 JPEG 图片，背后都有霍夫曼编码的身影。</li>
+      <li><strong>2. 固定长度编码</strong> — 先看传统的固定长度编码。 假设我们有六个字符：A、B、C、D、E、F。</li>
+      <li><strong>3. 变长编码</strong> — 变长编码就是为了解决这个问题。 核心思想是：高频字符用短编码，低频字符用长编码。</li>
+      <li><strong>4. 前缀编码</strong> — 前缀编码的定义是：任何一个编码都不是另一个编码的前缀。 比如如果 A 是 0，那么就不能有编码是 01、00 这样以 0 开头的。</li>
+      <li><strong>5. 构建霍夫曼树（核心动画）</strong> — 现在演示如何构建霍夫曼树。 我们有六个字符和它们的频率：A 出现 45 次，B 13 次，C 12 次，D 16 次，E 9 次，F 5 次。</li>
+      <li><strong>6. 从树到编码</strong> — 有了霍夫曼树，编码就很简单了。 规则是：左子树标记为 0，右子树标记为 1。</li>
+      <li><strong>7. 编码解码演示（核心动画）</strong> — 现在演示编码和解码的过程。 假设我们要编码文本：A-A-B-D-A-C。</li>
+      <li><strong>8. 算法实现</strong> — 霍夫曼编码的实现主要分三步。 第一步，统计每个字符的频率。</li>
+      <li><strong>9. 复杂度分析</strong> — 霍夫曼编码的复杂度分析。 构建霍夫曼树的时间复杂度是 O(n log n)。</li>
+      <li><strong>10. 最优性证明</strong> — 为什么霍夫曼编码是最优的？ 这里有个严格的数学证明。</li>
+      <li><strong>11. 应用场景</strong> — 霍夫曼编码在实际中有广泛应用。 文件压缩：ZIP、GZIP、BZIP2 都使用霍夫曼编码或它的变种。</li>
+      <li><strong>12. 局限性与总结</strong> — 但霍夫曼编码也有局限性。 第一，需要两遍扫描。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

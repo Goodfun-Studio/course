@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 52 · Linear Programming · Transcript</title>
+<meta name="description" content="Chapter 52 · Linear Programming — Transcript · 11 sections · about 8 minutes.">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/en/ch52/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ Watch the animated version</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../../index.html">All courses</a>
+  </div>
+
+  <h1>Chapter 52 · Linear Programming</h1>
+  <p class="meta">Transcript · 11 sections · about 8 minutes · 1156 words</p>
+  <p class="meta">This is the full narration for the chapter. The animated version pairs the same words with pictures and a timeline — use the button below to watch and listen.</p>
+  <a class="play" href="./index.html">▶ Play this chapter (with narration)</a>
+
+  <h2 class="toc">Contents</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>The most general optimization tool<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>Standard form<span class="tc">0:33</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>Feasible region: a convex polygon<span class="tc">1:15</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>The optimum always sits at a vertex<span class="tc">1:52</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>Standardization: slack variables<span class="tc">2:31</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>Simplex: climb vertex to vertex<span class="tc">3:09</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>Why it must stop<span class="tc">3:52</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>Duality: an optimality certificate<span class="tc">4:32</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>Shadow price<span class="tc">5:19</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>Counterintuitive: fast in practice, exponential worst case<span class="tc">5:57</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>Recap: three things<span class="tc">6:50</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>The most general optimization tool<span class="tc">0:00</span></h2>
+      <p>This chapter is about linear programming — the most general tool we have met so far in this course. Its form is simple: maximise or minimise a linear objective, subject to a set of linear constraints. It looks plain, but its scope is extremely wide. Rostering, allocation, routing, cutting stock, portfolios, network flow — all of them can be written as a linear program. Network flow is really a special case of it, and by the end of this chapter you will see why.</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>Standard form<span class="tc">0:33</span></h2>
+      <p>Let's start with the standard form. All variables are non-negative, all constraints are inequalities, and the objective is to maximise. Written as a matrix it reads: maximise c transpose times x, subject to A x less than or equal to b, and x greater than or equal to zero. Three ingredients: the objective direction c, the constraint matrix A, and the right-hand constants b. Every constraint here is like a budget: a row of A times x cannot exceed the matching entry of b. So linear programming is essentially about allocating scarce resources across a pile of budgets to make the payoff as large as possible.</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>Feasible region: a convex polygon<span class="tc">1:15</span></h2>
+      <p>Plot two variables on a plane and you get an immediate geometric intuition. Each inequality carves out a half-plane, and intersecting all the half-planes gives a convex polygon — the feasible region. If the feasible region is empty, the problem has no solution; if it is unbounded and the objective points toward that unbounded side, the optimal value is infinite. Otherwise the objective is a family of parallel lines, so we slide this line in the direction of c, and the last point it touches before leaving the feasible region is the optimal solution.</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>The optimum always sits at a vertex<span class="tc">1:52</span></h2>
+      <p>The key observation is this: that last point always lands on a vertex. Why? Because the feasible region is a polygon, and its boundary is made of straight segments. As you move along one edge, the objective is a linear function of position, so its maximum on that edge can only occur at one of the two endpoints. And since every point of the region lies on some edge, the global optimum must be attained at some vertex. So the problem shrinks from an uncountable infinity of points down to a finite handful of vertices. That is exactly where the simplex method starts.</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>Standardization: slack variables<span class="tc">2:31</span></h2>
+      <p>The constraints you actually write down are often not in standard form. For instance, constraints with greater-than-or-equal, equality constraints, and variables that may be negative. There are two standard moves. First, add a slack variable: turn less-than-or-equal into an equality, where the extra term stands for the part of the budget that is left over. Second, if a variable may be negative, split it into the difference of two non-negative variables. After these two steps every problem can be written in the same standard form. This is also why a solver only needs to implement one form.</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>Simplex: climb vertex to vertex<span class="tc">3:09</span></h2>
+      <p>The simplex method is simply climbing from one vertex to the next. It starts from one feasible vertex. Each step does two things: first pick a direction that improves the objective, which is called entering the basis; then work out how far you can travel along that edge before hitting another constraint, which is called leaving the basis. The constraint you hit decides who leaves the basis, and the step length comes from the ratio test — take the smallest of all the candidate ratios. That step lands you on an adjacent vertex, and the objective value is guaranteed not to drop. Repeat until no direction can improve any further — at that point you are optimal.</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>Why it must stop<span class="tc">3:52</span></h2>
+      <p>Why is walking this way guaranteed to stop at the optimum? Because the objective value never decreases at any step. The vertices are finite, so as long as we do not go round in circles, we must stop within finitely many steps. Going round in circles happens in only one situation: a degenerate vertex, where several constraints are tight at the same time and the step length of one iteration is zero. In that case you may spin in place. The engineering answer is to add a rule — for example Bland's rule, always pick the candidate with the smallest index — which lets you prove that cycling cannot happen.</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>Duality: an optimality certificate<span class="tc">4:32</span></h2>
+      <p>The most beautiful part of linear programming is its dual. The original problem is called the primal, and you can mechanically write down another problem: swap c and b in the objective, flip less-than-or-equal into greater-than-or-equal, and turn maximise into minimise. The optimal values of these two problems are equal — this is strong duality. And any feasible solution gives you an inequality: every feasible solution of the dual is an upper bound on the primal optimum. That is weak duality. So the dual solution is itself a certificate of optimality: find a primal solution and a dual solution whose objective values are equal, and you have proved optimality without computing anything further.</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>Shadow price<span class="tc">5:19</span></h2>
+      <p>The dual also has a very practical reading: shadow prices. Each component of the dual variable y corresponds to one constraint of the primal. Its size tells you how much the optimal objective value rises when the right-hand constant of that constraint increases by one unit. In other words, it tells you what one more unit of this resource is worth. That is why in production planning the shadow price is directly the pricing basis for how much to pay for one more hour of overtime in that workshop. It also explains why the dual must have a solution: every resource carries a marginal value.</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>Counterintuitive: fast in practice, exponential worst case<span class="tc">5:57</span></h2>
+      <p>Finally, complexity — and here is a counter-intuitive fact. In practice the simplex method is extremely fast, almost always taking a polynomial number of steps. But its worst case is exponential. There is a construction called the Klee-Minty cube, on which the most common pivot rule makes simplex visit every single vertex — that is two to the n steps. This is not a pathological extreme of the theory — it shows that simplex itself has no polynomial-time guarantee. Polynomial algorithms came later: the ellipsoid method, and the more practical interior-point method. The engineering picture today is this: interior point gives you the polynomial guarantee, simplex is usually faster at small and medium sizes, and solvers implement both — try one, then pick.</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>Recap: three things<span class="tc">6:50</span></h2>
+      <p>Let's wrap up. First: a linear program is a linear objective plus linear constraints, the feasible region is a convex polyhedron, and the optimum is at a vertex. Second: simplex climbs along the vertices, never decreasing, and when it is degenerate it must guard against cycling. Third: the dual gives a certificate of optimality and shadow prices — these two are why it is used so heavily in engineering. As for complexity: simplex is exponential in the worst case but extremely fast in practice; a polynomial guarantee needs interior point. And with that we have walked through every main thread of the textbook — data structures, graphs, strings, dynamic programming, hardness, approximation and randomisation, and linear algebraic methods.</p>
+    </section>
+
+  <footer>
+    <a href="../ch51/transcript.html">← Chapter 51</a>
+    <a href="../index.html">All chapters</a>
+
+  </footer>
+</div>
+</body>
+</html>

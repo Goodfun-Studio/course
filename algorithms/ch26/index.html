@@ -849,5 +849,59 @@ if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 26 章 · 约 11 分钟，有配音</p>
+    <h1>树状数组（Fenwick Tree）</h1>
+    <p class="lead">这一章分 14 节动画来讲，约 11 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 问题引入</strong> — 树状数组，也叫 Fenwick 树，或者二叉索引树，是一种非常精妙的数据结构。 它由新西兰计算机科学家彼得·芬威克在 1994 年提出。</li>
+      <li><strong>2. 问题场景</strong> — 首先来看问题场景。 假设我们有一个数组，需要频繁地进行两种操作：单点更新和区间求和。</li>
+      <li><strong>3. 数据结构定义</strong> — 树状数组的核心思想是通过巧妙的索引设计，将数组组织成一个隐式的树形结构。 在这个结构中，每个位置 i 不仅仅存储原数组第 i 个元素的值，而是负责管理一段区间的和。</li>
+      <li><strong>4. lowbit 函数</strong> — lowbit 函数是树状数组的灵魂。 它的定义非常简洁：lowbit(x) 等于 x 按位与负 x，也就是 x &amp; (-x)。</li>
+      <li><strong>5. 树状数组结构</strong> — 现在来看树状数组的整体结构。 树状数组的索引从 1 开始，而不是 0，这是为了避免处理 lowbit(0) 的特殊情况。</li>
+      <li><strong>6. 单点更新演示</strong> — 现在我们来演示单点更新的过程。 假设我们要更新位置 3 的值，给它增加 5。</li>
+      <li><strong>7. 单点更新代码</strong> — 单点更新的代码实现非常简洁优雅。 我们定义一个 update 函数，接收位置 i 和增量 delta。</li>
+      <li><strong>8. 区间查询演示</strong> — 区间查询的过程同样优雅。 假设我们要查询从位置 1 到位置 7 的区间和，也就是前缀和 sum(7)。</li>
+      <li><strong>9. 区间查询代码</strong> — 前缀和查询的代码实现同样简洁。 我们定义一个 query 函数，接收位置 i，返回从 1 到 i 的区间和。</li>
+      <li><strong>10. 复杂度分析</strong> — 现在来分析树状数组的复杂度。 时间复杂度方面，单点更新和区间查询都是 O(log n)。</li>
+      <li><strong>11. 初始化方法</strong> — 树状数组的初始化有两种方法。 第一种是最直接的方法，从空的树状数组开始，对原数组的每个元素调用一次 update 操作。</li>
+      <li><strong>12. 应用场景</strong> — 树状数组的应用非常广泛。 最经典的应用是统计逆序对。</li>
+      <li><strong>13. 树状数组 vs 线段树</strong> — 树状数组经常和线段树进行比较。 线段树是另一种强大的数据结构，它的功能更加全面。</li>
+      <li><strong>14. 总结</strong> — 今天我们学习了树状数组这个精妙的数据结构。 它利用 lowbit 函数和隐式树结构，将单点更新和区间查询的复杂度都优化到了 O(log n)。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

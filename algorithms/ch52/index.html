@@ -460,5 +460,56 @@ boot();
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 52 章 · 约 6 分钟，有配音</p>
+    <h1>线性规划与单纯形法</h1>
+    <p class="lead">这一章分 11 节动画来讲，约 6 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 最通用的优化工具</strong> — 这一章讲线性规划——到目前为止课程里最「通用」的一个工具。 它的形式很简单：在一个线性目标上求最大或最小，同时满足一组线性约束。</li>
+      <li><strong>2. 标准形</strong> — 先看标准形。 变量全部非负，约束全部是不等式，目标是最大化。</li>
+      <li><strong>3. 可行域：一块凸多边形</strong> — 把两个变量画在平面上，就有几何直觉了。 每个不等式对应半平面，所有半平面取交集，得到一块凸多边形——叫可行域。</li>
+      <li><strong>4. 最优解一定在顶点</strong> — 关键观察是：最后离开的那一点，一定落在顶点上。 为什么？</li>
+      <li><strong>5. 标准化：松弛变量</strong> — 实际写下来的约束常常不是标准形。 比如「大于等于」的约束、等式约束、以及变量可以为负。</li>
+      <li><strong>6. 单纯形：沿顶点往上爬</strong> — 单纯形法就是「沿着顶点往上爬」。 从一个可行顶点出发。</li>
+      <li><strong>7. 为什么一定停</strong> — 为什么这样走一定能停在最优？ 因为每一步目标值都不下降。</li>
+      <li><strong>8. 对偶：最优性证书</strong> — 线性规划最漂亮的部分是它的对偶。 原来的问题叫原问题，可以机械地写出另一个问题：把目标换成 c 和 b 互换，把「小于等于」翻成「大于等于」，最大化换成最小化。</li>
+      <li><strong>9. 影子价格</strong> — 对偶还有一个非常实用的解释：影子价格。 对偶变量 y 的每一分量，对应原问题的一条约束。</li>
+      <li><strong>10. 反直觉：实用极快，最坏指数</strong> — 最后说复杂度，这里有个反直觉的事实。 单纯形法在实践中极其快，几乎总是多项式级别的步数。</li>
+      <li><strong>11. 回顾：三件事</strong> — 收一下。 第一：线性规划 = 线性目标 + 线性约束，可行域是凸多面体，最优解在顶点。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

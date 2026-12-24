@@ -1015,5 +1015,59 @@ if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 17 章 · 约 14 分钟，有配音</p>
+    <h1>KMP 字符串匹配算法</h1>
+    <p class="lead">这一章分 14 节动画来讲，约 14 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 问题引入</strong> — 字符串匹配是计算机科学中最基础的问题之一。 在一段文本中查找某个模式串，听起来简单，但朴素算法效率很低。</li>
+      <li><strong>2. 朴素算法的问题</strong> — 先看朴素算法的问题。 假设我们要在文本 'ABABDABACDABABCABAA' 中查找模式串 'ABABCABAA'。</li>
+      <li><strong>3. KMP 核心思想</strong> — KMP 的关键洞察是：当失配发生时，我们已经知道了一部分文本内容。 因为之前的字符是匹配的，所以文本中的这一段和模式串是相同的。</li>
+      <li><strong>4. next 数组介绍</strong> — KMP 算法的核心数据结构叫做 next 数组，也叫部分匹配表。 next[i] 表示模式串前 i 个字符的最长相同前后缀的长度。</li>
+      <li><strong>5. next 数组构建动画</strong> — 构建 next 数组的过程非常巧妙。 我们用两个指针：i 遍历字符串，j 指向当前的最长前缀。</li>
+      <li><strong>6. 匹配过程介绍</strong> — 有了 next 数组，我们就可以高效地进行字符串匹配了。 匹配过程使用两个指针：i 遍历文本，j 遍历模式串。</li>
+      <li><strong>7. KMP 匹配演示</strong> — 在文本 'ABABDABACDABABCABAA' 中查找 'ABABCABAA'。</li>
+      <li><strong>8. 算法实现</strong> — KMP 算法的实现分为两个函数。 第一个函数计算 next 数组。</li>
+      <li><strong>9. 复杂度分析</strong> — KMP 算法的时间复杂度分析很有意思。 计算 next 数组需要遍历模式串，O(m) 时间。</li>
+      <li><strong>10. 应用场景</strong> — KMP 算法在实际中应用广泛。 文本编辑器的查找功能，就是字符串匹配的直接应用。</li>
+      <li><strong>11. 算法变体</strong> — 除了 KMP，还有其他字符串匹配算法。 Boyer-Moore 算法从右向左比较，失配时可以跳过更多字符，平均情况下比 KMP 更快。</li>
+      <li><strong>12. 优化技巧</strong> — 实现 KMP 时有一些优化技巧。 next 数组的计算可以改进为 next-prime 数组，避免某些冗余比较。</li>
+      <li><strong>13. 边界情况</strong> — 处理字符串匹配时要注意边界情况。 空字符串：如果模式串为空，应该返回什么？</li>
+      <li><strong>14. 总结</strong> — 今天我们学习了 KMP 字符串匹配算法。 它的核心思想是利用已匹配信息，避免不必要的回溯。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

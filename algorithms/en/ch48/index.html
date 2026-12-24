@@ -506,5 +506,57 @@ boot();
 </script>
 <script src="../../analytics-config.js"></script>
 <script src="../../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.8 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">Chapter 48 · about 8 minutes, with narration</p>
+    <h1>Hash Tables</h1>
+    <p class="lead">This chapter walks through the idea in 12 animated sections, about 8 minutes in all. Here is what each section covers.</p>
+    <h2>In this chapter</h2>
+    <ul>
+      <li><strong>1. From O(log n) to O(1)</strong> — Back in Chapter 20, we covered binary search trees: looking up a key takes O(log n).</li>
+      <li><strong>2. Direct addressing: the naive idea</strong> — The simplest idea is the direct-address table.</li>
+      <li><strong>3. Hash function: mod and choosing m</strong> — The hash function h maps any key to an index from 0 to m minus 1.</li>
+      <li><strong>4. Collisions: the price of compressing</strong> — Compression inevitably brings collisions.</li>
+      <li><strong>5. Chaining</strong> — Let's look at separate chaining first. Each bucket hangs a linked list off it, and every key that hashes here is linked onto that chain.</li>
+      <li><strong>6. Load factor &amp; expected cost</strong> — Under the assumption of uniform hashing — every key falls into every bucket with equal probability — the expected cost can be computed.</li>
+      <li><strong>7. Growing &amp; amortized analysis</strong> — So who controls α? We can't let it grow without bound.</li>
+      <li><strong>8. Open addressing: linear probing</strong> — Open addressing takes a different path: no linked lists — every key goes directly into the array.</li>
+      <li><strong>9. Primary clustering &amp; tombstones</strong> — Linear probing has a famous flaw: clustering.</li>
+      <li><strong>10. Good hashes &amp; collision attacks</strong> — Finally, let's talk about the hash function itself.</li>
+      <li><strong>11. Hash tables vs balanced BSTs</strong> — Let's put the hash table and the binary search tree side by side.</li>
+      <li><strong>12. Review: three things</strong> — Let's wrap up. First: a hash table is an array plus a hash function, turning lookup into computing an index.</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">Full transcript (plain text, searchable, copyable)</a>
+      <a href="index.html">Watch the animated version (with narration and captions)</a>
+      <a href="../index.html">Back to all chapters</a>
+    </div>
+    <p class="note">JavaScript is disabled in this browser, so this static text is shown instead. With JavaScript on, this chapter is an animated lesson with narration that draws the same ideas step by step.</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

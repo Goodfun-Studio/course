@@ -1027,5 +1027,58 @@ if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 43 章 · 约 13 分钟，有配音</p>
+    <h1>红黑树</h1>
+    <p class="lead">这一章分 13 节动画来讲，约 13 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 引入：用一点高度换常数次调整</strong> — 这一章，我们讲红黑树。 上一章的 AVL 树，靠严格的高度平衡，把查找压到 O(log n)。</li>
+      <li><strong>2. 五条性质</strong> — 先看五条性质。 红黑树后面所有的结论，都从这五句话里长出来。</li>
+      <li><strong>3. 黑高与高度上界</strong> — 第三条性质引出的黑高，是红黑树真正的平衡杠杆。 记 bh(x) 表示从节点 x 往下走到叶子的黑节点个数，不算 x 自己，叶子 NIL 的黑高记为零。</li>
+      <li><strong>4. 插入修复：三种情况</strong> — 现在是本章的重点：插入之后怎么修。 第一步，和普通二叉搜索树一模一样。</li>
+      <li><strong>5. 情况一：叔叔红</strong> — 第一种情况：叔叔是红色。 看这棵树。</li>
+      <li><strong>6. 左旋与右旋</strong> — 在讲第二种情况之前，先把旋转这个动作看清楚。 红黑树所有的形状调整，最后都落在左旋和右旋两个动作上。</li>
+      <li><strong>7. 情况二：叔叔黑 · 折线</strong> — 第二种情况：叔叔是黑色，而且新节点和父亲拐了个弯，形成之字形。 看这棵树。</li>
+      <li><strong>8. 情况三：叔叔黑 · 直线</strong> — 第三种情况：叔叔黑，而且新节点和父亲在同一个方向，形成一条直线。 祖父 20 黑，父亲 10 红，新节点 5 在父亲左边，这是左-左型。</li>
+      <li><strong>9. 插入全流程演示</strong> — 把三种情况串起来，完整跑一次插入过程。 初始树：20 是黑根，左右各挂 10 和 30，都是黑色，下面都是 NIL 叶。</li>
+      <li><strong>10. 删除：四种情况概要</strong> — 删除比插入复杂，这一节只给结论，不展开推导。 删除分两步。</li>
+      <li><strong>11. 红黑树 vs AVL 树</strong> — 把 AVL 和红黑树摆在一起，对比四个维度。 第一看高度。</li>
+      <li><strong>12. 它藏在哪些地方</strong> — 红黑树是工程里最常见的平衡树，看看它藏在哪儿。 Java 的 TreeMap 和 TreeSet，底层就是红黑树，迭代器还要靠后继指针维持顺序。</li>
+      <li><strong>13. 回顾</strong> — 最后收一下。 第一步，红黑树用五条颜色性质，换来了 2log₂(n+1) 的高度上界。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

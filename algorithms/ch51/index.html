@@ -437,5 +437,55 @@ boot();
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 51 章 · 约 6 分钟，有配音</p>
+    <h1>快速傅里叶变换（FFT）</h1>
+    <p class="lead">这一章分 10 节动画来讲，约 6 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 把 O(n²) 变成 O(n log n)</strong> — 这一章讲一个把 O(n²) 变成 O(n log n) 的算法：快速傅里叶变换。</li>
+      <li><strong>2. 两种表示，两种乘法</strong> — 多项式有两种表示法。 第一种是系数表示：把 a₀ 到 a 下标 n 减 1 列出来，也就是我们平常写的多项式。</li>
+      <li><strong>3. 为什么 n 个点就够</strong> — 为什么点值表示是合法的？ 因为 n 个点唯一确定一个次数小于 n 的多项式。</li>
+      <li><strong>4. 直接求值还是 O(n²)</strong> — 直接把点值算出来，代价是多少？ 取 n 个点，每个点都要把 n 项代进去求和。</li>
+      <li><strong>5. 单位根：分治的来源</strong> — 单位根是方程 x 的 n 次方等于 1 在复数域上的 n 个解。 它们在复平面上均匀分布在一个单位圆上，角间隔是 2π 除以 n。</li>
+      <li><strong>6. 分治：T(n) = 2T(n/2) + O(n)</strong> — FFT 的分治就建立在刚刚那条性质上。 把多项式按下标奇偶拆成两个：偶数项一个，奇数项一个。</li>
+      <li><strong>7. 蝶形运算</strong> — 实际写法里，这个递归通常展开成迭代，形状像一对蝴蝶。 每一层按「步长」把相邻两块配对，算出两个值：一个是和，一个是差乘以一个旋转因子。</li>
+      <li><strong>8. 逆变换：换成共轭再除以 n</strong> — 算完点乘，还得换回来。 逆变换的形式非常对称：把 ω 换成它的共轭，也就是 ω 的负一次方，再跑一遍同样的 FFT，最后把每个结果除以 n。</li>
+      <li><strong>9. FFT 是卷积加速器</strong> — FFT 的意义远不止多项式乘法。 凡是「卷积」形式的运算，都能套这个框。</li>
+      <li><strong>10. 回顾：三件事</strong> — 收一下。 第一：多项式的系数表示乘法是 O(n²)，点值表示乘法是 O(n)，价值在两种表示之间。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

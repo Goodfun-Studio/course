@@ -753,5 +753,58 @@ if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS, QUIZ };
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 5 章 · 约 4 分钟，有配音</p>
+    <h1>Dijkstra 最短路径算法</h1>
+    <p class="lead">这一章分 12 节动画来讲，约 4 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 算法简介</strong> — 每天我们都在用地图导航，手机怎么找到最短路线？ 这背后就是大名鼎鼎的Dijkstra算法。</li>
+      <li><strong>2. 2</strong> — Dijkstra处理的是加权图。 图由节点和边组成，每条边有一个权重，表示距离或代价。</li>
+      <li><strong>3. 朴素方案</strong> — 最朴素的想法：穷举所有路径，找最小的。 但路径数量会爆炸式增长，城市越多越慢。</li>
+      <li><strong>4. 4</strong> — 关键洞察：对于非负权重的图，已确定最短路径的节点不会再被更新。 因为所有边的权重都是正数，经过更多节点只会让路径更长。</li>
+      <li><strong>5. 松弛操作</strong> — 算法的核心操作叫做「松弛」。 当我们通过节点u到达节点v时，如果dist[u] + w(u,v) 小于 dist[v]，就更新dist[v]。</li>
+      <li><strong>6. 6</strong> — 优先队列是Dijkstra的加速器。 每次要选「距离最近的未访问节点」，如果暴力扫描需要O(n)时间。</li>
+      <li><strong>7. 7</strong> — 让我们动手跑一遍！ 起点A的距离设为0，其他所有节点设为无穷大。</li>
+      <li><strong>8. 8</strong> — 从A出发，A到B是4，A到C是2。 C更近，先处理C。</li>
+      <li><strong>9. 9</strong> — 继续，取出B，距离3。 通过B把D从10更新到8：3加5等于8。</li>
+      <li><strong>10. 复杂度分析</strong> — 时间复杂度：O((V+E) log V)，V是节点数，E是边数。 空间复杂度：O(V+E)，存储距离数组和图。</li>
+      <li><strong>11. 应用场景</strong> — Dijkstra的应用无处不在。 导航地图、网络路由协议OSPF、游戏AI寻路。</li>
+      <li><strong>12. 总结回顾</strong> — 总结一下Dijkstra算法： 初始化：起点距离0，其他无穷大。 贪心选择：每次取距离最小的未访问节点。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

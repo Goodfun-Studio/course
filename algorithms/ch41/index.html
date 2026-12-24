@@ -911,5 +911,56 @@ boot();
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 41 章 · 约 11 分钟，有配音</p>
+    <h1>线性时间排序（计数排序与基数排序）</h1>
+    <p class="lead">这一章分 11 节动画来讲，约 11 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 引入：比较排序的下界</strong> — 今天学线性时间排序。 我们知道，快速排序、归并排序的复杂度都是 O(n log n)。</li>
+      <li><strong>2. 2</strong> — 比较排序和非比较排序有什么区别？ 比较排序的每一步只问「a 比 b 大还是小」，所有决策构成一棵决策树。</li>
+      <li><strong>3. 3</strong> — 先看计数排序。 输入数组是 [4,2,2,8,3,3,1]，值域是 [1,8]。</li>
+      <li><strong>4. 4</strong> — 动态演示计数排序。 输入：[4,2,2,8,3,3,1]，共 7 个元素。</li>
+      <li><strong>5. 5</strong> — 分析计数排序的时间和空间复杂度。 时间：遍历输入 O(n)，建计数数组 O(k)，做前缀和 O(k)，回写 O(n)，总共 O(n+k)。</li>
+      <li><strong>6. 6</strong> — 接下来看基数排序。 基数排序处理多位整数，思路是按位排序。</li>
+      <li><strong>7. 7</strong> — 动态演示基数排序三轮过程。 初始数组：[170, 45, 75, 90, 802, 24, 2, 66]。</li>
+      <li><strong>8. 8</strong> — 分析基数排序和 LSD 与 MSD 的区别。 LSD：从低位到高位，每轮稳定排序。</li>
+      <li><strong>9. 9</strong> — 简单介绍桶排序。 桶排序假设输入均匀分布在 [0,1) 区间。</li>
+      <li><strong>10. 10</strong> — 三种线性排序的对比与应用。 计数排序：O(n+k)，要求整数值域小。</li>
+      <li><strong>11. 11</strong> — 线性排序的局限与总结。 额外空间：三种都需要 O(n) 或 O(n+k) 额外空间，不是原地排序。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

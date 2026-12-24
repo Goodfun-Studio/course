@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 11 · Binary Search: Divide and Conquer at Work · Transcript</title>
+<meta name="description" content="Chapter 11 · Binary Search: Divide and Conquer at Work — Transcript · 11 sections · about 9 minutes.">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/en/ch11/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ Watch the animated version</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../../index.html">All courses</a>
+  </div>
+
+  <h1>Chapter 11 · Binary Search: Divide and Conquer at Work</h1>
+  <p class="meta">Transcript · 11 sections · about 9 minutes · 1553 words</p>
+  <p class="meta">This is the full narration for the chapter. The animated version pairs the same words with pictures and a timeline — use the button below to watch and listen.</p>
+  <a class="play" href="./index.html">▶ Play this chapter (with narration)</a>
+
+  <h2 class="toc">Contents</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>Binary Search in Brief<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>The Problem<span class="tc">0:36</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>Why Linear Search Hurts<span class="tc">1:10</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>Divide and Conquer<span class="tc">1:42</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>The Algorithm<span class="tc">2:22</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>Walkthrough<span class="tc">3:08</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>Boundaries<span class="tc">4:48</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>Complexity<span class="tc">5:27</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>Variants<span class="tc">6:20</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>Pitfalls<span class="tc">7:11</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>Summary<span class="tc">7:54</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>Binary Search in Brief<span class="tc">0:00</span></h2>
+      <p>The algorithm is called binary search. It solves the problem of finding a value quickly inside a sorted array. With linear search, finding one value among a million elements takes about five hundred thousand comparisons on average. With binary search, twenty comparisons are enough. The uses are very broad: looking a word up in a dictionary, database indexes, and bisecting a range in version control. Its core trait is that it exploits the sorted order: every step throws away half of the elements, so the search space shrinks exponentially. The algorithm is short and elegant, yet it carries a deep divide-and-conquer idea.</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>The Problem<span class="tc">0:36</span></h2>
+      <p>The problem statement is simple: given a sorted array and a target value, return the index of the target inside the array. If the target does not exist, return minus one. The plainest approach is linear search: start at the first element and compare one by one. That costs O(n) time, which is very inefficient on large data. But the array is already sorted, so can we make use of that? The sorted order is the key: it tells us that if the middle element is larger than the target, the target can only be in the left half. That insight is what leads to the binary search algorithm.</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>Why Linear Search Hurts<span class="tc">1:10</span></h2>
+      <p>First let us look at what is wrong with linear search. Start at the first element and check, one by one, whether it equals the target. If it matches, return the index. If not, carry on to the next one. In the worst case the whole array is scanned, so the time is O(n). Searching a thousand elements takes five hundred comparisons on average. Searching a million elements takes five hundred thousand comparisons on average. The larger the data, the slower linear search gets. Can we do better? Yes, we can.</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>Divide and Conquer<span class="tc">1:42</span></h2>
+      <p>Divide and conquer is the heart of binary search. Each time, look at the element in the middle position. If the middle element equals the target, return at once and the search is over. If the middle element is greater than the target, the target lies in the left half, so discard the right half. If the middle element is less than the target, the target lies in the right half, so discard the left half. Every comparison cuts the search space in half. Repeat this until the target is found, or the search space is empty. That is the power of binary search: the space shrinks from n to n over two, then to n over four, down to one. In total it only takes log n comparisons.</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>The Algorithm<span class="tc">2:22</span></h2>
+      <p>The implementation is very concise. We define two pointers: left points at the start of the array, right points at the end. As long as left is at most right, the loop continues. Compute the middle position mid as left plus half of the difference between right and left. Note that we must not write left plus right divided by two here, because that can overflow. If the value at position mid equals the target, return mid. If the value at position mid is less than the target, the target is in the right half, so update left to mid plus one. Otherwise the target is in the left half, so update right to mid minus one. If the loop ends without a match, the target is not in the array, so return minus one. The whole algorithm is only about a dozen lines, and yet it is very efficient.</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>Walkthrough<span class="tc">3:08</span></h2>
+      <p>Let us watch a concrete walkthrough. Here is a sorted array with eleven elements, from two up to seventy-eight. The value we are looking for is fifty-six. To begin with, left is zero and right is ten, so the search range is the whole array. In round one, mid comes out as five, and position five in the array holds twenty-three. Twenty-three is less than fifty-six, so the target is in the right half. Update left to six and discard the left half. Round two: left is six, right is ten, so mid is eight. Position eight in the array holds exactly fifty-six — found it! Just two comparisons were enough to find the target among eleven elements. Linear search would need six comparisons on average. Now a case where the value is missing: we search for twenty. Round one: mid falls on index five, whose value is twenty-three. Twenty is less than twenty-three, so go to the left half. Round two: left is zero, right is four, so mid falls on index two, whose value is eight. Twenty is greater than eight, so go to the right half. Round three: left is three, right is four, so mid falls on index three, whose value is twelve. Twenty is greater than twelve, so go to the right half. Round four: left and right are both four, so mid falls on index four, whose value is sixteen. Twenty is greater than sixteen, so go to the right half. Finally left is greater than right and the search space is empty, which means twenty is not in the array. That made four comparisons in all. That is the efficiency of binary search.</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>Boundaries<span class="tc">4:48</span></h2>
+      <p>Boundary handling is the hard part of binary search. Why is the loop condition left at most right? Because we use a closed interval, and both endpoints have to be checked. Why is mid written as left plus half of the difference between right and left? Because left plus right divided by two can overflow. Why is the new left mid plus one rather than mid? Because we have already checked mid, so we never need to look at it again. By the same reasoning, the new right is mid minus one. The key is to maintain the loop invariant: the search range is always the closed interval from left to right. As long as you stay consistent, nothing can go wrong. Test the boundary cases with an empty array, a single-element array and a two-element array.</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>Complexity<span class="tc">5:27</span></h2>
+      <p>The complexity analysis is very intuitive. The time complexity is O(log n). Why? Because the search space halves every time. Suppose the array has n elements: after the first comparison n over two remain, after the second n over four, and after the k-th round n over two to the k. When n over two to the k equals one, the search ends, so k equals the logarithm of n base two. A thousand elements give log of a thousand, roughly ten, so at most ten comparisons. A million elements give log of a million, roughly twenty, so at most twenty comparisons. This growth is extremely slow: increase the data a thousandfold and the comparison count grows by only ten. The space complexity is O(1), because only the three variables left, right and mid are used. A recursive implementation costs O(log n) space, because of the depth of the recursion call stack.</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>Variants<span class="tc">6:20</span></h2>
+      <p>Binary search has many variant problems. What if the array contains duplicate elements? Finding the first position equal to the target is called the left-boundary search. Once the target is found you do not return straight away; keep shrinking to the left until the leftmost position is found. Likewise, finding the last position equal to the target is called the right-boundary search. Another variant finds the first position greater than or equal to the target, which is very useful in many practical problems. More intricate is searching inside a rotated array, such as [4, 5, 6, 7, 0, 1, 2], where you must first find the rotation point. In all of these variants the key is to understand the loop invariant and then adapt the boundary updates to what you need. Do enough problems and you will master it.</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>Pitfalls<span class="tc">7:11</span></h2>
+      <p>Binary search has a few classic pitfalls. The first pitfall is forgetting that the array must be sorted. On an unsorted array the outcome of binary search is undefined, and it may even loop forever. The second pitfall is a wrong boundary update that causes an infinite loop. If you write left equals mid instead of mid plus one, then once only two elements remain the loop never ends. The third pitfall is integer overflow. In C++ or Java, if left plus right exceeds the largest integer, it overflows into a negative number. The fourth pitfall is edge conditions. Empty arrays, single-element arrays and two-element arrays all need careful testing. When debugging binary search, print the values of left, right and mid in every round and watch how the search space changes.</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>Summary<span class="tc">7:54</span></h2>
+      <p>Let us sum up binary search. The core idea is to exploit the sorted order and throw away half of the search space each time. The time complexity is O(log n), far better than the O(n) of linear search. The algorithm is stable and efficient, and it is used widely in many settings. When implementing it, pay attention to boundary handling, and guard against overflow and infinite loops. Once you have the basic binary search, you can extend it to all the variant problems. Understanding the loop invariant is the key; it lets you update the boundaries correctly. Binary search looks simple but has many details, so it takes real practice to master it. I hope this chapter helps you grasp the essence of binary search.</p>
+    </section>
+
+  <footer>
+    <a href="../ch10/transcript.html">← Chapter 10</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../ch12/transcript.html">Chapter 12 →</a>
+  </footer>
+</div>
+</body>
+</html>

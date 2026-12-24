@@ -513,5 +513,57 @@ boot();
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 32 章 · 约 10 分钟，有配音</p>
+    <h1>素数筛法</h1>
+    <p class="lead">这一章分 12 节动画来讲，约 10 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 问题引入</strong> — 今天我们来学习素数筛法，也叫埃拉托斯特尼筛法。 问题是找出一到n之间的所有素数。</li>
+      <li><strong>2. 朴素方法</strong> — 先看朴素方法。 逐个判断每个数是否为素数。</li>
+      <li><strong>3. 筛法思想</strong> — 筛法思想很巧妙，用排除法筛掉合数。 核心洞察是，素数的倍数一定是合数。</li>
+      <li><strong>4. 素数筛动画</strong> — 看素数筛演示，从二到五十。 首先标记二的倍数，二本身是素数，标为绿色。</li>
+      <li><strong>5. 算法实现</strong> — 算法实现很简单。 第一步，创建布尔数组is_prime，长度为n加一。</li>
+      <li><strong>6. 优化：从 p² 开始</strong> — 优化技巧一，从p的平方开始标记。 关键观察是，对于素数p，小于p平方的倍数已经被更小的素数标记过了。</li>
+      <li><strong>7. 优化：只检查到 √n</strong> — 优化技巧二，只检查到根号n。 为什么？</li>
+      <li><strong>8. 代码实现</strong> — 代码实现很简洁。 定义函数sieve(n)，创建布尔数组，零和一设为false。</li>
+      <li><strong>9. 应用场景</strong> — 应用场景很广泛。 第一，生成素数表，快速生成前n个素数。</li>
+      <li><strong>10. 算法变体</strong> — 算法变体有两种。 第一，线性筛，也叫欧拉筛，时间复杂度O n，每个合数只被标记一次。</li>
+      <li><strong>11. 复杂度分析</strong> — 复杂度分析。 时间复杂度是O n log log n。</li>
+      <li><strong>12. 总结</strong> — 总结一下。 埃氏筛用排除法筛掉合数，复杂度O n log log n。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

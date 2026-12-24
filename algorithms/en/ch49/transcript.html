@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第四十九章 Treap &amp; Skip Lists · Transcript</title>
+<meta name="description" content="第四十九章 Treap &amp; Skip Lists — Transcript · 11 sections · about 6 minutes.">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/en/ch49/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ Watch the animated version</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../../index.html">All courses</a>
+  </div>
+
+  <h1>第四十九章 Treap &amp; Skip Lists</h1>
+  <p class="meta">Transcript · 11 sections · about 6 minutes · 1219 words</p>
+  <p class="meta">This is the full narration for the chapter. The animated version pairs the same words with pictures and a timeline — use the button below to watch and listen.</p>
+  <a class="play" href="./index.html">▶ Play this chapter (with narration)</a>
+
+  <h2 class="toc">Contents</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>Hash tables lost order<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>Treap = Tree + Heap<span class="tc">0:36</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>Why random priority is enough<span class="tc">1:11</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>Insert: BST insert + sift-up<span class="tc">1:48</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>split and merge: the core of Treap<span class="tc">2:22</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>Deletion and its limits<span class="tc">3:09</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>Skip list: layered links<span class="tc">3:42</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>Search: go right while you can<span class="tc">4:14</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>Insert, delete, and why it gets adopted<span class="tc">4:42</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>Choosing among the three<span class="tc">5:10</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>Recap: three things<span class="tc">5:50</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>Hash tables lost order<span class="tc">0:00</span></h2>
+      <p>Last chapter we got lookups down to O(1) on average with hash tables, but we threw away one thing: order. The moment you need range queries, predecessors and successors, or traversal in sorted order, a hash table is useless. So we go back to structures that keep the data sorted. The red-black tree does the job, but it is hard to write: rotations, colors, and five different cases to handle. This chapter covers two lighter routes. Both give expected O of log n, both keep order, and both are far easier to implement. One is the Treap, the other is the skip list.</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>Treap = Tree + Heap<span class="tc">0:36</span></h2>
+      <p>Start with the Treap. The name is two words welded together: tree and heap. It is simultaneously a binary search tree and a heap. Every node carries two things: a key, and a random priority. The keys obey the search-tree property, everything in the left subtree is smaller than the root, everything in the right subtree is larger. The priorities obey the heap property, every node's priority is greater than the priorities of its two children. The key point: the keys come from the user, the priorities come from randomness. So the tree is what you get if you sort by key and stack by random priority.</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>Why random priority is enough<span class="tc">1:11</span></h2>
+      <p>Why is that combination useful? Look at the shape of the tree. A binary search tree's shape is entirely determined by insertion order. Sorted order degenerates into a path of depth n, random order gives expected depth log n. In a Treap the priorities are random, so viewed through the priorities, the tree is equivalent to the search tree you get by inserting the nodes in random order. That equivalence is the whole trick: a Treap with random priorities and a search tree built by random insertion have exactly the same shape distribution. And a random search tree has expected depth O of log n. So a Treap needs no balancing operations at all, randomness already controls the shape.</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>Insert: BST insert + sift-up<span class="tc">1:48</span></h2>
+      <p>How does insertion work? Two steps. Step one: insert exactly like an ordinary binary search tree, hanging it as a leaf. The search-tree property holds, but the heap property may now be violated, because the new node's priority can be larger than its parent's. Step two: rotate. Whenever the new node's priority exceeds its parent's, rotate it up one level. Keep going until its priority is smaller than its parent's, or it reaches the root. This is called sifting up, exactly like in a heap. When it stops, both properties hold again.</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>split and merge: the core of Treap<span class="tc">2:22</span></h2>
+      <p>Where a Treap really shines is in two primitives: split and merge. split cuts a tree by a key k into two trees, one with everything below k, one with everything at or above k. The routine compares with the root: if the root is smaller than k, the root and its left subtree belong entirely to the left piece, so you recursively cut the right subtree and reattach the left half to the root's right. If the root is at least k, mirror it. Notice what is missing here: no rotations, no colors, no case analysis, just one recursive descent. merge is just as simple: given two trees where every key on the left is smaller than every key on the right, pick the root with the higher priority and merge the rest recursively. And insertion itself is just: cut once, build a leaf, merge back.</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>Deletion and its limits<span class="tc">3:09</span></h2>
+      <p>Deletion is just as easy. One way is to rotate down: repeatedly swap the node with whichever child has the higher priority, until it becomes a leaf, then unlink it. The cleaner way: split off its two subtrees and merge them, because every key on the left is smaller than every key on the right, merge's precondition holds automatically. So all three Treap operations reduce to split and merge, with an order of magnitude less code than a red-black tree. The price: those bounds are expected, not worst case. A bad random source could theoretically degrade it into a path, but in practice any decent pseudorandom generator is enough.</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>Skip list: layered links<span class="tc">3:42</span></h2>
+      <p>The second route is the skip list, introduced by Pugh in 1989. There is no tree at all, just a linked list, except it has several levels. The bottom level is an ordered linked list containing every element, the one you already know. The level above keeps only a subset, say every other element. The one above that keeps half again. Until the top level holds just one or two. Which levels an element appears in is random: it climbs one more level with probability one half, like a coin flip. So the height is random, but expected log n.</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>Search: go right while you can<span class="tc">4:14</span></h2>
+      <p>How does search work? Start at the head of the top level. If there is a node to the right whose key is not larger than the target, step right. If there is nothing to the right, or the key has overshot, drop down one level. Go right while you can, otherwise go down, all the way to the bottom level. At the bottom, either you find it or it is not there. Why is it fast? Because every level up doubles the number of elements you skip over. So the total number of steps is about twice the height, which is expected O of log n.</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>Insert, delete, and why it gets adopted<span class="tc">4:42</span></h2>
+      <p>Insertion and deletion follow naturally. Insert: walk the search path to the bottom, recording at each level the last node smaller than the new key. Then flip coins to decide how many levels it occupies, and splice it into the lists at those levels. Deletion is even simpler: find it at every level and unlink it. Notice that at no point is any balancing needed. That is the skip list's biggest selling point: it is easy to implement. It is used in Redis sorted sets and in LevelDB's in-memory table precisely because it is easy to write, easy to tune, and easy to lock.</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>Choosing among the three<span class="tc">5:10</span></h2>
+      <p>Let's put the three structures side by side. Red-black tree: worst case O of log n, a hard guarantee, but complex, with colors and five rotation cases. Treap: expected O of log n, very little code, but it leans on randomness and still rotates. Skip list: expected O of log n, even less code, no rotations at all, and the cost is one and a half to two times the space for the extra level pointers. So the choice is clear. Need a hard guarantee and tight constants, use a red-black tree. Need something quick to write and easy to maintain, use a Treap or a skip list. All three support range queries and predecessor successor, which is exactly what a hash table cannot do.</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>Recap: three things<span class="tc">5:50</span></h2>
+      <p>To wrap up. First: hash tables drop order, so when you need order, reach for a tree or a skip list. Second: a Treap replaces balancing with random priorities, giving expected O of log n, built on split and merge. Third: a skip list stacks linked lists and flips coins, also expected O of log n, and it is the simplest to implement. And here is the thread running through all of it: randomness can replace carefully designed balancing rules. That is the deepest idea in randomized algorithms, instead of fighting bad inputs head on, make it impossible for the adversary to predict your structure.</p>
+    </section>
+
+  <footer>
+    <a href="../ch48/transcript.html">← Chapter 48</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../ch50/transcript.html">Chapter 50 →</a>
+  </footer>
+</div>
+</body>
+</html>

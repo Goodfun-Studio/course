@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 7 · Minimum Spanning Trees · Transcript</title>
+<meta name="description" content="Chapter 7 · Minimum Spanning Trees — Transcript · 12 sections · about 2 minutes.">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/en/ch07/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ Watch the animated version</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../../index.html">All courses</a>
+  </div>
+
+  <h1>Chapter 7 · Minimum Spanning Trees</h1>
+  <p class="meta">Transcript · 12 sections · about 2 minutes · 323 words</p>
+  <p class="meta">This is the full narration for the chapter. The animated version pairs the same words with pictures and a timeline — use the button below to watch and listen.</p>
+  <a class="play" href="./index.html">▶ Play this chapter (with narration)</a>
+
+  <h2 class="toc">Contents</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>The problem<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>Definition and properties<span class="tc">0:12</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>Where it is used<span class="tc">0:26</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>Borůvka<span class="tc">0:38</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>Borůvka demo<span class="tc">0:50</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>Prim<span class="tc">1:03</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>Prim demo<span class="tc">1:14</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>Kruskal<span class="tc">1:26</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>Kruskal walkthrough<span class="tc">1:35</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>Comparing the three<span class="tc">1:48</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>Complexity<span class="tc">1:59</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>Recap<span class="tc">2:08</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>The problem<span class="tc">0:00</span></h2>
+      <p>Minimum spanning tree: given a weighted undirected graph, find a tree that connects every vertex with the smallest possible total edge weight. It is the central problem of network design.</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>Definition and properties<span class="tc">0:12</span></h2>
+      <p>A spanning tree is an acyclic subgraph that touches every vertex. A minimum spanning tree makes the total weight smallest. One property matters throughout: a tree on n vertices has exactly n minus one edges.</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>Where it is used<span class="tc">0:26</span></h2>
+      <p>The applications are everywhere: laying cable, designing road networks, building communication networks. The goal is always the same — connect every node at minimum cost.</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>Borůvka<span class="tc">0:38</span></h2>
+      <p>In nineteen twenty-six, Boruvka proposed the first algorithm. The idea is simple: every connected component simultaneously picks its lightest outgoing edge. It is a parallel strategy.</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>Borůvka demo<span class="tc">0:50</span></h2>
+      <p>Watch it run. Initially each vertex is its own component. Each round, every component picks its lightest outgoing edge. Then components merge. Repeat until only one remains.</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>Prim<span class="tc">1:03</span></h2>
+      <p>In nineteen thirty, Jarnik proposed another line of thought: start from a single vertex and grow. Prim rediscovered it in nineteen fifty-seven. This is the greedy strategy.</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>Prim demo<span class="tc">1:14</span></h2>
+      <p>Start from any vertex. Each step, take the lightest edge that connects the tree to a vertex outside it. The tree grows one step at a time, until it covers every vertex.</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>Kruskal<span class="tc">1:26</span></h2>
+      <p>In nineteen fifty-six, Kruskal proposed the classic algorithm: sort the edges by weight, smallest first, and try to add them in order.</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>Kruskal walkthrough<span class="tc">1:35</span></h2>
+      <p>Everything hinges on avoiding cycles. A union-find structure tracks connectivity. If both ends of an edge are already in the same set, reject it; otherwise accept. Let's watch the whole process.</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>Comparing the three<span class="tc">1:48</span></h2>
+      <p>Each of the three has its place. Boruvka suits parallel computation. Prim suits dense graphs. Kruskal is the most intuitive, and suits sparse graphs.</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>Complexity<span class="tc">1:59</span></h2>
+      <p>With a heap, Prim runs in O of m log n. Kruskal needs a sort, O of m log m. Union-find is essentially constant time.</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>Recap<span class="tc">2:08</span></h2>
+      <p>Nicely done. You now have three classic minimum spanning tree algorithms, and they are the basic tools of graph algorithms.</p>
+    </section>
+
+  <footer>
+    <a href="../ch06/transcript.html">← Chapter 6</a>
+    <a href="../index.html">All chapters</a>
+
+  </footer>
+</div>
+</body>
+</html>

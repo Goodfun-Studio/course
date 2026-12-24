@@ -696,5 +696,58 @@ if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS, QUIZ };
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 4 章 · 约 7 分钟，有配音</p>
+    <h1>最长公共子序列：深化动态规划</h1>
+    <p class="lead">这一章分 12 节动画来讲，约 7 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 问题呈现</strong> — 最长公共子序列，简称 LCS，是字符串匹配的另一个经典问题。 它和编辑距离是一对姐妹问题，都属于动态规划的范畴。</li>
+      <li><strong>2. 具体示例</strong> — 先看一个具体例子：AGGTAB 和 GXTXAYB。 第一眼看，两个串都有 G、T、A、B 这些字母。</li>
+      <li><strong>3. 3</strong> — LCS 和编辑距离是什么关系？ 其实它们是双胞胎。</li>
+      <li><strong>4. 4</strong> — 现在定义动态规划的状态。 用 dp[i][j] 表示第一个序列的前 i 个字符，和第二个序列的前 j 个字符的 LCS 长度。</li>
+      <li><strong>5. 状态转移</strong> — 状态转移是 DP 的核心。 如果当前两个字符相同，那它一定在 LCS 里。</li>
+      <li><strong>6. 6</strong> — 画出 DP 表格。 行代表第一个序列 AGGTAB，列代表第二个序列 GXTXAYB。</li>
+      <li><strong>7. 7</strong> — 先填边界。 第一行全是零，因为空序列和任何序列的 LCS 都是零。</li>
+      <li><strong>8. 8</strong> — 现在逐格填表。 从左到右，从上到下。</li>
+      <li><strong>9. 回溯路径</strong> — 表格填完了，但还没结束。 我们知道长度是四，可具体是哪四个字母呢？</li>
+      <li><strong>10. 复杂度分析</strong> — 来算算复杂度。 表格大小是 m 乘 n，每格是常数时间，所以时间复杂度是 O(mn)。</li>
+      <li><strong>11. 应用场景</strong> — LCS 的应用非常广泛。 Git 和 SVN 的 diff 命令，核心就是 LCS。</li>
+      <li><strong>12. 总结回顾</strong> — 回顾这一章。 我们学了最长公共子序列，看到了它和编辑距离的联系。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

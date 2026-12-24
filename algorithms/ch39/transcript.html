@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第三十九章 二分图最大匹配（匈牙利算法） · 文字稿</title>
-<meta name="description" content="第三十九章 二分图最大匹配（匈牙利算法） 的完整旁白文字稿，共 12 段，约 7 分钟。可配合动画与配音一起看。">
+<meta name="description" content="第三十九章 二分图最大匹配（匈牙利算法） — 文字稿 · 共 12 段 · 约 7 分钟.">
 <link rel="canonical" href="https://course.goodfun.studio/algorithms/ch39/transcript.html">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
 <style>
@@ -48,24 +48,24 @@ footer a{color:var(--link);text-decoration:none}
   </div>
 
   <h1>第三十九章 二分图最大匹配（匈牙利算法）</h1>
-  <p class="meta">文字稿 · 共 12 段 · 约 7 分钟 · 1389 字</p>
+  <p class="meta">文字稿 · 共 12 段 · 约 7 分钟 · 1395 字</p>
   <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
   <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
 
   <h2 class="toc">目录</h2>
   <ol class="toc">
       <li><a href="#b1"><span class="no">1</span>问题引入<span class="tc">0:00</span></a></li>
-      <li><a href="#b2"><span class="no">2</span>第 2 段<span class="tc">0:31</span></a></li>
-      <li><a href="#b3"><span class="no">3</span>第 3 段<span class="tc">1:00</span></a></li>
-      <li><a href="#b4"><span class="no">4</span>第 4 段<span class="tc">1:32</span></a></li>
-      <li><a href="#b5"><span class="no">5</span>第 5 段<span class="tc">2:08</span></a></li>
-      <li><a href="#b6"><span class="no">6</span>第 6 段<span class="tc">2:43</span></a></li>
-      <li><a href="#b7"><span class="no">7</span>第 7 段<span class="tc">3:16</span></a></li>
-      <li><a href="#b8"><span class="no">8</span>时间复杂度<span class="tc">3:53</span></a></li>
-      <li><a href="#b9"><span class="no">9</span>实际应用<span class="tc">4:26</span></a></li>
-      <li><a href="#b10"><span class="no">10</span>扩展问题<span class="tc">4:58</span></a></li>
-      <li><a href="#b11"><span class="no">11</span>代码实现<span class="tc">5:31</span></a></li>
-      <li><a href="#b12"><span class="no">12</span>总结<span class="tc">6:29</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>第 2 段<span class="tc">0:32</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>第 3 段<span class="tc">1:02</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>第 4 段<span class="tc">1:35</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>第 5 段<span class="tc">2:12</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>第 6 段<span class="tc">2:48</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>第 7 段<span class="tc">3:22</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>时间复杂度<span class="tc">4:00</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>实际应用<span class="tc">4:34</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>扩展问题<span class="tc">5:10</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>代码实现<span class="tc">5:43</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>总结<span class="tc">6:42</span></a></li>
   </ol>
 
   <hr>
@@ -79,7 +79,7 @@ footer a{color:var(--link);text-decoration:none}
       <p>这就是二分图最大匹配问题。匈牙利算法可以在多项式时间内解决它。</p>
     </section>
     <section id="b2">
-      <h2><span class="no">2</span>第 2 段<span class="tc">0:31</span></h2>
+      <h2><span class="no">2</span>第 2 段<span class="tc">0:32</span></h2>
       <p>先看二分图的定义。图的顶点可以分成两个集合。</p>
       <p>左边叫U集合，右边叫V集合。所有边都连接U和V之间的顶点。</p>
       <p>U内部没有边，V内部也没有边。这就是二分图。</p>
@@ -87,7 +87,7 @@ footer a{color:var(--link);text-decoration:none}
       <p>最大匹配就是边数最多的匹配。如果所有顶点都被匹配了，叫完美匹配。</p>
     </section>
     <section id="b3">
-      <h2><span class="no">3</span>第 3 段<span class="tc">1:00</span></h2>
+      <h2><span class="no">3</span>第 3 段<span class="tc">1:02</span></h2>
       <p>关键概念是交替路和增广路。交替路是一条路径。</p>
       <p>路径上的边交替出现在匹配内和匹配外。比如第一条边不在匹配中，第二条在。</p>
       <p>第三条不在，第四条在，依此类推。增广路是特殊的交替路。</p>
@@ -95,7 +95,7 @@ footer a{color:var(--link);text-decoration:none}
       <p>这意味着匹配外的边比匹配内的边多一条。增广路是算法的核心。</p>
     </section>
     <section id="b4">
-      <h2><span class="no">4</span>第 4 段<span class="tc">1:32</span></h2>
+      <h2><span class="no">4</span>第 4 段<span class="tc">1:35</span></h2>
       <p>看增广路的动画演示。初始匹配为空，所有边都是灰色。</p>
       <p>左边有三个工人A、B、C。右边有三个任务1、2、3。</p>
       <p>A可以做任务1和2。B可以做任务1。</p>
@@ -105,7 +105,7 @@ footer a{color:var(--link);text-decoration:none}
       <p>匹配数从0变成1。</p>
     </section>
     <section id="b5">
-      <h2><span class="no">5</span>第 5 段<span class="tc">2:08</span></h2>
+      <h2><span class="no">5</span>第 5 段<span class="tc">2:12</span></h2>
       <p>第二轮从B开始。B只能到任务1。</p>
       <p>但1已经被A匹配了。不过我们可以继续尝试。</p>
       <p>从1走匹配边回到A。A可以走未匹配边到2。</p>
@@ -115,7 +115,7 @@ footer a{color:var(--link);text-decoration:none}
       <p>这就是增广的魔力。通过重新分配，增加了匹配数。</p>
     </section>
     <section id="b6">
-      <h2><span class="no">6</span>第 6 段<span class="tc">2:43</span></h2>
+      <h2><span class="no">6</span>第 6 段<span class="tc">2:48</span></h2>
       <p>第三轮从C开始。C可以到任务2或3。</p>
       <p>先试任务2。但2已经被A匹配了。</p>
       <p>从2走匹配边回到A。A已经没有其他未匹配的出边了。</p>
@@ -125,7 +125,7 @@ footer a{color:var(--link);text-decoration:none}
       <p>现在所有顶点都被匹配了。这是完美匹配。</p>
     </section>
     <section id="b7">
-      <h2><span class="no">7</span>第 7 段<span class="tc">3:16</span></h2>
+      <h2><span class="no">7</span>第 7 段<span class="tc">3:22</span></h2>
       <p>匈牙利算法的伪代码很简洁。初始化匹配为空集。</p>
       <p>对左边的每个顶点u。调用DFS尝试找增广路。</p>
       <p>DFS函数接收当前顶点u。遍历u的所有邻接顶点v。</p>
@@ -135,7 +135,7 @@ footer a{color:var(--link);text-decoration:none}
       <p>主循环结束后，matchU和matchV记录了最大匹配。</p>
     </section>
     <section id="b8">
-      <h2><span class="no">8</span>时间复杂度<span class="tc">3:53</span></h2>
+      <h2><span class="no">8</span>时间复杂度<span class="tc">4:00</span></h2>
       <p>时间复杂度是O(VE)。V是顶点数，E是边数。</p>
       <p>外层循环遍历左边的顶点，最多V次。每次DFS最多访问所有边，O(E)。</p>
       <p>所以总共O(VE)。如果用更高级的数据结构。</p>
@@ -143,17 +143,17 @@ footer a{color:var(--link);text-decoration:none}
       <p>空间复杂度是O(V)。需要记录匹配关系和访问标记。</p>
     </section>
     <section id="b9">
-      <h2><span class="no">9</span>实际应用<span class="tc">4:26</span></h2>
+      <h2><span class="no">9</span>实际应用<span class="tc">4:34</span></h2>
       <p>二分图匹配有很多实际应用。任务分配。</p>
       <p>把员工分配给项目，把教师分配给课程。求职匹配。</p>
       <p>求职者和职位的双向匹配。婚配问题。</p>
-      <p>这是经典的稳定婚配，匈牙利算法是基础。网络流。</p>
+      <p>稳定婚配由 Gale-Shapley 算法解决，和匈牙利算法是两个不同的问题。网络流。</p>
       <p>最大匹配是最大流问题的特殊情况。图像识别。</p>
       <p>特征点匹配可以用二分图建模。拼车系统。</p>
       <p>司机和乘客的匹配。</p>
     </section>
     <section id="b10">
-      <h2><span class="no">10</span>扩展问题<span class="tc">4:58</span></h2>
+      <h2><span class="no">10</span>扩展问题<span class="tc">5:10</span></h2>
       <p>还有一些扩展问题。带权二分图最大匹配。</p>
       <p>每条边有权重，求权重和最大的匹配。用KM算法，Kuhn-Munkres算法。</p>
       <p>也叫匈牙利算法的加权版。时间复杂度是O(V立方)。</p>
@@ -162,7 +162,7 @@ footer a{color:var(--link);text-decoration:none}
       <p>左边的顶点一个个到达，要实时决策。这是在线算法的研究领域。</p>
     </section>
     <section id="b11">
-      <h2><span class="no">11</span>代码实现<span class="tc">5:31</span></h2>
+      <h2><span class="no">11</span>代码实现<span class="tc">5:43</span></h2>
       <p>看一个简单的代码实现。定义邻接表存储二分图。</p>
       <p>leftU是左边顶点的邻接列表。matchU记录左边顶点的匹配对象。</p>
       <p>matchV记录右边顶点的匹配对象。初始化为负1表示未匹配。</p>
@@ -176,7 +176,7 @@ footer a{color:var(--link);text-decoration:none}
       <p>这就是最大匹配数。</p>
     </section>
     <section id="b12">
-      <h2><span class="no">12</span>总结<span class="tc">6:29</span></h2>
+      <h2><span class="no">12</span>总结<span class="tc">6:42</span></h2>
       <p>总结一下二分图最大匹配。二分图的顶点分成两个集合。</p>
       <p>匹配是边的子集，每个顶点最多一条边。增广路是核心概念。</p>
       <p>起点终点都未匹配的交替路。匈牙利算法用DFS找增广路。</p>

@@ -46,7 +46,17 @@ for ch in "${CHS[@]}"; do
   case "$v" in *"不达标 0"*) ;; *) fail=1;; esac
   case "$d" in *" 0") ;; *) fail=1;; esac
   case "$a" in *"OVERLAP 0") ;; *) fail=1;; esac
+
+  # ④ SEO 静态面：文字稿 + <noscript> 正文 + 目录/sitemap。
+  #    必须放在「装配」之后 —— build-en-chapter.js 会重写 index.html，
+  #    在它之前注入的 <noscript> 会被冲掉。
+  node algorithms/scripts/build-transcripts.js "en/$ch" >/dev/null 2>&1
+  node algorithms/scripts/build-chapter-noscript.js "en/$ch" >/dev/null 2>&1
 done
+
+node algorithms/en/build_index.py >/dev/null 2>&1
+node algorithms/scripts/build-course-seo.js >/dev/null 2>&1
+echo "  ✓ 文字稿 / noscript 正文 / 目录 / sitemap 已刷新"
 
 echo "=============================================================="
 [ $fail -eq 0 ] && echo "全部通过 ✓" || echo "有失败项，见上 ✗"

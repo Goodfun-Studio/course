@@ -1025,5 +1025,58 @@ boot();
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 19 章 · 约 10 分钟，有配音</p>
+    <h1>并查集（Union-Find）</h1>
+    <p class="lead">这一章分 13 节动画来讲，约 10 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 问题引入</strong> — 并查集，英文叫 Union-Find，是一种优雅而高效的数据结构。 它专门用来处理动态连通性问题。</li>
+      <li><strong>2. 核心操作</strong> — 并查集支持三个核心操作。 第一个是 find(x)，查找 x 所属的集合代表元。</li>
+      <li><strong>3. 朴素实现</strong> — 最简单的实现是用数组。 每个元素存一个 id，相同 id 的元素属于同一个集合。</li>
+      <li><strong>4. 树形结构</strong> — 更好的方法是用树形结构。 每个集合是一棵树，树根是代表元。</li>
+      <li><strong>5. 路径压缩动画</strong> — 第一个优化叫路径压缩。 在查找操作时，我们沿着路径向上找根节点。</li>
+      <li><strong>6. 按秩合并动画</strong> — 第二个优化叫按秩合并。 秩是对树高度的一个估计。</li>
+      <li><strong>7. 完整实现</strong> — 现在看完整的实现。 初始化时，每个元素的父节点是自己，秩是 0。</li>
+      <li><strong>8. 复杂度分析</strong> — 分析一下时间复杂度。 如果只用路径压缩，不用按秩合并，均摊时间是 O(log n)。</li>
+      <li><strong>9. Kruskal 最小生成树</strong> — 并查集最经典的应用是 Kruskal 最小生成树算法。 给定一个带权无向图，找一棵树连接所有顶点，使得边权之和最小。</li>
+      <li><strong>10. 连通分量统计</strong> — 并查集的第二个应用是统计连通分量。 给定一个图，统计有多少个连通分量。</li>
+      <li><strong>11. 应用场景</strong> — 并查集还有很多其他应用。 社交网络中，判断两个人是否在同一个朋友圈。</li>
+      <li><strong>12. 并查集变体</strong> — 并查集还有一些变体。 带权并查集可以维护每个节点到根的距离或关系。</li>
+      <li><strong>13. 总结</strong> — 并查集是一个简单而强大的数据结构。 它用树形结构表示集合，支持快速查找和合并。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

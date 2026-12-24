@@ -1456,5 +1456,60 @@ boot();
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 25 章 · 约 13 分钟，有配音</p>
+    <h1>线段树 Segment Tree</h1>
+    <p class="lead">这一章分 15 节动画来讲，约 13 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 引入</strong> — 数组的区间操作是经典问题！ 区间求和、区间最值、区间更新， 朴素方法要么查询O(n)，要么更新O(n)。</li>
+      <li><strong>2. 问题场景</strong> — 问题场景： 给定数组，支持两种操作： 区间查询：求某个区间的和或最值。 单点或区间更新：修改某个或某些元素。</li>
+      <li><strong>3. 线段树结构</strong> — 线段树是完全二叉树！ 每个节点存储一个区间的信息。</li>
+      <li><strong>4. 4</strong> — 构建线段树的过程： 使用数组[1, 3, 5, 7, 9, 11]演示。 采用自底向上的方法， 从叶子节点开始构建！</li>
+      <li><strong>5. 5</strong> — 构建动画开始！ 先创建叶子层：每个元素一个节点。</li>
+      <li><strong>6. 6</strong> — 区间查询的策略： 要查询区间[2, 5]的和。 从根节点开始递归： 如果当前节点区间完全包含在目标区间内，直接返回该节点的值。</li>
+      <li><strong>7. 7</strong> — 查询动画开始！ 查询[2, 5]的和。</li>
+      <li><strong>8. 8</strong> — 单点更新很简单！ 要修改位置i的值， 从根节点开始向下找到对应叶子， 修改叶子节点的值， 然后向上回溯更新所有祖先节点！</li>
+      <li><strong>9. 9</strong> — 区间更新的挑战： 如果要给区间[l, r]的所有元素都加上x， 朴素方法需要更新O(n)个叶子节点。</li>
+      <li><strong>10. 10</strong> — 懒惰标记示例： 给区间[1, 4]的元素都加2。 找到覆盖[1, 4]的最少节点集合。</li>
+      <li><strong>11. 算法实现</strong> — 算法实现技巧： 用数组模拟完全二叉树。 节点i的左儿子是2i加1，右儿子是2i加2。</li>
+      <li><strong>12. 复杂度分析</strong> — 复杂度分析总结： 构建：O(n)时间，自底向上一次遍历。 查询：O(log n)，最多访问4倍log n个节点。</li>
+      <li><strong>13. 应用场景</strong> — 应用场景非常广泛！ 动态RMQ：Range Minimum/Maximum Query， 在线算法：实时处理查询和更新。</li>
+      <li><strong>14. 14</strong> — 线段树 vs 树状数组： 功能：线段树更强大，支持任意区间操作和懒惰标记。 树状数组只能处理前缀和类问题。</li>
+      <li><strong>15. 总结</strong> — 总结线段树Segment Tree： 完全二叉树维护区间信息。 构建O(n)，查询更新O(log n)。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

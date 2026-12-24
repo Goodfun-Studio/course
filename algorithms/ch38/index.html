@@ -747,5 +747,57 @@ boot();
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 38 章 · 约 10 分钟，有配音</p>
+    <h1>布隆过滤器（Bloom Filter）</h1>
+    <p class="lead">这一章分 12 节动画来讲，约 10 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 问题引入</strong> — 想象你是一个网站管理员，要拦截百万恶意网址。 用哈希表存储，需要几百兆内存。</li>
+      <li><strong>2. 问题定义</strong> — 先看看需要解决什么问题。 传统的哈希表或集合，查询是百分之百准确的。</li>
+      <li><strong>3. 数据结构</strong> — 布隆过滤器由两部分组成。 第一部分是一个位数组。</li>
+      <li><strong>4. 4</strong> — 看插入操作的动画演示。 假设我们要插入字符串apple。</li>
+      <li><strong>5. 5</strong> — 再看查询操作。 位数组现在的状态是：位置3、7、12是1，其他是0。</li>
+      <li><strong>6. 6</strong> — 误判率是如何计算的？ 误判的定义是：元素未插入，但所有哈希位置都是1。</li>
+      <li><strong>7. 参数选择示例</strong> — 看几个参数配置的例子。 假设要存储1亿个URL，容忍1%的误判率。</li>
+      <li><strong>8. 应用场景</strong> — 布隆过滤器在工程中有很多应用。 Redis缓存穿透防护。</li>
+      <li><strong>9. 9</strong> — 总结一下优缺点。 优点是空间效率极高。</li>
+      <li><strong>10. 变体和改进</strong> — 布隆过滤器有一些改进变体。 Counting Bloom Filter，计数型布隆过滤器。</li>
+      <li><strong>11. 代码实现</strong> — 看一个简单的代码实现。 定义一个BloomFilter类。</li>
+      <li><strong>12. 总结</strong> — 总结一下布隆过滤器。 它由位数组加多个哈希函数组成。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

@@ -533,5 +533,56 @@ boot();
 </script>
 <script src="../../analytics-config.js"></script>
 <script src="../../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.8 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">Chapter 49 · about 7 minutes, with narration</p>
+    <h1>Treap &amp; Skip Lists</h1>
+    <p class="lead">This chapter walks through the idea in 11 animated sections, about 7 minutes in all. Here is what each section covers.</p>
+    <h2>In this chapter</h2>
+    <ul>
+      <li><strong>1. Hash tables lost order</strong> — Last chapter we got lookups down to O(1) on average with hash tables, but we threw away one thing: order.</li>
+      <li><strong>2. Treap = Tree + Heap</strong> — Start with the Treap. The name is two words welded together: tree and heap.</li>
+      <li><strong>3. Why random priority is enough</strong> — Why is that combination useful? Look at the shape of the tree.</li>
+      <li><strong>4. Insert: BST insert + sift-up</strong> — How does insertion work? Two steps.</li>
+      <li><strong>5. split and merge: the core of Treap</strong> — Where a Treap really shines is in two primitives: split and merge.</li>
+      <li><strong>6. Deletion and its limits</strong> — Deletion is just as easy. One way is to rotate down: repeatedly swap the node with whichever child has the higher priority, until it becomes a leaf …</li>
+      <li><strong>7. Skip list: layered links</strong> — The second route is the skip list, introduced by Pugh in 1989.</li>
+      <li><strong>8. Search: go right while you can</strong> — How does search work? Start at the head of the top level.</li>
+      <li><strong>9. Insert, delete, and why it gets adopted</strong> — Insertion and deletion follow naturally.</li>
+      <li><strong>10. Choosing among the three</strong> — Let's put the three structures side by side.</li>
+      <li><strong>11. Recap: three things</strong> — To wrap up. First: hash tables drop order, so when you need order, reach for a tree or a skip list.</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">Full transcript (plain text, searchable, copyable)</a>
+      <a href="index.html">Watch the animated version (with narration and captions)</a>
+      <a href="../index.html">Back to all chapters</a>
+    </div>
+    <p class="note">JavaScript is disabled in this browser, so this static text is shown instead. With JavaScript on, this chapter is an animated lesson with narration that draws the same ideas step by step.</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

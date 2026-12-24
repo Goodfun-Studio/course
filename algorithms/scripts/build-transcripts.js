@@ -15,6 +15,22 @@ const path = require('path');
 
 const ROOT = '/Users/ivywu/course/algorithms';
 const only = process.argv.slice(2);
+// en/chNN → 英文版（读 audio/en + narration.en.json，标签与 lang 都换英文）
+const isEn = ch => ch.startsWith('en/');
+const L10N = {
+  zh: { lang: 'zh-Hans', kicker: '文字稿', backAnim: '▶ 看动画版', catalog: '课程目录', all: '全部课程',
+        toc: '目录', play: '▶ 播放本章（含配音）',
+        meta1: (n, m) => `文字稿 · 共 ${n} 段 · 约 ${m} 分钟`,
+        tip: '这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。',
+        prev: n => `← 第 ${n} 章`, next: n => `第 ${n} 章 →`,
+        font: '"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif' },
+  en: { lang: 'en', kicker: 'Transcript', backAnim: '▶ Watch the animated version', catalog: 'All chapters', all: 'All courses',
+        toc: 'Contents', play: '▶ Play this chapter (with narration)',
+        meta1: (n, m) => `Transcript · ${n} sections · about ${m} minutes`,
+        tip: 'This is the full narration for the chapter. The animated version pairs the same words with pictures and a timeline — use the button below to watch and listen.',
+        prev: n => `← Chapter ${n}`, next: n => `Chapter ${n} →`,
+        font: 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif' },
+};
 
 /* ---------- 读取：beat 标题 ---------- */
 function readBeatTitles(src) {   // 传的是 index.html 的源码文本，不是路径
@@ -52,6 +68,7 @@ function fromNarration(file) {
     const d = JSON.parse(fs.readFileSync(file, 'utf8'));
     const out = {};
     for (const [k, v] of Object.entries(d)) {
+      if (k.startsWith('__')) continue;   // __title / __minutes 是元数据，不是一段旁白
       const t = Array.isArray(v) ? v.filter(x => typeof x === 'string').join(' ') : String(v);
       out[k] = norm(t);
     }
@@ -83,12 +100,18 @@ function toParagraphs(text, per = 2) {
   return paras.length ? paras : [text];
 }
 
+const countUnits = (text, en) => en
+  ? (String(text).match(/[A-Za-z0-9’'-]+/g) || []).length
+  : (String(text).match(/[\u4e00-\u9fff]/g) || []).length;
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const mmss = s => { const t = Math.round(s); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 
 /* ---------- 生成一页 ---------- */
 function build(ch) {
   const dir = path.join(ROOT, ch);
+  const en = isEn(ch);
+  const L = en ? L10N.en : L10N.zh;
+  const pad2 = n => String(n).padStart(2, '0');
   const idx = path.join(dir, 'index.html');
   if (!fs.existsSync(idx)) return { skip: 'no index.html' };
 
@@ -98,11 +121,11 @@ function build(ch) {
   const found = readBeatTitles(src);
   const titleById = Object.fromEntries(found.map(b => [b.id, b.title]));
 
-  const tl = readTimings(path.join(dir, 'audio', 'zh', 'timings.js'));
-  const nar = fromNarration(path.join(dir, 'narration.zh.json'));
+  const tl = readTimings(path.join(dir, 'audio', en ? 'en' : 'zh', 'timings.js'));
+  const nar = fromNarration(path.join(dir, en ? 'narration.en.json' : 'narration.zh.json'));
 
   // 旁白 JSON 的 key 顺序就是实际录音顺序，作为 beat 列表的权威来源
-  const beats = nar ? Object.keys(nar).map((id, i) => ({ id, title: titleById[id] || ('第 ' + (i + 1) + ' 段') }))
+  const beats = nar ? Object.keys(nar).map((id, i) => ({ id, title: titleById[id] || (en ? 'Part ' + (i + 1) : '第 ' + (i + 1) + ' 段') }))
                     : found;
   if (!beats.length) return { skip: 'no beats parsed' };
 
@@ -115,7 +138,7 @@ function build(ch) {
       const dur = tl && tl[b.id] ? tl[b.id].dur : 0;
       blocks.push({ ...b, text, at: cursor, dur });
       cursor += dur; totalDur += dur;
-      cnTotal += (text.match(/[\u4e00-\u9fff]/g) || []).length;
+      cnTotal += countUnits(text, en);
     }
   } else {
     // 兜底：把 index.html 里的中文串按顺序平均分配给各 beat（没有可靠分段，就按顺序铺）
@@ -128,14 +151,17 @@ function build(ch) {
       const dur = tl && tl[b.id] ? tl[b.id].dur : 0;
       blocks.push({ ...b, text: chunks[i] || '', at: cursor, dur });
       cursor += dur; totalDur += dur;
-      cnTotal += (chunks[i].match(/[\u4e00-\u9fff]/g) || []).length;
+      cnTotal += countUnits(chunks[i], en);
     });
   }
 
   const prev = +chapterNo - 1, next = +chapterNo + 1;
-  const pad = n => String(n).padStart(2, '0');
-  const hasPrev = fs.existsSync(path.join(ROOT, 'ch' + pad(prev), 'index.html'));
-  const hasNext = fs.existsSync(path.join(ROOT, 'ch' + pad(next), 'index.html'));
+  const pad = pad2;
+  const sib = n => en ? path.join(ROOT, 'en', 'ch' + pad(n), 'index.html') : path.join(ROOT, 'ch' + pad(n), 'index.html');
+  const sibUrl = n => (en ? '' : '') + '../ch' + pad(n) + '/transcript.html';
+  const hasPrev = fs.existsSync(sib(prev));
+  const hasNext = fs.existsSync(sib(next));
+  const cnTotal2 = cnTotal;
 
   const toc = blocks.map((b, i) =>
     `      <li><a href="#b${i + 1}"><span class="no">${i + 1}</span>${esc(b.title)}<span class="tc">${mmss(b.at)}</span></a></li>`
@@ -150,19 +176,19 @@ ${paras.map(p => `      <p>${esc(p)}</p>`).join('\n')}
   }).join('\n');
 
   const html = `<!doctype html>
-<html lang="zh-Hans">
+<html lang="${L.lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(h1)} · 文字稿</title>
-<meta name="description" content="${esc(h1)} 的完整旁白文字稿，共 ${beats.length} 段，约 ${Math.round(totalDur / 60)} 分钟。可配合动画与配音一起看。">
+<title>${esc(h1)} · ${L.kicker}</title>
+<meta name="description" content="${esc(h1)} — ${L.meta1(beats.length, Math.round(totalDur / 60))}.">
 <link rel="canonical" href="https://course.goodfun.studio/algorithms/${ch}/transcript.html">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
 <style>
 :root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--chalk);
-  font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  font:17px/1.85 ${L.font};
   -webkit-font-smoothing:antialiased}
 .wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
 .nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
@@ -193,17 +219,17 @@ footer a{color:var(--link);text-decoration:none}
 <body>
 <div class="wrap">
   <div class="nav">
-    <a href="./index.html">▶ 看动画版</a>
-    <a href="../index.html">课程目录</a>
-    <a href="../../index.html">全部课程</a>
+    <a href="./index.html">${L.backAnim}</a>
+    <a href="../index.html">${L.catalog}</a>
+    <a href="../../index.html">${L.all}</a>
   </div>
 
   <h1>${esc(h1)}</h1>
-  <p class="meta">文字稿 · 共 ${beats.length} 段 · 约 ${Math.round(totalDur / 60)} 分钟 · ${cnTotal} 字</p>
-  <p class="meta">这是本章的完整旁白。动画版把同样的内容配了图和时间轴，想边看边听就点下面这个按钮。</p>
-  <a class="play" href="./index.html">▶ 播放本章（含配音）</a>
+  <p class="meta">${L.meta1(beats.length, Math.round(totalDur / 60))}${en ? ` · ${cnTotal} words` : ` · ${cnTotal} 字`}</p>
+  <p class="meta">${L.tip}</p>
+  <a class="play" href="./index.html">${L.play}</a>
 
-  <h2 class="toc">目录</h2>
+  <h2 class="toc">${L.toc}</h2>
   <ol class="toc">
 ${toc}
   </ol>
@@ -213,9 +239,9 @@ ${toc}
 ${body}
 
   <footer>
-${hasPrev ? `    <a href="../ch${pad(prev)}/transcript.html">← 第 ${prev} 章</a>` : ''}
-    <a href="../index.html">课程目录</a>
-${hasNext ? `    <a href="../ch${pad(next)}/transcript.html">第 ${next} 章 →</a>` : ''}
+${hasPrev ? `    <a href="${sibUrl(prev)}">${L.prev(prev)}</a>` : ''}
+    <a href="../index.html">${L.catalog}</a>
+${hasNext ? `    <a href="${sibUrl(next)}">${L.next(next)}</a>` : ''}
   </footer>
 </div>
 </body>
@@ -227,9 +253,13 @@ ${hasNext ? `    <a href="../ch${pad(next)}/transcript.html">第 ${next} 章 →
 }
 
 /* ---------- 主流程 ---------- */
-const chapters = only.length ? only : fs.readdirSync(ROOT)
-  .filter(d => /^ch\d+$/.test(d) && fs.statSync(path.join(ROOT, d)).isDirectory())
-  .sort((a, b) => +a.slice(2) - +b.slice(2));
+const chapters = only.length ? only : [
+  ...fs.readdirSync(ROOT).filter(d => /^ch\d+$/.test(d) && fs.statSync(path.join(ROOT, d)).isDirectory())
+    .sort((a, b) => +a.slice(2) - +b.slice(2)),
+  ...(fs.existsSync(path.join(ROOT, 'en')) ? fs.readdirSync(path.join(ROOT, 'en'))
+    .filter(d => /^ch\d+$/.test(d) && fs.existsSync(path.join(ROOT, 'en', d, 'index.html')))
+    .sort((a, b) => +a.slice(2) - +b.slice(2)).map(d => 'en/' + d) : []),
+];
 
 let ok = 0, sumCn = 0;
 for (const ch of chapters) {

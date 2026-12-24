@@ -767,5 +767,58 @@ if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 33 章 · 约 14 分钟，有配音</p>
+    <h1>后缀数组</h1>
+    <p class="lead">这一章分 13 节动画来讲，约 14 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 问题引入</strong> — 后缀数组，这是一种高效的字符串数据结构，在计算机科学和生物信息学中有着广泛应用。</li>
+      <li><strong>2. 后缀的定义</strong> — 首先我们要理解什么是后缀。 后缀的定义很简单，就是从字符串中某个位置开始，一直到字符串末尾的子串。</li>
+      <li><strong>3. 后缀数组定义</strong> — 那么什么是后缀数组呢？ 后缀数组的定义是，将所有后缀按照字典序排序后，记录每个后缀的起始位置索引，得到的数组就叫后缀数组。</li>
+      <li><strong>4. banana 示例</strong> — 让我们用 banana 这个经典例子来演示。 首先标记每个字符的索引，从零到五，对应字符 b、a、n、a、n、a。</li>
+      <li><strong>5. 后缀数组构建动画</strong> — 现在我们来看构建后缀数组的完整过程，从 banana 到排序后的后缀索引数组。 左边显示的是未排序的后缀列表，按照原始位置顺序。</li>
+      <li><strong>6. 朴素构建方法</strong> — 最直观的构建方法是朴素算法，思路很简单，就是直接排序所有后缀。 具体步骤如下。</li>
+      <li><strong>7. 倍增算法优化</strong> — 倍增算法是一种更高效的构建方法，它的核心思想是利用前一轮已经排好序的结果，来加速下一轮的排序。</li>
+      <li><strong>8. LCP 数组定义</strong> — 接下来介绍 LCP 数组，这是后缀数组的重要伴侣。 LCP 是 Longest Common Prefix 的缩写，意思是最长公共前缀。</li>
+      <li><strong>9. LCP 计算动画</strong> — 现在我们来详细演示 LCP 数组的计算过程，看看 banana 的每一对相邻后缀。</li>
+      <li><strong>10. LCP 高效算法</strong> — 计算 LCP 数组最高效的方法是 Kasai 算法，它能在线性时间内完成。 如果使用朴素方法，逐对比较每一对相邻后缀，每次比较可能需要 O(n) 的时间，总共 n 对，所以时间复杂度是 O(n 平方)，这还是太慢了。</li>
+      <li><strong>11. 应用场景</strong> — 后缀数组有着非常广泛的应用，让我们来看几个典型场景。 第一个应用是字符串搜索。</li>
+      <li><strong>12. 与后缀树对比</strong> — 最后我们来对比一下后缀数组和后缀树这两种数据结构。 首先看后缀树，它的空间复杂度是 O(n)，但实际占用的内存是字符串长度的十到二十倍，因为每个节点需要存储多个指针和标签。</li>
+      <li><strong>13. 总结</strong> — 好，我们来总结一下后缀数组这个重要的数据结构。 第一，后缀数组是将所有后缀按字典序排序后得到的索引数组，它是后缀树的空间高效替代方案。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

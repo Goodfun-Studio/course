@@ -1072,5 +1072,59 @@ if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 21 章 · 约 11 分钟，有配音</p>
+    <h1>字典树（Trie）</h1>
+    <p class="lead">这一章分 14 节动画来讲，约 11 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 问题引入</strong> — 字典树，英文叫 Trie，是一种专门用于字符串处理的树形数据结构。 想象你在用搜索引擎，刚输入几个字母，下面就弹出一堆补全建议。</li>
+      <li><strong>2. 字典树结构</strong> — 字典树是一棵多叉树，每条边代表一个字符。 从根到某个节点的路径，拼起来就是一个字符串。</li>
+      <li><strong>3. 三个核心操作</strong> — 字典树支持三个核心操作。 第一个是 insert(word)，插入一个单词。</li>
+      <li><strong>4. 插入操作演示</strong> — 看插入操作的动画演示。 我们依次插入五个单词：apple、app、application、apply、banana。</li>
+      <li><strong>5. 搜索操作演示</strong> — 看搜索操作的动画演示。 先搜索 apple，从根节点开始，依次走 a → p → p → l → e。</li>
+      <li><strong>6. 代码实现</strong> — 看代码实现。 先定义节点类，每个节点有一个 children 映射，存储子节点。</li>
+      <li><strong>7. 复杂度分析</strong> — 分析一下时间复杂度。 插入操作需要遍历单词的每个字符，时间是 O(m)，m 是单词长度。</li>
+      <li><strong>8. 空间优化</strong> — 字典树有一些优化技巧。 普通字典树每个节点可能有很多空指针，浪费空间。</li>
+      <li><strong>9. 应用：自动补全</strong> — 字典树最常见的应用是自动补全。 用户输入前缀，系统返回所有以这个前缀开头的单词。</li>
+      <li><strong>10. 应用：拼写检查</strong> — 字典树的第二个应用是拼写检查。 用户输入一个单词，系统提示可能的正确拼写。</li>
+      <li><strong>11. 更多应用场景</strong> — 字典树还有很多其他应用。 IP 路由表用压缩字典树存储 IP 地址前缀，快速查找路由。</li>
+      <li><strong>12. Trie vs 哈希表</strong> — 字典树和哈希表都能存储字符串，有什么区别？ 哈希表的插入和查找都是 O(1) 平均时间，但不支持前缀操作。</li>
+      <li><strong>13. 高级变体</strong> — 字典树还有一些高级变体。 后缀树可以在 O(m) 时间内查找任意子串。</li>
+      <li><strong>14. 总结</strong> — 字典树是处理字符串的强大工具。 它用树形结构存储字符串，共享公共前缀。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

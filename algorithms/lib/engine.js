@@ -20,7 +20,7 @@ const TRANSLATIONS = {
     soundFailed: 'Sound could not play. The lesson continues with the on-screen text.',
     startLesson: 'Start lesson', startFilm: 'Play', aboutMinutesFilm: 'About {n} minutes, with sound.', coverKeys: 'Press {space} to start, {help} for shortcuts.', spaceKey: 'Space',
     chapterNumber: 'Chapter {n}', aboutMinutes: 'About {n} minutes, with sound and quick checks.',
-    allChapters: 'All chapters', playLabel: 'Play or pause (space)', backLabel: 'Previous step (left arrow)', restartLabel: 'Restart lesson',
+    allChapters: 'All chapters', transcript: 'Transcript', coverTranscript: 'Read the full transcript →', playLabel: 'Play or pause (space)', backLabel: 'Previous step (left arrow)', restartLabel: 'Restart lesson',
     checksInLesson: 'Quick checks and practice are in the interactive lesson.',
     volumeLabel: 'Adjust volume', volumeTitle: 'Volume (0 = muted)', volumeSlider: 'Volume',
     helpLabel: 'Keyboard shortcuts (?)', speedLabel: 'Playback speed (< and >)', captionsLabel: 'Captions (C)', fullScreenLabel: 'Full screen', goToStep: 'Go to step {n}: {title}',
@@ -92,7 +92,7 @@ const TRANSLATIONS = {
     soundFailed: '声音无法播放。课程将借助屏幕上的文字继续。',
     startLesson: '开始上课', startFilm: '播放', aboutMinutesFilm: '约 {n} 分钟，有配音。', coverKeys: '按 {space} 开始，按 {help} 查看快捷键。', spaceKey: '空格',
     chapterNumber: '第 {n} 章', aboutMinutes: '约 {n} 分钟，含配音和随堂小测。',
-    allChapters: '全部章节', playLabel: '播放或暂停（空格）', backLabel: '上一步（左方向键）', restartLabel: '重新开始本课',
+    allChapters: '全部章节', transcript: '文字稿', coverTranscript: '读全文文字稿 →', playLabel: '播放或暂停（空格）', backLabel: '上一步（左方向键）', restartLabel: '重新开始本课',
     checksInLesson: '小测验和练习在互动课程里。',
     volumeLabel: '调节音量', volumeTitle: '音量（0 为静音）', volumeSlider: '音量',
     helpLabel: '键盘快捷键（?）', speedLabel: '播放速度（< 和 >）', captionsLabel: '字幕（C）', fullScreenLabel: '全屏', goToStep: '跳到第 {n} 步：{title}',
@@ -213,10 +213,12 @@ document.body.insertAdjacentHTML('afterbegin', `<div id="frame">
     <span class="go"><svg width="24" height="24" viewBox="0 0 18 18"><path d="M3 1.5v15l13-7.5z" fill="currentColor"/></svg><span id="coverGo">${translate('startLesson')}</span></span>
     <small><span id="coverMeta"></span> ${translate('coverKeys', { space: `<kbd>${translate('spaceKey')}</kbd>`, help: '<kbd>?</kbd>' })}</small>
   </div></button>
+  <a class="cover-tr" id="coverTr" href="transcript.html">${translate('coverTranscript')}</a>
   <div id="bar">
     <a class="icon" id="bHome" href="../index.html" aria-label="${translate('allChapters')}" title="${translate('allChapters')}">
       <svg viewBox="0 0 18 18"><path d="M2 2h6v6H2zM10 2h6v6h-6zM2 10h6v6H2zM10 10h6v6h-6z"/></svg>
     </a>
+    <a class="bar-link" id="bText" href="transcript.html" aria-label="${translate('transcript')}" title="${translate('transcript')}">${translate('transcript')}</a>
     <button class="icon" id="bPlay" aria-label="${translate('playLabel')}">
       <svg class="i-play" viewBox="0 0 18 18"><path d="M4 2v14l12-7z"/></svg>
       <svg class="i-pause" viewBox="0 0 18 18"><path d="M3.5 2h4v14h-4zM10.5 2h4v14h-4z"/></svg>
@@ -1571,6 +1573,7 @@ function setCaptions(on, save = true) {
 setCaptions(captions, false);   // only the reader's own choice is stored, so a book can still pick the first-time default
 function hideCover() {
   P.started = true; $('cover').hidden = true;
+  const ct = $('coverTr'); if (ct) ct.hidden = true;
   // a question that ?beat=N opened before the start (its box waited unfocused, so Space started) now takes the typing
   if (BEATS[P.i].ask) $('ui').querySelector('input.box:not(:disabled)')?.focus({ preventScroll: true });
 }
@@ -1687,6 +1690,7 @@ function boot() {
   const qs = new URLSearchParams(location.search);
   if (qs.has('beat')) {
     $('cover').hidden = true;
+    const ct2 = $('coverTr'); if (ct2) ct2.hidden = true;
     seek(Math.max(0, Math.min(BEATS.length - 1, qs.get('beat') | 0)), false);
     P.t = +(qs.get('t') || 0);
     evalTo(P.t);

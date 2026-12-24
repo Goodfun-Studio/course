@@ -800,5 +800,56 @@ if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 10 章 · 约 11 分钟，有配音</p>
+    <h1>归并排序：分治思想的典范</h1>
+    <p class="lead">这一章分 11 节动画来讲，约 11 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 归并排序简介</strong> — 归并排序是一种基于分治思想的排序算法，由约翰·冯·诺伊曼在1945年发明。 它将数组分成两半，递归排序后再合并，保证了O(n log n)的时间复杂度。</li>
+      <li><strong>2. 快速排序的局限</strong> — 快速排序虽然平均性能优秀，但在最坏情况下会退化到O(n²)。 而归并排序能保证任何情况下都是O(n log n)，且是稳定排序，适用于链表和外部排序。</li>
+      <li><strong>3. 分治思想</strong> — 分治思想包含三个步骤：分，将问题分成更小的子问题；治，递归解决子问题；合，将子问题的解合并成原问题的解。</li>
+      <li><strong>4. 合并过程详解</strong> — 合并过程使用双指针技巧：比较两个有序数组的当前元素，选择较小者放入结果数组，然后移动对应指针。</li>
+      <li><strong>5. 归并排序动画演示</strong> — 让我们看一个完整的归并排序过程。 8个元素的数组逐层分解，直到单个元素。</li>
+      <li><strong>6. 递归树深度</strong> — 递归树展示了归并排序的执行过程。 树的深度是log n，每一层的合并操作总共需要O(n)时间。</li>
+      <li><strong>7. 复杂度分析</strong> — 归并排序的时间复杂度在最好、平均、最坏情况下都是O(n log n)，这是它的优势。</li>
+      <li><strong>8. 与快速排序对比</strong> — 归并排序和快速排序都是基于分治思想，但策略不同。 归并排序在合并时做功，保证时间复杂度，但需要额外空间。</li>
+      <li><strong>9. 应用场景</strong> — 归并排序特别适合链表排序，因为不需要随机访问。 它也是外部排序的基础，可以对无法一次性载入内存的大文件排序。</li>
+      <li><strong>10. 优化技巧</strong> — 归并排序有一些优化技巧：对小数组使用插入排序可以减少递归开销；自然归并利用已有的有序段；原地归并虽然复杂但能节省空间。</li>
+      <li><strong>11. 总结</strong> — 归并排序是稳定且高效的排序算法，保证O(n log n)时间复杂度。 它体现了分治思想的精髓，是算法设计的经典案例。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

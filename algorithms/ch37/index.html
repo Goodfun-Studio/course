@@ -654,5 +654,59 @@ if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 37 章 · 约 11 分钟，有配音</p>
+    <h1>博弈论基础：Nim游戏与SG函数</h1>
+    <p class="lead">这一章分 14 节动画来讲，约 11 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 问题引入</strong> — 欢迎来到博弈论基础。 今天我们要探讨的是 Nim 游戏和 SG 函数。</li>
+      <li><strong>2. 公平组合游戏</strong> — 什么是公平组合游戏？ 它满足三个条件：双人参与、完全信息、没有随机因素。</li>
+      <li><strong>3. Nim游戏介绍</strong> — Nim 游戏是这样的：有三堆石子，双方轮流操作。 每次可以从任意一堆中取走任意数量的石子，至少取一个。</li>
+      <li><strong>4. Nim游戏演示</strong> — 让我们看一个实例。 三堆石子分别有 3 个、5 个、7 个。</li>
+      <li><strong>5. 异或运算</strong> — 关键在于异或运算。 什么是异或？</li>
+      <li><strong>6. Nim必胜策略</strong> — Nim 游戏的必胜策略是：如果当前所有堆的异或和不为零，先手有必胜策略。 策略是什么？</li>
+      <li><strong>7. 异或和为零</strong> — 当异或和为 0 时，先手必败。 为什么？</li>
+      <li><strong>8. SG函数介绍</strong> — 从 Nim 游戏出发，数学家发现了更一般的理论：SG 函数。 SG 函数，全称 Sprague-Grundy 函数，可以把任意公平组合游戏转化为 Nim 游戏。</li>
+      <li><strong>9. SG函数演示</strong> — 让我们看一个例子。 取石子游戏：一堆有 n 个石子，每次可以取 1 个或 2 个。</li>
+      <li><strong>10. mex运算详解</strong> — 什么是最小排除数？ 英文叫 mex，minimal excludant。</li>
+      <li><strong>11. SG定理</strong> — Sprague-Grundy 定理告诉我们：多个独立游戏的组合，其 SG 值等于各个游戏 SG 值的异或和。</li>
+      <li><strong>12. 应用场景</strong> — 博弈论在计算机科学中有广泛应用。 游戏 AI 使用博弈树搜索，结合 alpha-beta 剪枝和 SG 函数优化决策。</li>
+      <li><strong>13. Nim变体</strong> — Nim 游戏有很多变体。 Bash 游戏：一堆石子，每次最多取 m 个。</li>
+      <li><strong>14. 总结</strong> — 总结一下。 Nim 游戏教会我们异或运算的威力。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

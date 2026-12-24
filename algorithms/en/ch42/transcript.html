@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 42 · Closest Pair of Points · Transcript</title>
+<meta name="description" content="Chapter 42 · Closest Pair of Points — Transcript · 13 sections · about 13 minutes.">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/en/ch42/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ Watch the animated version</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../../index.html">All courses</a>
+  </div>
+
+  <h1>Chapter 42 · Closest Pair of Points</h1>
+  <p class="meta">Transcript · 13 sections · about 13 minutes · 2028 words</p>
+  <p class="meta">This is the full narration for the chapter. The animated version pairs the same words with pictures and a timeline — use the button below to watch and listen.</p>
+  <a class="play" href="./index.html">▶ Play this chapter (with narration)</a>
+
+  <h2 class="toc">Contents</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>Intro: closest pair<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>Brute force: every pair<span class="tc">1:14</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>Part 3<span class="tc">2:28</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>Part 4<span class="tc">3:38</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>Part 5<span class="tc">4:38</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>Part 6<span class="tc">5:41</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>Part 7<span class="tc">6:37</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>Part 8<span class="tc">7:33</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>Complexity: O(n log n)<span class="tc">8:26</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>Implementation: pre-sorting y<span class="tc">9:20</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>Part 11<span class="tc">10:09</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>Uses: collision / clustering / graphics<span class="tc">11:07</span></a></li>
+      <li><a href="#b13"><span class="no">13</span>Recap<span class="tc">12:02</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>Intro: closest pair<span class="tc">0:00</span></h2>
+      <p>Given n points in the plane, find the two closest to each other. That is the closest-pair problem. It takes one sentence to state, but everything hard and everything beautiful about it hides inside that sentence. The input is n point coordinates; the output is the pair whose Euclidean distance is smallest. The distance itself is mundane: subtract, square, add, take the root. It looks like a textbook exercise, yet it happens all the time. Drones in formation each need to know where their nearest neighbour is, to avoid a collision. A game engine with hundreds of characters on screen runs collision detection every frame — which is closest-pair in disguise. Astronomers looking for binary stars, biologists comparing protein structures: the same problem. Those settings involve tens of thousands of points and demand millisecond responses. The obvious approach is to compute every pair. But as the number of points grows, that method collapses immediately. This chapter starts from brute force and optimises it, step by step, to n log n. The key is to exploit geometric structure and skip the vast majority of useless comparisons.</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>Brute force: every pair<span class="tc">1:14</span></h2>
+      <p>Start with brute force. Pairing n points two at a time gives n times n minus one, divided by two pairs. For each pair, compute one distance, one comparison, keep the minimum. Every pair must be checked; none can be skipped, because the best pair could be anywhere. In code that is a double loop. The outer index i runs from zero to n, the inner j starts at i plus one. Starting at i plus one avoids duplicates and avoids pairing a point with itself. With ten points there are only forty-five pairs; a blink. With a hundred points, four thousand nine hundred and fifty pairs; still fine. With ten thousand points, close to fifty million pairs; it starts to stall. With a hundred thousand points, that is five billion pairs. Even at a hundred million pairs per second, that takes fifty seconds. And that is one frame. A game runs at sixty frames per second, leaving under twenty milliseconds for collision detection. The problem is that we compute a huge number of pairs that obviously cannot be closer. Most pairs are far apart; there is no reason to look at them. Can we rule them out in advance? That is where divide and conquer comes in.</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>Part 3<span class="tc">2:28</span></h2>
+      <p>The standard solution is divide and conquer. Step one: split. Sort all points by x, take the median, draw a vertical line, send the left half left and the right half right, half and half. Why must it be the median? So that both sides have the same size and the recursion tree does not skew into a chain. Splitting by array index with unevenly spread points gives one big subproblem and one small one. Step two: recurse. Find the closest pair on the left and on the right; call those distances dL and dR. Once the size drops to three or fewer, just enumerate; that is the base case. Step three: merge. First set d to the smaller of dL and dR as a provisional answer. Merging is the most underrated step; many people assume taking a minimum finishes the job. But there is a hole here. The closest pair could have one point on the left and one on the right, straddling the midline. So merging cannot just take a minimum; it must examine crossings explicitly. All the difficulty of the algorithm lives in step three.</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>Part 4<span class="tc">3:38</span></h2>
+      <p>Let's watch the split and the recursion. Eight points, first sorted by x from left to right, numbered one to eight. Take the middle point and draw a vertical cut. Four points on the left of that line, four on the right; nobody has more than anybody else. Colour the four left points blue and the four right points orange. For each half, repeat the same move, cutting further down. The recursion depth is log n, and the total work at each level is exactly n. When a side holds only two or three points, stop recursing and enumerate every pair. On the blue side the closest pair is about a hundred and seventy-five apart. On the orange side the closest pair is about a hundred and fifty-six apart. Take the smaller, so d is a hundred and fifty-six. But the truly closest pair straddles the midline: those two points are only eighty-one apart. They never appeared inside the same subproblem. So merging has to check again.</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>Part 5<span class="tc">4:38</span></h2>
+      <p>The key to merging is one geometric observation. Suppose a pair really is closer than d; their distance is less than d. Then for both points of that pair, the horizontal distance to the midline must be less than d. If either one is farther than d from the midline, the total distance exceeds d. In other words, every region more than d away from the midline on either side can be discarded outright. So we only look at the strip d wide on each side of the midline, total width two d. On the picture that is the dark vertical band in the middle. Only points inside the strip can form a closer pair. Every point outside the strip is ignored; one cut throws away most of them. The denser the points, the larger the fraction this cut removes. With uniformly distributed points, only about root n points remain in the strip. But in the worst case the strip can still hold n points, and comparing them pairwise degrades back to quadratic. So we need a second observation, about height.</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>Part 6<span class="tc">5:41</span></h2>
+      <p>The animation of scanning inside the strip. Sort the points in the strip by y, smallest first. Start from the lowest point and scan upward one at a time. The scan goes by y, not x — the second key of the merge step. For the current point p, examine only a small window above it. Concretely, a rectangle two d wide and d tall, whose top edge is p's y plus d. Higher than that the y difference already exceeds d, so the distance cannot be smaller. Compare one by one inside that rectangle and keep the smallest distance. As long as the y gap is under d, one real distance is worth computing. We find a pair eighty-one apart, smaller than d, and update immediately. Once d shrinks, every later window shrinks with it. After the sweep, each point has been examined only a constant number of times. One pass over the whole strip is linear time.</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>Part 7<span class="tc">6:37</span></h2>
+      <p>Why constant? This is the prettiest step in the chapter. Look at the rectangle d tall and two d wide above p. Cut it into eight small cells, each d over two on a side. Four across, two up — exactly eight. The cells are cut that small precisely to pin the distance down. The diagonal of one cell is d over root two, about zero point seven zero seven d. Note that it is smaller than d. Inside the left half of the strip, any two points are at least d apart — that is what the recursion guarantees. If two points shared a cell, they would be at most a diagonal apart, which is less than d: a contradiction. So each cell holds at most one point. Eight cells, at most one point each. Apart from p itself, at most seven to check. That is where the constant seven comes from: pure geometry, entirely independent of n.</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>Part 8<span class="tc">7:33</span></h2>
+      <p>Let's write the merge as code. First pull out the points in the strip. The condition is horizontal distance to the midline less than d. Then sort by y; this can reuse the recursive result rather than actually sorting. The outer loop i walks from the first point to the last. The inner loop j starts at i plus one and only looks upward. Both indices move within the strip only. The break condition matters: once the y gap reaches d, stop at once. The loop body computes one distance and updates the best answer. The inner loop breaks after at most seven iterations. Why not look downward? Because those pairs were already checked from below. One more trap: the y-order inside the strip must be merged on the way back up. Sorting again at every level makes the cost n log squared, not n log n. Beginners hit this constantly.</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>Complexity: O(n log n)<span class="tc">8:26</span></h2>
+      <p>Now the complexity. Splitting: one initial sort by x, n log n; after that each level just takes a median, constant time. Recursion: two subproblems of size n over two. Merging: collecting the strip is linear, scanning the strip is linear, so O of n in total. The merge level therefore costs linear time, not quadratic. So the recurrence is T equals two T of n over two, plus n. Unroll the tree: every level costs n, and there are log n levels. By the master theorem a equals two, b equals two, landing exactly in the second case. So T is n log n. Against the n squared of brute force, at a hundred thousand points that is roughly ten thousand times better. That is the value of exploiting structure: the problem does not change, only the way we look at it.</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>Implementation: pre-sorting y<span class="tc">9:20</span></h2>
+      <p>A few implementation points. First, sort by x in advance so the recursion never sorts. The sort happens once and every level shares the result. Second, on the way back up, hand the points over already sorted by y. Then the merge receives a sorted strip and never sorts it again. The two sorts are n log n each, within the overall order. Third, split at the median of the x coordinates, not the median index. Otherwise unevenly spread points degrade to quadratic. Fourth, compare squared distances to avoid floating-point error from the root. The root is monotone, so comparing sizes never needs it. Finally, if duplicate coordinates are allowed the distance may be zero; handle duplicates and division by zero.</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>Part 11<span class="tc">10:09</span></h2>
+      <p>A few pitfalls you will actually hit. With floating-point coordinates, never compare distances with equality; use less-than plus a tolerance. Duplicate points make d zero and the strip width zero, and the code must survive that. When every point is collinear, divide and conquer still works; the strip just degenerates into a line. The window then holds more points, but still a constant number. With many points the recursion depth is only log n, which is stack-safe. Ten thousand points need only fourteen levels. But splitting by array index without sorting, with unevenly spread points, degrades. The worst input is points bunched in a small area; splitting at the coordinate median stays balanced anyway. Splitting at the x median is therefore both the correctness and the performance guarantee. Walk through these pitfalls once while writing the code and the rest is ordinary engineering.</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>Uses: collision / clustering / graphics<span class="tc">11:07</span></h2>
+      <p>Finally, applications. Collision detection: physics engines use closest pair to decide whether two bodies intersect. Clustering: the first step of hierarchical clustering merges the two closest points into a cluster. Graphics: point-cloud simplification and mesh reconstruction repeatedly need nearest neighbours. Fingerprint matching, star-map registration, mass-spectrum peak alignment, and finding the petrol station nearest a point on a map. What these share: many points, low dimension, real-time demands. That is exactly why closest pair is worth making fast. Note that closest pair is only one special case of nearest neighbour. Finding a nearest neighbour for every point needs spatial indexes such as k-d trees or Voronoi diagrams. But the ideas behind those structures all start from today's divide and conquer.</p>
+    </section>
+    <section id="b13">
+      <h2><span class="no">13</span>Recap<span class="tc">12:02</span></h2>
+      <p>Let's recap. Closest pair: split, recurse, merge — three steps. The core is merging, where a strip two d wide throws away the overwhelming majority of points. Then the pigeonhole principle proves at most seven checks inside the strip, reducing merging to linear. Total complexity n log n, more than an order of magnitude better than brute force. That bound is optimal in every comparison-based model. Remember two tricks: first, use the current best answer as a filter; second, use geometry to squeeze the number of checks down to a constant. This pattern recurs throughout geometric algorithms. Next chapter we look at convex hulls, where both tricks appear again.</p>
+    </section>
+
+  <footer>
+    <a href="../ch41/transcript.html">← Chapter 41</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../ch43/transcript.html">Chapter 43 →</a>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 45 · Rabin-Karp Rolling Hash · Transcript</title>
+<meta name="description" content="Chapter 45 · Rabin-Karp Rolling Hash — Transcript · 14 sections · about 12 minutes.">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/en/ch45/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ Watch the animated version</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../../index.html">All courses</a>
+  </div>
+
+  <h1>Chapter 45 · Rabin-Karp Rolling Hash</h1>
+  <p class="meta">Transcript · 14 sections · about 12 minutes · 1833 words</p>
+  <p class="meta">This is the full narration for the chapter. The animated version pairs the same words with pictures and a timeline — use the button below to watch and listen.</p>
+  <a class="play" href="./index.html">▶ Play this chapter (with narration)</a>
+
+  <h2 class="toc">Contents</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>Why naive matching is slow<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>Demo: the waste of naive matching<span class="tc">0:53</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>Turning strings into numbers<span class="tc">1:40</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>Rolling hash: three steps, independent of m<span class="tc">2:41</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>Demo: the hash rolls with the window<span class="tc">3:47</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>Prefix hash: any range in O(1)<span class="tc">5:07</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>Collisions: necessary, not sufficient<span class="tc">5:53</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>Every hit must be verified<span class="tc">6:40</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>Part 9<span class="tc">7:20</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>The edge: one scan, many patterns<span class="tc">8:09</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>Worst case: adversarial input<span class="tc">8:50</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>Implementation: four parts<span class="tc">9:27</span></a></li>
+      <li><a href="#b13"><span class="no">13</span>Five traps<span class="tc">10:19</span></a></li>
+      <li><a href="#b14"><span class="no">14</span>Recap: the trio<span class="tc">11:08</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>Why naive matching is slow<span class="tc">0:00</span></h2>
+      <p>Finding a word inside a long text is something every editor, every search engine and every server does all day. The naive way: hold the pattern and compare it against the text from the first character. When a comparison breaks halfway, shift the pattern one place right and start over. The trouble is that each attempt may waste a lot of comparisons. In the worst case, with n characters of text and a pattern of m, that is n times m comparisons. Search a one-megabyte log for a twenty-character error code and you get twenty million comparisons. Rabin-Karp takes another route: compare numbers, not characters. Compress every length-m substring into a single integer. Then comparing two substrings becomes comparing two integers — one comparison does it. This chapter takes that trick apart: why it costs one step, and where it will lie to you.</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>Demo: the waste of naive matching<span class="tc">0:53</span></h2>
+      <p>First let's see the real cost of naive matching. The text is 31415926 and the pattern we want is 26. At the first position, compare 3 with 2 — different, fail on one comparison. At the second position, compare 1 with 2 — fail again. Each failure moves the window right by exactly one. Here is the real problem: after every shift, everything we learned about the characters is thrown away. But look — consecutive windows overlap heavily, differing by a single character. Throwing that overlap away is where the waste comes from. If every character were processed a constant number of times, the whole thing would be linear. Rabin-Karp starts from exactly that: stop recounting from scratch.</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>Turning strings into numbers<span class="tc">1:40</span></h2>
+      <p>The natural way to turn a string into a number is to read it as a number in some base. First give each character a digit: digit characters take their value, letters take their position in the alphabet. Then pick a base b, usually a little larger than the number of distinct characters, and a modulus M. A string of length m is then an m-digit number in base b. Written as a sum: each digit times the corresponding power of b, added up. Starting from the highest digit, multiply by b and add the next digit — that is Horner's rule. Each step is one multiply and one add, so hashing a length-m string takes m operations. For example, 26 in base ten is 2 times 10 plus 6, which is 26. Finally take the result modulo M to squeeze it back into a range that arithmetic handles fast. Modular reduction is compatible with addition, multiplication and subtraction, which is exactly what rolling requires.</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>Rolling hash: three steps, independent of m<span class="tc">2:41</span></h2>
+      <p>Now the crucial step of the chapter — follow closely. The next window differs from the current one in two places: one character leaves on the left, one arrives on the right. Recomputing from scratch would cost m operations again, and we would have saved nothing. The key observation: shifting the window right by one means dropping the highest digit and shifting everything else one place left. Step one: subtract the contribution of the highest digit, whose weight is b to the m minus one. Step two: multiply what remains by b, which shifts every digit one place left. Step three: add the digit that just arrived. Three steps, each one multiply or add, independent of the window length m — so constant time. As a formula: new hash equals old hash minus high digit times b to the m minus one, then times b, then plus the new digit, then reduce. That is rolling hash; the whole magic of the algorithm sits in those three lines. And once more: what we save is not a constant, it is the entire factor m.</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>Demo: the hash rolls with the window<span class="tc">3:47</span></h2>
+      <p>Let's run it with real numbers. Text 31415926, pattern 26, base 10, modulus 97. Hash of the pattern: 2 times 10 plus 6, which is 26. The first window is 31, hash 31, not equal to 26. Shift right by one place: 31 minus the high digit 3 times 10 gives 1, then times 10 plus 4 gives 14. Shift again by one: 14 minus 1 times 10 gives 4, then times 10 plus 1 gives 41. Onward once more: 41 minus 4 times 10 gives 1, then times 10 plus 5 gives 15. Next window: 15 minus 1 times 10 gives 5, then times 10 plus 9 gives 59. Next window again: 59 minus 5 times 10 gives 9, then times 10 plus 2 gives 92. The last step: 92 minus 9 times 10 gives 2, then times 10 plus 6 gives 26. The hashes match. But a match in hash is not a match in string; we still go back and compare the two characters. 26 against 26, character by character, and it is confirmed. Seven windows, one multiply and one add apiece.</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>Prefix hash: any range in O(1)<span class="tc">5:07</span></h2>
+      <p>So far we assumed a single pattern. If you need to look for many patterns of different lengths, sliding one at a time is hopeless. The better way is to precompute the prefix hashes of the text. Let h of i be the hash of the first i characters of the text. One left-to-right pass computes them all, again by Horner's recurrence. With prefix hashes, the hash of any range from l to r comes out in one step. Take the prefix at r and subtract the prefix at l minus one times b to the length of the range. The price is O(n) preprocessing, then O(1) per query. It needs one power table and one array of length n. With that, a pattern of any length gets its hash in one step, with no window sliding at all.</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>Collisions: necessary, not sufficient<span class="tc">5:53</span></h2>
+      <p>Hashing has an unavoidable flaw: different strings can produce the same number. Shrink the modulus to M equals 13; a two-character window then has only thirteen possible hashes. For instance 26 mod 13 is zero, and 13 mod 13 is also zero. 26 and 13 are completely different strings, yet their hashes collide. This is not a bug, it is the pigeonhole principle: there are far more strings than hash values. There are b to the m strings of length m but only M hashes, so on average b to the m over M strings crowd into each value. So equal hashes are necessary but not sufficient for a match. Treat a hash match as a string match and you will report false positions.</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>Every hit must be verified<span class="tc">6:40</span></h2>
+      <p>The fix is one word: verify. When hashes agree, compare the window against the pattern character by character. If verification fails, we hit a collision; keep shifting. Only when verification succeeds is it a real match. That looks like giving back the time we saved, so let's do the expectation. On random text the collision chance per position is about one in M, so the whole scan does about n over M verifications. As long as M is much larger than n times m, verification costs nothing and the expected complexity is O of n plus m. But expected is not guaranteed — hold on to that distinction.</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>Part 9<span class="tc">7:20</span></h2>
+      <p>Compare it with KMP and each one's place becomes clear. KMP is O of n plus m in the worst case, and deterministically so. Rabin-Karp is O of n times m in the worst case; only the expectation is O of n plus m. In one sentence: KMP is steadier, Rabin-Karp is easier to write and more flexible. KMP's failure function takes real thought — where exactly to jump after a mismatch — and is easy to get wrong the first time. Rabin-Karp's core is one multiply and one subtract; it is almost impossible to get wrong. There is also a practical difference: KMP needs random access to the text, while Rabin-Karp can roll over a stream. Which to choose depends on whether you fear the worst case or fear bugs more.</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>The edge: one scan, many patterns<span class="tc">8:09</span></h2>
+      <p>Rabin-Karp's real advantage is many patterns at once. Suppose you want to find a hundred sensitive words in one document. KMP scans the text once per word, so a hundred words means a hundred full passes. Rabin-Karp puts the hashes of all hundred patterns in one table and scans the text once. Each window gets one hash, one table lookup, and verification only on a hit. The total is n plus a hundred m, instead of a hundred n. If the patterns vary in length, group them by length or just use prefix hashes. That is why it is popular for large-scale text filtering, deduplication and plagiarism detection.</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>Worst case: adversarial input<span class="tc">8:50</span></h2>
+      <p>Expected linear time assumes random input. With adversarially constructed input, Rabin-Karp degrades. Say every window hashes to the same value; then every position must be verified, and all of them fail. One verification costs m, n of them cost n times m, straight back to naive matching. The defence is randomisation: pick the base b at run time instead of hard-coding thirty-one. The attacker does not know b and cannot precompute collisions. In industry people often use two moduli together to push the collision chance down another few orders of magnitude.</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>Implementation: four parts<span class="tc">9:27</span></h2>
+      <p>Let's look at the implementation; four parts. Part one: hash the pattern, and along the way compute the high power, b to the m minus one. Part two: hash the first window of the text, again by Horner. Part three: the main loop; compare hashes and shift right when they differ. The line that updates the hash is those three steps: drop the high digit, multiply by b, add the new one. Before comparing, remember to bring a negative residue back to positive, or a negative value will fail every comparison for no reason. Part four: verify character by character, only when the hashes agree. Inside the loop there is one multiply, one subtract, one add and one lookup — no inner loop over m. That is the whole thing: O(m) preprocessing plus one O(n) scan.</p>
+    </section>
+    <section id="b13">
+      <h2><span class="no">13</span>Five traps<span class="tc">10:19</span></h2>
+      <p>Five traps. First, overflow: the multiplication leaves the integer range easily; use 64-bit, or doubles with a prime modulus. Second, negative residues: in many languages mod of a negative stays negative, so add M before reducing. Third, too small a modulus: collisions multiply, verification cost rises, and you can fall back to naive. Fourth, character normalisation: case, full-width versus half-width, encoding differences make the same word hash differently. Fifth, base and modulus scattered across the code, so one place gets changed and another forgotten. Compress all five into one sentence: wherever a hash participates in a comparison, there is a way to be wrong.</p>
+    </section>
+    <section id="b14">
+      <h2><span class="no">14</span>Recap: the trio<span class="tc">11:08</span></h2>
+      <p>Let's wrap up the chapter. First: read a string as a number in base b, and comparing strings becomes comparing integers. Second: when the window shifts, the hash updates in O(1) — drop the high digit, shift left, add the new one. Third: equal hashes must be verified, or a collision gets reported as a match. Complexity: O of n plus m expected, O of n times m worst case. Its strengths are simplicity, extensibility, and scanning many patterns in one pass; the price is a probabilistic guarantee. The natural next topic bundles a hundred patterns into a single automaton — the Aho-Corasick automaton.</p>
+    </section>
+
+  <footer>
+    <a href="../ch44/transcript.html">← Chapter 44</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../ch46/transcript.html">Chapter 46 →</a>
+  </footer>
+</div>
+</body>
+</html>

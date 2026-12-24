@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 37 · Nim and SG Functions · Transcript</title>
+<meta name="description" content="Chapter 37 · Nim and SG Functions — Transcript · 14 sections · about 5 minutes.">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/en/ch37/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ Watch the animated version</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../../index.html">All courses</a>
+  </div>
+
+  <h1>Chapter 37 · Nim and SG Functions</h1>
+  <p class="meta">Transcript · 14 sections · about 5 minutes · 860 words</p>
+  <p class="meta">This is the full narration for the chapter. The animated version pairs the same words with pictures and a timeline — use the button below to watch and listen.</p>
+  <a class="play" href="./index.html">▶ Play this chapter (with narration)</a>
+
+  <h2 class="toc">Contents</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>The problem<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>Impartial combinatorial games<span class="tc">0:20</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>Intro to Nim<span class="tc">0:41</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>Nim demo<span class="tc">0:59</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>XOR<span class="tc">1:23</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>Nim winning strategy<span class="tc">1:46</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>Zero Nim-sum<span class="tc">2:11</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>Intro to SG<span class="tc">2:32</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>SG demo<span class="tc">2:51</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>The mex operation<span class="tc">3:22</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>The SG theorem<span class="tc">3:47</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>Applications<span class="tc">4:13</span></a></li>
+      <li><a href="#b13"><span class="no">13</span>Nim variants<span class="tc">4:37</span></a></li>
+      <li><a href="#b14"><span class="no">14</span>Summary<span class="tc">4:58</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>The problem<span class="tc">0:00</span></h2>
+      <p>Welcome to the foundations of game theory. Today we explore the Nim game and the SG function. What is game theory? It's the mathematical study of strategic interactions between decision-makers. In computer science, game theory is widely used in game AI, decision tree search, and combinatorial optimization.</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>Impartial combinatorial games<span class="tc">0:20</span></h2>
+      <p>What is an impartial combinatorial game? It satisfies three conditions: two players, perfect information, and no randomness. By perfect information, we mean both players can see the complete state of the game at all times. Classic impartial combinatorial games include Go, chess, and our main character today, the Nim game.</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>Intro to Nim<span class="tc">0:41</span></h2>
+      <p>Here's how Nim works: there are three piles of stones, and the players take turns. On each turn, a player removes any number of stones from any single pile, at least one. The player who takes the last stone wins. It sounds simple, but it hides an elegant mathematical principle.</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>Nim demo<span class="tc">0:59</span></h2>
+      <p>Let's look at an example. Three piles with 3, 5, and 7 stones. The first player takes 5 stones from the third pile, leaving 2. The position is now 3, 5, 2. The second player takes 4 from the second pile, leaving 1. Now it's 3, 1, 2. It looks like both players are moving at random, but in fact a winning strategy exists.</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>XOR<span class="tc">1:23</span></h2>
+      <p>The key is the XOR operation. What is XOR? For binary digits, the result is 0 when the bits are the same, and 1 when they differ. For example, 3 in binary is 011, 5 is 101, and 7 is 111. Their XOR sum is 011 XOR 101 XOR 111, which equals 001, that is, 1.</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>Nim winning strategy<span class="tc">1:46</span></h2>
+      <p>The winning strategy for Nim is this: if the XOR sum of all piles is not zero, the first player has a winning strategy. What is the strategy? Find the highest set bit in the XOR sum, find a pile that also has a 1 in that bit, and remove stones from that pile so the XOR sum becomes 0. After that, whatever the opponent does, the XOR sum becomes nonzero again, and you restore it to 0.</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>Zero Nim-sum<span class="tc">2:11</span></h2>
+      <p>When the XOR sum is 0, the first player is doomed to lose. Why? Because no matter how the first player moves, the balance breaks, and the XOR sum becomes nonzero. The second player only needs to restore the XOR sum to 0 on every turn, and eventually the first player runs out of stones. This is the mathematical essence of Nim.</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>Intro to SG<span class="tc">2:32</span></h2>
+      <p>From the Nim game, mathematicians discovered a more general theory: the SG function. SG stands for Sprague-Grundy, and it can turn any impartial combinatorial game into a Nim game. Its definition is this: the SG value of a position is the minimum excludant of the SG values of all its successor positions.</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>SG demo<span class="tc">2:51</span></h2>
+      <p>Let's work through an example. A stone-taking game: one pile with n stones, and on each turn you may take 1 or 2 stones. We compute the SG value of every position. With 0 stones, no move is possible, so the SG value is 0. With 1 stone, you can take 1 and reach position 0; the set of reachable SG values is {0}, so the minimum excludant is 1. With 2 stones, you can reach position 0 or 1; the set is {0, 1}, so the minimum excludant is 2.</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>The mex operation<span class="tc">3:22</span></h2>
+      <p>What is the minimum excludant? In English it's called mex. Given a set of nonnegative integers, mex is the smallest number not in the set. For example, the mex of {0, 1, 2} is 3, the mex of {1, 2, 3} is 0, and the mex of {0, 2, 4} is 1. With the mex operation, we can compute the SG value of every game position recursively.</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>The SG theorem<span class="tc">3:47</span></h2>
+      <p>The Sprague-Grundy theorem tells us this: for a combination of several independent games, the SG value equals the XOR of the individual games' SG values. What does that mean? Every impartial combinatorial game is equivalent to some Nim game. If the SG value of a combined game is not 0, the first player wins; if it is 0, the first player loses. This is one of the most powerful tools in game theory.</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>Applications<span class="tc">4:13</span></h2>
+      <p>Game theory has broad applications in computer science. Game AI uses game tree search, combined with alpha-beta pruning and SG functions to optimize decisions. Combinatorial optimization problems can be reformulated as game models and solved. Multi-agent systems use game theory to analyze strategic equilibria. Even consensus algorithms in blockchains involve game-theoretic analysis.</p>
+    </section>
+    <section id="b13">
+      <h2><span class="no">13</span>Nim variants<span class="tc">4:37</span></h2>
+      <p>Nim has many variants. Bash game: one pile, and you may take at most m stones per turn. Ladder Nim: stones are arranged in steps, and you move some stones from one step to the next. Anti-Nim: the player who takes the last stone loses. Each variant has its own winning strategy and its own SG function analysis.</p>
+    </section>
+    <section id="b14">
+      <h2><span class="no">14</span>Summary<span class="tc">4:58</span></h2>
+      <p>To sum up. The Nim game teaches us the power of the XOR operation. The SG function unifies all games into one framework. The Sprague-Grundy theorem connects every impartial combinatorial game. Master these tools, and you can analyze the winning strategy of any combinatorial game. Game theory is not just a mathematical theory; it's a vital idea for algorithm design.</p>
+    </section>
+
+  <footer>
+    <a href="../ch36/transcript.html">← Chapter 36</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../ch38/transcript.html">Chapter 38 →</a>
+  </footer>
+</div>
+</body>
+</html>

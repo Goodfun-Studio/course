@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 46 · NP-Completeness I · Transcript</title>
+<meta name="description" content="Chapter 46 · NP-Completeness I — Transcript · 13 sections · about 8 minutes.">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/en/ch46/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ Watch the animated version</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../../index.html">All courses</a>
+  </div>
+
+  <h1>Chapter 46 · NP-Completeness I</h1>
+  <p class="meta">Transcript · 13 sections · about 8 minutes · 1414 words</p>
+  <p class="meta">This is the full narration for the chapter. The animated version pairs the same words with pictures and a timeline — use the button below to watch and listen.</p>
+  <a class="play" href="./index.html">▶ Play this chapter (with narration)</a>
+
+  <h2 class="toc">Contents</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>always faster — then a wall<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>step one: rewrite everything as yes/no<span class="tc">0:35</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>measure two: polynomial time<span class="tc">1:09</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>The weapon: reduction<span class="tc">1:51</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>Making it mathematical<span class="tc">2:25</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>The first hard problem: 3-SAT<span class="tc">2:57</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>The core construction: 3-SAT → independent set<span class="tc">3:44</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>Downstream: independent set → vertex cover<span class="tc">5:01</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>NP is not unsolvable, it is verifiable<span class="tc">5:37</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>NP-complete: certifying the hardest<span class="tc">6:12</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>chained together, that is the weight of this chapter<span class="tc">6:43</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>Three routes in practice<span class="tc">7:17</span></a></li>
+      <li><a href="#b13"><span class="no">13</span>Recap: four things<span class="tc">7:54</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>always faster — then a wall<span class="tc">0:00</span></h2>
+      <p>Up to now this course has been a race for speed. Sorting is n log n, shortest paths are close to linear, and it felt as if any problem could be solved if you designed carefully enough. But one family of problems breaks that pattern. They are perfectly ordinary algorithm questions: the input is well defined, the answer is clear, the statement fits on a postcard. Yet for decades nobody has found a polynomial-time algorithm for them. That is not because we are not clever enough. It can be proved: some problems are simply hard. In this chapter we look at what that wall actually looks like.</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>step one: rewrite everything as yes/no<span class="tc">0:35</span></h2>
+      <p>First, rewrite every problem as a yes-or-no question. Asking for the shortest path between two points is an optimisation problem: the answer is a distance. Is there a path of length at most ten? That is a decision problem: the answer is yes or no. Theory prefers decision problems, because with only two possible answers it is easy to rank difficulty. And an optimisation problem is rarely much harder than its decision version. Binary search on the threshold and the decision version is all you need. So every problem in this chapter starts as a yes-or-no question.</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>measure two: polynomial time<span class="tc">1:09</span></h2>
+      <p>Now the second measuring stick: polynomial time. A problem is in P if it has a polynomial-time algorithm. Polynomial time means the running time grows like n to some fixed power: n, n log n, n squared, n cubed. Most of this course actually lives inside P. Sorting is n log n, shortest paths and maximum flow are polynomial. Put them side by side. With n equal to one hundred, n squared is ten thousand, done in a blink. n cubed is a million, already noticeable. But two to the n? That is forty billion billion, and on an ordinary machine you measure it in geological time. That is the watershed between polynomial and super-polynomial.</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>The weapon: reduction<span class="tc">1:51</span></h2>
+      <p>When a problem looks hard, algorithm designers reach for one powerful tool: reduction. The intuition is simple. If I already know how to solve A, can I borrow that to solve B? Here is how: turn B's input into an A input, feed it to A's solver, and tidy up the output. Then B cannot be much harder than A: if A is solvable, so is B. The other direction is more interesting. If A is hard and A reduces to B, then B is at least as hard as A. To prove a new problem is hard, reduce a known-hard problem into it.</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>Making it mathematical<span class="tc">2:25</span></h2>
+      <p>Let's write that intuition as mathematics. A reduces to B in polynomial time, written A less-than-or-equal subscript p B. The definition describes a transformation: the input is an instance of A, the output is an instance of B. Two hard requirements: the transformation itself must run in polynomial time. And A's answer is yes if and only if B's answer is yes. Mind the arrow: it points from A to B. Read it like this: solve the right side and you solve the left; the left is hard, so the right is at least as hard.</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>The first hard problem: 3-SAT<span class="tc">2:57</span></h2>
+      <p>Now the first problem ever proved hard: 3-SAT, three-dimensional satisfiability. It asks: can you assign each variable true or false so that every clause holds? Each clause has exactly three literals, and a literal is a variable or its negation. Literals inside a clause are joined by or, and clauses are joined by and. A tiny example: three variables x, y, z and three clauses. C1 is x or y or z. C2 is x or not y or not z. C3 is not x or not y or z. Do not dismiss the format: any logical formula can be rewritten this way without losing information. Brute force tries two to the n assignments, and at n equal to one hundred nobody can afford it.</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>The core construction: 3-SAT → independent set<span class="tc">3:44</span></h2>
+      <p>Now the central construction of this chapter: reducing 3-SAT to independent set. The independent set problem: pick a set of vertices with no edge between any two of them. The question: is there an independent set of size six? The construction has three steps. Step one: for each variable draw a pair of vertices, one true one false, joined by an edge. Step two: for each clause draw a triangle, its three corners being the three literals, all connected. Step three: add conflict edges, from each literal vertex to the opposite of the same variable. If you picked x true, you cannot also pick not-x as a witness; that edge blocks the contradiction. Now ask whether the graph contains six vertices with no edges between them: one per variable group, one per clause triangle. Pick x, not y, not z from the groups, giving the assignment x true, y false, z false. Then add the clause witnesses: x for C1, x for C2, not y for C3. Check: exactly one vertex per group, no edges inside a group, no conflict edge touched. Those six vertices are an independent set. And any valid assignment produces six such vertices the same way. So the formula is satisfiable if and only if an independent set of size six exists.</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>Downstream: independent set → vertex cover<span class="tc">5:01</span></h2>
+      <p>Independent set handily hands off to the next problem: vertex cover. Vertex cover asks: pick as few vertices as possible so that every edge touches at least one of them. The two problems are complementary: a set is independent exactly when its complement is a vertex cover. The reason is plain. If both ends of an edge sit inside S, then S is not independent; every edge must be caught by the complement of S. So the reduction is almost free: the graph does not change, only the parameter, from k to n minus k. Hence independent set is hard, so vertex cover is hard too.</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>NP is not unsolvable, it is verifiable<span class="tc">5:37</span></h2>
+      <p>With reduction in hand we can define NP. NP is the class of problems where a proposed answer can be verified in polynomial time. Note that word: verified, not solved. Finding an independent set is hard, but hand me a candidate and checking that no edge joins two of its vertices is quick. The six vertices we just picked are checked against about ten edges. P problems like sorting and shortest paths can obviously be verified quickly too, so P sits entirely inside NP. Picture it: a big circle NP, with a small circle P inside.</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>NP-complete: certifying the hardest<span class="tc">6:12</span></h2>
+      <p>Now we can certify the hardest of the hard. A problem is NP-complete if it belongs to NP and every problem in NP reduces to it. NP-complete equals NP intersect NP-hard: quickly verifiable, and the endpoint of every reduction from NP. 3-SAT was the first problem proved NP-complete, and that step is Cook's theorem. Independent set, vertex cover, clique, all of which we reduced by hand, are on the list too. The list keeps growing, and every entry reduces to every other.</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>chained together, that is the weight of this chapter<span class="tc">6:43</span></h2>
+      <p>Put the pieces together and you get the weight of this chapter. First: every NP problem reduces to 3-SAT. Second: 3-SAT reduces to independent set and vertex cover. So if anyone ever finds a polynomial algorithm for a single NP-complete problem, walk the arrows backwards and every NP problem becomes polynomial. That is the famous P versus NP question: is P equal to NP? Nobody today has proved equality, and nobody has proved inequality. What we can do is draw the map of hardness clearly, and then route around it.</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>Three routes in practice<span class="tc">7:17</span></h2>
+      <p>In practice, an NP-complete problem leaves three routes. Route one: exact solutions for small inputs. With few variables, brute force or a specialised exact algorithm still holds up; at scale it collapses. Route two: approximation. Not optimal, but with a proved quality guarantee, say never worse than some factor. Route three: heuristics. Local search, simulated annealing; fast, with no guarantee, and whether you land on a good answer depends on luck and tuning. Which route to take depends on the scale of the problem and how good the answer must be.</p>
+    </section>
+    <section id="b13">
+      <h2><span class="no">13</span>Recap: four things<span class="tc">7:54</span></h2>
+      <p>To close the chapter. First: write problems as decisions, and use polynomial time as the common yardstick. Second: reduction. A to B means solving B solves A, and A hard means B hard. Third: 3-SAT was the first NP-complete problem, and independent set and vertex cover both reduce to it. NP-complete is the quickly verifiable half of the hard problems; P versus NP is a Millennium Prize problem, still open. Next chapter we point the camera at the door that has not opened yet: is P equal to NP?</p>
+    </section>
+
+  <footer>
+    <a href="../ch45/transcript.html">← Chapter 45</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../ch47/transcript.html">Chapter 47 →</a>
+  </footer>
+</div>
+</body>
+</html>

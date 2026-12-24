@@ -867,5 +867,59 @@ if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
 </script>
 <script src="../../analytics-config.js"></script>
 <script src="../../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.8 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">Chapter 13 · about 11 minutes, with narration</p>
+    <h1>Topological Sort: Ordering Dependencies</h1>
+    <p class="lead">This chapter walks through the idea in 14 animated sections, about 11 minutes in all. Here is what each section covers.</p>
+    <h2>In this chapter</h2>
+    <ul>
+      <li><strong>1. Topological Sort in Brief</strong> — Topological sort. An algorithm that puts the nodes of a directed acyclic graph into a linear order.</li>
+      <li><strong>2. Real-world Cases</strong> — First, a few real situations. A university course system: you must finish the maths foundation before you may take the algorithms course.</li>
+      <li><strong>3. DAG: directed acyclic graph</strong> — First, meet the directed acyclic graph. A DAG, a Directed Acyclic Graph.</li>
+      <li><strong>4. What It Means</strong> — So what is a topological sort? It arranges all the nodes of the graph into one linear sequence.</li>
+      <li><strong>5. Kahn’s Algorithm</strong> — Kahn's algorithm is the most classic method.</li>
+      <li><strong>6. A Small Kahn Example</strong> — Here is a simple example. Five tasks: A, B, C, D and E.</li>
+      <li><strong>7. Kahn on the Course Graph</strong> — Now a bigger real case: a course dependency graph.</li>
+      <li><strong>8. DFS Topological Sort</strong> — Another classic method is built on depth-first search.</li>
+      <li><strong>9. DFS, Step by Step</strong> — Let us run the DFS method on the course graph from before.</li>
+      <li><strong>10. Two Methods Compared</strong> — Let us compare the two methods. Kahn's algorithm is the more direct one; the idea of in-degree is easy to grasp.</li>
+      <li><strong>11. Complexity</strong> — Let us analyse the complexity. Suppose the graph has V nodes and E edges.</li>
+      <li><strong>12. Applications</strong> — Topological sort is used very widely. First, university timetabling: courses are ordered automatically from the prerequisite relations, so no studen …</li>
+      <li><strong>13. Uniqueness</strong> — The question of uniqueness is interesting.</li>
+      <li><strong>14. Summary</strong> — Let us sum up topological sort. The problem it solves: given dependencies, find a legal order of execution.</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">Full transcript (plain text, searchable, copyable)</a>
+      <a href="index.html">Watch the animated version (with narration and captions)</a>
+      <a href="../index.html">Back to all chapters</a>
+    </div>
+    <p class="note">JavaScript is disabled in this browser, so this static text is shown instead. With JavaScript on, this chapter is an animated lesson with narration that draws the same ideas step by step.</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 47 · NP-Completeness II · Transcript</title>
+<meta name="description" content="Chapter 47 · NP-Completeness II — Transcript · 11 sections · about 10 minutes.">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/en/ch47/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ Watch the animated version</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../../index.html">All courses</a>
+  </div>
+
+  <h1>Chapter 47 · NP-Completeness II</h1>
+  <p class="meta">Transcript · 11 sections · about 10 minutes · 1571 words</p>
+  <p class="meta">This is the full narration for the chapter. The animated version pairs the same words with pictures and a timeline — use the button below to watch and listen.</p>
+  <a class="play" href="./index.html">▶ Play this chapter (with narration)</a>
+
+  <h2 class="toc">Contents</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>inheriting last chapter’s seed<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>the reduction chain map<span class="tc">0:45</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>Subset sum vs. knapsack<span class="tc">1:35</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>Hamiltonian cycle: one extra constraint<span class="tc">2:42</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>Coloring: 2 to 3 crosses the line<span class="tc">3:38</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>Decision hard ⟹ optimization hard<span class="tc">4:32</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>three routes, focus on approximation<span class="tc">5:18</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>2-approx for vertex cover<span class="tc">6:09</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>TSP 2-approx: MST walk + shortcuts<span class="tc">7:12</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>No triangle rule: not even approximable<span class="tc">8:20</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>Recap: three things<span class="tc">9:29</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>inheriting last chapter’s seed<span class="tc">0:00</span></h2>
+      <p>In the last chapter we found the first problem to be strictly proven hard: 3-SAT. It says this: given a pile of clauses over three literals each, can we assign true or false to the variables so that every clause is satisfied? But a single hard problem on its own has limited use. What we really want to know is: is this new problem in our hands actually hard or not? The answer comes through reductions: if A reduces to B, then A being hard means B is hard too. This chapter follows that reduction chain and sees how far hardness can travel; and then we cover something more practical: since we can't always solve exactly, what do engineers actually do.</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>the reduction chain map<span class="tc">0:45</span></h2>
+      <p>First, the big picture. On the far left is the seed, 3-SAT, the source of the whole chain. The first layer to the right: Independent Set—we proved in the last chapter that 3-SAT reduces to it. Independent Set branches two ways: one arrow to Vertex Cover, one to Clique. Clique leads further down to Set Cover and Graph Coloring. And 3-SAT itself also reduces directly to Subset Sum and Hamiltonian Cycle. Every arrow says the same thing: the problem on the right is at least as hard as the problem on the left. So a single 3-SAT grows an entire landscape of hard problems. When you meet a new problem later, just find a reduction pointing from left to right, and you instantly know it is hard too.</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>Subset sum vs. knapsack<span class="tc">1:35</span></h2>
+      <p>First, an old friend: Subset Sum. You get a list of integers and a target T, and you ask whether some of them can be chosen to add up to exactly T. It looks almost identical to the knapsack problem from Chapter 14, but the difference is crucial. The complexity of knapsack is written as O(nW), and the W there is a value, not a number of bits—W written in binary only needs log W bits. So when W is large, O(nW) is actually exponential in the input length. This kind of complexity has a special name: pseudo-polynomial. Subset Sum and the Partition problem have no such parameter to lean on. The target value itself is what we have to build up; there is no quantity we could use as the table size. So they are genuinely hard: deciding whether we can make exactly T is NP-complete. This example teaches a habit: when you see a polynomial-looking complexity, first ask whether the parameter inside is a value or a size.</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>Hamiltonian cycle: one extra constraint<span class="tc">2:42</span></h2>
+      <p>The second example: Hamiltonian Cycle. The question is whether we can visit every vertex, passing through each one exactly once, and return to the start. Compare it with the minimum spanning tree from Chapter 7, and the difference is obvious at a glance. MST only asks for connectivity and no cycles, so a greedy algorithm solves it: sort the edges by weight, and add an edge whenever it is allowed. Hamiltonian Cycle adds just one more constraint: every vertex must have degree exactly two, and everything must form a single loop. With that tiny difference, the problem jumps from polynomial to NP-complete. TSP is its weighted version—not just any tour, but the shortest tour. So the Traveling Salesman Problem is hard not because there are many cities, but because the constraint of exactly one loop is itself hard.</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>Coloring: 2 to 3 crosses the line<span class="tc">3:38</span></h2>
+      <p>The third example: Graph Coloring. We color every vertex so that adjacent vertices get different colors, and ask whether k colors are enough. When k equals two, this is just testing bipartiteness, and one BFS pass does it. Color the start red, its neighbors blue, and keep alternating; if there is a conflict, the graph is not bipartite. But when k equals three, the problem instantly becomes NP-complete. Going from two to three adds just one color, yet the difficulty crosses the entire threshold. This kind of threshold phenomenon is very common in NP-completeness. By the way, the clique problem: find a complete subgraph of size k. It is actually the same thing as Independent Set—take the complement graph, and an independent set becomes a clique. So Clique is NP-complete too.</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>Decision hard ⟹ optimization hard<span class="tc">4:32</span></h2>
+      <p>Here we need one more piece of logic, to connect with the last chapter's convention: hardness of the decision version means the optimization version is hard too. The argument runs in one direction: if you can compute the optimal value, of course you can answer whether there is a value at most this one. Conversely, the decision answers can be binary-searched—keep asking whether the target value is achievable, and you squeeze out the optimum. Both directions use only polynomially many calls, so the two are equally hard. That is why the last chapter rewrote every problem as a yes-or-no question right at the start. We only need to study the decision version, and the conclusions automatically apply to the optimization version.</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>three routes, focus on approximation<span class="tc">5:18</span></h2>
+      <p>So what do engineers do? Only three roads remain: exact solutions for small inputs, approximation, and heuristics. We mentioned these three roads in the last chapter; this chapter focuses on the second—one approximation. Because it is the only one of the three that can give a provable quality guarantee. Not runs fast and looks good, but in the worst case, how many times worse than the optimum it can be. This factor is written as ρ(n), and it is read as the approximation ratio. If for every input of size n the algorithm's solution never exceeds ρ(n) times the optimum, we call it a ρ(n)-approximation algorithm. The closer ρ is to one, the better; if ρ equals one, that is an exact algorithm.</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>2-approx for vertex cover<span class="tc">6:09</span></h2>
+      <p>First, the cleanest approximation: a two-approximation for Vertex Cover. The algorithm has only three steps, surprisingly simple. Step one: pick any edge that is not yet covered, and put both of its endpoints into the solution. Step two: delete every edge covered by these two endpoints. Note that we delete edges, not vertices; all the other edges remain. Step three: repeat the first two steps until not a single edge is left. Why is the guarantee a factor of two? The key is this: the edges we pick share no common endpoint with each other. Because once an edge is picked, all edges at its two endpoints are deleted, so it can never be picked again. Therefore, in any legal cover, to cover these mutually non-adjacent edges we need at least one vertex per edge—which is exactly half of what we selected. And for each edge we picked, we put in two vertices, exactly twice that number. So our solution never exceeds twice the optimum.</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>TSP 2-approx: MST walk + shortcuts<span class="tc">7:12</span></h2>
+      <p>TSP is a bit messier, but if the triangle inequality holds—that is, taking a shortcut never makes the trip longer—there is a beautiful approximation. Step one: compute a minimum spanning tree. Step two: do one depth-first traversal of that tree, going in and coming out, so each tree edge is walked exactly twice. This produces a closed tour whose length is exactly twice the MST. Step three: take shortcuts. When the traversal meets a vertex it has already visited, skip it and go straight to the next unvisited vertex. Because of the triangle inequality, shortcuts only make it shorter, never longer. Now the accounting: take the optimal Hamiltonian cycle and delete any one edge, and it degenerates into a spanning tree, so the optimum is no less than the MST. Putting it together: our tour is at most twice the MST, the MST is at most the optimum, so our tour is at most twice the optimum. That is the two-approximation for TSP.</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>No triangle rule: not even approximable<span class="tc">8:20</span></h2>
+      <p>But once you drop the triangle inequality, the story changes completely. For general TSP, no constant-factor approximation exists—unless P equals NP. The reason is easy to follow: suppose there really were a ρ-factor approximation algorithm; we could use it to decide Hamiltonian Cycle. The trick is to set the weight of existing edges to one, set the weight of missing edges to a very large number, and then ask how long the tour the approximation algorithm returns is. If the graph has a Hamiltonian cycle, the answer is about n; if not, every tour must use at least one very large edge, and the length jumps right up. Since ρ is a constant, after the jump the two cases can always be told apart. So NP-complete problems are not simply a matter of trying a little harder to approximate. Some can be approximated, for example Vertex Cover within a factor of two; some fundamentally cannot, for example general TSP. Telling these two classes apart is the first step in choosing an approach in practice.</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>Recap: three things<span class="tc">9:29</span></h2>
+      <p>Let's wrap up this chapter. First: the reduction chain let one 3-SAT grow into an entire landscape of hard problems. When you meet a new problem later, the first instinct should be to look for a reduction, not to start writing an algorithm. Second: decision and optimization are equally hard, so to discuss hardness, the decision form is enough. Third: approximation is the most useful road in practice, but you must tell apart approximations with a proven guarantee from heuristics that merely look nice. The former can be written into a document and promised as an SLA; the latter cannot. In the next chapter we return to data structures, and talk about something nearly every program uses but this course has never formally covered: the hash table.</p>
+    </section>
+
+  <footer>
+    <a href="../ch46/transcript.html">← Chapter 46</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../ch48/transcript.html">Chapter 48 →</a>
+  </footer>
+</div>
+</body>
+</html>

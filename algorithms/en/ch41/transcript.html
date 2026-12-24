@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 41 · Linear-Time Sorting · Transcript</title>
+<meta name="description" content="Chapter 41 · Linear-Time Sorting — Transcript · 11 sections · about 10 minutes.">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/en/ch41/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ Watch the animated version</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../../index.html">All courses</a>
+  </div>
+
+  <h1>Chapter 41 · Linear-Time Sorting</h1>
+  <p class="meta">Transcript · 11 sections · about 10 minutes · 1410 words</p>
+  <p class="meta">This is the full narration for the chapter. The animated version pairs the same words with pictures and a timeline — use the button below to watch and listen.</p>
+  <a class="play" href="./index.html">▶ Play this chapter (with narration)</a>
+
+  <h2 class="toc">Contents</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>Intro: the Comparison-Sort Lower Bound<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>Part 2<span class="tc">0:31</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>Part 3<span class="tc">1:20</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>Part 4<span class="tc">1:55</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>Part 5<span class="tc">4:10</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>Part 6<span class="tc">4:54</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>Part 7<span class="tc">5:40</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>Part 8<span class="tc">7:17</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>Part 9<span class="tc">8:06</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>Part 10<span class="tc">8:43</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>Part 11<span class="tc">9:31</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>Intro: the Comparison-Sort Lower Bound<span class="tc">0:00</span></h2>
+      <p>Today we learn linear-time sorting. As we know, quicksort and mergesort both run in O(n log n). Is that the limit of sorting? It can be proved that comparison-based sorting needs at least Ω(n log n) comparisons in the worst case. This is an information-theoretic lower bound that cannot be crossed. But what if we drop comparisons entirely? How fast can we go? Non-comparison sorting uses the information in the value range, and can run in O(n) time.</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>Part 2<span class="tc">0:31</span></h2>
+      <p>What is the difference between comparison and non-comparison sorting? Every step of a comparison sort only asks, is a bigger or smaller than b, and all the decisions together form a decision tree. To sort n elements, the tree has n! leaves, and its height is at least log₂(n!), which is about n log n. Non-comparison sorts never ask about size. They use the value of each element directly. That requires a finite value range, usually integers or values that can be encoded. Counting sort: it needs the range [0,k] to be small. Radix sort: it groups by digit and runs several stable passes. Bucket sort: when the data is uniformly distributed, it puts elements into buckets and sorts each bucket locally.</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>Part 3<span class="tc">1:20</span></h2>
+      <p>Let's start with counting sort. The input array is [4,2,2,8,3,3,1], and the value range is [1,8]. Counting sort has three steps. Step one: count how many times each value appears. Step two: turn the count array into prefix sums, so it holds position information. Step three: scan the input from right to left, and write each element back to the output array, stably. The key is stability — the relative order of equal elements never changes.</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>Part 4<span class="tc">1:55</span></h2>
+      <p>A step-by-step demo of counting sort. Input: [4,2,2,8,3,3,1], seven elements in total. Step one: build a count array C, with one slot for each value from 1 to 8. Scan the input, and whenever you see a 4, add one to C[4]. See a 2, so C[2] goes up by one; see another 2, and C[2] becomes 2. See an 8, C[8] goes up; see a 3, then another 3, so C[3] becomes 2. See a 1, so C[1] becomes 1. Counting is done: C = [0,1,2,2,1,0,0,0,1]. Step two: compute the prefix sums. C[2] plus C[1], C[3] plus C[2], and so on. Prefix sums are done: C = [0,1,3,5,6,6,6,6,7]. Now C[i] tells how many elements have a value less than or equal to i. That is the position where i belongs, namely C[i]. Step three: scan the input from right to left, starting with the last element, 1. C[1] = 1, so the 1 goes to output position 1. C[1] drops by one, becoming 0. Take the 3. C[3] = 5, so it goes to position 5, and C[3] drops by one. Take the next 3. C[3] = 4, so it goes to position 4, and C[3] drops by one. Take the 8. C[8] = 7, so it goes to position 7. Take a 2. C[2] = 3, so it goes to position 3. Take the other 2. C[2] = 2, so it goes to position 2. Take the 4. C[4] = 6, so it goes to position 6. Sorting is done: [1,2,2,3,3,4,8]!</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>Part 5<span class="tc">4:10</span></h2>
+      <p>Let's analyze the time and space complexity of counting sort. Time: scanning the input is O(n), building the count array is O(k), the prefix sums are O(k), and the write-back is O(n), for a total of O(n+k). When k = O(n), the whole thing is linear, O(n). Space: it needs an extra count array of O(k) and an output array of O(n). Advantages: it is a stable sort, and the implementation is simple. The limitation: the range k cannot be too large, and the values must be integers or encodable as integers. If k is much larger than n, a comparison sort would be better.</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>Part 6<span class="tc">4:54</span></h2>
+      <p>Next up, radix sort. Radix sort handles multi-digit integers, by sorting digit by digit. Our example: [170, 45, 75, 90, 802, 24, 2, 66], eight numbers in all. LSD radix sort starts at the least significant digit, the ones place, and works up to the most significant digit. Each round uses a stable sort, so the work already done is never undone. Why must it be stable? After the ones are sorted, if the tens pass is not stable, the ones order of elements with the same tens digit gets scrambled. After d rounds, each taking O(n+k), the total time is O(d·(n+k)).</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>Part 7<span class="tc">5:40</span></h2>
+      <p>A step-by-step demo of the three rounds of radix sort. The initial array: [170, 45, 75, 90, 802, 24, 2, 66]. Round one: sort by the ones digit. The ones digits are: 0,5,5,0,2,4,2,6. Use counting sort to group by ones digit, keeping the original order within each group. That is stability. After round one: [170, 90, 802, 2, 24, 45, 75, 66]. Round two: sort by the tens digit. The tens digits are: 7,9,0,0,2,4,7,6. 802 and 2 both have a tens digit of 0, so their original order is kept. After round two: [802, 2, 24, 45, 66, 170, 75, 90]. Round three: sort by the hundreds digit. The hundreds digits: 8,0,0,0,0,1,0,0, mostly zeros. After round three: [2, 24, 45, 66, 75, 90, 170, 802]. Sorting complete! Three stable rounds give us the sorted result.</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>Part 8<span class="tc">7:17</span></h2>
+      <p>Let's analyze radix sort, and the difference between LSD and MSD. LSD: from the lowest digit to the highest, with a stable sort in each round. It suits fixed-length numbers, is simple to implement, and is the common choice. MSD: from the highest digit downward, it can stop early, and it supports variable-length strings. MSD is more complex to implement, needing recursion or a stack. Why must LSD be stable? Once the low digits are sorted, if a higher-digit pass is not stable, the low-digit order gets scrambled. Time complexity: O(d·(n+k)), where d is the number of digits and k is the range of each digit. When d is constant and k = O(n), it reduces to O(n).</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>Part 9<span class="tc">8:06</span></h2>
+      <p>A quick look at bucket sort. Bucket sort assumes the input is uniformly distributed over the interval [0,1). Split the interval into n equal buckets, and drop each element into its bucket. Sort each bucket on its own, then concatenate them at the end. The average time is O(n), because each bucket holds a constant number of elements in expectation. The worst case is O(n²), when every element falls into the same bucket. It is a good fit for uniformly distributed floats, like randomly generated data. It is not suitable for unevenly distributed data.</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>Part 10<span class="tc">8:43</span></h2>
+      <p>Comparing the three linear sorts, and where each one fits. Counting sort: O(n+k), and it needs a small integer range. Good for: sorting ages, ranking scores, counting characters. Radix sort: O(d·(n+k)), supporting multi-digit integers or strings. Good for: phone numbers, IP addresses, and the SA-IS algorithm for building suffix arrays. Bucket sort: O(n) when the data is uniform, suited to floats. Good for: randomly generated floats, and the initial partitioning in external sorting. Which one should you pick? Look at the data type and its distribution. Small-range integers go to counting, multi-digit numbers to radix, uniform floats to buckets.</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>Part 11<span class="tc">9:31</span></h2>
+      <p>The limitations of linear sorts, and a summary. Extra space: all three need O(n) or O(n+k) extra space, so none of them are in-place. They depend on the value range: you must know or estimate the span of the data. And they cannot handle arbitrary objects that must be sorted by comparison. The essence of linear time: we used the value information of the elements, not just their ordering. Breaking the Ω(n log n) bound: it is not that we violated a law, it is that we dropped the restriction of comparison. Remember this core idea: the more fully you use the information, the faster the algorithm can run. Thanks for watching. Master these three sorts, and you can handle linear-time needs in many real-world scenarios.</p>
+    </section>
+
+  <footer>
+    <a href="../ch40/transcript.html">← Chapter 40</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../ch42/transcript.html">Chapter 42 →</a>
+  </footer>
+</div>
+</body>
+</html>

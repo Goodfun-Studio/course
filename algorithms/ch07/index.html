@@ -553,5 +553,57 @@ if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 7 章 · 约 12 分钟，有配音</p>
+    <h1>最小生成树：三种经典算法</h1>
+    <p class="lead">这一章分 12 节动画来讲，约 12 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 问题呈现</strong> — 最小生成树：给定一个加权无向图，找一棵树连接所有顶点，让边的权重之和最小。 这是网络设计的核心问题。</li>
+      <li><strong>2. 定义与性质</strong> — 生成树是连接所有顶点的无环子图。 最小生成树让总权重最小。</li>
+      <li><strong>3. 应用场景</strong> — 应用无处不在：铺设电缆、设计道路网、构建通信网络。 目标都一样——用最小代价连接所有节点。</li>
+      <li><strong>4. Borůvka 算法</strong> — 一九二六年，博鲁夫卡提出第一个算法。 思路很简单：每个连通分量同时选出最轻的边。</li>
+      <li><strong>5. Borůvka 演示</strong> — 看实际运行。 初始时每个顶点是一个分量。</li>
+      <li><strong>6. Prim 算法</strong> — 一九三零年，雅尼克提出另一种思路：从单点开始，逐步扩展。 普里姆在一九五七年重新发现。</li>
+      <li><strong>7. Prim 演示</strong> — 从任意顶点出发。 每次选连接树和非树顶点的最轻边。</li>
+      <li><strong>8. Kruskal 算法</strong> — 一九五六年，克鲁斯卡尔提出最经典算法。 按边的权重从小到大排序，依次尝试加入。</li>
+      <li><strong>9. Kruskal 动画演示</strong> — 核心是避免环。 用并查集维护连通性。</li>
+      <li><strong>10. 三种算法比较</strong> — 三种算法各有特点。 博鲁夫卡适合并行。</li>
+      <li><strong>11. 复杂度分析</strong> — 用堆优化，普里姆是 O(m log n)。 克鲁斯卡尔排序需要 O(m log m)。</li>
+      <li><strong>12. 课程总结</strong> — 恭喜完成！ 你已经掌握了三种经典的最小生成树算法。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

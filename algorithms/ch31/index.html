@@ -586,5 +586,57 @@ if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 31 章 · 约 10 分钟，有配音</p>
+    <h1>快速幂与欧几里得算法</h1>
+    <p class="lead">这一章分 12 节动画来讲，约 10 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 问题引入</strong> — 今天我们来学习数论中的两个基础算法：快速幂和欧几里得算法。 问题一，计算三的一千次方模十的九次方加七。</li>
+      <li><strong>2. 朴素幂运算</strong> — 先看朴素方法。 计算a的n次方模m。</li>
+      <li><strong>3. 快速幂思想</strong> — 快速幂算法的核心思想是二进制分解。 例如，三的十三次方等于三的八加四加一次方。</li>
+      <li><strong>4. 快速幂动画</strong> — 看快速幂演示，计算三的十三次方模一千。 十三的二进制是一一零一，对应二的三次方等于八，二的二次方等于四，二的一次方等于二，二的零次方等于一。</li>
+      <li><strong>5. 快速幂实现</strong> — 快速幂代码有两种实现。 递归版本，判断n等于零返回一，否则递归计算一半的幂次，然后平方，如果n是奇数再乘一次a。</li>
+      <li><strong>6. 欧几里得算法</strong> — 欧几里得算法，也叫辗转相除法。 目标是求两个数的最大公约数GCD。</li>
+      <li><strong>7. GCD 动画演示</strong> — 看GCD演示，计算gcd(四十八，十八)。 步骤一，四十八模十八等于十二。</li>
+      <li><strong>8. GCD 代码实现</strong> — GCD代码实现。 递归版本最简洁，如果b等于零返回a，否则递归调用gcd(b, a mod b)。</li>
+      <li><strong>9. 扩展欧几里得算法</strong> — 扩展欧几里得算法，目标是求解ax加by等于gcd(a, b)。 应用场景是求乘法逆元。</li>
+      <li><strong>10. 应用场景</strong> — 应用场景很多。 RSA加密，快速幂用于模幂运算。</li>
+      <li><strong>11. 复杂度分析</strong> — 复杂度分析。 快速幂算法，时间复杂度O log n，空间复杂度，递归版本O log n，迭代版本O一。</li>
+      <li><strong>12. 总结</strong> — 总结一下。 快速幂用二进制分解，复杂度O log n。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

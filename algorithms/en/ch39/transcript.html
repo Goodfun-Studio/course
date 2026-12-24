@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 39 · Maximum Bipartite Matching · Transcript</title>
+<meta name="description" content="Chapter 39 · Maximum Bipartite Matching — Transcript · 12 sections · about 8 minutes.">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/en/ch39/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ Watch the animated version</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../../index.html">All courses</a>
+  </div>
+
+  <h1>Chapter 39 · Maximum Bipartite Matching</h1>
+  <p class="meta">Transcript · 12 sections · about 8 minutes · 1224 words</p>
+  <p class="meta">This is the full narration for the chapter. The animated version pairs the same words with pictures and a timeline — use the button below to watch and listen.</p>
+  <a class="play" href="./index.html">▶ Play this chapter (with narration)</a>
+
+  <h2 class="toc">Contents</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>The Problem<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>Part 2<span class="tc">0:37</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>Part 3<span class="tc">1:11</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>Part 4<span class="tc">1:47</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>Part 5<span class="tc">2:29</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>Part 6<span class="tc">3:08</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>Part 7<span class="tc">3:45</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>Complexity<span class="tc">4:25</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>Applications<span class="tc">5:02</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>Extensions<span class="tc">5:38</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>Code<span class="tc">6:19</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>Summary<span class="tc">7:20</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>The Problem<span class="tc">0:00</span></h2>
+      <p>Today we're learning about maximum bipartite matching. Imagine you're in HR, assigning tasks to employees. On the left are five employees, and on the right are five tasks. Each employee can only handle certain tasks. For example, Alice can do the Java and Python tasks. Bob can handle databases and testing. Your goal is to maximize the number of matches. Get as many employees as possible assigned to suitable tasks. This is the maximum bipartite matching problem. The Hungarian algorithm can solve it in polynomial time.</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>Part 2<span class="tc">0:37</span></h2>
+      <p>First, let's look at the definition of a bipartite graph. The vertices can be split into two sets. The left side is called set U, and the right side is called set V. Every edge connects a vertex in U to a vertex in V. There are no edges inside U, and none inside V either. That's a bipartite graph. A matching is a subset of the edges. Each vertex is covered by at most one matching edge. The maximum matching is the one with the most edges. If every vertex is matched, it's called a perfect matching.</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>Part 3<span class="tc">1:11</span></h2>
+      <p>The key concepts are alternating paths and augmenting paths. An alternating path is a path. Along the path, edges alternate between being in the matching and outside the matching. For instance, the first edge is not in the matching, and the second one is. The third is not, and the fourth is, and so on. An augmenting path is a special kind of alternating path. Both its start and end vertices are unmatched. And its length is odd. This means there's one more edge outside the matching than inside it. The augmenting path is the core of the algorithm.</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>Part 4<span class="tc">1:47</span></h2>
+      <p>Let's watch an animated demo of augmenting paths. The initial matching is empty, so all edges are gray. On the left are three workers: A, B, and C. On the right are three tasks: 1, 2, and 3. A can do tasks 1 and 2. B can only do task 1. C can do tasks 2 and 3. Let's start with A and look for an augmenting path. The edge from A to 1 is unmatched, so we can take it. Vertex 1 is unmatched — we found an augmenting path! Now flip the edges along the path. The edge from A to 1 becomes matched, shown in red. The matching size goes from 0 to 1.</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>Part 5<span class="tc">2:29</span></h2>
+      <p>In the second round, we start from B. B can only reach task 1. But 1 is already matched to A. Still, we can keep trying. We follow the matching edge from 1 back to A. A can take an unmatched edge over to 2. Vertex 2 is unmatched — we found an augmenting path! The path is B-1-A-2, with length 3. Now we flip: the edge from B to 1 becomes matched. The edge from A to 1 is unmatched again. And the edge from A to 2 becomes matched. The matching size goes from 1 to 2. This is the magic of augmentation. By rearranging assignments, we increase the matching size.</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>Part 6<span class="tc">3:08</span></h2>
+      <p>In the third round, we start from C. C can reach task 2 or 3. Let's try task 2 first. But 2 is already matched to A. We follow the matching edge from 2 back to A. A has no other unmatched edges left. This path is a dead end. So we backtrack and try task 3. The edge from C to 3 is unmatched. Vertex 3 is unmatched — we found an augmenting path! Flip it: the edge from C to 3 becomes matched. The matching size goes from 2 to 3. Now every vertex is matched. This is a perfect matching.</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>Part 7<span class="tc">3:45</span></h2>
+      <p>The pseudocode for the Hungarian algorithm is quite concise. Initialize the matching as an empty set. For each vertex u on the left side. Call DFS to try to find an augmenting path. The DFS function takes the current vertex u. It iterates over all neighbors v of u. If v has already been visited, skip it. Mark v as visited. If v is unmatched, or v's match can be re-routed to another vertex. Then match u with v. Return true to signal success. If the loop finishes without a match, return false. After the main loop, matchU and matchV hold the maximum matching.</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>Complexity<span class="tc">4:25</span></h2>
+      <p>The time complexity is O(VE). V is the number of vertices, and E is the number of edges. The outer loop iterates over the left-side vertices, at most V times. Each DFS visits at most all the edges, O(E). So the total is O(VE). With more advanced data structures. For example, the Hopcroft-Karp algorithm optimizes this to O(E√V). But the Hungarian algorithm is simple to implement, and good enough. The space complexity is O(V). We need to store the matching and the visited flags.</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>Applications<span class="tc">5:02</span></h2>
+      <p>Bipartite matching has many practical applications. Task assignment. Assigning employees to projects, and teachers to courses. Job matching. Two-way matching between job seekers and positions. The marriage problem. Stable marriage is solved by Gale-Shapley, a different problem from the Hungarian algorithm. Network flow. Maximum matching is a special case of the maximum flow problem. Image recognition. Feature point matching can be modeled with bipartite graphs. Ride-sharing systems. Matching drivers with passengers.</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>Extensions<span class="tc">5:38</span></h2>
+      <p>There are also some extended problems. Maximum weighted bipartite matching. Each edge has a weight, and we want the matching with the largest total weight. We use the KM algorithm, the Kuhn-Munkres algorithm. It's also called the weighted version of the Hungarian algorithm. Its time complexity is O(V³). Multiple matching. Here, vertices on the right may be matched multiple times. It can be reduced to a network flow problem. Online matching. The left-side vertices arrive one by one, and decisions must be made in real time. This is an active research area for online algorithms.</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>Code<span class="tc">6:19</span></h2>
+      <p>Let's look at a simple code implementation. We use an adjacency list to store the bipartite graph. leftU is the adjacency list for the left-side vertices. matchU records the match for each left-side vertex. matchV records the match for each right-side vertex. We initialize them to negative one, meaning unmatched. The DFS function. Its parameter is the current vertex u. It iterates over the neighbors v of u. If v has been visited, continue. Set visited[v] to true. If matchV[v] equals negative one, or the recursive call DFS(matchV[v]) succeeds. Then matchU[u] is set to v. And matchV[v] is set to u. Return true. The main function. For each left-side vertex u. Clear the visited array. Call DFS(u). Finally, count the entries in matchU that are not negative one. That's the maximum matching size.</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>Summary<span class="tc">7:20</span></h2>
+      <p>Let's summarize maximum bipartite matching. The vertices of a bipartite graph split into two sets. A matching is a subset of edges, with at most one edge per vertex. The augmenting path is the key concept. It's an alternating path whose endpoints are both unmatched. The Hungarian algorithm uses DFS to find augmenting paths. Each time it finds one, the matching size goes up by one. The time complexity is O(VE). Applications are wide-ranging: task assignment, job matching, and stable marriage. Extensions include weighted matching, multiple matching, and online matching. The Hungarian algorithm is a classic of graph theory. Master it, and you've mastered the core of bipartite matching.</p>
+    </section>
+
+  <footer>
+    <a href="../ch38/transcript.html">← Chapter 38</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../ch40/transcript.html">Chapter 40 →</a>
+  </footer>
+</div>
+</body>
+</html>

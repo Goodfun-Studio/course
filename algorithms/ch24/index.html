@@ -710,5 +710,57 @@ boot();
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 24 章 · 约 13 分钟，有配音</p>
+    <h1>最大流（Ford-Fulkerson）</h1>
+    <p class="lead">这一章分 12 节动画来讲，约 13 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 问题引入</strong> — 今天我们学习最大流算法 想象一个水管网络 从源头到终点能流多少水 或者网络传输的最大带宽 这就是最大流问题</li>
+      <li><strong>2. 流网络定义</strong> — 先看流网络的定义 每条边有一个容量上限 流量不能超过容量 除了源点和汇点 其他节点满足流量守恒 流入等于流出</li>
+      <li><strong>3. 最大流问题</strong> — 最大流问题很直观 从源点到汇点 最多能传输多少流量 这是一个优化问题 我们要找最大值</li>
+      <li><strong>4. 残余网络</strong> — 残余网络是关键概念 对于每条边 剩余容量是容量减流量 同时添加反向边 流量就是反向容量 这样可以撤销决策</li>
+      <li><strong>5. 增广路径</strong> — 增广路径是核心思想 在残余网络中 找一条从源到汇的路径 路径上所有边都有剩余容量 沿路径增加流量 直到找不到为止</li>
+      <li><strong>6. Ford-Fulkerson演示</strong> — 来看完整的演示 初始流量全部为零 第一次增广 找到路径S到A到D到T 瓶颈容量是三 沿路径增加流量三 更新残余网络 第二次增广 找到路径S到B到D到T 瓶颈容量是二 增加流量二 第三次增广 找到路径S到A到C到T 瓶颈是四 增加流量四 第四次增广 找到路径S到B到C到T 瓶颈是一 增加流量一 现 …</li>
+      <li><strong>7. 算法实现</strong> — 实现用Edmonds-Karp算法 用BFS查找增广路径 保证找到最短路径 记录每个节点的前驱 回溯找到瓶颈容量 更新残余网络 重复直到找不到路径</li>
+      <li><strong>8. 复杂度分析</strong> — 复杂度分析很重要 每次增广至少增加一单位流量 最多V乘E次增广 每次BFS是O(E) 总复杂度O(VE平方) 对于整数容量是多项式时间</li>
+      <li><strong>9. 最大流最小割</strong> — 最大流最小割定理 是流网络的深刻结论 最大流等于最小割 割是将源汇分开的边集 割的容量是边容量之和 这个定理保证了算法正确性</li>
+      <li><strong>10. 应用场景</strong> — 最大流应用很广泛 网络规划和带宽分配 任务分配和匹配问题 图像分割和计算机视觉 供应链和物流优化 项目调度和资源管理</li>
+      <li><strong>11. 变体问题</strong> — 还有很多变体问题 最小费用最大流 每条边有费用 在最大流前提下最小化费用 多源多汇问题 添加超级源和超级汇 转化为单源单汇</li>
+      <li><strong>12. 总结</strong> — 总结一下 最大流解决流网络优化 Ford-Fulkerson用增广路径 Edmonds-Karp用BFS实现 复杂度O(VE平方) 最大流最小割定理很重要 应用广泛值得掌握</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

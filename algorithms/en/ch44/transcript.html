@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 44 · Weighted Bipartite Matching (KM) · Transcript</title>
+<meta name="description" content="Chapter 44 · Weighted Bipartite Matching (KM) — Transcript · 14 sections · about 14 minutes.">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/en/ch44/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ Watch the animated version</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../../index.html">All courses</a>
+  </div>
+
+  <h1>Chapter 44 · Weighted Bipartite Matching (KM)</h1>
+  <p class="meta">Transcript · 14 sections · about 14 minutes · 2119 words</p>
+  <p class="meta">This is the full narration for the chapter. The animated version pairs the same words with pictures and a timeline — use the button below to watch and listen.</p>
+  <a class="play" href="./index.html">▶ Play this chapter (with narration)</a>
+
+  <h2 class="toc">Contents</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>From unweighted to weighted matching<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>Formalised: max-weight perfect matching<span class="tc">1:05</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>Core: labels and the equality graph<span class="tc">1:59</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>Theorem: a perfect matching in G_l is optimal<span class="tc">2:47</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>Part 5<span class="tc">3:50</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>Part 6<span class="tc">4:53</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>Part 7<span class="tc">5:55</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>Part 8<span class="tc">6:55</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>Part 9<span class="tc">8:01</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>Complexity: O(n³) and optimisations<span class="tc">9:06</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>How it relates to min-cost flow<span class="tc">9:57</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>Uses: assignment, tracking, ads<span class="tc">10:52</span></a></li>
+      <li><a href="#b13"><span class="no">13</span>Six implementation traps<span class="tc">11:54</span></a></li>
+      <li><a href="#b14"><span class="no">14</span>Recap: the trio<span class="tc">12:52</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>From unweighted to weighted matching<span class="tc">0:00</span></h2>
+      <p>Last chapter we did unweighted matching: we only cared how many pairs we could form. This chapter changes the question: every pairing now carries a weight. Four tasks to four engineers, say, some strong on front end, some on back end, each with a different payoff. The number of pairs stays the same, but the total payoff can differ wildly. So what we want is a perfect matching whose weights sum as large as possible. That is weighted bipartite matching, also called optimal matching. The classic solution is the KM algorithm, from Kuhn and Munkres — effectively the Hungarian algorithm with weights. Its skeleton is almost the same as ordinary Hungarian, but it introduces one key actor: the top labels. The difficulty is that among the n factorial pairings only a handful are optimal; a random pairing almost certainly is not. This chapter proceeds in four steps: top labels, then the theorem, then a hand-worked four-by-four example, then complexity and applications.</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>Formalised: max-weight perfect matching<span class="tc">1:05</span></h2>
+      <p>Let's state the problem precisely. n workers on the left, n tasks on the right, a weight w between every pair. We seek a one-to-one assignment, that is, a perfect matching, written M. The objective is the sum of the weights of the chosen edges. In symbols: maximise the sum of all w over M. The same framework handles minimising cost — just negate the weights. Without constraints, brute force enumerates every assignment, n factorial of them; twenty workers is already astronomical. KM answers with n cubed, comfortably handling several hundred points in milliseconds. And note that even judging whether one matching is good means comparing it against every other, which is where the combinatorial explosion comes from. We also assume both sides have equal size and every pair has an edge: a complete bipartite graph.</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>Core: labels and the equality graph<span class="tc">1:59</span></h2>
+      <p>At the heart of KM sits the top label. Give every left vertex a number, its left label; give every right vertex a number, its right label. The feasibility condition is: for every edge, the two labels sum to at least the edge's weight. Initially take the left label as the row maximum and the right labels all zero; the condition holds automatically. Then we care only about the edges where equality holds, where the two labels sum exactly to the weight. The subgraph of all equality edges is called the equality graph. That is what the labels buy: they turn a weighted problem into an unweighted matching problem on equality edges only. Put differently, the labels give us a ruler that splits all edges into two classes: equality edges and slack edges.</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>Theorem: a perfect matching in G_l is optimal<span class="tc">2:47</span></h2>
+      <p>Now the crucial theorem. If the equality graph contains a perfect matching, that perfect matching is optimal. The proof is short; let's take it step by step. Let M be a perfect matching inside the equality graph, and M prime any other perfect matching. Since the labels are feasible, every edge satisfies left plus right at least the weight. Summing over all edges, the total of the labels is a constant depending only on n, not on how we pair. So the value of M prime cannot exceed that constant. But every edge of M is an equality edge, so its value equals that constant exactly. The upper bound is attained, so M is optimal. The theorem also spells out the solution path: keep enlarging the equality graph until it has a perfect matching. Remember one sentence: every animation that follows is doing the same thing, turning slack edges into equality edges. The only facts used here are two — the labels are feasible, and on equality edges the labels sum exactly to the weight.</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>Part 5<span class="tc">3:50</span></h2>
+      <p>Let's walk through this four-by-four example. Rows are four workers, columns are four tasks. The weights are: first row seven, four, three, three; second row nine, seven, two, four; third row seven, seven, three, nine; fourth row three, eight, two, nine. Initialise the labels: the left labels take each row's maximum, giving seven, nine, nine, nine. The right labels are all zero. Check feasibility: in every cell the two labels sum to at least the weight. Note the grey cells — their slack is positive, so for now they are outside the equality graph. Slack is left label plus right label minus weight; only cells with zero slack are equality edges. The graph on the right draws only equality edges first — those are the only edges available this round. For now watch the weight matrix on the left; the graph on the right fills in as equality edges appear.</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>Part 6<span class="tc">4:53</span></h2>
+      <p>Now we look for a matching, row by row. First row A: only the first cell has zero slack, so match A to task one. Second row B: again only the first column has zero slack, but A already holds it. So we look for an augmenting path from B: B to task one, task one back to A — no way through. Standard Hungarian fails here, meaning these two rows cannot both be matched inside the current equality graph. Now adjust the labels. Take the smallest slack over unvisited columns: d equals two. Subtract two from the visited left labels A and B, and add two to the visited right label, task one. After that, B's slack to task two drops to zero and a new equality edge appears. The equality graph grows; look for an augmenting path again: B to task two, straight through. Check it: B to task two gives seven plus zero equals seven, exactly the edge weight, so it is now an equality edge.</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>Part 7<span class="tc">5:55</span></h2>
+      <p>Third row C: its largest weight is nine. Only the fourth column has zero slack, and the fourth column is still free, so match directly. Now A has task one, B has task two, C has task four — no conflict, and no label adjustment this step. Fourth row D: its largest weight is also nine, again the fourth column, but C holds it. From D: D to task four, task four back to C — still no way through. Find d: the smallest slack over unvisited columns is one, so adjust the labels. Left down, right up, and now D's slack to task two drops to zero. Follow D to task two; task two belongs to B, so the alternating tree grows to B. Look at B: B's slack to task one has also dropped to zero. Task one belongs to A, so the tree grows to A as well. The unvisited columns are now tasks two and three, with slack one and five, so d equals one.</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>Part 8<span class="tc">6:55</span></h2>
+      <p>At this point the visited left side is all of A, B, C, D, and the visited right side is tasks one, two and four. Only task three remains unvisited, and its minimum slack over the four labels is two, so d equals two. Subtract two from all four left labels, giving three, five, six, six. Add two to the three visited right labels, giving four, two, zero, three. Task three's slack drops to zero; it becomes a free column. The augmenting path finally opens: D takes task two, B takes task one, A takes task three, C keeps task four. All four workers are matched; the equality graph now contains a perfect matching. By the theorem, this matching is optimal, and the total weight is three plus nine plus nine plus eight, which is twenty-nine. Notice the duality: the left and right labels also sum to twenty-nine, exactly equal to the matching value. That is strong duality.</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>Part 9<span class="tc">8:01</span></h2>
+      <p>One detail that is often skipped: how slack is maintained. The naive approach recomputes left plus right minus weight for every cell each round, costing n squared per round. Faster is to cache a slack array, initialised to infinity. Whenever a left vertex enters the visited set, use all its outgoing edges to update the minimum slack of each unvisited column. When the labels are adjusted, subtract d directly from the slack of every unvisited column instead of recomputing. That makes one augmenting round cost n squared rather than n cubed. One more point matters a great deal: d must be the minimum slack over unvisited columns. Too large a d skips edges that should have become equality edges; too small a d leaves the equality graph unenlarged. Because d is that minimum, at least one edge becomes an equality edge after the subtraction, so the subgraph always grows. Many texts call this minimum slack d and the whole alternating tree the Hungarian tree; different names, same object.</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>Complexity: O(n³) and optimisations<span class="tc">9:06</span></h2>
+      <p>Complexity analysis. The outer loop augments once for each of the n left vertices. Each augmentation adjusts labels at most n times, and each adjustment scans an n by n slack table. So the naive implementation is O of n cubed. With the slack cache each round costs O of n squared, and the total is still n cubed, only with a much smaller constant. At n equal to five hundred that is around a hundred million basic operations, measured at a few hundred milliseconds to a second. Faster variants exist: the Dijkstra-with-potentials version on sparse graphs reaches O of n squared log n. In practice n cubed is enough, because real assignment problems stay within a few hundred. Space is O of n squared for the weight matrix, plus O of n for the label and slack arrays.</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>How it relates to min-cost flow<span class="tc">9:57</span></h2>
+      <p>Let's mention a beautiful connection. Negate the weights to make them costs, then add a source and a sink. Source to each worker: capacity one, cost zero. Each worker to each task: capacity one, cost equal to the negated weight. Each task to the sink: capacity one, cost zero. Solve minimum-cost maximum-flow on that network and the flow decomposes into a maximum-weight perfect matching. The top labels are precisely the dual variables of that network — its potentials. So KM is the dual solution of min-cost flow on this particular network. The difference is complexity: KM is n cubed, general min-cost flow is one or two orders of magnitude slower. This also explains why KM initialises left labels to the row maximum: that is the initial potential in the flow formulation.</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>Uses: assignment, tracking, ads<span class="tc">10:52</span></h2>
+      <p>KM shows up constantly in practice. First, task assignment: pair workers with tasks to maximise total output or minimise total time. Second, multi-object tracking: match last frame's detections to this frame's, with similarity as the weight, so the count is preserved and identities survive. Third, ad delivery: match ad slots with creatives, with predicted revenue as the weight. Then shift scheduling, paper-reviewer assignment, and in medicine matching organs to recipients. What they share: the two sides are of comparable size, and we want a globally optimal answer, not a greedy one. Greedy fails on such problems — the locally best group usually makes everything after it worse. In production, once n reaches the thousands, people switch to sparse approximations or auction algorithms. That is also why these problems are not solved with general max flow: specialised algorithms are both faster and steadier.</p>
+    </section>
+    <section id="b13">
+      <h2><span class="no">13</span>Six implementation traps<span class="tc">11:54</span></h2>
+      <p>A few implementation traps, all learned the hard way. First, the initial left labels must be the row maxima, not zero; zero can break feasibility. Second, if the sides differ in size or edges are missing, add zero-weight edges to complete the bipartite graph. Third, to minimise cost, negate the weights and run maximum weight; do not just flip the comparison direction, which is easy to miss. Fourth, d is positive in theory, but add an assertion to catch bugs. Fifth, verify the result: sum the original weights, then check every edge satisfies label feasibility. Finally, the conversion between vertex numbering and flat array indices is the usual source of out-of-bounds errors; run a hand-computed n equals three case first. After every optimisation, regress against this four-by-four example — it is far faster than staring at the code.</p>
+    </section>
+    <section id="b14">
+      <h2><span class="no">14</span>Recap: the trio<span class="tc">12:52</span></h2>
+      <p>Let's summarise. Weighted bipartite matching asks for a globally optimal perfect matching, not for as many pairs as possible. Top labels and the equality graph turn a weighted problem into an unweighted one — that is the core idea of KM. The main loop is three steps: find an augmenting path, adjust the labels, enlarge the equality graph. Once the equality graph holds a perfect matching, the answer is provably optimal. Naive complexity is n cubed; caching slack shrinks the constant. It is dual to minimum-cost max-flow, so understanding KM gives you a good part of flow as well. Next chapter we turn to another model within network flow. Thanks for watching — run the four-by-four example by hand once and KM really is yours. If you remember one thing, remember the trio: feasible labels, equality graph, augmentation. Put differently: think of labels as prices and the equality graph as the market where trades can happen; KM keeps adjusting prices until everything clears.</p>
+    </section>
+
+  <footer>
+    <a href="../ch43/transcript.html">← Chapter 43</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../ch45/transcript.html">Chapter 45 →</a>
+  </footer>
+</div>
+</body>
+</html>

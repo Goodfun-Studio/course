@@ -1146,5 +1146,58 @@ boot();
 </script>
 <script src="../../analytics-config.js"></script>
 <script src="../../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.8 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">Chapter 42 · about 13 minutes, with narration</p>
+    <h1>Closest Pair of Points</h1>
+    <p class="lead">This chapter walks through the idea in 13 animated sections, about 13 minutes in all. Here is what each section covers.</p>
+    <h2>In this chapter</h2>
+    <ul>
+      <li><strong>1. Intro: closest pair</strong> — Given n points in the plane, find the two closest to each other.</li>
+      <li><strong>2. Brute force: every pair</strong> — Start with brute force. Pairing n points two at a time gives n times n minus one, divided by two pairs.</li>
+      <li><strong>3. 3</strong> — The standard solution is divide and conquer.</li>
+      <li><strong>4. 4</strong> — Let's watch the split and the recursion.</li>
+      <li><strong>5. 5</strong> — The key to merging is one geometric observation.</li>
+      <li><strong>6. 6</strong> — The animation of scanning inside the strip.</li>
+      <li><strong>7. 7</strong> — Why constant? This is the prettiest step in the chapter.</li>
+      <li><strong>8. 8</strong> — Let's write the merge as code. First pull out the points in the strip.</li>
+      <li><strong>9. Complexity: O(n log n)</strong> — Now the complexity. Splitting: one initial sort by x, n log n; after that each level just takes a median, constant time.</li>
+      <li><strong>10. Implementation: pre-sorting y</strong> — A few implementation points. First, sort by x in advance so the recursion never sorts.</li>
+      <li><strong>11. 11</strong> — A few pitfalls you will actually hit. With floating-point coordinates, never compare distances with equality; use less-than plus a tolerance.</li>
+      <li><strong>12. Uses: collision / clustering / graphics</strong> — Finally, applications. Collision detection: physics engines use closest pair to decide whether two bodies intersect.</li>
+      <li><strong>13. Recap</strong> — Let's recap. Closest pair: split, recurse, merge — three steps.</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">Full transcript (plain text, searchable, copyable)</a>
+      <a href="index.html">Watch the animated version (with narration and captions)</a>
+      <a href="../index.html">Back to all chapters</a>
+    </div>
+    <p class="note">JavaScript is disabled in this browser, so this static text is shown instead. With JavaScript on, this chapter is an animated lesson with narration that draws the same ideas step by step.</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

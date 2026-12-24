@@ -1024,6 +1024,58 @@ if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 23 章 · 约 12 分钟，有配音</p>
+    <h1>强连通分量（Strongly Connected Components）</h1>
+    <p class="lead">这一章分 12 节动画来讲，约 12 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 问题引入</strong> — 强连通分量，是图论中最重要的概念之一。 想象互联网上的网页，通过超链接互相连接。</li>
+      <li><strong>2. 强连通定义</strong> — 什么是强连通？ 在有向图中，如果从顶点u可以到达顶点v，同时从v也可以到达u，那么u和v就是强连通的。</li>
+      <li><strong>3. SCC概念</strong> — 强连通分量的定义是：极大的强连通子图。 极大意味着，不能再加入其他顶点而保持强连通。</li>
+      <li><strong>4. Kosaraju概述</strong> — Kosaraju算法是最容易理解的SCC算法。 它的核心思想是两次深度优先搜索。</li>
+      <li><strong>5. Kosaraju演示</strong> — 现在演示Kosaraju算法的完整过程。 有八个顶点的有向图，我们要找出所有强连通分量。</li>
+      <li><strong>6. Kosaraju实现</strong> — Kosaraju算法的实现很简洁。 第一步，在原图上DFS，记录完成时间。</li>
+      <li><strong>7. Tarjan概述</strong> — Tarjan算法更加精妙，只需要一次DFS。 它的核心思想是维护一个栈，记录当前DFS路径上的顶点。</li>
+      <li><strong>8. Tarjan演示</strong> — 现在演示Tarjan算法的完整过程。 同样是八个顶点的有向图。</li>
+      <li><strong>9. Tarjan实现</strong> — Tarjan算法的实现比Kosaraju稍复杂。 需要维护三个数组：DFS序号、low值和是否在栈中。</li>
+      <li><strong>10. 算法对比</strong> — 对比两种算法。 Kosaraju算法简单易懂，分成两个独立的步骤。</li>
+      <li><strong>11. 应用场景</strong> — 强连通分量有广泛的应用。 编译器优化：检测代码中的循环依赖。</li>
+      <li><strong>12. 缩点与DAG</strong> — 最后讲缩点，这是SCC的重要应用。 缩点的思想是：把每个强连通分量缩成一个点。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>
 

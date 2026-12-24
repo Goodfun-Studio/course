@@ -466,5 +466,56 @@ boot();
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 50 章 · 约 7 分钟，有配音</p>
+    <h1>随机化算法</h1>
+    <p class="lead">这一章分 11 节动画来讲，约 7 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 让算法自己掷骰子</strong> — 前面几十章，所有算法都是确定性的：同样的输入，永远给同样的输出。 这一章换一个思路——让算法自己在内部掷骰子。</li>
+      <li><strong>2. 拉斯维加斯 vs 蒙特卡洛</strong> — 随机化算法分两大类。 第一类叫拉斯维加斯：答案永远正确，但运行时间随机。</li>
+      <li><strong>3. 随机快排：对固定输入取期望</strong> — 先看拉斯维加斯的样板：随机快排。 普通快排选第一个元素当 pivot。</li>
+      <li><strong>4. 期望 O(n log n) 怎么算</strong> — 这个期望怎么算出来的？ 用指示随机变量。</li>
+      <li><strong>5. Karger 最小割：随机缩边</strong> — 再看一个更惊艳的：Karger 最小割。 问题是：把图的顶点分成两半，让横跨两边的边数最少。</li>
+      <li><strong>6. 它不讲道理的地方</strong> — 注意这个算法有多「不讲道理」：它完全不做任何判断。 不比较权重，不看结构，不看哪个割更小 —— 就是随手挑一条边缩起来。</li>
+      <li><strong>7. 成功率 ≥ 2/(n(n−1))</strong> — 答案是：概率至少是 2 除以 n 乘 n 减 1。 推导的关键是一个几何观察。</li>
+      <li><strong>8. 靠重复把它放大</strong> — 2 除以 n 乘 n 减 1 是个很小很小的数。 一百个点，就是四千九百五十分之一。</li>
+      <li><strong>9. 蒙特卡洛：单边错误</strong> — 最后一类：蒙特卡洛。 样板是 Miller-Rabin 素性测试。</li>
+      <li><strong>10. 三类算法怎么选</strong> — 把三类算法摆在一起。 确定性算法：时间确定，结果必然正确，但最坏情况可能很糟。</li>
+      <li><strong>11. 回顾：三件事</strong> — 收一下。 第一：随机化把「最坏情况」换成了「极不可能的情况」，对手没法预先针对。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

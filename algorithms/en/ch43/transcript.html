@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 43 · Red-Black Trees · Transcript</title>
+<meta name="description" content="Chapter 43 · Red-Black Trees — Transcript · 13 sections · about 14 minutes.">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/en/ch43/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ Watch the animated version</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../../index.html">All courses</a>
+  </div>
+
+  <h1>Chapter 43 · Red-Black Trees</h1>
+  <p class="meta">Transcript · 13 sections · about 14 minutes · 2119 words</p>
+  <p class="meta">This is the full narration for the chapter. The animated version pairs the same words with pictures and a timeline — use the button below to watch and listen.</p>
+  <a class="play" href="./index.html">▶ Play this chapter (with narration)</a>
+
+  <h2 class="toc">Contents</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>Intro: trade a little height for constant fixes<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>The five properties<span class="tc">0:57</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>Black height and the height bound<span class="tc">1:48</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>Insert repair: three cases<span class="tc">2:54</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>Case 1: red uncle<span class="tc">3:53</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>Left and right rotation<span class="tc">5:02</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>Case 2: black uncle, zigzag<span class="tc">6:04</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>Case 3: black uncle, straight<span class="tc">7:09</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>Full insertion walkthrough<span class="tc">8:14</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>Deletion: four cases, summary<span class="tc">9:59</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>Red-black vs AVL<span class="tc">11:03</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>Where it hides<span class="tc">12:09</span></a></li>
+      <li><a href="#b13"><span class="no">13</span>Recap<span class="tc">13:06</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>Intro: trade a little height for constant fixes<span class="tc">0:00</span></h2>
+      <p>This chapter is about red-black trees. The AVL tree from the previous chapter keeps lookups at O(log n) through strict height balance. But strictness has a price. Every insertion or deletion may rotate all the way up, doing O(log n) structural adjustments in the worst case. Red-black trees take a different route: they do not chase perfect balance, they only require that every root-to-leaf path contains the same number of black nodes. That lets the tree lean a little, loosening the worst-case height to twice the logarithm, in exchange for at most two rotations on insert and three on delete. Structural adjustment drops from O(log n) to O(1). The more often you write, the more this matters — which is why production code prefers red-black trees over AVL. Two goals this chapter: understand the five properties, and understand the three repair cases on insert. Let's begin.</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>The five properties<span class="tc">0:57</span></h2>
+      <p>Start with the five properties. Every later claim about red-black trees grows out of these five sentences. First, every node is either red or black — those two colours only. Second, the root must be black. Third, all leaves are black empty nodes, the NIL leaves; they hold no data, they exist to make counting clean. Fourth, both children of a red node must be black. In other words no two red nodes may be adjacent: if the parent is red, the child must be black. Fifth, from any node, every path down to a leaf contains exactly the same number of black nodes. That number has a name: the black height. The first four govern colour, the fifth governs balance. Each is simple alone; together the five pin the height down. Let's see how they pin it.</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>Black height and the height bound<span class="tc">1:48</span></h2>
+      <p>The black height that property three implies is the real lever of a red-black tree. Write bh of x for the number of black nodes on the way down from x to a leaf, excluding x itself; the NIL leaf has black height zero. Why does it control height? Look at property four: red nodes cannot be adjacent, so along any path the number of red nodes is at most the number of black ones. The path length is the total of red plus black, at most twice the black height. Red carries no height penalty precisely because it cannot cluster. Now the node count. A subtree of black height h holds at least two to the h minus one internal nodes, because every level contributes at least one black node. Substituting n and taking logarithms bounds the black height: h is at most log base two of n plus one. Path length is at most twice the black height, so the tree height is at most twice log base two of n plus one. Conclusion: lookup, insert and delete are all O(log n), with only slightly larger constants than AVL. That bound is what every red-black operation rests on. Remember it.</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>Insert repair: three cases<span class="tc">2:54</span></h2>
+      <p>Now the heart of the chapter: repairing after an insertion. Step one is exactly ordinary binary search tree insertion. Walk down by comparison to an empty slot and hang the new node there. Step two: colour the new node red. Why not black? Because colouring it red can violate at most property four — we may create adjacent reds. Colouring it black would change the black height of that whole path, breaking property five everywhere, and the entire tree would need fixing. After colouring there are two cases. If the parent is black, nothing clashes; done. If the parent is red, we have adjacent reds and must repair. There are only three repair cases, and the deciding factor is the parent's sibling — the uncle's colour. Red uncle is one case, black uncle splits into two, three in all. Note that no repair ever changes the search-tree ordering; only colours and shapes change.</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>Case 1: red uncle<span class="tc">3:53</span></h2>
+      <p>Case one: the uncle is red. Look at this tree. Grandparent 20 is black, parent 10 is red, uncle 30 is also red, and the new node 5 hangs on the parent's left. Now 5 and 10 are adjacent reds, violating property four. A red uncle means that level below the grandparent already has enough black nodes, so no shape change is needed. The fix is to redistribute colour: the parent goes black, the uncle goes black, the grandparent goes red. Check the black height. Originally each of the two paths below the grandparent carried one black node — the grandparent itself. After the change the grandparent is red and each path carries one black node — the parent and the uncle. The total is unchanged. But there is a hidden problem: the grandparent is now red, and it may clash with its own parent. So the grandparent becomes the new problem node, two levels up, and we decide again. Case one is therefore a recolour plus a recursive climb. In the worst case it reaches the root, the root is forced black, and it terminates.</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>Left and right rotation<span class="tc">5:02</span></h2>
+      <p>Before the second case, let's look closely at rotation. Every shape change in a red-black tree comes down to left rotation and right rotation. Define left rotation first: pivot on node x, lift its right child y, and drop x down as y's left child. It takes three steps. First, y's old left subtree, beta, is reattached to x's right. Second, x becomes y's left child. Third, y takes x's old place, hanging under x's former parent. Watching the picture move from left to right, three pointers and that is all. The key point: the in-order sequence is completely unchanged — alpha, x, beta, y, gamma in that same order. Rotation changes shape, never order, so the search-tree property survives. Right rotation is the mirror: lift the left child and reattach its old right subtree to the root's left. Rotation costs O(1): three pointers move and nothing else is touched.</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>Case 2: black uncle, zigzag<span class="tc">6:04</span></h2>
+      <p>Case two: the uncle is black, and the new node bends away from its parent, forming a zigzag. Look at this tree. Grandparent 20 is black, parent 10 is red, the new node 15 hangs on the parent's right, and the uncle is NIL — black. This is the left-right shape: the parent is the grandparent's left child, the new node is the parent's right child. Why not just recolour and rotate right? Because after a right rotation 15 gets pushed to the grandparent's left and is still red; nothing is solved. The correct move is two steps. Step one: left-rotate the parent 10, straightening the zigzag. After that rotation 15 becomes the root of the small triangle and 10 becomes 15's left child; the shape turns from left-right into left-left. Step two: the problem has degenerated into case three, so handle it as case three. The mnemonic: a zigzag gets rotated first; a straight line gets recoloured then rotated. All four symmetric shapes follow the same recipe.</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>Case 3: black uncle, straight<span class="tc">7:09</span></h2>
+      <p>Case three: the uncle is black and the new node lies in the same direction as its parent, forming a straight line. Grandparent 20 is black, parent 10 is red, new node 5 is on the parent's left: the left-left shape. The mirrored right-right shape is the exact reflection. The move has three steps. Step one: the parent 10 turns black. Step two: the grandparent 20 turns red. Step three: right-rotate the grandparent so the parent rises to become the new root of this subtree. Look at the result: 10 is black and on top, 5 and 20 sit on either side, both red, each with black children below. Check the two requirements. No adjacent reds, so property four holds. Each path passes through exactly one black node, 10, so the black height is unchanged and property five holds. Repair complete, and it cost a single rotation. The right-right shape swaps the right rotation for a left one, with identical colour rules. That completes the three insertion cases.</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>Full insertion walkthrough<span class="tc">8:14</span></h2>
+      <p>Let's string the three cases together and run one full insertion sequence. Start from this tree: 20 is the black root, 10 and 30 hang left and right, both black, each with NIL leaves below. Now insert 25. Walk the search tree: 25 is bigger than 20 so go right, smaller than 30 so go left, hang it on 30's left. Colour it red. The parent 30 is black, so nothing is violated and there is no repair at all. Next insert 22. Smaller than 25, so walk left and hang it there, colour it red. This time the parent 25 is red — a clash. Look at the uncle: 25's sibling is NIL, black. 22 is on the parent's left and the parent is on the grandparent's left: left-left, case three. Parent 25 turns black, grandparent 30 turns red, then right-rotate the grandparent. 25 rises into 30's old position, 22 and 30 sit on either side — one red, one black — and 25 is black, so we are legal. Insert 27. Bigger than 25 so go right, smaller than 30 so go left, hang on 30's left, colour red. The parent 30 is now red, another clash. The uncle is 22, which is red — this is case one. Parent 30 turns black, uncle 22 turns black, grandparent 25 turns red. With 25 red, its parent 20 is black, so no clash; stop. Four insertions, and only two of them actually touched structure: one recolour, one rotation. That is the efficiency of a red-black tree.</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>Deletion: four cases, summary<span class="tc">9:59</span></h2>
+      <p>Deletion is messier than insertion; this section gives conclusions only, no derivation. Deletion comes in two steps. Step one, remove the node the way an ordinary search tree does, filling the gap with its successor or predecessor. Step two, look at the colour of the node actually removed. If the removed node was red, nothing needs doing, because the black count along the path is unchanged. If the node removed was black, that path lost a black node and the black height must be restored — this is where four cases appear. The four cases are classified by the sibling's colour: sibling red, or sibling black. A black sibling subdivides by the sibling's children: both black, near nephew red, far nephew red. Four cases look frightening, but the tools are the same: recolour, rotate, recurse upward. As with insertion, colour adjustments can propagate to the root, but rotations number at most three, O(1) amortised. So deletion branches more yet costs the same, under control.</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>Red-black vs AVL<span class="tc">11:03</span></h2>
+      <p>Put AVL and red-black trees side by side across four dimensions. First, height. AVL's worst case is one point four four times the logarithm; red-black is twice. AVL is shorter, so pure lookups favour it slightly. Second, rotation counts. Insert: AVL may rotate O(log n) times, red-black at most twice. Delete: AVL again up to O(log n), red-black at most three. Third, implementation difficulty. AVL tracks heights or balance factors; red-black tracks colours. The rotation code is comparable, but red-black deletion has more branches and mistakes are hard to spot. Fourth, fit. Read-heavy workloads, such as in-memory database indexes, suit AVL. Mixed or write-heavy workloads suit red-black. In one sentence: AVL squeezes height to the extreme, red-black squeezes adjustments to a constant. In engineering, predictable write cost is usually worth more.</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>Where it hides<span class="tc">12:09</span></h2>
+      <p>The red-black tree is the most common balanced tree in production; let's see where it hides. Java's TreeMap and TreeSet are red-black trees underneath, and their iterators rely on successor pointers to keep order. The C++ standard library's map, set and multimap are implemented as red-black trees in mainstream toolchains. The Linux kernel ships a generic red-black tree implementation, used for process scheduling and for organising virtual memory areas. epoll manages every watched descriptor in a red-black tree, keeping each add, remove and lookup at O(log n). Nginx uses one to manage timers, finding the earliest expiry in O(log n). Why do they all choose it? Because it promises two things: worst-case O(log n) lookup, and worst-case constant structural adjustment. Stable, predictable behaviour is what you want underneath a system. Every line of Java or C++ you write may be walking this tree behind your back.</p>
+    </section>
+    <section id="b13">
+      <h2><span class="no">13</span>Recap<span class="tc">13:06</span></h2>
+      <p>Let's close. First: five colour properties buy a height bound of twice log base two of n plus one. Second: insertion repair looks only at the uncle's colour, giving three cases — red uncle recolour and climb, zigzag rotate first, straight line recolour then rotate. Third: at most two rotations on insert, three on delete, O(1) amortised structural work. It is a little taller than AVL, but its write cost is stable and predictable, which is why standard libraries and kernel internals pick it. Look next at B trees and B plus trees and you will see the same idea: small local adjustments maintaining a global invariant. That is this chapter.</p>
+    </section>
+
+  <footer>
+    <a href="../ch42/transcript.html">← Chapter 42</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../ch44/transcript.html">Chapter 44 →</a>
+  </footer>
+</div>
+</body>
+</html>

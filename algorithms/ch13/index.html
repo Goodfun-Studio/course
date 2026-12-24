@@ -867,5 +867,59 @@ if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 13 章 · 约 12 分钟，有配音</p>
+    <h1>拓扑排序：处理依赖关系</h1>
+    <p class="lead">这一章分 14 节动画来讲，约 12 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 拓扑排序简介</strong> — 拓扑排序，Topological Sort。 一种对有向无环图的节点进行线性排序的算法。</li>
+      <li><strong>2. 实际应用场景</strong> — 先看几个实际场景。 大学选课系统。</li>
+      <li><strong>3. DAG 有向无环图</strong> — 首先认识有向无环图。 DAG，Directed Acyclic Graph。</li>
+      <li><strong>4. 拓扑排序定义</strong> — 什么是拓扑排序？ 把图的所有节点排成一条线性序列。</li>
+      <li><strong>5. Kahn 算法原理</strong> — Kahn 算法是最经典的方法。 由 Arthur Kahn 在 1962 年提出。</li>
+      <li><strong>6. Kahn 算法简单示例</strong> — 看一个简单例子。 有 5 个任务：A、B、C、D、E。</li>
+      <li><strong>7. Kahn 算法完整演示</strong> — 现在看一个复杂的实际案例：课程依赖图。 7 门课程。</li>
+      <li><strong>8. DFS 拓扑排序</strong> — 另一种经典方法是基于深度优先搜索。 DFS 拓扑排序的思路完全不同。</li>
+      <li><strong>9. DFS 方法示例</strong> — 用 DFS 方法处理刚才的课程图。 从数学基础开始。</li>
+      <li><strong>10. 两种方法对比</strong> — 对比两种方法。 Kahn 算法更直观，基于入度的概念容易理解。</li>
+      <li><strong>11. 复杂度分析</strong> — 分析算法复杂度。 假设图有 V 个节点和 E 条边。</li>
+      <li><strong>12. 应用场景</strong> — 拓扑排序的应用非常广泛。 第一，大学排课系统。</li>
+      <li><strong>13. 唯一性问题</strong> — 拓扑排序的唯一性问题很有趣。 一般情况下，拓扑排序不是唯一的。</li>
+      <li><strong>14. 总结</strong> — 总结一下拓扑排序。 它解决的问题是：给定依赖关系，找到合法的执行顺序。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

@@ -926,5 +926,57 @@ if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 20 章 · 约 11 分钟，有配音</p>
+    <h1>最长递增子序列（LIS）</h1>
+    <p class="lead">这一章分 12 节动画来讲，约 11 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 问题引入</strong> — 最长递增子序列，简称 LIS，是动态规划中的经典问题。 想象你在分析股票价格，想找到最长的连续上涨趋势。</li>
+      <li><strong>2. 问题定义</strong> — 先明确问题定义。 子序列是从原数组中选出若干元素，保持相对顺序不变。</li>
+      <li><strong>3. 动态规划思路</strong> — 动态规划的思路是定义状态。 定义 dp[i] 表示以第 i 个元素结尾的最长递增子序列的长度。</li>
+      <li><strong>4. DP动画演示</strong> — 看动画演示动态规划的过程。 数组是 [10, 9, 2, 5, 3, 7, 101, 18]。</li>
+      <li><strong>5. DP代码实现</strong> — 看代码实现。 初始化 dp 数组，每个元素都是 1。</li>
+      <li><strong>6. 二分优化思路</strong> — 更快的方法是贪心加二分查找。 核心思想是维护一个递增数组 tails。</li>
+      <li><strong>7. 二分优化演示</strong> — 看动画演示二分优化的过程。 数组还是 [10, 9, 2, 5, 3, 7, 101, 18]。</li>
+      <li><strong>8. 二分优化代码</strong> — 看代码实现。 初始化 tails 为空数组。</li>
+      <li><strong>9. 路径回溯</strong> — 如果要找出具体的递增子序列，需要记录路径。 在 dp 方法中，额外记录每个位置的前驱节点。</li>
+      <li><strong>10. 应用场景</strong> — 最长递增子序列有很多应用。 股票交易中，找到最长的上涨趋势，计算最大收益。</li>
+      <li><strong>11. 变体问题</strong> — 最长递增子序列还有一些变体。 最长非递减子序列，允许相等的元素。</li>
+      <li><strong>12. 总结</strong> — 最长递增子序列是动态规划的经典问题。 O(n²) 的动态规划解法简单直观，适合小规模数据。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

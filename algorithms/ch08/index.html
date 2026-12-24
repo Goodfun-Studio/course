@@ -825,5 +825,58 @@ if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS, QUIZ };
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 8 章 · 约 10 分钟，有配音</p>
+    <h1>Bellman-Ford 负权边最短路径</h1>
+    <p class="lead">这一章分 13 节动画来讲，约 10 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. Bellman-Ford 算法简介</strong> — Dijkstra算法很强大，但有个致命缺陷：不能处理负权边。 如果图里有条路「倒贴油费」，算法就会失效。</li>
+      <li><strong>2. 2</strong> — 负权边在现实中真的存在吗？ 当然！</li>
+      <li><strong>3. 3</strong> — 为什么Dijkstra不行？ 看这个例子：A到B直达距离是5，但通过C绕一圈只要-2。</li>
+      <li><strong>4. 4</strong> — Bellman-Ford的核心思想：反复松弛所有边。 不管三七二十一，把每条边都试一遍。</li>
+      <li><strong>5. 松弛操作</strong> — 松弛操作和Dijkstra一样： 如果通过u到v更近，就更新dist[v]。 公式是：dist[v] = min(dist[v], dist[u] + w(u,v))。</li>
+      <li><strong>6. 6</strong> — 为什么要重复n减1轮？ 每轮松弛最多让路径延长一条边。</li>
+      <li><strong>7. 7</strong> — 来看实际演示！ 6个节点的有向图，包含负权边。</li>
+      <li><strong>8. 8</strong> — 第一轮开始！ 按顺序检查每一条边。</li>
+      <li><strong>9. 9</strong> — 第二轮：把所有的边再扫一遍。 这一次每个候选值都不比现有的更小，一个距离也没有变。</li>
+      <li><strong>10. 10</strong> — 如果存在负权环怎么办？ 负权环就是总权重为负的环路。</li>
+      <li><strong>11. 复杂度分析</strong> — 时间复杂度：O(VE)，V是节点数，E是边数。 每轮O(E)，重复V减1轮。</li>
+      <li><strong>12. 算法对比</strong> — 对比一下两个算法。 Dijkstra：贪心策略，需要优先队列，不支持负权边，更快。</li>
+      <li><strong>13. 总结</strong> — 总结Bellman-Ford算法： 初始化：起点0，其他无穷大。 重复n减1轮：对所有边执行松弛操作。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

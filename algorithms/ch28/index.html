@@ -919,5 +919,59 @@ boot();
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 28 章 · 约 11 分钟，有配音</p>
+    <h1>矩阵链乘法</h1>
+    <p class="lead">这一章分 14 节动画来讲，约 11 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 问题引入</strong> — 矩阵链乘法，是动态规划中的经典问题。 计算多个矩阵相乘，比如 A × B × C × D。</li>
+      <li><strong>2. 具体示例</strong> — 看一个具体例子。 三个矩阵：A 是 10×30，B 是 30×5，C 是 5×60。</li>
+      <li><strong>3. 问题定义</strong> — 正式定义问题。 给定 n 个矩阵，矩阵 Aᵢ 的维度是 pᵢ₋₁ × pᵢ。</li>
+      <li><strong>4. DP状态定义</strong> — 动态规划的关键是定义状态。 用 dp[i][j] 表示计算矩阵 Aᵢ 到 Aⱼ 的最小乘法次数。</li>
+      <li><strong>5. 状态转移</strong> — 看状态转移方程。 计算 Aᵢ 到 Aⱼ，枚举分割点 k。</li>
+      <li><strong>6. DP表格结构</strong> — 看 DP 表格填充过程。 例子：4 个矩阵，p = [10, 20, 30, 40, 50]。</li>
+      <li><strong>7. DP表格填充演示</strong> — 看表格填充的动画演示。 先填长度 2 的链。</li>
+      <li><strong>8. 代码实现</strong> — 看代码实现。 外层循环链长度，内层循环起点，最内层枚举分割点。</li>
+      <li><strong>9. 回溯括号方案</strong> — 如何重建最优括号方案？ 用分割点表 s[i][j] 回溯。</li>
+      <li><strong>10. 实际应用</strong> — 矩阵链乘法在实际中很有用。 编译器优化表达式求值，数据库优化多表连接。</li>
+      <li><strong>11. 与其他DP对比</strong> — 矩阵链乘法和其他 DP 有什么不同？ 背包是一维，考虑选不选。</li>
+      <li><strong>12. 优化策略</strong> — 有没有优化空间？ 时间 O(n³) 已是最优，需要枚举所有三元组。</li>
+      <li><strong>13. 问题变体</strong> — 矩阵链乘法有一些变体。 环形链：枚举断开点。</li>
+      <li><strong>14. 总结</strong> — 矩阵链乘法是动态规划的经典问题。 核心是区间 DP，枚举分割点。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

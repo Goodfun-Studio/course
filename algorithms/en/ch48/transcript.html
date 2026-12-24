@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 48 · Hash Tables · Transcript</title>
+<meta name="description" content="Chapter 48 · Hash Tables — Transcript · 12 sections · about 9 minutes.">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/en/ch48/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ Watch the animated version</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../../index.html">All courses</a>
+  </div>
+
+  <h1>Chapter 48 · Hash Tables</h1>
+  <p class="meta">Transcript · 12 sections · about 9 minutes · 1495 words</p>
+  <p class="meta">This is the full narration for the chapter. The animated version pairs the same words with pictures and a timeline — use the button below to watch and listen.</p>
+  <a class="play" href="./index.html">▶ Play this chapter (with narration)</a>
+
+  <h2 class="toc">Contents</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>From O(log n) to O(1)<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>Direct addressing: the naive idea<span class="tc">0:39</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>Hash function: mod and choosing m<span class="tc">1:29</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>Collisions: the price of compressing<span class="tc">2:18</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>Chaining<span class="tc">2:50</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>Load factor &amp; expected cost<span class="tc">3:32</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>Growing &amp; amortized analysis<span class="tc">4:21</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>Open addressing: linear probing<span class="tc">5:09</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>Primary clustering &amp; tombstones<span class="tc">6:00</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>Good hashes &amp; collision attacks<span class="tc">6:57</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>Hash tables vs balanced BSTs<span class="tc">8:00</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>Review: three things<span class="tc">8:49</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>From O(log n) to O(1)<span class="tc">0:00</span></h2>
+      <p>Back in Chapter 20, we covered binary search trees: looking up a key takes O(log n). log n is already quite good, but it depends on one assumption: keys can be compared with each other. In many scenarios, though, all we need to know is whether a key is present — we don't need any ordering at all. Can we do it in O(1)? Yes, we can. That's the hash table. It uses an array plus one function to turn lookup into: compute the index, then jump straight there. This chapter explains three things: how to design a hash function, how to handle collisions, and why its constant is so good.</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>Direct addressing: the naive idea<span class="tc">0:39</span></h2>
+      <p>The simplest idea is the direct-address table. If the keys range from 0 to U minus 1, then we allocate an array of length U, and the key itself is the index. Lookup, insert, and delete are all O(1): no computation at all, just jump straight there. But it has two fatal flaws. First, U can be absurdly large. For example, if we use phone numbers as keys, U is one hundred billion — no one can allocate an array that big. Second, even if we could allocate it, in practice only a few hundred keys are actually used, so 99.99% of the slots sit empty, and the space is completely wasted. So we need a compression step: squeeze the huge key space into m buckets. This compression function is called the hash function.</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>Hash function: mod and choosing m<span class="tc">1:29</span></h2>
+      <p>The hash function h maps any key to an index from 0 to m minus 1. The most common one uses modulo: h(k) equals k divided by m, taking the remainder. For example, phone numbers have eleven digits, so we take the last four digits and then take them modulo m. The numbers look completely random, yet the landing spots turn out surprisingly even. There's a small trap here: m must not be a power of two. Because taking the modulo of a power of two is equivalent to keeping only the low few binary bits of k and throwing away all the high bits; once the keys bunch up, they pile into collisions. The general advice is to pick a prime that isn't close to a power of two, like 997, or 10007.</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>Collisions: the price of compressing<span class="tc">2:18</span></h2>
+      <p>Compression inevitably brings collisions. When m buckets must hold n keys, as soon as n is greater than m, the pigeonhole principle guarantees that at least two keys land in the same bucket. Even when n is smaller than m, random placement will still collide. This is a question of probability, not a design mistake. So the core difficulty of a hash table isn't how to avoid collisions, but what to do when a collision happens. There are two mainstream solutions: separate chaining, and open addressing.</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>Chaining<span class="tc">2:50</span></h2>
+      <p>Let's look at separate chaining first. Each bucket hangs a linked list off it, and every key that hashes here is linked onto that chain. Insertion is the simplest: compute the index, insert at the head of the chain, O(1). Lookup computes the index, then walks down the chain until it finds the key or reaches the end. Deletion works the same way: compute the index, then unlink the node from the chain. This is also where it's easier than open addressing — deletion needs no special handling. The complexity depends on how long the chains are. We call n divided by m the load factor, written as α. α is the average length of each chain.</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>Load factor &amp; expected cost<span class="tc">3:32</span></h2>
+      <p>Under the assumption of uniform hashing — every key falls into every bucket with equal probability — the expected cost can be computed. An unsuccessful search has to walk the entire chain, so its expected cost is about α. A successful search walks, on average, only half a chain, plus its own comparison, so its expected cost is about 1 + α/2. The key point is: both expressions depend only on α, not on how large n and m are individually. So as long as we keep α under control — say, no more than 2 — then whether the table holds a few million keys or a few hundred million, every lookup is a constant number of comparisons. That is the real meaning of O(1): not one comparison, but a constant that does not grow with n.</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>Growing &amp; amortized analysis<span class="tc">4:21</span></h2>
+      <p>So who controls α? We can't let it grow without bound. The approach is dynamic resizing: when α passes a threshold, we create a new table twice as large and rehash every key into it. Note this is not simply copying the array over. Once m changes, the result of k modulo m changes completely, so every key's index must be recomputed. This is called rehashing. The cost looks high: one resize has to move n keys. But under amortized analysis, between two resizes at least that many keys have been inserted to pay for it. So spread over each insertion, the cost is still O(1). That's also why resizing is usually done only when the load factor goes above roughly 0.75.</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>Open addressing: linear probing<span class="tc">5:09</span></h2>
+      <p>Open addressing takes a different path: no linked lists — every key goes directly into the array. Because nothing hangs off the buckets, one bucket can hold only one key, so m must be greater than or equal to n, and α is naturally below 1. What happens on a collision? Probing. When the computed slot is taken, we follow some rule to find the next free slot. The simplest is linear probing: try the next slot one by one, and wrap around to the beginning at the end. Lookup works the same way: start at h(k) and walk forward until you find the key, or run into an empty slot. When you hit an empty slot, you can conclude the key is not present. Because insertion followed the very same path, if the key really existed, we would have run into it before reaching the empty slot.</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>Primary clustering &amp; tombstones<span class="tc">6:00</span></h2>
+      <p>Linear probing has a famous flaw: clustering. Once several consecutive slots fill up, any later key that hashes into that stretch gets pushed to the end of the stretch. Then the stretch grows longer, making it even easier to collide with. Clustering makes the average number of probes deteriorate quickly. When α reaches 0.9, the average number of probes for an unsuccessful search is already close to 50. So open addressing must keep α even lower — usually between 0.5 and 0.7. There's a second trap: deletion. Open addressing can't really erase an element. Otherwise the rule 'stop when you hit an empty slot' would terminate early at a tombstone, and the keys behind it would become unreachable. The standard practice is to leave a tombstone marker: a lookup passing over it must keep going. When tombstones pile up, the table must be rebuilt.</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>Good hashes &amp; collision attacks<span class="tc">6:57</span></h2>
+      <p>Finally, let's talk about the hash function itself. The modulo method requires choosing m well; another option is multiplicative hashing: first multiply by a constant, take the fractional part, then multiply by m. Taking that constant as the approximation of the golden ratio, 0.618, works very well, because the distribution of its multiples is especially uniform. But both methods share the same weakness: they are public and deterministic. If the input comes from someone else, an adversary can easily construct a batch of keys that all land in the same bucket, turning O(1) into O(n). This is called a hash collision attack — a real security problem. The solution is universal hashing: pick a hash function at random from a family of them, so that every run is different and the adversary can't precompute. This is what makes the expected complexity actually hold — note, expected, and it holds for any fixed input.</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>Hash tables vs balanced BSTs<span class="tc">8:00</span></h2>
+      <p>Let's put the hash table and the binary search tree side by side. Hash table: lookup, insert, and delete average O(1), worst case O(n); the keys don't need to be comparable, but there is no order at all. Balanced tree: all three operations are O(log n), even in the worst case; the keys are ordered, so you can do range queries and find predecessors and successors. So the choice is straightforward. If you only need to know whether something is present, use a hash table; if you need ordered traversal or range queries, use a balanced tree. There's one more commonly overlooked point: the hash table's constant-factor advantage depends on memory locality, and for caching, separate chaining is actually worse than open addressing.</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>Review: three things<span class="tc">8:49</span></h2>
+      <p>Let's wrap up. First: a hash table is an array plus a hash function, turning lookup into computing an index. Second: collisions are inevitable. Separate chaining makes deletion simple; open addressing is cache-friendly but needs tombstones. Third: O(1) means a constant that does not grow with n — provided the load factor stays under control. But it throws away one thing: order. In the next chapter, we'll look at two structures that have both O(log n) and keep the keys ordered: the Treap and the skip list.</p>
+    </section>
+
+  <footer>
+    <a href="../ch47/transcript.html">← Chapter 47</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../ch49/transcript.html">Chapter 49 →</a>
+  </footer>
+</div>
+</body>
+</html>

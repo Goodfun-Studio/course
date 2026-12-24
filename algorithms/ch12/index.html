@@ -885,5 +885,58 @@ if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 12 章 · 约 12 分钟，有配音</p>
+    <h1>堆排序：保证性能的原地排序</h1>
+    <p class="lead">这一章分 13 节动画来讲，约 12 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 堆排序简介</strong> — 堆排序，Heap Sort。 一个兼具稳定性能和高效空间的经典排序算法。</li>
+      <li><strong>2. 为什么需要堆排序</strong> — 回顾已学的排序算法。 快速排序平均时间 O(n log n)，实际最快，但最坏情况退化到 O(n²)。</li>
+      <li><strong>3. 什么是堆</strong> — 首先认识堆这种数据结构。 堆是一种完全二叉树。</li>
+      <li><strong>4. 堆的数组表示</strong> — 堆用数组表示非常高效。 不需要指针，紧凑存储。</li>
+      <li><strong>5. 堆化操作</strong> — 堆化操作是核心。 也叫下沉操作，sift down。</li>
+      <li><strong>6. 构建堆</strong> — 如何构建一个堆？ 朴素方法是逐个插入，时间 O(n log n)。</li>
+      <li><strong>7. 堆排序演示</strong> — 看一个完整例子。 无序数组：4, 10, 3, 5, 1, 8, 2，共 7 个元素。</li>
+      <li><strong>8. 算法步骤</strong> — 总结算法步骤。 第一步：构建最大堆。</li>
+      <li><strong>9. 复杂度分析</strong> — 详细的复杂度分析。 构建堆的时间是 O(n)。</li>
+      <li><strong>10. 排序算法对比</strong> — 对比三大 O(n log n) 排序算法。 快速排序：平均 O(n log n)，最坏 O(n²)。</li>
+      <li><strong>11. 堆的应用</strong> — 堆的应用非常广泛。 第一，优先队列。</li>
+      <li><strong>12. 为什么实际很少用</strong> — 既然堆排序这么好，为什么实际很少用？ 从理论上看，O(n log n) 时间加 O(1) 空间，完美。</li>
+      <li><strong>13. 总结</strong> — 总结一下堆排序。 保证 O(n log n) 时间复杂度和 O(1) 空间复杂度。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

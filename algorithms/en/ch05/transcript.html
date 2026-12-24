@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 5 · Dijkstra’s Shortest Path · Transcript</title>
+<meta name="description" content="Chapter 5 · Dijkstra’s Shortest Path — Transcript · 12 sections · about 4 minutes.">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/en/ch05/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ Watch the animated version</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../../index.html">All courses</a>
+  </div>
+
+  <h1>Chapter 5 · Dijkstra’s Shortest Path</h1>
+  <p class="meta">Transcript · 12 sections · about 4 minutes · 666 words</p>
+  <p class="meta">This is the full narration for the chapter. The animated version pairs the same words with pictures and a timeline — use the button below to watch and listen.</p>
+  <a class="play" href="./index.html">▶ Play this chapter (with narration)</a>
+
+  <h2 class="toc">Contents</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>Introduction<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>Part 2<span class="tc">0:18</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>Naive approach<span class="tc">0:36</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>Part 4<span class="tc">0:53</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>Relaxation<span class="tc">1:14</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>Part 6<span class="tc">1:34</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>Part 7<span class="tc">1:51</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>Part 8<span class="tc">2:06</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>Part 9<span class="tc">2:27</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>Complexity<span class="tc">2:55</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>Where it is used<span class="tc">3:16</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>Recap<span class="tc">3:32</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>Introduction<span class="tc">0:00</span></h2>
+      <p>We use navigation apps every day. How does the phone find the shortest route? Behind it sits a famous algorithm: Dijkstra's. Edsger Dijkstra came up with it in the Netherlands in 1956, and by his own account it took about twenty minutes to design. Let's build it up one step at a time.</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>Part 2<span class="tc">0:18</span></h2>
+      <p>Dijkstra works on weighted graphs. A graph is nodes joined by edges, and each edge carries a weight, a distance or a cost. Our example: six cities connected by roads, with the numbers being kilometres. The goal is to start at city A and find the shortest path to every other city.</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>Naive approach<span class="tc">0:36</span></h2>
+      <p>The most naive idea is to enumerate every path and take the smallest. But the number of paths explodes, so it gets slower the more cities you add. Dijkstra's core idea is greedy: always pick the node that currently looks closest. Why is that greedy choice correct?</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>Part 4<span class="tc">0:53</span></h2>
+      <p>Here is the key insight: with non-negative weights, once a node's shortest distance is settled, it never gets updated again. Because every edge weight is positive, going through more nodes can only make the path longer. It is like driving on a highway, you only get further away, you never come back around to make the trip shorter. That is what makes the greedy strategy correct.</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>Relaxation<span class="tc">1:14</span></h2>
+      <p>The core operation is called relaxation. When we reach node v through node u, if dist of u plus the weight of u to v is smaller than dist of v, we update dist of v. It is like discovering a closer road and immediately redrawing the map. Every relaxation has a chance to find a shorter path.</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>Part 6<span class="tc">1:34</span></h2>
+      <p>A priority queue is what makes Dijkstra fast. At each step we need the nearest unvisited node, and scanning everything would cost O of n. With a min-heap, pulling out the minimum costs only O of log n. That brings the total down from O of n squared to O of n plus m, times log n.</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>Part 7<span class="tc">1:51</span></h2>
+      <p>Let's actually run it. Set the start node A to distance zero and every other node to infinity. Push A into the priority queue, then loop: pull out the closest node and relax all of its neighbours. Watch the distance labels change one by one.</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>Part 8<span class="tc">2:06</span></h2>
+      <p>From A, the distance to B is four and the distance to C is two. C is closer, so we handle C first. Through C we can update D: two plus eight is ten, so D goes from infinity to ten. Through C we can also update B: two plus one is three, which beats going directly from A. So B drops from four to three.</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>Part 9<span class="tc">2:27</span></h2>
+      <p>Keep going: pull out B at distance three. Through B, D drops from ten to eight, because three plus five is eight. Pull out D at distance eight, and relax E and F: eight plus two is ten, eight plus six is fourteen. Then E pulls F down from fourteen to thirteen, since ten plus three is thirteen. In the end every node has its shortest distance settled. Settled nodes are marked in green, and the shortest-path tree is right there on the board.</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>Complexity<span class="tc">2:55</span></h2>
+      <p>Time complexity is O of V plus E, times log V, where V is the number of nodes and E the number of edges. Space is O of V plus E, for the distance array and the graph itself. One caveat: Dijkstra only works when every weight is non-negative. If there are negative weights, you need Bellman-Ford instead.</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>Where it is used<span class="tc">3:16</span></h2>
+      <p>Dijkstra shows up everywhere. Navigation maps, the OSPF routing protocol, pathfinding in games. It is also the base for many other algorithms, A star is just Dijkstra plus a heuristic. Graph algorithms are essential tools in software engineering.</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>Recap<span class="tc">3:32</span></h2>
+      <p>Let's summarise Dijkstra's algorithm. Initialise: zero for the start, infinity everywhere else. Greedy choice: repeatedly take the nearest unvisited node. Relaxation: update the neighbours with the shorter distance. Repeat until every node is settled. Greedy plus a priority queue, short and efficient.</p>
+    </section>
+
+  <footer>
+
+    <a href="../index.html">All chapters</a>
+    <a href="../ch06/transcript.html">Chapter 6 →</a>
+  </footer>
+</div>
+</body>
+</html>

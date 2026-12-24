@@ -1073,5 +1073,59 @@ boot();
 </script>
 <script src="../analytics-config.js"></script>
 <script src="../analytics.js"></script>
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">第 44 章 · 约 13 分钟，有配音</p>
+    <h1>带权二分匹配（KM 算法）</h1>
+    <p class="lead">这一章分 14 节动画来讲，约 13 分钟、带配音，下面是每节的内容。</p>
+    <h2>本章内容</h2>
+    <ul>
+      <li><strong>1. 从无权匹配到带权匹配</strong> — 上一章我们做的是无权匹配，只关心能配出多少对。 这一章换一个问题：每一对搭配都自带一个权重。</li>
+      <li><strong>2. 问题形式化：最大权完美匹配</strong> — 先把问题写清楚。 左边 n 个工人，右边 n 个任务，每一对之间都有一个权重 w。</li>
+      <li><strong>3. 核心概念：顶标与相等子图</strong> — KM 的核心是一个叫顶标的东西。 给每个左顶点一个数，叫它左顶标；每个右顶点也给一个数，叫右顶标。</li>
+      <li><strong>4. 定理：相等子图的完美匹配最优</strong> — 接下来是最关键的一条定理。 如果相等子图里存在一个完美匹配，那么这个完美匹配一定是最优的。</li>
+      <li><strong>5. 5</strong> — 我们用这个四乘四的例子走一遍。 行是四个工人，列是四个任务。</li>
+      <li><strong>6. 6</strong> — 开始逐行找匹配。 第一行 A，只有第一格的松弛量为零，匹配 A 到任务一。</li>
+      <li><strong>7. 7</strong> — 第三行 C，最大的权重是九。 松弛量为零的格子只有第四列，第四列还空着，直接匹配。</li>
+      <li><strong>8. 8</strong> — 这时访问到的左边是 A、B、C、D 全部，右边是任务一、二、四。 还没访问的只剩任务三，它在四个顶标下最小的松弛量都是二，所以 d 等于二。</li>
+      <li><strong>9. 9</strong> — 补一个经常被忽略的细节：松弛量怎么维护。 朴素做法是每一轮都重新算一遍所有格子的左顶标加右顶标减权重，一次就是 n 平方。</li>
+      <li><strong>10. 复杂度：O(n³) 与优化</strong> — 复杂度分析。 外层要对 n 个左顶点各做一次增广。</li>
+      <li><strong>11. 和最小费用最大流的关系</strong> — 顺带说一个很漂亮的关系。 把权重取负变成费用，再补一个源点和一个汇点。</li>
+      <li><strong>12. 应用：分配、跟踪、投放</strong> — 实际应用里 KM 出现得非常频繁。 第一个是任务分配：把工人和任务配起来，最大化总产出，或者最小化总耗时。</li>
+      <li><strong>13. 实现中的六个坑</strong> — 几个实现上的坑，都是实战里踩出来的。 第一，初始顶标必须取每行最大值，不能取零，取零可能破坏可行性。</li>
+      <li><strong>14. 总结：三件套</strong> — 最后总结。 带权二分匹配要的是整体最优的完美匹配，不是尽量多配对。</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">完整文字稿（纯文字，可搜索、可复制）</a>
+      <a href="index.html">看动画版（含配音与字幕）</a>
+      <a href="../index.html">返回课程目录</a>
+    </div>
+    <p class="note">当前浏览器禁用了 JavaScript，所以显示这段静态文字。开启 JavaScript 后，这一章是一段带配音的动画课，同样的内容会一帧一帧画出来。</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
 </body>
 </html>

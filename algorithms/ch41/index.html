@@ -18,7 +18,7 @@
    这里统一退回「本节收尾前 3.5 秒」。 */
 function rec(m, dur) { try { return m('recap'); } catch (e) { return Math.max(1, dur - 3.5); } }
 
-const CHAPTER = { number: 41, title: '线性时间排序（计数排序与基数排序）', language: 'zh', minutes: 11 };
+const CHAPTER = { number: 41, title: '线性时间排序（计数排序与基数排序）', language: 'zh', minutes: 9 };
 
 /* ---------- 颜色 ---------- */
 const BG        = '#1a1a2e';
@@ -916,6 +916,7 @@ boot();
 
 
 
+
 <!-- chapter-noscript:start -->
 <noscript id="static-chapter">
   <style>
@@ -936,9 +937,9 @@ boot();
     html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
   </style>
   <div class="w">
-    <p class="k">第 41 章 · 约 11 分钟，有配音</p>
+    <p class="k">第 41 章 · 约 9 分钟，有配音</p>
     <h1>线性时间排序（计数排序与基数排序）</h1>
-    <p class="lead">这一章分 11 节动画来讲，约 11 分钟、带配音，下面是每节的内容。</p>
+    <p class="lead">这一章分 11 节动画来讲，约 9 分钟、带配音，下面是每节的内容。</p>
     <h2>本章内容</h2>
     <ul>
       <li><strong>1. 引入：比较排序的下界</strong> — 今天学线性时间排序。 我们知道，快速排序、归并排序的复杂度都是 O(n log n)。</li>

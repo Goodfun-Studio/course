@@ -19,7 +19,7 @@
 // 挂上去，让工具量到真实的 beat 长度。
 window.TIMINGS = TIMINGS;
 
-const CHAPTER = { number: 2, title: 'N-Queens 问题', minutes: 10, language: 'zh' };
+const CHAPTER = { number: 2, title: 'N-Queens 问题', minutes: 3, language: 'zh' };
 
 /* ---------- 颜色方案 ---------- */
 const DARK_SQ = '#2c3e50';
@@ -523,6 +523,7 @@ boot();
 
 
 
+
 <!-- chapter-noscript:start -->
 <noscript id="static-chapter">
   <style>
@@ -543,9 +544,9 @@ boot();
     html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
   </style>
   <div class="w">
-    <p class="k">第 2 章 · 约 10 分钟，有配音</p>
+    <p class="k">第 2 章 · 约 3 分钟，有配音</p>
     <h1>N-Queens 问题</h1>
-    <p class="lead">这一章分 12 节动画来讲，约 10 分钟、带配音，下面是每节的内容。</p>
+    <p class="lead">这一章分 12 节动画来讲，约 3 分钟、带配音，下面是每节的内容。</p>
     <h2>本章内容</h2>
     <ul>
       <li><strong>1. 问题呈现</strong> — ; // 本章的 timings.js 把表放在脚本作用域的 const 上（其它章是 window.TIMINGS = …）。 // 引擎读的是裸 TIMINGS，播放没问题，但审计脚本读的是 window.TIMINGS，读不到就退回 12s 的 // 兜底值，于是每 beat 只采样到 12s —— 12s 之后才出现的元素全被误判成「从未显示」。 // 挂上去，让工具量到真实的 beat 长度。 window.TIMINGS = TIMINGS; const CHAPTER = { number: 2, title:</li>

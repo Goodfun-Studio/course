@@ -1,8 +1,8 @@
 # 英文版进度与操作手册（交接用）
 
-> 最后更新：2026-12-20 · 英文版 27 章 / 227.8 分钟 · 中文站零改动
+> 最后更新：2026-12-20 · 英文版 28 章 / 235.7 分钟 · 中文站零改动
 
-## 一、已完成（27 章，全部 6 道门禁通过、已上线）
+## 一、已完成（28 章，全部 6 道门禁通过、已上线）
 
 | 章 | 主题 | beats | 时长 | 旁白来源 | 画面串来源 |
 |---|---|---|---|---|---|
@@ -33,12 +33,13 @@
 | 12 | Heap Sort: Guaranteed and In Place | 13 | 8.2 | 我 | 我 |
 | 13 | Topological Sort: Ordering Dependencies | 14 | 11.4 | 我 | 我 |
 | 15 | Breadth-First Search | 12 | 7.5 | 我 | 我 |
+| 16 | Depth-First Search | 13 | 7.9 | 我 | 我 |
 
-## 二、剩余（25 章）
+## 二、剩余（24 章）
 
-`ch01 ch02 ch03 ch04 ch08 ch09 ch16 ch17 ch18 ch19 ch20 ch21 ch22 ch23 ch25 ch26 ch27 ch28 ch29 ch30 ch31 ch32 ch33 ch34 ch35`
+`ch01 ch02 ch03 ch04 ch08 ch09 ch17 ch17 ch18 ch19 ch20 ch21 ch22 ch23 ch25 ch26 ch27 ch28 ch29 ch30 ch31 ch32 ch33 ch34 ch35`
 
-进度顺序：按本行从左到右（ch16 是下一个）。
+进度顺序：按本行从左到右（ch17 是下一个）。
 
 **注意 ch01–ch03 特殊**：没有 `narration.zh.json`，旁白文本就是画面上的字（`T(p, '...')`），
 需要从 index.html 抽中文串当旁白，且它们的 `generate_audio.py` 可能是老版本（跳过已有 mp3、无 WordBoundary）。

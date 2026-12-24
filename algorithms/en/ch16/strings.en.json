@@ -56,7 +56,7 @@
   "死胡同 → 回溯，尝试其他分支": "dead end → back up, try another branch",
   "应用：环检测": "Use 2: Cycle Detection",
   "def has_cycle(graph):\n    visited = set()\n    rec_stack = set()  # 递归栈\n    \n    def dfs(node):\n        visited.add(node)\n        rec_stack.add(node)\n        \n        for neighbor in graph[node]:\n            if neighbor not in visited:\n                if dfs(neighbor):\n                    return True\n            elif neighbor in rec_stack:\n                return True  # 发现环\n        \n        rec_stack.remove(node)\n        return False\n    \n    for node in graph:\n        if node not in visited:\n            if dfs(node):\n                return True\n    return False": "def has_cycle(graph):\n    visited = set()\n    rec_stack = set()  # recursion stack\n    \n    def dfs(node):\n        visited.add(node)\n        rec_stack.add(node)\n        \n        for neighbor in graph[node]:\n            if neighbor not in visited:\n                if dfs(neighbor):\n                    return True\n            elif neighbor in rec_stack:\n                return True  # cycle found\n        \n        rec_stack.remove(node)\n        return False\n    \n    for node in graph:\n        if node not in visited:\n            if dfs(node):\n                return True\n    return False",
-  "用递归栈检测有向图中的环": "catch cycles in a directed graph with rec_stack",
+  "用递归栈检测有向图中的环": "rec_stack catches cycles",
   "判断有向图是否有环": "does the directed graph have a cycle?",
   "应用：连通分量": "Use 3: Connected Components",
   "统计无向图中有多少个连通分量": "count the components of an undirected graph",

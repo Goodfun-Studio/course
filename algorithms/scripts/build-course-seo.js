@@ -116,11 +116,13 @@ function buildLandingProse() {
     }
     return n;
   })();
+  // 讲解片段数 = 配音片段数：直接数 timings 的键，和旁白/画面一一对应，
+  // 不靠正则数源码里的 ['id', '标题', …]（那会因换行/引号风格漏几个，实测 597 vs 654）
   const beats = (() => {
     let n = 0;
     for (const ch of chapters) {
-      const f = path.join(ROOT, ch, 'index.html');
-      n += (fs.readFileSync(f, 'utf8').match(/^\s*\[\s*'[a-z0-9][a-z0-9-]*'\s*,\s*'/gm) || []).length;
+      const tl = readTimings(path.join(ROOT, ch, 'audio', 'zh', 'timings.js'));
+      if (tl) n += Object.keys(tl).length;
     }
     return n;
   })();

@@ -103,7 +103,10 @@ bash algorithms/en/pipeline.sh chNN
 
 # 4) 补尾（让收尾动画有地方演；有 mark 之后动画的章用 0.87，其余 0.90）
 python3 algorithms/en/pad_tail.py chNN --ratio 0.90
-node algorithms/scripts/build-en-chapter.js chNN
+#     ⚠ 只要动过 frames（strings.en.json / 装配），装配后必须再让 pipeline 跑一遍，
+#     它内部的 ④ 步会重刷 transcript.html + 每章 <noscript> 正文 + 目录 + sitemap：
+bash algorithms/en/pipeline.sh chNN
+node algorithms/scripts/build-en-chapter.js chNN   # ← 单独跑会把 noscript 正文冲掉
 node verify_ch.js en/chNN
 node algorithms/scripts/dead-elements.js en/chNN
 node algorithms/scripts/visual-audit.js en/chNN --strict
@@ -111,9 +114,11 @@ node algorithms/scripts/visual-audit.js en/chNN --strict
 # 5) 目检（门禁替不了）：每章至少 3 张关键帧，人眼确认无残中文、无出框、无压字
 node algorithms/scripts/shoot-beat.js en/chNN <beatId> 90 /tmp/x.png
 
-# 6) 登记 + 提交
-python3 algorithms/en/build_index.py          # 目录页从 timings 自动生成
-node algorithms/scripts/build-course-seo.js   # robots + sitemap
+# 6) 登记 + 提交（pipeline.sh 的 ④ 步已经做过这三件事，手动改过文件时才需要补跑）
+node algorithms/scripts/build-transcripts.js en/chNN     # 文字稿 transcript.html
+node algorithms/scripts/build-chapter-noscript.js en/chNN # 每章 <noscript> 正文（SEO）
+python3 algorithms/en/build_index.py                     # 目录页从 timings 自动生成
+node algorithms/scripts/build-course-seo.js              # robots + sitemap
 git add -A && git commit -m "en: chNN <标题> 上线"
 git push origin main
 ```
@@ -188,6 +193,13 @@ git push origin main
     现在摘块时一并吃掉前后空行、插回时统一写成 `</main>\n\n<块>\n\n`，已验二遍幂等。
     注意：该脚本会重写中文目录页的空白，**但不动任何章节内容**。
 
+30. **`build-en-chapter.js` 单独跑会冲掉 SEO 静态面**（2026-12 起）：装配器会整份重写
+    `en/chNN/index.html`，把 `<!-- chapter-noscript:start … :end -->` 那块给爬虫/AdSense 看的
+    正文冲掉，`transcript.html` 也留在旧内容。pipeline.sh 的 ④ 步会自动补
+    （`build-transcripts.js` + `build-chapter-noscript.js` + 目录 + sitemap），
+    **所以改了字符串就直接 `bash algorithms/en/pipeline.sh chNN`，别只跑装配器**。
+    工具栏的「Transcript」按钮和封面的「Read the full transcript →」是 `lib/engine.js`
+    按 `<html lang>` 注入的，不在章节 HTML 里，不用逐章处理。
 ## 五、工具清单（`algorithms/en/` 与 `algorithms/scripts/`）
 
 | 文件 | 作用 |

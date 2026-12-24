@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 16 · Depth-First Search: Down, Then Back Up · Transcript</title>
+<meta name="description" content="Chapter 16 · Depth-First Search: Down, Then Back Up — Transcript · 13 sections · about 8 minutes.">
+<link rel="canonical" href="https://course.goodfun.studio/algorithms/en/ch16/transcript.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5920484041747601" crossorigin="anonymous"></script>
+<style>
+:root{--page:#1d2b27;--board:#22322d;--chalk:#ece8dc;--dim:#8fa3b0;--link:#4facfe;--gold:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--chalk);
+  font:17px/1.85 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:34px}
+.nav a{color:var(--link);text-decoration:none;border:1px solid #33474f;border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--link)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.meta{color:var(--dim);font-size:14px;margin:0 0 6px}
+.play{display:inline-block;margin:18px 0 30px;background:var(--chalk);color:#1d2b27;
+  text-decoration:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+hr{border:0;border-top:1px solid #2e423c;margin:34px 0}
+h2.toc{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.08em;margin:0 0 14px}
+ol.toc{list-style:none;padding:0;margin:0 0 8px;border-left:2px solid #2e423c}
+ol.toc li a{display:flex;gap:12px;align-items:baseline;color:var(--chalk);text-decoration:none;
+  padding:7px 0 7px 16px;font-size:16px;border-bottom:1px solid #24352f}
+ol.toc li a:hover{color:var(--link)}
+ol.toc .no{color:var(--dim);font-size:13px;min-width:18px}
+ol.toc .tc{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+section{margin:38px 0 0}
+section h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;font-weight:700}
+section h2 .no{color:var(--gold);font-size:14px;min-width:18px}
+section h2 .tc{margin-left:auto;color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+section p{margin:0 0 14px;color:#dfe6e2}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid #2e423c;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--link);text-decoration:none}
+@media(max-width:520px){.wrap{padding:28px 16px 72px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="./index.html">▶ Watch the animated version</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../../index.html">All courses</a>
+  </div>
+
+  <h1>Chapter 16 · Depth-First Search: Down, Then Back Up</h1>
+  <p class="meta">Transcript · 13 sections · about 8 minutes · 1324 words</p>
+  <p class="meta">This is the full narration for the chapter. The animated version pairs the same words with pictures and a timeline — use the button below to watch and listen.</p>
+  <a class="play" href="./index.html">▶ Play this chapter (with narration)</a>
+
+  <h2 class="toc">Contents</h2>
+  <ol class="toc">
+      <li><a href="#b1"><span class="no">1</span>The Problem<span class="tc">0:00</span></a></li>
+      <li><a href="#b2"><span class="no">2</span>The Core Idea<span class="tc">0:37</span></a></li>
+      <li><a href="#b3"><span class="no">3</span>Recursive Version<span class="tc">1:14</span></a></li>
+      <li><a href="#b4"><span class="no">4</span>Iterative Version<span class="tc">1:47</span></a></li>
+      <li><a href="#b5"><span class="no">5</span>A Walkthrough<span class="tc">2:20</span></a></li>
+      <li><a href="#b6"><span class="no">6</span>DFS vs BFS<span class="tc">3:16</span></a></li>
+      <li><a href="#b7"><span class="no">7</span>Use 1: Finding a Path<span class="tc">3:55</span></a></li>
+      <li><a href="#b8"><span class="no">8</span>Use 2: Cycle Detection<span class="tc">4:26</span></a></li>
+      <li><a href="#b9"><span class="no">9</span>Use 3: Connected Components<span class="tc">5:02</span></a></li>
+      <li><a href="#b10"><span class="no">10</span>Timestamps<span class="tc">5:28</span></a></li>
+      <li><a href="#b11"><span class="no">11</span>Tree Traversal<span class="tc">6:04</span></a></li>
+      <li><a href="#b12"><span class="no">12</span>Implementation Tips<span class="tc">6:31</span></a></li>
+      <li><a href="#b13"><span class="no">13</span>Summary<span class="tc">7:06</span></a></li>
+  </ol>
+
+  <hr>
+
+    <section id="b1">
+      <h2><span class="no">1</span>The Problem<span class="tc">0:00</span></h2>
+      <p>Depth-first search, DFS for short, is one of the most basic traversal algorithms in graph theory. Its core idea is very direct: start at the source and go as deep as possible along one path. When you hit a dead end, back up and try another branch. It is like walking a maze: follow one path to the end, and if it fails, retrace your steps and take another. DFS is everywhere in real life: walking file trees, the decision trees of game AI, and the backtracking of a sudoku solver. Today we learn to implement it two ways, with recursion and with a stack, and to understand where it applies.</p>
+    </section>
+    <section id="b2">
+      <h2><span class="no">2</span>The Core Idea<span class="tc">0:37</span></h2>
+      <p>DFS has three key features. First, depth first: unlike breadth-first search, which moves layer by layer, it follows one path all the way down. Second, backtracking: when the current path fails, it steps back to the previous node and tries another branch. Third, last in, first out: DFS manages the nodes still to be visited with a stack, or with recursion, which lets the system manage the stack for you. The whole process is: visit a node, mark it visited, then visit its unvisited neighbours recursively. When all the neighbours are done, back up one level.</p>
+    </section>
+    <section id="b3">
+      <h2><span class="no">3</span>Recursive Version<span class="tc">1:14</span></h2>
+      <p>First the recursive implementation. The code is very short: one function taking the graph, the current node and the visited set. Mark the current node visited, then process it. Next, walk all the neighbours, and for any neighbour not yet visited, call the function recursively. The elegance of recursion is that the backtracking is automatic. When the recursive call returns, you are back on the previous level without managing a stack by hand. This is the most common form of DFS: short, direct, and good enough for most situations.</p>
+    </section>
+    <section id="b4">
+      <h2><span class="no">4</span>Iterative Version<span class="tc">1:47</span></h2>
+      <p>If you would rather not use recursion, do it with an explicit stack. Create a stack and push the source. Then loop: pop a node from the top each time. If it has not been visited yet, mark it visited and push all of its unvisited neighbours. Note that the order in which neighbours are pushed matters. To match the recursive version's order, we walk the neighbour list backwards. The advantage of the iterative version is flexibility: you can pause, resume, or cap the stack depth. The time is O(V + E) and the space O(V), the same as recursion.</p>
+    </section>
+    <section id="b5">
+      <h2><span class="no">5</span>A Walkthrough<span class="tc">2:20</span></h2>
+      <p>Now let us watch DFS on a concrete example. We have a tree with seven nodes: A is the root, B and C are its children, D and E are B's children, and F and G are C's children. Start at A, mark it visited and push it onto the call stack. Then visit A's first neighbour B and recurse into it. B goes on the stack, and we visit B's first neighbour D. D goes on the stack; it has no unvisited neighbours, so we back up to B. D pops off the stack, and we visit B's second neighbour E. E goes on the stack, has no unvisited neighbours, so we back up to B. E pops off, B's neighbours are all done, so we back up to A. B pops off, and we visit A's second neighbour C. C goes on the stack, and we visit C's neighbour F, then G. Finally we back up to A and the traversal ends. The final visit order is A, B, D, E, C, F, G.</p>
+    </section>
+    <section id="b6">
+      <h2><span class="no">6</span>DFS vs BFS<span class="tc">3:16</span></h2>
+      <p>DFS and BFS are the two basic graph traversal algorithms, and each has its strengths. On data structures, DFS uses a stack and BFS uses a queue. On traversal, DFS goes deep first and BFS sweeps by layers. On space, DFS depends on the depth and BFS on the width. If the graph is deep but narrow, DFS saves space; if it is wide but shallow, BFS does. On capability, BFS finds shortest paths on unweighted graphs and DFS cannot. But DFS is the better fit for topological sort, cycle detection and path search. Which one to pick depends on the problem you are solving.</p>
+    </section>
+    <section id="b7">
+      <h2><span class="no">7</span>Use 1: Finding a Path<span class="tc">3:55</span></h2>
+      <p>The first use of DFS is finding a path. Given a start and a target, find a path joining them. The implementation is simple: keep a list of the current path during the DFS. Each time you visit a node, append it to the path. If you reach the target, return that path. If you hit a dead end, back up and try another branch. Note that to avoid cycles you must check whether the neighbour is already on the current path. The path found need not be the shortest, but it is guaranteed to work.</p>
+    </section>
+    <section id="b8">
+      <h2><span class="no">8</span>Use 2: Cycle Detection<span class="tc">4:26</span></h2>
+      <p>The second use of DFS is cycle detection. Decide whether a directed graph contains a cycle. The trick is to keep two sets: visited and rec_stack. The visited set records every node we have seen, and rec_stack records the nodes on the current recursion path. When entering a node, add it to both sets. While walking the neighbours, recurse into any neighbour not yet visited. If a neighbour is in rec_stack, we have found a cycle. Before returning from the recursion, remove the current node from rec_stack. This detects cycles in directed graphs exactly.</p>
+    </section>
+    <section id="b9">
+      <h2><span class="no">9</span>Use 3: Connected Components<span class="tc">5:02</span></h2>
+      <p>The third use of DFS is counting connected components. In an undirected graph, a connected component is a set of nodes that can all reach one another. The algorithm is simple: walk all the nodes, and whenever one is unvisited, start a DFS from it. One DFS visits every node of one component. Count how many times you start a DFS, and you have the number of components. The time is O(V + E), which is very efficient.</p>
+    </section>
+    <section id="b10">
+      <h2><span class="no">10</span>Timestamps<span class="tc">5:28</span></h2>
+      <p>DFS also comes with an important notion: timestamps. During the traversal we can record two times for each node. The discovery time, when the node was first visited. And the finish time, when all of its neighbours had been visited. Timestamps are useful in many ways. Topological sort, for instance, is just the nodes sorted by decreasing finish time. The strongly connected components algorithm needs finish times too. Timestamps also let you classify edges: tree edges, back edges, forward edges and cross edges. These ideas matter a great deal in advanced algorithms.</p>
+    </section>
+    <section id="b11">
+      <h2><span class="no">11</span>Tree Traversal<span class="tc">6:04</span></h2>
+      <p>On trees, DFS has three classic orders. Pre-order: visit the root, then the left subtree, then the right. In-order: visit the left subtree, then the root, then the right. Post-order: visit the left subtree, the right subtree, and the root last. Pre-order is the standard DFS order. Post-order corresponds to the DFS finish-time order. All three are extremely common whenever trees are processed.</p>
+    </section>
+    <section id="b12">
+      <h2><span class="no">12</span>Implementation Tips<span class="tc">6:31</span></h2>
+      <p>There are a few techniques to keep in mind when implementing DFS. First, recursion and iteration each have trade-offs: recursion is shorter but can overflow the stack, iteration is more flexible but the code is longer. Second, always use a visited set to avoid visiting nodes twice, or you will loop forever. Third, for cycle detection you need the recursion stack rec_stack, not just visited. Fourth, to record the path you can pass a path argument or keep a parent dictionary. Fifth, if the graph is very deep you can cap the recursion depth to prevent a stack overflow.</p>
+    </section>
+    <section id="b13">
+      <h2><span class="no">13</span>Summary<span class="tc">7:06</span></h2>
+      <p>DFS is a simple yet powerful algorithm. It is used in many classic problems. Counting islands, where DFS marks each connected region. Solving sudoku, where backtracking is DFS plus pruning. The N-queens problem, another classic use of backtracking. Generating brackets, where DFS enumerates every valid combination. Topological sort, using the reverse of the post-order. Strongly connected components, with Kosaraju's algorithm, which is built on DFS. To recap, the core idea of DFS is: explore deeply, and back up at a dead end. Manage the pending nodes with recursion or a stack, and use visited to avoid repeats. The time is O(V + E) and the space is O(V). Master DFS and you hold the foundation of graph algorithms.</p>
+    </section>
+
+  <footer>
+    <a href="../ch15/transcript.html">← Chapter 15</a>
+    <a href="../index.html">All chapters</a>
+    <a href="../updates.html">Changelog</a>
+
+  </footer>
+</div>
+</body>
+</html>

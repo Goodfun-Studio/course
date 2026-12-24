@@ -1,0 +1,1047 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 16 · Depth-First Search: Down, Then Back Up</title>
+<link rel="stylesheet" href="../../lib/engine.css">
+<link rel="expect" href="#dfs-demo" blocking="render">
+</head>
+<body>
+<script src="../../lib/engine.js"></script>
+<script src="../../lib/math.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 16, title: 'Depth-First Search: Down, Then Back Up', language: 'en', minutes: 8 };
+
+/* ---------- 颜色方案 ---------- */
+const UNVISITED = '#95a5a6';    // 灰色（未访问）
+const VISITING = '#f39c12';     // 橙色（正在访问）
+const VISITED = '#2ecc71';      // 绿色（已访问）
+const BACKTRACK = '#f1c40f';    // 黄色（backtrack）
+const EDGE_ACTIVE = '#e74c3c';  // 红色（正在遍历的边）
+const STACK_BG = '#3498db';     // 蓝色（栈背景）
+const TEXT_COLOR = '#2c3e50';   // 深色文字（只用于描边、浅色卡片上的字，别当深底上的正文色）
+const TEXT_INK = '#ece8dc';     // 深色板上的正文/标题（= engine.css 的 --chalk）
+
+/* ---------- 辅助函数 ---------- */
+function drawNode(parent, x, y, label, color = UNVISITED) {
+  const g = G(parent, { x, y, o: 0 });
+  const circle = mk('circle', { cx: 0, cy: 0, r: 35, fill: color, stroke: TEXT_COLOR, 'stroke-width': 3 }, g);
+  const text = T(g, label, { x: 0, y: 0, size: 28, weight: 700, fill: '#fff', anchor: 'middle' });
+  text.setAttribute('dominant-baseline', 'central');
+  return { g, circle, text };
+}
+
+function drawEdge(parent, x1, y1, x2, y2, color = TEXT_COLOR) {
+  const line = mk('line', { 
+    x1, y1, x2, y2, 
+    stroke: color, 
+    'stroke-width': 3,
+    opacity: 0 
+  }, parent);
+  return line;
+}
+
+function drawStack(parent, x, y, width = 120, height = 60) {
+  const g = G(parent, { x, y, o: 0 });
+  const rect = mk('rect', {
+    x: 0, y: 0,
+    width, height,
+    fill: STACK_BG,
+    stroke: TEXT_COLOR,
+    'stroke-width': 3,
+    rx: 8
+  }, g);
+  return { g, rect };
+}
+
+/* ---------- Beats ---------- */
+let BEATS = [
+
+['intro', 'The Problem', (m, dur) => {
+  const p = panel(0);
+
+  const title = T(p, 'Depth-First Search: Down, Then Back Up', { x: 400, y: 100, size: 48, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
+  
+  const scenarios = [
+    { icon: '🧩', text: 'mazes: go to the end, then back up', mark: 'maze' },
+    { icon: '📁', text: 'file systems: walk the tree down', mark: 'depth' },
+    { icon: '🎮', text: 'game AI: try every line of play', mark: 'backtrack' },
+    { icon: '🔢', text: 'sudoku: try every candidate digit', mark: 'applications' }
+  ];
+  
+  scenarios.forEach(({ icon, text, mark }, i) => {
+    const g = G(p, { x: 150, y: 200 + i * 80, o: 0 });
+    T(g, icon, { x: 0, y: 0, size: 40, anchor: 'middle' });
+    T(g, text, { x: 80, y: 0, size: 28, fill: TEXT_INK, anchor: 'start' });
+    tw(g, { o: 1 }, m(mark));
+  });
+  
+  const question = T(p, 'how do we explore a graph or tree deeply?', { 
+    x: 400, y: 550, size: 32, weight: 600, fill: VISITING, anchor: 'middle', o: 0 
+  });
+  // 收尾这句要跟着旁白最后一句慢慢浮出来（marks 实测 [[today]] 在 28.6s，旁白讲到 36.2s），
+  // 原来 0.6s 硬切完，后面 8 秒画面完全静止
+  tw(question, { o: 1 }, m('today'), 2.4);
+
+  // [[dfs]]「depth first搜索，简称 DFS，是one of the most basic graph traversals。」——开场定调提示。
+  // 距标题（底 105）27px，距场景 1 文字（顶 182）27px，无重叠。
+  const dfsChip = T(p, 'one of the most basic graph traversals', {
+    x: 400, y: 150, size: 22, weight: 600, fill: VISITING, anchor: 'middle', o: 0
+  });
+  tw(dfsChip, { o: 1 }, m('dfs'));
+}, { audio: 'intro' }],
+
+['concept', 'The Core Idea', (m, dur) => {
+  const p = panel(0);
+
+  const title = T(p, 'The Core Idea', { x: 400, y: 100, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
+  
+  const concepts = [
+    { title: 'depth first', desc: 'go as deep as one path allows', color: VISITING, y: 200, mark: 'depth_first' },
+    { title: 'backtrack', desc: 'dead end? step back, try another route', color: BACKTRACK, y: 290, mark: 'backtrack' },
+    { title: 'last in, first out', desc: 'use a stack, or recursion', color: STACK_BG, y: 380, mark: 'lifo' }
+  ];
+  
+  concepts.forEach(({ title, desc, color, y, mark }) => {
+    const t = m(mark);
+    // 卡片底 = 同色 20% 淡染。原先写的是静态 opacity:0.2 再 tw(o:1)，而 render() 按状态值
+    // 覆写 opacity 属性 —— 卡片实际是全不透明的，标题又用同一个 color，
+    // 于是「depth first」橙字压在橙底上，对比度 1.00，肉眼等于没有标题。
+    // o 必须走 put()：mk() 只 setAttribute，SVG 没有 o 属性，写在这里等于没写，
+    // 卡片会从第 0 帧就实色（同色标题又被压住），tw 的起点也是默认的 1。
+    const box = put(mk('rect', { 
+      x: 100, y: y - 30, width: 600, height: 70, 
+      fill: color, rx: 10 
+    }, p), { o: 0 });
+    tw(box, { o: 0.2 }, t);
+    
+    const titleText = T(p, title, { 
+      x: 120, y: y - 5, size: 32, weight: 700, fill: color, o: 0 
+    });
+    tw(titleText, { o: 1 }, t);
+    
+    const descText = T(p, desc, { 
+      x: 120, y: y + 25, size: 24, fill: TEXT_INK, o: 0 
+    });
+    tw(descText, { o: 1 }, t);
+  });
+  
+  const process = T(p, 'start → visit an unvisited neighbour → recurse → back up', { 
+    x: 400, y: 500, size: 26, fill: TEXT_INK, anchor: 'middle', o: 0 
+  });
+  tw(process, { o: 1 }, m('process'));
+  
+  // 添加填充动画以达到时长
+  tw(process, { o: 1 }, dur * 0.95);
+
+  // [[three]]「DFS 有三个关键特征。」——过渡句：标题下加强调线。
+  // 距标题（底 105）13px，距特征卡 1（顶 170）50px，无重叠。
+  const threeLine = put(mk('line', { x1: 398, y1: 118, x2: 662, y2: 118, stroke: VISITING, 'stroke-width': 3 }, p), { o: 0 });
+  tw(threeLine, { o: 0.9 }, m('three'), 0.4);
+}, { audio: 'concept' }],
+
+['recursive', 'Recursive Version', (m, dur) => {
+  const p = panel(0);
+
+  const title = T(p, 'Recursive Version', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
+  
+  const code = `def dfs_recursive(graph, node, visited=None):
+    if visited is None:
+        visited = set()
+    
+    visited.add(node)
+    print(node)  # process this node
+    
+    for neighbor in graph[node]:
+        if neighbor not in visited:
+            dfs_recursive(graph, neighbor, visited)
+    
+    return visited`;
+  
+  const lines = code.split('\n');
+  const tMark = m('mark');
+  lines.forEach((line, i) => {
+    const text = T(p, line, { 
+      x: 100, y: 150 + i * 32, size: 20, fill: TEXT_INK, family: 'monospace', o: 0 
+    });
+    tw(text, { o: 1 }, tMark + i * 0.2);
+  });
+  
+  // 高亮关键部分（两处都是旁白正在讲的重点，留到片尾作重点标记，不再中途熄灭）
+  const highlight1 = mk('rect', {
+    x: 95, y: 150 + 4 * 32 - 5, width: 180, height: 30,
+    fill: VISITING, opacity: 0, rx: 5
+  }, p);
+  tw(highlight1, { o: 0.2 }, m('mark'));
+  
+  const highlight2 = mk('rect', {
+    x: 95, y: 150 + 7 * 32 - 5, width: 350, height: 30,
+    fill: VISITING, opacity: 0, rx: 5
+  }, p);
+  tw(highlight2, { o: 0.2 }, m('neighbors'));
+  
+  const note = T(p, 'short and elegant: the call stack backtracks for you', { 
+    x: 400, y: 550, size: 28, weight: 600, fill: VISITING, anchor: 'middle', o: 0 
+  });
+  tw(note, { o: 1 }, m('elegant'));
+  
+  // automatic 标记：新增内容
+  const note2 = T(p, 'returning lands you one level up, no stack to run', { 
+    x: 400, y: 600, size: 24, fill: STACK_BG, anchor: 'middle', o: 0 
+  });
+  tw(note2, { o: 1 }, m('automatic'));
+  
+  // common 标记：新增内容
+  const note3 = T(p, 'the usual form: simple, and right for most cases', { 
+    x: 400, y: 650, size: 24, fill: EDGE_ACTIVE, anchor: 'middle', o: 0 
+  });
+  tw(note3, { o: 1 }, m('common'));
+  
+  // 添加填充动画到接近结束
+  tw(note3, { o: 1 }, dur * 0.95);
+
+  // [[code]]「我们先看Recursive Version。」——过渡句：标题下加强调线。
+  // 距标题（底 88）10px，距代码行 0（顶 134）32px，无重叠。
+  const codeLine = put(mk('line', { x1: 398, y1: 100, x2: 578, y2: 100, stroke: VISITING, 'stroke-width': 3 }, p), { o: 0 });
+  tw(codeLine, { o: 0.9 }, m('code'), 0.4);
+}, { audio: 'recursive' }],
+
+['iterative', 'Iterative Version', (m, dur) => {
+  const p = panel(0);
+
+  const title = T(p, 'Iterative (explicit stack)', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
+  
+  const code = `def dfs_iterative(graph, start):
+    visited = set()
+    stack = [start]
+    result = []
+    
+    while stack:
+        node = stack.pop()  # pop
+        
+        if node not in visited:
+            visited.add(node)
+            result.append(node)
+            
+            # push unvisited neighbours
+            for neighbor in reversed(graph[node]):
+                if neighbor not in visited:
+                    stack.append(neighbor)
+    
+    return result`;
+  
+  const lines = code.split('\n');
+  lines.forEach((line, i) => {
+    const text = T(p, line, { 
+      x: 80, y: 140 + i * 26, size: 18, fill: TEXT_INK, family: 'monospace', o: 0 
+    });
+    tw(text, { o: 1 }, m('stack') + i * 0.08);
+  });
+  
+  const complexity = T(p, 'time O(V + E)    space O(V)', { 
+    x: 400, y: 560, size: 26, weight: 600, fill: EDGE_ACTIVE, anchor: 'middle', o: 0 
+  });
+  tw(complexity, { o: 1 }, m('complexity'));
+
+  // 行高亮（ch21/ch20 同款）：rect 从 o:0 起、tw 到 0.16，时间取「mark」与
+  // 「行显现（stack + i*0.08）」的较晚者。代码行 y = 140 + i*26、size 18。
+  // 相邻组留缝：299→336（37px）、377→440（63px）、507→539（32px）。
+  const wOf = s => [...s].reduce((w, ch) => w + (ch.charCodeAt(0) > 255 ? 18 : 10.8), 0) + 16;
+  const hl = (from, to, mark) => {
+    const rect = put(mk('rect', {
+      x: 72, y: 140 + from * 26 - 12, width: Math.max(...lines.slice(from, to + 1).map(wOf)),
+      height: (to - from) * 26 + 15, fill: VISITING, rx: 3
+    }, p), { o: 0 });
+    tw(rect, { o: 0.16 }, Math.max(m(mark), m('stack') + from * 0.08));
+  };
+  hl(5, 6, 'loop');    // [[loop]]「进入循环：每次从栈顶弹出一个节点」→ while / pop
+  hl(8, 9, 'pop');     // [[pop]]「标记为已访问」→ if not in visited / visited.add
+  hl(12, 13, 'order'); // [[order]]「邻居入栈的顺序很重要」→ 注释 + for 行
+
+  // [[reverse]]「…需要按 reversed 遍历邻居列表。」——右列提示条，
+  // 距 order 高亮（x ≤ 617）143px，x 向完全分离。
+  const reverseChip = T(p, 'walk backwards → same order as recursion', {
+    x: 760, y: 470, size: 19, weight: 600, fill: VISITING, anchor: 'start', o: 0
+  });
+  tw(reverseChip, { o: 1 }, m('reverse'));
+
+  // [[flexible]]「迭代版的优势是更灵活…」——右列提示条，
+  // 距 complexity（x ≤ 660）x 向完全分离；距 reverse 条（底 473）71px。
+  const flexibleChip = T(p, 'more flexible: pause / resume / cap depth', {
+    x: 760, y: 560, size: 19, weight: 600, fill: TEXT_INK, anchor: 'start', o: 0
+  });
+  tw(flexibleChip, { o: 1 }, m('flexible'));
+}, { audio: 'iterative' }],
+
+['dfs-demo', 'A Walkthrough', (m, dur) => {
+  const p = panel(0);
+
+  const title = T(p, 'A Walkthrough', { x: 400, y: 60, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
+  
+  // 图结构：7个节点
+  const nodes = {
+    A: { x: 400, y: 150 },
+    B: { x: 250, y: 280 },
+    C: { x: 550, y: 280 },
+    D: { x: 150, y: 410 },
+    E: { x: 350, y: 410 },
+    F: { x: 450, y: 410 },
+    G: { x: 650, y: 410 }
+  };
+  
+  const edges = [
+    ['A', 'B'], ['A', 'C'],
+    ['B', 'D'], ['B', 'E'],
+    ['C', 'F'], ['C', 'G']
+  ];
+  
+  // 创建边
+  const edgeElements = {};
+  const tStart = m('start');
+  edges.forEach(([from, to], i) => {
+    const { x: x1, y: y1 } = nodes[from];
+    const { x: x2, y: y2 } = nodes[to];
+    edgeElements[`${from}-${to}`] = drawEdge(p, x1, y1, x2, y2);
+    tw(edgeElements[`${from}-${to}`], { o: 0.3 }, tStart + i * 0.05);
+  });
+  
+  // 创建节点
+  const nodeElements = {};
+  Object.entries(nodes).forEach(([label, { x, y }], i) => {
+    nodeElements[label] = drawNode(p, x, y, label);
+    tw(nodeElements[label].g, { o: 1 }, tStart + 0.3 + i * 0.05);
+  });
+  
+  // 调用栈显示（栈帧竖直罗列，原先各层只差 15px，标签互相重叠）
+  const stackLabel = T(p, 'stack:', { x: 50, y: 520, size: 24, weight: 600, fill: TEXT_INK, o: 0 });
+  tw(stackLabel, { o: 1 }, tStart);
+  
+  // 遍历顺序显示
+  const orderLabel = T(p, 'order:', { x: 400, y: 520, size: 24, weight: 600, fill: TEXT_INK, o: 0 });
+  tw(orderLabel, { o: 1 }, tStart);
+  
+  let orderText = T(p, '', { x: 520, y: 520, size: 24, fill: VISITED});
+  tw(orderText, { o: 1 }, tStart);
+  
+  // DFS 遍历动画序列
+  const tA = m('a');
+  // 访问 A
+  tw(nodeElements['A'].circle, { c_fill: VISITING }, tA);
+  tw(nodeElements['A'].circle, { c_fill: VISITED }, tA + 0.3);
+  prog(() => { orderText.remove(); orderText = T(p, 'A', { x: 520, y: 520, size: 24, fill: VISITED}); }, tA + 0.3, 0.01);
+  
+  // A 入栈（栈底）
+  const stackA = drawStack(p, 50, 700, 120, 44);
+  const stackTextA = T(stackA.g, 'A', { x: 60, y: 22, size: 24, weight: 600, fill: '#fff', anchor: 'middle' });
+  stackTextA.setAttribute('dominant-baseline', 'central');
+  tw(stackA.g, { o: 1 }, tA + 0.4);
+  
+  const tB = m('b');
+  // 高亮边 A-B
+  tw(edgeElements['A-B'], { c_stroke: EDGE_ACTIVE, 'stroke-width': 5, o: 1 }, tB - 0.3);
+  tw(edgeElements['A-B'], { c_stroke: TEXT_COLOR, 'stroke-width': 3, o: 0.5 }, tB);
+  
+  // 访问 B
+  tw(nodeElements['B'].circle, { c_fill: VISITING }, tB);
+  tw(nodeElements['B'].circle, { c_fill: VISITED }, tB + 0.3);
+  prog(() => { orderText.remove(); orderText = T(p, 'A → B', { x: 520, y: 520, size: 24, fill: VISITED}); }, tB + 0.3, 0.01);
+  
+  // B 入栈
+  const stackB = drawStack(p, 50, 652, 120, 44);
+  const stackTextB = T(stackB.g, 'B', { x: 60, y: 22, size: 24, weight: 600, fill: '#fff', anchor: 'middle' });
+  stackTextB.setAttribute('dominant-baseline', 'central');
+  tw(stackB.g, { o: 1 }, tB + 0.4);
+  
+  const tD = m('d');
+  // 高亮边 B-D
+  tw(edgeElements['B-D'], { c_stroke: EDGE_ACTIVE, 'stroke-width': 5, o: 1 }, tD - 0.3);
+  tw(edgeElements['B-D'], { c_stroke: TEXT_COLOR, 'stroke-width': 3, o: 0.5 }, tD);
+  
+  // 访问 D
+  tw(nodeElements['D'].circle, { c_fill: VISITING }, tD);
+  tw(nodeElements['D'].circle, { c_fill: VISITED }, tD + 0.3);
+  prog(() => { orderText.remove(); orderText = T(p, 'A → B → D', { x: 520, y: 520, size: 24, fill: VISITED}); }, tD + 0.3, 0.01);
+  
+  // D 入栈
+  // 栈顶格位：D/E/F/G 依次占用同一个格位（弹出后下一个顶上），只换标签，
+  // 不再为每个节点新建一份重叠的框 —— 原先 G 那一份新框压在 F 的格位上，
+  // 只在片尾亮了 1.3 秒，旁白也没说「G 入栈」，于是它成了「建了但从未显示」的一员。
+  const stackTop = drawStack(p, 50, 604, 120, 44);
+  const stackTopText = T(stackTop.g, 'D', { x: 60, y: 22, size: 24, weight: 600, fill: '#fff', anchor: 'middle' });
+  stackTopText.setAttribute('dominant-baseline', 'central');
+  const setTop = (label, t0) => {
+    prog(q => { if (q === 1) stackTopText.textContent = label; }, t0 - 0.05, 0.01);
+    tw(stackTop.g, { o: 1 }, t0);
+  };
+  const popTop = t0 => tw(stackTop.g, { o: 0 }, t0);
+  setTop('D', tD + 0.4);
+  
+  const tBacktrackD = m('backtrack_d');
+  // D backtrack
+  tw(nodeElements['D'].circle, { c_fill: BACKTRACK }, tBacktrackD);
+  tw(nodeElements['D'].circle, { c_fill: VISITED }, tBacktrackD + 0.3);
+  popTop(tBacktrackD + 0.3);
+  
+  const tE = m('e');
+  // 高亮边 B-E
+  tw(edgeElements['B-E'], { c_stroke: EDGE_ACTIVE, 'stroke-width': 5, o: 1 }, tE - 0.3);
+  tw(edgeElements['B-E'], { c_stroke: TEXT_COLOR, 'stroke-width': 3, o: 0.5 }, tE);
+  
+  // 访问 E
+  tw(nodeElements['E'].circle, { c_fill: VISITING }, tE);
+  tw(nodeElements['E'].circle, { c_fill: VISITED }, tE + 0.3);
+  prog(() => { orderText.remove(); orderText = T(p, 'A → B → D → E', { x: 520, y: 520, size: 24, fill: VISITED}); }, tE + 0.3, 0.01);
+  
+  // E 入栈
+  setTop('E', tE + 0.4);
+  
+  const tBacktrackE = m('backtrack_e');
+  // E backtrack
+  tw(nodeElements['E'].circle, { c_fill: BACKTRACK }, tBacktrackE);
+  tw(nodeElements['E'].circle, { c_fill: VISITED }, tBacktrackE + 0.3);
+  popTop(tBacktrackE + 0.3);
+  
+  const tBacktrackB = m('backtrack_b');
+  // B backtrack
+  tw(nodeElements['B'].circle, { c_fill: BACKTRACK }, tBacktrackB);
+  tw(nodeElements['B'].circle, { c_fill: VISITED }, tBacktrackB + 0.3);
+  tw(stackB.g, { o: 0 }, tBacktrackB + 0.3);
+  
+  const tC = m('c');
+  // 高亮边 A-C
+  tw(edgeElements['A-C'], { c_stroke: EDGE_ACTIVE, 'stroke-width': 5, o: 1 }, tC - 0.3);
+  tw(edgeElements['A-C'], { c_stroke: TEXT_COLOR, 'stroke-width': 3, o: 0.5 }, tC);
+  
+  // 访问 C
+  tw(nodeElements['C'].circle, { c_fill: VISITING }, tC);
+  tw(nodeElements['C'].circle, { c_fill: VISITED }, tC + 0.3);
+  prog(() => { orderText.remove(); orderText = T(p, 'A → B → D → E → C', { x: 520, y: 520, size: 24, fill: VISITED}); }, tC + 0.3, 0.01);
+  
+  // C 入栈
+  const stackC = drawStack(p, 50, 652, 120, 44);
+  const stackTextC = T(stackC.g, 'C', { x: 60, y: 22, size: 24, weight: 600, fill: '#fff', anchor: 'middle' });
+  stackTextC.setAttribute('dominant-baseline', 'central');
+  tw(stackC.g, { o: 1 }, tC + 0.4);
+  
+  const tF = m('f');
+  // 高亮边 C-F
+  tw(edgeElements['C-F'], { c_stroke: EDGE_ACTIVE, 'stroke-width': 5, o: 1 }, tF - 0.3);
+  tw(edgeElements['C-F'], { c_stroke: TEXT_COLOR, 'stroke-width': 3, o: 0.5 }, tF);
+  
+  // 访问 F
+  tw(nodeElements['F'].circle, { c_fill: VISITING }, tF);
+  tw(nodeElements['F'].circle, { c_fill: VISITED }, tF + 0.3);
+  prog(() => { orderText.remove(); orderText = T(p, 'A → B → D → E → C → F', { x: 520, y: 520, size: 24, fill: VISITED}); }, tF + 0.3, 0.01);
+  
+  // F 入栈
+  setTop('F', tF + 0.4);
+  
+  // F backtrack (没有明确的 backtrack_f 标记，使用 tF + 偏移)
+  tw(nodeElements['F'].circle, { c_fill: BACKTRACK }, tF + 0.8);
+  tw(nodeElements['F'].circle, { c_fill: VISITED }, tF + 1.1);
+  popTop(tF + 1.1);
+  
+  // 高亮边 C-G
+  tw(edgeElements['C-G'], { c_stroke: EDGE_ACTIVE, 'stroke-width': 5, o: 1 }, tF + 1.5);
+  tw(edgeElements['C-G'], { c_stroke: TEXT_COLOR, 'stroke-width': 3, o: 0.5 }, tF + 2.0);
+  
+  // 访问 G (旁白中 G 和 done 很接近)
+  tw(nodeElements['G'].circle, { c_fill: VISITING }, tF + 2.0);
+  tw(nodeElements['G'].circle, { c_fill: VISITED }, tF + 2.3);
+  prog(() => { orderText.remove(); orderText = T(p, 'A → B → D → E → C → F → G', { x: 520, y: 520, size: 24, fill: VISITED}); }, tF + 2.3, 0.01);
+  
+  // G 入栈（同一个栈顶格位）
+  setTop('G', tF + 2.4);
+  
+  const tDone = m('done');
+  // G backtrack
+  tw(nodeElements['G'].circle, { c_fill: BACKTRACK }, tDone);
+  tw(nodeElements['G'].circle, { c_fill: VISITED }, tDone + 0.3);
+  popTop(tDone + 0.3);
+  
+  // C backtrack
+  tw(nodeElements['C'].circle, { c_fill: BACKTRACK }, tDone + 0.5);
+  tw(nodeElements['C'].circle, { c_fill: VISITED }, tDone + 0.8);
+  tw(stackC.g, { o: 0 }, tDone + 0.8);
+  
+  // A backtrack
+  tw(nodeElements['A'].circle, { c_fill: BACKTRACK }, tDone + 1.0);
+  tw(nodeElements['A'].circle, { c_fill: VISITED }, tDone + 1.3);
+  tw(stackA.g, { o: 0 }, tDone + 1.3);
+  
+  // 最终状态
+  const finalNote = T(p, 'traversal complete!', { x: 400, y: 560, size: 28, weight: 600, fill: VISITED, anchor: 'middle', o: 0 });
+  tw(finalNote, { o: 1 }, tDone + 1.5);
+
+  // [[example]]「现在我们用一个具体例子演示 DFS 的遍历过程。」——过渡句：
+  // 右列提示条。节点/边到 start（13.4s）才显现，这条是 3.9–13.4s 的唯一内容。
+  // 距节点 G（x ≤ 685）与标题（x ≤ 666）x 向完全分离。
+  const exampleChip = T(p, 'a tree with 7 nodes', {
+    x: 780, y: 170, size: 20, weight: 600, fill: VISITING, anchor: 'start', o: 0
+  });
+  tw(exampleChip, { o: 1 }, m('example'));
+}, { audio: 'dfs-demo' }],
+
+['comparison', 'DFS vs BFS', (m, dur) => {
+  const p = panel(0);
+
+  const title = T(p, 'DFS vs BFS', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
+  
+  const headers = ['Traits', 'DFS', 'BFS'];
+  const rows = [
+    ['structure', 'stack / recursion', 'queue'],
+    ['traversal', 'depth first', 'level by level'],
+    ['space', 'O(depth)', 'O(width)'],
+    ['shortest path', '✗', '✓ (unweighted)'],
+    ['best for', 'topological sort, cycles, paths', 'shortest paths, level order']
+  ];
+  
+  const colX = [90, 350, 640];
+  const startY = 160;
+  const rowHeight = 60;
+  
+  // 数据列居中：原先用 anchor:start、列间距只有 250，最后一行
+  // 「topological sort, cycles, paths」直接压到 BFS 列的「shortest paths, level order」上
+  // （visual-audit --strict 报同排横向交叠 32px），因此改列心 + 居中 + 20 号字。
+  headers.forEach((h, i) => {
+    const text = T(p, h, { 
+      x: colX[i], y: startY, size: 28, weight: 700, fill: VISITING, o: 0,
+      anchor: i === 0 ? 'start' : 'middle'
+    });
+    tw(text, { o: 1 }, m('structure'));
+  });
+  
+  rows.forEach((row, ri) => {
+    const marks = ['structure', 'traversal', 'space', 'shortest', 'suitable'];
+    const tRow = m(marks[ri]);
+    row.forEach((cell, ci) => {
+      const text = T(p, cell, { 
+        x: colX[ci], y: startY + (ri + 1) * rowHeight, 
+        size: ci === 0 ? 22 : 20, fill: TEXT_INK, o: 0,
+        anchor: ci === 0 ? 'start' : 'middle'
+      });
+      tw(text, { o: 1 }, tRow);
+    });
+  });
+  
+  // 添加填充动画
+  tw(title, { o: 1 }, m('suitable') + 0.20);
+
+  // [[two]]「DFS 和 BFS 是图遍历的两种基本算法，各有优势。」——过渡句：
+  // 标题下加强调线。距标题（底 88）10px，距表头（顶 144）42px。
+  const twoLine = put(mk('line', { x1: 398, y1: 100, x2: 734, y2: 100, stroke: VISITING, 'stroke-width': 3 }, p), { o: 0 });
+  tw(twoLine, { o: 0.9 }, m('two'), 0.4);
+
+  // [[narrow]]「如果图深而窄，DFS 节省空间；如果图宽而浅，BFS 节省空间。」——
+  // 右列提示条，距表格右列（x ≤ 708）72px，x 向完全分离。
+  const narrowChip = T(p, 'deep+narrow → DFS · wide+shallow → BFS', {
+    x: 780, y: 340, size: 19, weight: 600, fill: TEXT_INK, anchor: 'start', o: 0
+  });
+  tw(narrowChip, { o: 1 }, m('narrow'));
+}, { audio: 'comparison' }],
+
+['path-finding', 'Use 1: Finding a Path', (m, dur) => {
+  const p = panel(0);
+
+  const title = T(p, 'Use 1: Finding a Path', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
+  
+  const code = `def find_path(graph, start, target, path=None):
+    if path is None:
+        path = []
+    path.append(start)
+    
+    if start == target:
+        return path
+    
+    for neighbor in graph[start]:
+        if neighbor not in path:  # avoid cycles
+            result = find_path(graph, neighbor, 
+                             target, path.copy())
+            if result:
+                return result
+    
+    return None`;
+  
+  const lines = code.split('\n');
+  lines.forEach((line, i) => {
+    const text = T(p, line, { 
+      x: 80, y: 140 + i * 26, size: 18, fill: TEXT_INK, family: 'monospace', o: 0 
+    });
+    tw(text, { o: 1 }, m('record') + i * 0.06);
+  });
+  
+  const note = T(p, 'a path from start to target (not necessarily shortest)', { 
+    x: 400, y: 620, size: 26, weight: 600, fill: VISITING, anchor: 'middle', o: 0 
+  });
+  tw(note, { o: 1 }, m('feasible'));
+
+  // [[first]]「DFS 的第一个应用是路径查找。」——过渡句：标题下强调线。
+  // 距标题（底 88）10px，距代码行 0（顶 126）24px。
+  const firstLine = put(mk('line', { x1: 398, y1: 100, x2: 710, y2: 100, stroke: VISITING, 'stroke-width': 3 }, p), { o: 0 });
+  tw(firstLine, { o: 0.9 }, m('first'), 0.4);
+
+  // [[find]]「给定一个起点和终点，找一条连通它们的路径。」——右列提示条。
+  // 代码到 record（12.5s）才显现，这条是 7.5–12.5s 的唯一内容；距代码（x ≤ 588）x 向分离。
+  const findChip = T(p, 'given a start and a target, find a path', {
+    x: 760, y: 200, size: 19, weight: 600, fill: TEXT_INK, anchor: 'start', o: 0
+  });
+  tw(findChip, { o: 1 }, m('find'));
+
+  // 行高亮（ch21/ch20 同款）：rect 从 o:0 起、tw 到 0.16，时间取「mark」与
+  // 「行显现（record + i*0.06）」的较晚者。代码行 y = 140 + i*26、size 18。
+  // 两组之间留缝 221→258（37px）。
+  const wOf = s => [...s].reduce((w, ch) => w + (ch.charCodeAt(0) > 255 ? 18 : 10.8), 0) + 16;
+  const hl = (from, to, mark) => {
+    const rect = put(mk('rect', {
+      x: 72, y: 140 + from * 26 - 12, width: Math.max(...lines.slice(from, to + 1).map(wOf)),
+      height: (to - from) * 26 + 15, fill: VISITING, rx: 3
+    }, p), { o: 0 });
+    tw(rect, { o: 0.16 }, Math.max(m(mark), m('record') + from * 0.06));
+  };
+  hl(3, 3, 'add');      // [[add]]「每访问一个节点，就把它加入路径」→ path.append(start)
+  hl(5, 6, 'return');   // [[return]]「到达目标时，返回这条路径」→ if start == target / return path
+
+  // [[avoid]]「如果走到死胡同，就backtrack，尝试其他分支。」——右列提示条，
+  // 距 find 条（底 205）119px；距代码（x ≤ 588）x 向完全分离。
+  const avoidChip = T(p, 'dead end → back up, try another branch', {
+    x: 760, y: 340, size: 19, weight: 600, fill: TEXT_INK, anchor: 'start', o: 0
+  });
+  tw(avoidChip, { o: 1 }, m('avoid'));
+}, { audio: 'path-finding' }],
+
+['cycle-detection', 'Use 2: Cycle Detection', (m, dur) => {
+  const p = panel(0);
+
+  const title = T(p, 'Use 2: Cycle Detection', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
+  
+  const code = `def has_cycle(graph):
+    visited = set()
+    rec_stack = set()  # recursion stack
+    
+    def dfs(node):
+        visited.add(node)
+        rec_stack.add(node)
+        
+        for neighbor in graph[node]:
+            if neighbor not in visited:
+                if dfs(neighbor):
+                    return True
+            elif neighbor in rec_stack:
+                return True  # cycle found
+        
+        rec_stack.remove(node)
+        return False
+    
+    for node in graph:
+        if node not in visited:
+            if dfs(node):
+                return True
+    return False`;
+  
+  const lines = code.split('\n');
+  lines.forEach((line, i) => {
+    const text = T(p, line, { 
+      x: 70, y: 130 + i * 22, size: 17, fill: TEXT_INK, family: 'monospace', o: 0 
+    });
+    tw(text, { o: 1 }, m('two_sets') + i * 0.05);
+  });
+  
+  const note = T(p, 'catch cycles in a directed graph with rec_stack', { 
+    x: 400, y: 560, size: 26, weight: 600, fill: EDGE_ACTIVE, anchor: 'middle', o: 0 
+  });
+  tw(note, { o: 1 }, m('remove'));
+
+  // [[second]]「DFS 的第二个应用是环检测。」——过渡句：标题下强调线。
+  // 距标题（底 88）10px，距代码行 0（顶 117）15px。
+  const secondLine = put(mk('line', { x1: 398, y1: 100, x2: 666, y2: 100, stroke: VISITING, 'stroke-width': 3 }, p), { o: 0 });
+  tw(secondLine, { o: 0.9 }, m('second'), 0.4);
+
+  // [[directed]]「判断有向图中是否存在环。」——右列提示条。
+  // 代码到 two_sets（10.6s）才显现，这条是 6–10.6s 的唯一内容；距代码（x ≤ 445）x 向分离。
+  const directedChip = T(p, 'does the directed graph have a cycle?', {
+    x: 760, y: 160, size: 19, weight: 600, fill: TEXT_INK, anchor: 'start', o: 0
+  });
+  tw(directedChip, { o: 1 }, m('directed'));
+
+  // 行高亮（ch21/ch20 同款）：rect 从 o:0 起、tw 到 0.16，时间取「mark」与
+  // 「行显现（two_sets + i*0.05）」的较晚者。代码行 y = 130 + i*22、size 17。
+  // 相邻组留缝：177→228（51px）、265→294（29px）、353→382（29px）。
+  const wOf = s => [...s].reduce((w, ch) => w + (ch.charCodeAt(0) > 255 ? 17 : 10.2), 0) + 16;
+  const hl = (from, to, mark) => {
+    const rect = put(mk('rect', {
+      x: 62, y: 130 + from * 22 - 12, width: Math.max(...lines.slice(from, to + 1).map(wOf)),
+      height: (to - from) * 22 + 15, fill: VISITING, rx: 3
+    }, p), { o: 0 });
+    tw(rect, { o: 0.16 }, Math.max(m(mark), m('two_sets') + from * 0.05));
+  };
+  hl(1, 2, 'visited');  // [[visited]]「visited 记录所有访问过的节点，rec_stack 记录…」→ 两个集合声明
+  hl(5, 6, 'enter');    // [[enter]]「每进入一个节点，就把两个集合都加上」→ visited.add / rec_stack.add
+  hl(8, 10, 'recurse'); // [[recurse]]「邻居未访问过就递归」→ for / if / dfs(neighbor)
+  hl(12, 13, 'cycle');  // [[cycle]]「邻居在 rec_stack 中，说明形成环」→ elif / return True
+}, { audio: 'cycle-detection' }],
+
+['components', 'Use 3: Connected Components', (m, dur) => {
+  const p = panel(0);
+
+  const title = T(p, 'Use 3: Connected Components', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
+  
+  const code = `def count_components(graph):
+    visited = set()
+    count = 0
+    
+    def dfs(node):
+        visited.add(node)
+        for neighbor in graph[node]:
+            if neighbor not in visited:
+                dfs(neighbor)
+    
+    for node in graph:
+        if node not in visited:
+            dfs(node)
+            count += 1
+    
+    return count`;
+  
+  const lines = code.split('\n');
+  const tSimple = m('simple');
+  lines.forEach((line, i) => {
+    const text = T(p, line, { 
+      x: 100, y: 150 + i * 28, size: 19, fill: TEXT_INK, family: 'monospace', o: 0 
+    });
+    tw(text, { o: 1 }, tSimple + i * 0.15);
+  });
+  
+  // 高亮关键部分
+  const highlight1 = mk('rect', {
+    x: 95, y: 150 + 4 * 28 - 5, width: 180, height: 26,
+    fill: VISITING, opacity: 0, rx: 5
+  }, p);
+  // 高亮解释完就留在屏幕上，两句旁白各自标记一行
+  tw(highlight1, { o: 0.2 }, m('complete'));
+  
+  const highlight2 = mk('rect', {
+    x: 95, y: 150 + 11 * 28 - 5, width: 150, height: 26,
+    fill: EDGE_ACTIVE, opacity: 0, rx: 5
+  }, p);
+  tw(highlight2, { o: 0.2 }, m('count'));
+  
+  const note = T(p, 'count the components of an undirected graph', { 
+    x: 400, y: 540, size: 26, weight: 600, fill: VISITING, anchor: 'middle', o: 0 
+  });
+  tw(note, { o: 1 }, m('count'));
+  
+  // 添加填充动画
+  tw(note, { o: 1 }, dur * 0.95);
+
+  // [[third]]「DFS 的第三个应用是统计连通分量。」——过渡句：标题下强调线。
+  // 距标题（底 88）10px，距代码行 0（顶 134）32px。
+  const thirdLine = put(mk('line', { x1: 398, y1: 100, x2: 710, y2: 100, stroke: VISITING, 'stroke-width': 3 }, p), { o: 0 });
+  tw(thirdLine, { o: 0.9 }, m('third'), 0.4);
+
+  // [[undirected]]「对无向图，连通分量是互相可达的节点集合。」——右列提示条。
+  // 代码到 simple（13.7s）才显现，这条是 7.8–13.7s 的唯一内容；距代码（x ≤ 419）x 向分离。
+  const undirectedChip = T(p, 'undirected: a set that all reaches itself', {
+    x: 760, y: 160, size: 19, weight: 600, fill: TEXT_INK, anchor: 'start', o: 0
+  });
+  tw(undirectedChip, { o: 1 }, m('undirected'));
+}, { audio: 'components' }],
+
+['timestamps', 'Timestamps', (m, dur) => {
+  const p = panel(0);
+
+  const title = T(p, 'The Two Timestamps of DFS', { x: 400, y: 100, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
+  
+  const concepts = [
+    { 
+      title: 'discovery time', 
+      desc: 'when the node is first visited', 
+      y: 200,
+      mark: 'discovery'
+    },
+    { 
+      title: 'finish time', 
+      desc: 'when all its neighbours are done', 
+      y: 300,
+      mark: 'finish'
+    },
+    { 
+      title: 'why they matter', 
+      desc: 'topological sort, SCCs, edge types', 
+      y: 400,
+      mark: 'uses'
+    }
+  ];
+  
+  concepts.forEach(({ title, desc, y, mark }) => {
+    const t = m(mark);
+    const box = mk('rect', {
+      x: 100, y: y - 35, width: 620, height: 85,
+      fill: VISITING, opacity: 0, rx: 10
+    }, p);
+    tw(box, { o: 0.1 }, t);
+    
+    const titleText = T(p, title, { 
+      x: 120, y, size: 30, weight: 700, fill: VISITING, o: 0 
+    });
+    tw(titleText, { o: 1 }, t);
+    
+    const descText = T(p, desc, { 
+      x: 120, y: y + 40, size: 24, fill: TEXT_INK, o: 0 
+    });
+    tw(descText, { o: 1 }, t + 0.2);
+  });
+  
+  // 添加更多视觉元素
+  const example1 = T(p, 'e.g. topological sort = decreasing finish time', {
+    x: 400, y: 520, size: 24, fill: STACK_BG, anchor: 'middle', o: 0
+  });
+  tw(example1, { o: 1 }, m('topo'));
+  
+  const note = T(p, 'decreasing finish time = topological sort', { 
+    x: 400, y: 560, size: 28, weight: 600, fill: EDGE_ACTIVE, anchor: 'middle', o: 0 
+  });
+  tw(note, { o: 1 }, m('topo'));
+  
+  const example2 = T(p, 'the SCC algorithm needs them', {
+    x: 400, y: 600, size: 24, fill: STACK_BG, anchor: 'middle', o: 0
+  });
+  tw(example2, { o: 1 }, m('scc'));
+  
+  // 添加填充动画
+  tw(note, { o: 1 }, m('edges') + 0.25);
+
+  // [[concept]]「DFS 还有一个重要概念：时间戳。」——过渡句：标题下强调线。
+  // 距标题（底 105）13px，距卡片 1（顶 165）45px。
+  const conceptLine = put(mk('line', { x1: 398, y1: 118, x2: 756, y2: 118, stroke: VISITING, 'stroke-width': 3 }, p), { o: 0 });
+  tw(conceptLine, { o: 0.9 }, m('concept'), 0.4);
+
+  // [[two]]「遍历过程中，我们可以给two times per node。」——右列提示条。
+  // 卡片到 discovery（11.8s）才显现，这条是 7.9–11.8s 的唯一内容；距卡片（x ≤ 720）x 向分离。
+  const twoChip = T(p, 'two times per node', {
+    x: 760, y: 205, size: 19, weight: 600, fill: TEXT_INK, anchor: 'start', o: 0
+  });
+  tw(twoChip, { o: 1 }, m('two'));
+}, { audio: 'timestamps' }],
+
+['tree-traversal', 'Tree Traversal', (m, dur) => {
+  const p = panel(0);
+
+  const title = T(p, 'Tree Orders (DFS Variants)', { x: 400, y: 100, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
+  
+  const traversals = [
+    { name: 'pre-order', order: 'root → left → right', color: VISITING, y: 210, mark: 'preorder' },
+    { name: 'in-order', order: 'left → root → right', color: STACK_BG, y: 310, mark: 'inorder' },
+    { name: 'post-order', order: 'left → right → root', color: BACKTRACK, y: 410, mark: 'postorder' }
+  ];
+  
+  traversals.forEach(({ name, order, color, y, mark }) => {
+    const t = m(mark);
+    // 同 concept：静态 opacity:0.2 会被 tw(o:1) 覆写成不透明，标题与底同色 → 看不见
+    const box = put(mk('rect', { 
+      x: 100, y: y - 40, width: 600, height: 80, 
+      fill: color, rx: 10 
+    }, p), { o: 0 });
+    tw(box, { o: 0.2 }, t);
+    
+    const nameText = T(p, name, { 
+      x: 120, y: y - 10, size: 32, weight: 700, fill: color, o: 0 
+    });
+    tw(nameText, { o: 1 }, t);
+    
+    let orderText = T(p, order, { 
+      x: 120, y: y + 20, size: 26, fill: TEXT_INK, o: 0 
+    });
+    tw(orderText, { o: 1 }, t);
+  });
+  
+  const note = T(p, 'post-order = DFS finish-time order', { 
+    x: 400, y: 540, size: 26, weight: 600, fill: EDGE_ACTIVE, anchor: 'middle', o: 0 
+  });
+  tw(note, { o: 1 }, m('common'));
+
+  // [[three]]「DFS 在树上有三种经典traversal。」——过渡句：标题下强调线。
+  // 距标题（底 105）13px，距卡片 1（顶 170）50px。
+  const threeLine = put(mk('line', { x1: 398, y1: 118, x2: 838, y2: 118, stroke: VISITING, 'stroke-width': 3 }, p), { o: 0 });
+  tw(threeLine, { o: 0.9 }, m('three'), 0.4);
+
+  // [[standard]]「先序遍历就是 DFS 的标准顺序。」——右列提示条，
+  // 距三张卡片（x ≤ 700）x 向完全分离。
+  const standardChip = T(p, 'pre-order = the standard DFS order', {
+    x: 760, y: 210, size: 19, weight: 600, fill: TEXT_INK, anchor: 'start', o: 0
+  });
+  tw(standardChip, { o: 1 }, m('standard'));
+}, { audio: 'tree-traversal' }],
+
+['techniques', 'Implementation Tips', (m, dur) => {
+  const p = panel(0);
+
+  const title = T(p, 'Implementation Tips', { x: 400, y: 100, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
+  
+  const tips = [
+    { text: 'recursion vs iteration: shorter vs more flexible', mark: 'recursive' },
+    { text: 'avoid repeats: keep a visited set', mark: 'visited' },
+    { text: 'cycles: you need rec_stack, not just visited', mark: 'rec_stack' },
+    { text: 'record the path: a path argument or a parent map', mark: 'path' },
+    { text: 'cap the depth so the stack cannot blow', mark: 'path' }
+  ];
+  
+  tips.forEach(({ text, mark }, i) => {
+    // 五条 tip 只有四个 mark（最后两条都挂在 [[path]]），不加错位两条会同时蹦出来，
+    // 收尾 8 秒画面上什么都不动
+    const t = m(mark) + i * 0.35;
+    const bullet = T(p, '●', { 
+      x: 100, y: 200 + i * 70, size: 32, fill: VISITING, o: 0 
+    });
+    tw(bullet, { o: 1 }, t);
+    
+    const textEl = T(p, text, { 
+      x: 140, y: 200 + i * 70, size: 26, fill: TEXT_INK, o: 0 
+    });
+    tw(textEl, { o: 1 }, t);
+  });
+
+  // [[tips]]「实现 DFS 时有几个技巧要注意。」——过渡句：标题下强调线。
+  // 距标题（底 105）13px，距技巧 1（顶 179）59px。
+  const tipsLine = put(mk('line', { x1: 398, y1: 118, x2: 578, y2: 118, stroke: VISITING, 'stroke-width': 3 }, p), { o: 0 });
+  tw(tipsLine, { o: 0.9 }, m('tips'), 0.4);
+}, { audio: 'techniques' }],
+
+['finish', 'Summary', (m, dur) => {
+  const p = panel(0);
+
+  const title = T(p, 'Depth-First Search: Down, Then Back Up', { x: 400, y: 80, size: 44, weight: 700, fill: TEXT_INK, o: 0 });
+  tw(title, { o: 1 }, 0);
+  
+  const applications = [
+    { text: '🔍 islands: mark regions, count them', mark: 'islands' },
+    { text: '🧩 sudoku: backtracking = DFS + pruning', mark: 'sudoku' },
+    { text: '👑 N-queens: the classic backtracking drill', mark: 'queens' },
+    { text: '🔗 brackets: DFS enumerates valid strings', mark: 'brackets' },
+    { text: '📊 topological sort: post-order reversed', mark: 'topo' },
+    { text: '🔄 SCCs: Kosaraju, built on DFS', mark: 'scc' }
+  ];
+  
+  applications.forEach(({ text, mark }, i) => {
+    const textEl = T(p, text, { 
+      x: 120, y: 180 + i * 55, size: 26, fill: TEXT_INK, o: 0 
+    });
+    tw(textEl, { o: 1 }, m(mark));
+  });
+  
+  const summary = T(p, 'core: go deep, back up, remember', { 
+    x: 400, y: 520, size: 30, weight: 700, fill: VISITING, anchor: 'middle', o: 0 
+  });
+  tw(summary, { o: 1 }, m('recursion'));
+  
+  const complexity = T(p, 'time O(V + E)    space O(V)', { 
+    x: 400, y: 570, size: 26, weight: 600, fill: EDGE_ACTIVE, anchor: 'middle', o: 0 
+  });
+  tw(complexity, { o: 1 }, m('complexity'));
+
+  // [[simple]]「DFS 是一个simple and strong的算法。」——开场定调提示。
+  // 距标题（底 88）23px，距应用行 1（顶 163）30px，无重叠。
+  const simpleChip = T(p, 'simple and strong', {
+    x: 400, y: 130, size: 22, weight: 600, fill: VISITING, anchor: 'middle', o: 0
+  });
+  tw(simpleChip, { o: 1 }, m('simple'));
+
+  // [[core]]「强连通分量，用 Kosaraju 算法，也是基于 DFS。」——mark 在应用列表末句尾，
+  // mark 名指向下一句「回顾一下，DFS 的核心思想是：深入探索，遇到死路就backtrack」——
+  // 右列提示条提前预览核心思想，summary（recursion，41.3s）接管时淡出，避免重复。
+  const coreChip = T(p, 'core: go deep, back up at dead ends', {
+    x: 760, y: 300, size: 19, weight: 600, fill: TEXT_INK, anchor: 'start', o: 0
+  });
+  tw(coreChip, { o: 1 }, m('core'));
+  tw(coreChip, { o: 0 }, m('recursion'));
+
+  // [[foundation]]「时间复杂度 O(V + E)，space O(V)。」「掌握了 DFS，你就掌握了图算法的基础。」
+  // ——mark 在复杂度句尾，mark 名指向收尾句；在 complexity 下方加收尾提示。
+  // 距 complexity（底 576）28px，无重叠。
+  const foundationChip = T(p, 'DFS = the foundation of graph algorithms', {
+    x: 400, y: 620, size: 24, weight: 600, fill: STACK_BG, anchor: 'middle', o: 0
+  });
+  tw(foundationChip, { o: 1 }, m('foundation'));
+}, { audio: 'finish' }]
+
+];
+
+// 标准化 beats
+BEATS = BEATS.map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+window.BEATS = BEATS;
+boot();
+if (typeof module !== 'undefined') module.exports = { CHAPTER, BEATS };
+</script>
+<script src="../../analytics-config.js"></script>
+<script src="../../analytics.js"></script>
+
+
+
+
+
+
+
+<!-- chapter-noscript:start -->
+<noscript id="static-chapter">
+  <style>
+    #static-chapter{position:fixed;inset:0;z-index:99999;overflow:auto;background:#1d2b27;color:#ece8dc;
+      box-sizing:border-box;padding:44px 22px 90px;
+      font:17px/1.8 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    #static-chapter .w{max-width:780px;margin:0 auto}
+    #static-chapter .k{color:#f9c74f;font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 0 8px}
+    #static-chapter h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:700}
+    #static-chapter .lead{color:#c9d5cf;margin:0 0 8px}
+    #static-chapter h2{font-size:15px;color:#8fa3b0;letter-spacing:.06em;margin:28px 0 10px;font-weight:600}
+    #static-chapter ul{list-style:none;padding:0;margin:0}
+    #static-chapter li{padding:9px 0;border-bottom:1px solid #2a3b35;color:#dfe6e2}
+    #static-chapter li strong{color:#ece8dc}
+    #static-chapter .nav{margin:30px 0 0;display:flex;flex-direction:column;gap:12px}
+    #static-chapter .nav a{color:#4facfe;text-decoration:none;font-weight:600}
+    #static-chapter .note{color:#8fa3b0;font-size:15px;margin:26px 0 0;padding-top:18px;border-top:1px solid #2e423c}
+    html:has(#static-chapter),body:has(#static-chapter){overflow:auto}
+  </style>
+  <div class="w">
+    <p class="k">Chapter 16 · about 8 minutes, with narration</p>
+    <h1>Depth-First Search: Down, Then Back Up</h1>
+    <p class="lead">This chapter walks through the idea in 13 animated sections, about 8 minutes in all. Here is what each section covers.</p>
+    <h2>In this chapter</h2>
+    <ul>
+      <li><strong>1. The Problem</strong> — Depth-first search, DFS for short, is one of the most basic traversal algorithms in graph theory.</li>
+      <li><strong>2. The Core Idea</strong> — DFS has three key features. First, depth first: unlike breadth-first search, which moves layer by layer, it follows one path all the way down.</li>
+      <li><strong>3. Recursive Version</strong> — First the recursive implementation. The code is very short: one function taking the graph, the current node and the visited set.</li>
+      <li><strong>4. Iterative Version</strong> — If you would rather not use recursion, do it with an explicit stack.</li>
+      <li><strong>5. A Walkthrough</strong> — Now let us watch DFS on a concrete example.</li>
+      <li><strong>6. DFS vs BFS</strong> — DFS and BFS are the two basic graph traversal algorithms, and each has its strengths.</li>
+      <li><strong>7. Use 1: Finding a Path</strong> — The first use of DFS is finding a path. Given a start and a target, find a path joining them.</li>
+      <li><strong>8. Use 2: Cycle Detection</strong> — The second use of DFS is cycle detection.</li>
+      <li><strong>9. Use 3: Connected Components</strong> — The third use of DFS is counting connected components.</li>
+      <li><strong>10. Timestamps</strong> — DFS also comes with an important notion: timestamps.</li>
+      <li><strong>11. Tree Traversal</strong> — On trees, DFS has three classic orders. Pre-order: visit the root, then the left subtree, then the right.</li>
+      <li><strong>12. Implementation Tips</strong> — There are a few techniques to keep in mind when implementing DFS.</li>
+      <li><strong>13. Summary</strong> — DFS is a simple yet powerful algorithm. It is used in many classic problems.</li>
+    </ul>
+    <div class="nav">
+      <a href="transcript.html">Full transcript (plain text, searchable, copyable)</a>
+      <a href="index.html">Watch the animated version (with narration and captions)</a>
+      <a href="../index.html">Back to all chapters</a>
+    </div>
+    <p class="note">JavaScript is disabled in this browser, so this static text is shown instead. With JavaScript on, this chapter is an animated lesson with narration that draws the same ideas step by step.</p>
+  </div>
+</noscript>
+<!-- chapter-noscript:end -->
+</body>
+</html>

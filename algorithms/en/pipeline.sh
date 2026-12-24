@@ -55,6 +55,7 @@ for ch in "${CHS[@]}"; do
 done
 
 node algorithms/en/build_index.py >/dev/null 2>&1
+node algorithms/scripts/build-updates.js >/dev/null 2>&1
 node algorithms/scripts/build-course-seo.js >/dev/null 2>&1
 echo "  ✓ 文字稿 / noscript 正文 / 目录 / sitemap 已刷新"
 

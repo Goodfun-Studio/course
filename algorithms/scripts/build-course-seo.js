@@ -52,6 +52,7 @@ Sitemap: ${ORIGIN}/sitemap.xml
 const urls = [
   `${ORIGIN}/`,
   `${ORIGIN}/algorithms/`,
+  `${ORIGIN}/algorithms/updates.html`,
   `${ORIGIN}/quant-ml/`,
 ];
 for (const ch of chapters) {
@@ -214,7 +215,7 @@ ${g.items.map(it => `          <li><a href="${it.href}">${it.title}</a> · <a hr
   <p class="note">当前浏览器禁用了 JavaScript，正在显示静态目录。打开 JavaScript 可以看到动画版。</p>
   <p class="note">这门课基于 Jeff Erickson 的《Algorithms》教材，中文 ${n} 章、英文 ${enLinks.length} 章，共 ${n * 2 + enLinks.length * 2} 个页面（动画版 + 文字稿）。每章 6–15 分钟，由 10–14 个动画片段串成，配音与画面同步。不想听声音时，每章都有一份完整文字稿，可搜索、可复制。</p>
 ${body}
-${enLinks.length ? `  <section><h3>English edition</h3><ul>\n${enLinks.join('')}  </ul></section>\n` : ''}  <p class="note"><a href="https://goodfun.studio/about.html">关于本站与联系方式</a> · <a href="https://goodfun.studio/privacy.html">隐私政策（含广告说明）</a> · <a href="https://course.goodfun.studio/">全部课程</a></p>
+${enLinks.length ? `  <section><h3>English edition</h3><ul>\n${enLinks.join('')}  </ul></section>\n` : ''}  <p class="note"><a href="https://goodfun.studio/about.html">关于本站与联系方式</a> · <a href="https://goodfun.studio/privacy.html">隐私政策（含广告说明）</a> · <a href="updates.html">更新日志</a> · <a href="https://course.goodfun.studio/">全部课程</a></p>
 </noscript>
 <!-- static-index:end -->`;
 

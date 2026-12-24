@@ -123,6 +123,26 @@ git add -A && git commit -m "en: chNN <标题> 上线"
 git push origin main
 ```
 
+
+## 三点五、SEO 静态面（AdSense 再审时加的，别漏）
+
+章节播放页整节课活在 `<script>` 里，关掉 JS 只剩十几个汉字 —— AdSense 把「以动画为主的网站」
+明确列为不予批准的原因，所以每章现在都有一层纯文字外壳。**这些都由 `pipeline.sh` 第 ④ 步自动刷新**，
+正常流程不用手动管；只有你绕过 pipeline 直接跑 `build-en-chapter.js` 时才需要手动补：
+
+```
+node algorithms/scripts/build-transcripts.js en/chNN     # 纯文字稿页 transcript.html
+node algorithms/scripts/build-chapter-noscript.js en/chNN # 塞进 index.html 末尾的 <noscript> 正文
+node algorithms/scripts/build-updates.js                  # 更新日志页（日期取自 git 提交）
+node algorithms/scripts/build-course-seo.js               # 目录 noscript + sitemap + 首页正文
+```
+
+硬注意事项：
+- `build-en-chapter.js` 会**重写整个 index.html**，在它之前注入的 `<noscript>` 会被冲掉 —— 顺序必须是「装配 → 注入」。
+- 时长一律以 `audio/<lang>/timings.js` 求和为准。中文侧有 `algorithms/scripts/align-minutes.js`
+  把声明时长对齐到实测（曾 33 章漂移，ch10 写 11 分钟、实测 2.8 分钟）。
+- 别再把 `__minutes` 当权威：英文侧 `build-en-chapter.js` 已按 timings 实测重算封面时长。
+
 ## 四、踩过的坑（每条都真实付出过代价）
 
 ### 4.1 布局类

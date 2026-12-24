@@ -241,6 +241,7 @@ ${body}
   <footer>
 ${hasPrev ? `    <a href="${sibUrl(prev)}">${L.prev(prev)}</a>` : ''}
     <a href="../index.html">${L.catalog}</a>
+    <a href="../updates.html">${en ? 'Changelog' : '更新日志'}</a>
 ${hasNext ? `    <a href="${sibUrl(next)}">${L.next(next)}</a>` : ''}
   </footer>
 </div>
